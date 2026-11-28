@@ -1,13 +1,32 @@
 {
   "ok": true,
-  "count": 11,
+  "count": 13,
+  "total": 13,
   "limit": 50,
   "channels": {
-    "memem": 4,
-    "owl": 7
+    "memem": 5,
+    "owl": 8
   },
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "picks": [
+    {
+      "id": "pick-1795907325220",
+      "itemNo": "005",
+      "channel": "memem",
+      "category": "건강·찜질",
+      "title": "이야온 곰곰이 온수찜질기 (허리·복부 충전식 온열 찜질팩 · 스카이, HB-SB23)",
+      "price": "16,860원 (43% 할인 · 정가 29,900원)",
+      "listPrice": 29900,
+      "salePrice": 16860,
+      "discount": 43,
+      "couponNote": "",
+      "badge": "오늘 도착 · 무료배송 · 상품평 1,275개",
+      "summary": "충전 10분 · 벨트형 허리 고정 · 무선 사용 · 부드러운 온수 열감 · 스카이/브라운",
+      "url": "https://link.coupang.com/a/i3K5vjXIlM",
+      "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/vendor_inventory/baac/7e49d3f534e371845d5464110c0287dbfb44a1fe823959dc704274314c82.jpg",
+      "date": "2026-11-29",
+      "createdAt": "2026-11-28T23:08:45.220Z"
+    },
     {
       "id": "pick-1795868840465",
       "itemNo": "004",
@@ -81,6 +100,24 @@
       "createdAt": "2026-11-28T12:27:19.428Z"
     },
     {
+      "id": "pick-1795907325762",
+      "itemNo": "008",
+      "channel": "owl",
+      "category": "반려동물",
+      "title": "뽀시래기 강아지 동결건조 간식 큐브 트릿 (북어 · 85g)",
+      "price": "13,410원 (10% 쿠폰 · 정가 14,910원)",
+      "listPrice": 14910,
+      "salePrice": 13410,
+      "discount": 10,
+      "couponNote": "와우쿠폰 1,500원 적용가 · 쿠폰 전 14,910원",
+      "badge": "내일 새벽 도착 · 상품평 2,970개 · 88% 잘 먹어요",
+      "summary": "북어 동결건조 · 1.5cm 한입 큐브 · 그레인프리 표기 · 사료 토핑 겸용",
+      "url": "https://link.coupang.com/a/i3K5wHv4zQ",
+      "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/rs_quotation_api/ubkfwrrr/74a661e63d214e39b8e60c9d5bb0da64.png",
+      "date": "2026-11-29",
+      "createdAt": "2026-11-28T23:08:45.762Z"
+    },
+    {
       "id": "pick-2026-11-28-1",
       "itemNo": "007",
       "channel": "owl",
@@ -96,7 +133,7 @@
       "url": "https://link.coupang.com/a/i2SotaNMsK",
       "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/vendor_inventory/81bf/b2e536667d5af3a8da28be4255797de9297e7d177f059ee3358bf2122c95.jpg",
       "date": "2026-11-28",
-      "createdAt": "2026-11-28T11:46:16.985Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     },
     {
       "id": "pick-2026-11-28-2",
@@ -114,7 +151,7 @@
       "url": "https://link.coupang.com/a/i2Sos5eTV6",
       "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/vendor_inventory/2236/31232ad6abca5675fb5c99c1f37b7d88f768d6e5e7f131db87ad27698753.jpg",
       "date": "2026-11-28",
-      "createdAt": "2026-11-28T11:46:16.986Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     },
     {
       "id": "pick-2026-11-28-3",
@@ -132,10 +169,10 @@
       "url": "https://link.coupang.com/a/i16AxHxVIq",
       "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/234279926950081-63ecc707-1a05-40da-b8fb-bf21ce1458b8.jpg",
       "date": "2026-11-28",
-      "createdAt": "2026-11-28T11:50:52.996Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     },
     {
-      "id": "pick-1795785517253",
+      "id": "pick-2026-11-27-4",
       "itemNo": "004",
       "channel": "owl",
       "category": "방한용품",
@@ -150,10 +187,10 @@
       "url": "https://link.coupang.com/a/i0ANWnBWVM",
       "imageUrl": "https://pomf2.lain.la/f/phxdv9rh.jpg",
       "date": "2026-11-27",
-      "createdAt": "2026-11-27T13:18:37.253Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     },
     {
-      "id": "pick-1795785517567",
+      "id": "pick-2026-11-27-5",
       "itemNo": "003",
       "channel": "owl",
       "category": "침구·보온",
@@ -168,10 +205,10 @@
       "url": "https://link.coupang.com/a/i0wNyptkKi",
       "imageUrl": "https://pomf2.lain.la/f/icwxii1j.png",
       "date": "2026-11-27",
-      "createdAt": "2026-11-27T13:18:37.567Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     },
     {
-      "id": "pick-1795785517946",
+      "id": "pick-2026-11-26-6",
       "itemNo": "002",
       "channel": "owl",
       "category": "계절가전",
@@ -186,10 +223,10 @@
       "url": "https://link.coupang.com/a/iZmreAbK6m",
       "imageUrl": "https://pomf2.lain.la/f/7r0ewf6d.png",
       "date": "2026-11-26",
-      "createdAt": "2026-11-27T13:18:37.946Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     },
     {
-      "id": "pick-2026-11-26",
+      "id": "pick-2026-11-26-7",
       "itemNo": "001",
       "channel": "owl",
       "category": "홈리빙",
@@ -204,7 +241,14 @@
       "url": "https://link.coupang.com/a/iZfZlJmv92",
       "imageUrl": "/images/coupang-oa-hm048.png",
       "date": "2026-11-26",
-      "createdAt": "2026-11-26T00:00:00.000Z"
+      "createdAt": "2026-11-28T15:54:09.661Z"
     }
-  ]
+  ],
+  "storage": {
+    "seed": 11,
+    "remoteUrl": "https://mememt77-afk.github.io/coupang/picks.json",
+    "remoteOk": true,
+    "remoteCount": 11,
+    "remoteAt": "2026-11-28T20:21:14.518Z"
+  }
 }
