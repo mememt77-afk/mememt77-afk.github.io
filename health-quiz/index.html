@@ -20,7 +20,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/health-quiz/">
 <link rel="stylesheet" href="/affiliate/affiliate.css">
-<link rel="stylesheet" href="/share/share.css?v=20261129c">
+<link rel="stylesheet" href="/share/share.css?v=20261129d">
 <meta property="og:url" content="https://mememt77-afk.github.io/health-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -900,7 +900,7 @@
 </div>
 
 <script src="/affiliate/affiliate.js" defer></script>
-<script src="/share/share.js?v=20261129c"></script>
+<script src="/share/share.js?v=20261129d"></script>
 <script>
 (function () {
   'use strict';
@@ -1198,9 +1198,12 @@
 
   if (window.ToolShare) {
     ToolShare.setText('#resultShare', function () {
+      var done = !$('result').hidden;
       return {
-        text: '나는 뇌·생활 활력 ' + lastScore + '점 나왔는데, 너도 1분만 해봐!',
-        url: shareUrl()
+        text: done
+          ? '나는 뇌·생활 활력 ' + lastScore + '점 나왔는데, 너도 1분만 해봐!'
+          : '뇌·생활 활력 1분 퀴즈 해봤는데, 너도 1분만 해봐!',
+        url: done ? shareUrl() : (location.origin + location.pathname)
       };
     });
   }
