@@ -22,6 +22,8 @@
       : [q.get('u') || 'saju'];
     list.forEach(function (p) {
       var url = p.charAt(0) === '/' ? p : '/' + p + '/';
+      var v = q.get('v');
+      if (v) url += '?v=' + encodeURIComponent(v);
       var wrap = document.createElement('div');
       wrap.className = 'wrap';
       var label = document.createElement('b');
