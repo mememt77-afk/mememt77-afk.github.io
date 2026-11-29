@@ -88,6 +88,16 @@
     return Promise.resolve(legacyCopy(text));
   }
 
+  /* 모바일(터치)에서만 OS 공유창을 쓴다. PC 브라우저는 공유창이 떠도
+     결과가 보이지 않는 경우가 많아, 복사 쪽이 확실하다. */
+  function supportsNativeShare() {
+    if (!navigator.share) return false;
+    try {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    } catch (e) {}
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
+
   /* ---------------- 마크업 ---------------- */
   function build(el) {
     if (el.__tsBuilt) return;
@@ -146,7 +156,7 @@
     }, DONE_MS);
   }
 
-  function copyFlow(el, btn, fallbackFromShare) {
+  function copyFlow(el, btn, fromNativeBtn) {
     var tool = el.getAttribute('data-ts') || '';
     var ctx = contextOf(el);
     var payload = ctx.text + '\n' + ctx.url;
@@ -158,8 +168,8 @@
       }
       track(tool, 'copy');
       swapDone(btn);
-      toast(fallbackFromShare
-        ? '이 브라우저는 공유창이 없어 문구를 복사했어요. 카톡에 붙여넣어 주세요.'
+      toast(fromNativeBtn
+        ? '이 브라우저에선 문구를 복사했어요. 카톡에 붙여넣기만 하면 돼요.'
         : '결과 문구와 링크를 복사했어요. 카톡에 붙여넣기만 하면 돼요.');
     });
   }
@@ -176,7 +186,7 @@
     var ctx = contextOf(el);
     var copyBtn = btn || el.querySelector('[data-ts-act="native"]');
 
-    if (navigator.share) {
+    if (supportsNativeShare()) {
       var p;
       try {
         p = navigator.share({ title: ctx.title, text: ctx.text, url: ctx.url });
