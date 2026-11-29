@@ -1,0 +1,391 @@
+{
+  "cards": [
+    {
+      "category": "revenue",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "AF9716922",
+      "id": "coupang",
+      "metricType": "coupang",
+      "order": 0,
+      "title": "쿠팡 파트너스",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://partners.coupang.com/"
+    },
+    {
+      "category": "revenue",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77@gmail.com",
+      "id": "ajungdang",
+      "metricType": "affiliate",
+      "order": 1,
+      "title": "아정당 파트너스",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://partners.ajl.to/"
+    },
+    {
+      "category": "revenue",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77@gmail.com",
+      "id": "adpick",
+      "metricType": "affiliate",
+      "order": 2,
+      "title": "애드픽",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://www.adpick.co.kr/?ac=dashboard"
+    },
+    {
+      "category": "revenue",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "G-0ZE3P8L2ZE",
+      "id": "ga4",
+      "metricType": "analytics",
+      "order": 3,
+      "title": "GA4 애널리틱스",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://analytics.google.com/"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77@gmail.com",
+      "id": "insta1",
+      "metricType": "social",
+      "order": 4,
+      "title": "인스타 @memem.t77",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://www.instagram.com/memem.t77/"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77+coupang@gmail.com",
+      "id": "insta2",
+      "metricType": "social",
+      "order": 5,
+      "title": "인스타 @owl.31011625",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://www.instagram.com/owl.31011625/"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt1119",
+      "id": "blog1",
+      "metricType": "blog",
+      "order": 6,
+      "title": "네이버 블로그 1호점 · 주부9단",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://blog.naver.com/mememt1119"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt1118",
+      "id": "blog2",
+      "metricType": "blog",
+      "order": 7,
+      "title": "네이버 블로그 2호점 · 오늘의 가성비",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://blog.naver.com/mememt1118"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77@gmail.com",
+      "id": "fb",
+      "metricType": "social",
+      "order": 8,
+      "title": "페이스북 페이지 · 생활꿀팁 계산기 연구소",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://www.facebook.com/61596873128400"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "@크림월드1",
+      "id": "yt1",
+      "metricType": "youtube",
+      "order": 9,
+      "title": "유튜브 크림월드",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://studio.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77",
+      "id": "yt2",
+      "metricType": "youtube",
+      "order": 10,
+      "title": "유튜브 메디컬 아카이브",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://www.youtube.com/@medicalarchives_kr"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "@gocheol_grandpa",
+      "id": "yt3",
+      "metricType": "youtube",
+      "order": 11,
+      "title": "유튜브 고철 할아버지",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://www.youtube.com/@gocheol_grandpa"
+    },
+    {
+      "category": "tools",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "",
+      "id": "c_mx1pbq0m7s1v",
+      "metricType": "analytics",
+      "order": 12,
+      "title": "오늘의 사주 & 행운템",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://mememt77-afk.github.io/saju/"
+    },
+    {
+      "category": "tools",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "",
+      "id": "webtools",
+      "metricType": "analytics",
+      "order": 13,
+      "title": "무료 웹툴 11종 허브",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://mememt77-afk.github.io/"
+    },
+    {
+      "category": "tools",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "",
+      "id": "autolead",
+      "metricType": "analytics",
+      "order": 14,
+      "title": "오늘의 혜택 (auto-lead-hub)",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://auto-lead-hub.replit.app/"
+    },
+    {
+      "category": "tools",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "",
+      "id": "c_mx1pei4i474f",
+      "metricType": "analytics",
+      "order": 15,
+      "title": "쿠팡 추천템 (@owl 전용)",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://auto-lead-hub.replit.app/coupang"
+    },
+    {
+      "category": "tools",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77@gmail.com · 무료 플랜",
+      "id": "elevenlabs",
+      "metricType": "none",
+      "order": 16,
+      "title": "ElevenLabs",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech"
+    },
+    {
+      "category": "storage",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "mememt77@gmail.com",
+      "id": "drive",
+      "metricType": "none",
+      "order": 17,
+      "title": "Google Drive",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://drive.google.com/"
+    },
+    {
+      "category": "storage",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "",
+      "id": "c_mx1pbptfjwya",
+      "metricType": "none",
+      "order": 18,
+      "title": "Buffer (자동발행)",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://publish.buffer.com/"
+    },
+    {
+      "category": "storage",
+      "createdAt": "2026-11-29T12:02:47.638Z",
+      "hint": "",
+      "id": "c_mx1pbq9urcht",
+      "metricType": "none",
+      "order": 19,
+      "title": "Replit (내 앱 관리)",
+      "updatedAt": "2026-11-29T12:02:47.638Z",
+      "url": "https://replit.com/@mememt77"
+    }
+  ],
+  "events": [],
+  "lastCoupang": null,
+  "metrics": {
+    "adpick": {
+      "clicks": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 3
+      }
+    },
+    "blog1": {
+      "followers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 3
+      },
+      "posts": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 8
+      },
+      "today": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 8
+      },
+      "total": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 58
+      }
+    },
+    "blog2": {
+      "followers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      },
+      "posts": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 4
+      },
+      "today": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 6
+      },
+      "total": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 14
+      }
+    },
+    "coupang": {
+      "clicks": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 14
+      },
+      "orders": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      },
+      "revenue": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      }
+    },
+    "ga4": {
+      "affClicks": {
+        "source": "seed",
+        "updatedAt": "2026-11-29T12:02:47.638Z",
+        "value": 0
+      },
+      "pageviews": {
+        "source": "seed",
+        "updatedAt": "2026-11-29T12:02:47.638Z",
+        "value": 29
+      },
+      "visits7d": {
+        "source": "seed",
+        "updatedAt": "2026-11-29T12:02:47.638Z",
+        "value": 16
+      }
+    },
+    "insta1": {
+      "followers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 2
+      },
+      "posts": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 7
+      }
+    },
+    "insta2": {
+      "followers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 1
+      },
+      "posts": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 9
+      }
+    },
+    "yt1": {
+      "subscribers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 29
+      },
+      "videos": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 9
+      },
+      "views": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 3544
+      }
+    },
+    "yt2": {
+      "subscribers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 1
+      },
+      "videos": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 3
+      },
+      "views": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      }
+    },
+    "yt3": {
+      "subscribers": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      },
+      "videos": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      },
+      "views": {
+        "source": "myhub-all",
+        "updatedAt": "2026-11-29T12:03:10.302Z",
+        "value": 0
+      }
+    }
+  },
+  "savedAt": "2026-11-29T12:03:10.607Z",
+  "storeId": "s_4d8f95306b00279a",
+  "version": 2
+}
