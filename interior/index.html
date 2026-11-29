@@ -20,6 +20,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/interior/">
 <link rel="stylesheet" href="/affiliate/affiliate.css">
+<link rel="stylesheet" href="/share/share.css">
 <meta property="og:url" content="https://mememt77-afk.github.io/interior/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -728,6 +729,8 @@
           <div id="processList"></div>
           <p class="pc-foot" id="processFoot">전체 견적을 공정별로 나눈 대략적인 비중입니다. 업체 견적서를 받으면 항목별 금액과 비교해 보세요.</p>
         </div>
+
+        <div class="ts ts--card" id="resultShare" data-ts="interior" data-ts-title="평수별 인테리어 시세 계산기" data-ts-note="내 평수·공정 기준 견적 요약과 링크가 함께 담겨요. 친구도 10초면 우리 집 기준으로 확인돼요."></div>
       </section>
     </div>
   </div>
@@ -1346,5 +1349,22 @@
 })();
 </script>
 <script src="/affiliate/affiliate.js" defer></script>
+<script src="/share/share.js"></script>
+<script>
+(function () {
+  function txt(id) { var el = document.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  if (!window.ToolShare) return;
+  ToolShare.setText('#resultShare', function () {
+    var summary = txt('verdictMsg')
+      .replace(/\s*기준\s*예상\s*범위예요\.?$/, '')
+      .replace(/\s*·\s*/g, ' ')
+      .trim();
+    return {
+      text: '인테리어 예상 견적 ' + txt('mainRange') + '만원(' + summary + ')이래. 우리 집 평수로 10초면 나와',
+      url: location.origin + location.pathname
+    };
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,131 @@
+/* =========================================================
+   공용 결과 공유 바 (2차 유입용)
+   - 페이지의 디자인 토큰(--surface, --line, --ink-2, --muted-2, --font)을 그대로 사용
+   - 강조색은 share.js가 --accent/--blue/--gold에서 읽어 --ts-accent로 넣어 줌
+   ========================================================= */
+
+.ts {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-family: var(--font, var(--sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif));
+}
+
+.ts:first-child { margin-top: 0; }
+
+/* padding:0 인 결과 카드 안에 넣을 때 */
+.ts--card {
+  margin-top: 0;
+  padding: 4px 20px 18px;
+  border-top: 1px solid var(--line-soft, var(--line, #eef1f4));
+}
+
+.ts-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  text-align: center;
+  word-break: keep-all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease, filter .15s ease;
+}
+
+.ts-btn:active { transform: scale(.985); }
+.ts-btn:focus-visible { outline: 2px solid var(--ts-accent, #3182f6); outline-offset: 2px; }
+
+.ts-btn--main {
+  background: var(--ts-accent, var(--blue, #3182f6));
+  color: var(--ts-accent-ink, #fff);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+}
+.ts-btn--main:hover { filter: brightness(1.05); }
+
+.ts-btn--sub {
+  background: var(--ts-surface, var(--surface, #fff));
+  color: var(--ts-text, var(--ink-2, #333d4b));
+  border-color: var(--ts-line, var(--line, #e5e8eb));
+}
+.ts-btn--sub:hover { background: var(--ts-surface-hover, var(--surface-2, #f7f8fa)); }
+
+/* 복사 완료 상태 (2초) */
+.ts-btn.is-done {
+  background: var(--green-wash, #e6f6ef);
+  color: var(--green-deep, var(--green, #0a7c56));
+  border-color: var(--green, #0f9f6e);
+  filter: none;
+}
+
+.ts-note {
+  margin: 1px 2px 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ts-muted, var(--muted-2, #8b95a1));
+  word-break: keep-all;
+}
+
+/* 사주처럼 어두운 테마 페이지 */
+.ts[data-ts-theme="dark"] {
+  --ts-surface: rgba(255, 255, 255, .055);
+  --ts-surface-hover: rgba(255, 255, 255, .1);
+  --ts-line: rgba(227, 184, 106, .34);
+  --ts-text: #F1E9D8;
+  --ts-muted: rgba(156, 150, 137, .95);
+  --ts-accent-ink: #1b1405;
+}
+.ts[data-ts-theme="dark"] .ts-btn.is-done {
+  background: rgba(89, 195, 154, .14);
+  color: #7FDCB8;
+  border-color: rgba(89, 195, 154, .55);
+}
+
+/* 공유 토스트 (페이지 자체 토스트가 없어도 동작) */
+.ts-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  max-width: min(340px, calc(100vw - 32px));
+  margin: 0;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: rgba(25, 31, 40, .94);
+  color: #fff;
+  font-family: var(--font, var(--sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-align: center;
+  word-break: keep-all;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.ts-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-color-scheme: dark) {
+  .ts-toast { background: rgba(242, 244, 246, .96); color: #191f28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-btn, .ts-toast { transition: none; }
+}
+
+@media (max-width: 359px) {
+  .ts-btn { font-size: 13.5px; padding: 12px 10px; }
+}

@@ -20,6 +20,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/heating/">
 <link rel="stylesheet" href="/affiliate/affiliate.css">
+<link rel="stylesheet" href="/share/share.css">
 <meta property="og:url" content="https://mememt77-afk.github.io/heating/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -683,6 +684,8 @@
           <div id="modeList"></div>
           <p class="mc-foot" id="modeFoot"></p>
         </div>
+
+        <div class="ts ts--card" id="resultShare" data-ts="heating" data-ts-title="난방비 계산기" data-ts-note="내 조건의 난방비 요약과 링크가 함께 담겨요. 친구도 10초면 우리 집 기준으로 확인할 수 있어요."></div>
       </section>
 
       <section class="aff" aria-labelledby="affTitle">
@@ -1197,5 +1200,19 @@
 })();
 </script>
 <script src="/affiliate/affiliate.js" defer></script>
+<script src="/share/share.js"></script>
+<script>
+(function () {
+  function txt(id) { var el = document.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  if (!window.ToolShare) return;
+  var url = location.origin + location.pathname;
+  ToolShare.setText('#resultShare', function () {
+    return {
+      text: '우리 집 ' + txt('areaVal') + '평 하루 ' + txt('hoursVal') + '시간이면 이번 달 난방비 약 ' + txt('detTotal') + '이래. 10초면 우리 집도 나와',
+      url: url
+    };
+  });
+})();
+</script>
 </body>
 </html>

@@ -19,6 +19,7 @@
 <meta name="keywords" content="상조 계산기, 상조 부금, 상조 해약환급금, 상조 만기, 상조 적립 비교, 장례비 준비, 상조 해지">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/sangjo/">
+<link rel="stylesheet" href="/share/share.css">
 <meta property="og:url" content="https://mememt77-afk.github.io/sangjo/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -759,6 +760,8 @@
             <p id="beCard"></p>
           </div>
         </div>
+
+        <div class="ts ts--card" id="resultShare" data-ts="sangjo" data-ts-title="상조 부금 vs 적립 계산기" data-ts-note="내 납입·환급금 요약과 링크가 함께 담겨요. 친구도 10초면 자기 조건으로 비교돼요."></div>
       </section>
 
       <div class="cta-card">
@@ -1249,6 +1252,22 @@
         gtag('event', 'tool_affiliate_click', { tool: 'sangjo', provider: 'partner_official', placement: 'cta' });
       }
     });
+  });
+})();
+</script>
+<script src="/share/share.js"></script>
+<script>
+(function () {
+  function txt(id) { var el = document.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  if (!window.ToolShare) return;
+  ToolShare.setText('#resultShare', function () {
+    var badge = txt('badgeText');
+    var diff = txt('diffAmount');
+    var even = /같아요|본전/.test(badge);
+    return {
+      text: '상조 부금 vs 적립, 내 조건은 ' + badge + (even || !diff ? '' : ' (' + diff + ' 차이)') + '래. 10초면 내 것도 비교돼',
+      url: location.origin + location.pathname
+    };
   });
 })();
 </script>

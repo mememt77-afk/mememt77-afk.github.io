@@ -979,6 +979,7 @@
     .bar-fill { transition: none; }
   }
 </style>
+<link rel="stylesheet" href="/share/share.css">
 </head>
 <body>
 <div class="stars" aria-hidden="true"></div>
@@ -1181,10 +1182,7 @@
       <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 상품 정보·가격은 판매처 기준이며, 구매는 쿠팡에서 이루어집니다.</p>
 
       <div class="actions">
-        <button class="share-btn" id="shareBtn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4.2A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8V14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-          내 결과 친구에게 공유하기
-        </button>
+        <div class="ts" id="resultShare" data-ts="saju" data-ts-theme="dark" data-ts-title="오늘의 사주 &amp; 행운템" data-ts-note="내 사주 결과 요약과 링크가 함께 담겨요. 받은 사람도 바로 자기 사주를 볼 수 있어요."></div>
         <button class="again-btn" id="againBtn" type="button">다른 생년월일로 다시 보기</button>
       </div>
 
@@ -1200,6 +1198,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/share/share.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1839,45 +1838,15 @@
     return location.origin + location.pathname + '?' + params.toString();
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
-    }
-    return Promise.resolve(legacyCopy(text));
+  if (window.ToolShare) {
+    ToolShare.setText('#resultShare', function () {
+      var el = (lastState && lastState.minEl) || '토';
+      return {
+        text: '오늘 내 사주 오행은 ' + el + '(' + EL[el].hanja + ')가 살짝 부족하대! 오늘의 행운템까지 같이 봐봐',
+        url: buildShareUrl()
+      };
+    });
   }
-
-  function legacyCopy(text) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
-  }
-
-  document.getElementById('shareBtn').addEventListener('click', function () {
-    var url = buildShareUrl();
-    var el = (lastState && lastState.minEl) || '토';
-    var text = '내 사주는 ' + el + '(' + EL[el].hanja + ') 기운이 살짝 부족하대요. 오늘의 행운템도 확인해 보세요 👉 ' + url;
-
-    if (typeof gtag === 'function') gtag('event', 'saju_share', { method: 'button' });
-
-    if (navigator.share) {
-      navigator.share({ title: '오늘의 사주 & 행운템', text: '내 사주 결과와 오늘의 행운템을 확인해 보세요.', url: url })
-        .then(function () { showToast('공유 창을 열었어요'); })
-        .catch(function () {
-          copyText(url).then(function (ok) { showToast(ok ? '결과 링크를 복사했어요' : '주소창의 링크를 복사해 주세요'); });
-        });
-      return;
-    }
-    copyText(text).then(function (ok) { showToast(ok ? '결과 링크를 복사했어요' : '주소창의 링크를 복사해 주세요'); });
-  });
 
   /* ---------------- 공유 링크로 들어온 경우 ---------------- */
   (function initFromParams() {

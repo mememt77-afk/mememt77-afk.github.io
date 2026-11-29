@@ -20,6 +20,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/internet/">
 <link rel="stylesheet" href="/affiliate/affiliate.css">
+<link rel="stylesheet" href="/share/share.css">
 <meta property="og:url" content="https://mememt77-afk.github.io/internet/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -808,6 +809,8 @@
             <p style="margin:0"><span id="beWait">약정 만료(2027년 11월)까지 기다렸다가 옮기면 위약금은 0원이지만, 그동안 요금 차액 224,400원을 더 내게 돼요.</span></p>
           </div>
         </div>
+
+        <div class="ts ts--card" id="resultShare" data-ts="internet" data-ts-title="인터넷 갈아타기 위약금 계산기" data-ts-note="내 위약금·순이득 요약과 링크가 함께 담겨요. 친구도 10초면 자기 조건으로 계산돼요."></div>
       </section>
 
       <section class="aff" aria-labelledby="affTitle">
@@ -1304,5 +1307,21 @@
 })();
 </script>
 <script src="/affiliate/affiliate.js" defer></script>
+<script src="/share/share.js"></script>
+<script>
+(function () {
+  function txt(id) { var el = document.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  if (!window.ToolShare) return;
+  ToolShare.setText('#resultShare', function () {
+    var badge = txt('badgeText');
+    var net = txt('netAmount');
+    var loss = /손해/.test(badge);
+    return {
+      text: '인터넷 갈아타기 10초 계산, 내 조건은 ' + badge + (loss ? '' : ' ' + net) + '래. 위약금까지 넣어서 너도 해봐',
+      url: location.origin + location.pathname
+    };
+  });
+})();
+</script>
 </body>
 </html>

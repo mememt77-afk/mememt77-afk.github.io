@@ -20,6 +20,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/scholarship/">
 <link rel="stylesheet" href="/affiliate/affiliate.css">
+<link rel="stylesheet" href="/share/share.css">
 <meta property="og:url" content="https://mememt77-afk.github.io/scholarship/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -707,6 +708,8 @@
           <div class="sched-row"><span>서류·가구원 동의</span><span>~ 2027.1.14 18:00</span></div>
           <div class="sched-row"><span>구간 산정</span><span>약 8주 소요</span></div>
         </div>
+
+        <div class="ts ts--card" id="resultShare" data-ts="scholarship" data-ts-title="2027 국가장학금 계산기" data-ts-note="내 구간 요약과 링크가 함께 담겨요. 친구도 1분이면 자기 집 구간을 확인할 수 있어요."></div>
       </section>
 
       <section class="aff" aria-labelledby="affTitle">
@@ -1120,5 +1123,24 @@
 })();
 </script>
 <script src="/affiliate/affiliate.js" defer></script>
+<script src="/share/share.js"></script>
+<script>
+(function () {
+  function txt(id) { var el = document.getElementById(id); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  if (!window.ToolShare) return;
+  var url = location.origin + location.pathname;
+  ToolShare.setText('#resultShare', function () {
+    var band = txt('badgeText');
+    var amount = txt('grantAmount');
+    var isNone = /마 구간/.test(band) || /아님|없음/.test(amount);
+    return {
+      text: isNone
+        ? '2027 국가장학금, 우리 집은 소득인정액 기준으로 지원 대상이 아니래. 1분이면 우리 집 구간도 나와'
+        : '2027 국가장학금 우리 집은 ' + band + '(' + amount + ')이래. 1분이면 우리 집 구간도 나와',
+      url: url
+    };
+  });
+})();
+</script>
 </body>
 </html>

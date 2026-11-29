@@ -20,6 +20,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://mememt77-afk.github.io/health-quiz/">
 <link rel="stylesheet" href="/affiliate/affiliate.css">
+<link rel="stylesheet" href="/share/share.css">
 <meta property="og:url" content="https://mememt77-afk.github.io/health-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -784,16 +785,8 @@
       </div>
 
       <div class="share-box">
-        <button type="button" class="btn-main" id="shareBtn">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 13.5 15 10M9 10.5 15 14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="17.5" cy="8" r="3" stroke="currentColor" stroke-width="2.1"/><circle cx="6.5" cy="12" r="3" stroke="currentColor" stroke-width="2.1"/><circle cx="17.5" cy="16" r="3" stroke="currentColor" stroke-width="2.1"/></svg>
-          <span>친구에게 점수 공유하기<span class="sub">링크 복사</span></span>
-        </button>
-        <div class="copy-fallback" id="copyFallback" hidden>
-          <input type="text" id="shareInput" readonly aria-label="공유 링크">
-          <p class="share-note">위 주소를 길게 눌러 복사한 뒤 붙여넣어 주세요.</p>
-        </div>
+        <div class="ts" id="resultShare" data-ts="health-quiz" data-ts-title="4060 건강·기억력 1분 퀴즈" data-ts-note="내 점수 요약과 링크가 함께 담겨요. 받은 사람은 내 점수를 보면서 자기 점수도 풀 수 있어요."></div>
         <button type="button" class="btn-ghost" id="retryBtn">다시 풀기</button>
-        <p class="share-note">점수가 담긴 링크라, 받은 사람은 내 점수를 보면서 자기 점수도 풀 수 있어요.</p>
       </div>
     </div>
   </section>
@@ -907,6 +900,7 @@
 </div>
 
 <script src="/affiliate/affiliate.js" defer></script>
+<script src="/share/share.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1202,82 +1196,27 @@
     return base + '?s=' + lastScore;
   }
 
-  function shareText() {
-    return '내 뇌·생활 활력 점수 ' + lastScore + '점 나왔어요.\n1분이면 되니까 너도 해보세요 👉 ' + shareUrl();
-  }
-
-  function showToast(msg) {
-    var t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
-  }
-
-  function legacyCopy(text) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
-  }
-
-  function doShare() {
-    var text = shareText();
-    var done = function (ok) {
-      if (ok) {
-        showToast('링크가 복사됐어요. 카톡·밴드에 붙여넣기만 하면 돼요!');
-        var btn = $('shareBtn');
-        var old = btn.getAttribute('data-old');
-        if (!old) btn.setAttribute('data-old', btn.innerHTML);
-        btn.textContent = '복사됐어요!';
-        setTimeout(function () {
-          var o = btn.getAttribute('data-old');
-          if (o) btn.innerHTML = o;
-        }, 3200);
-      } else {
-        var fb = $('copyFallback');
-        var inp = $('shareInput');
-        fb.hidden = false;
-        inp.value = text;
-        inp.focus();
-        inp.select();
-        showToast('주소를 길게 눌러 복사해 주세요.');
-      }
-      if (typeof gtag === 'function') {
-        gtag('event', 'quiz_share', { tool: 'health-quiz', score: lastScore, method: ok ? 'clipboard' : 'manual' });
-      }
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
-    } else {
-      done(legacyCopy(text));
-    }
+  if (window.ToolShare) {
+    ToolShare.setText('#resultShare', function () {
+      return {
+        text: '나는 뇌·생활 활력 ' + lastScore + '점 나왔는데, 너도 1분만 해봐!',
+        url: shareUrl()
+      };
+    });
   }
 
   /* ---------------- 초기화 ---------------- */
   $('startBtn').addEventListener('click', function () {
     answers = {}; labels = {}; memSeen = false;
-    $('copyFallback').hidden = true;
     goStep(1);
   });
 
-  $('shareBtn').addEventListener('click', doShare);
-  $('sbShare').addEventListener('click', doShare);
+  $('sbShare').addEventListener('click', function () {
+    if (window.ToolShare) ToolShare.shareNative('#resultShare');
+  });
 
   $('retryBtn').addEventListener('click', function () {
     answers = {}; labels = {}; memSeen = false;
-    $('copyFallback').hidden = true;
-    $('shareBtn').innerHTML = $('shareBtn').getAttribute('data-old') || $('shareBtn').innerHTML;
     showIntro();
   });
 
