@@ -177,15 +177,21 @@
     var copyBtn = btn || el.querySelector('[data-ts-act="native"]');
 
     if (navigator.share) {
-      navigator.share({ title: ctx.title, text: ctx.text, url: ctx.url })
-        .then(function () {
-          track(tool, 'native');
-          toast('공유창에서 카톡·문자를 골라 보내면 돼요.');
-        })
-        .catch(function (err) {
-          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
-          copyFlow(el, copyBtn, true);
-        });
+      var p;
+      try {
+        p = navigator.share({ title: ctx.title, text: ctx.text, url: ctx.url });
+      } catch (e) {
+        copyFlow(el, copyBtn, true);
+        return;
+      }
+      p.then(function () {
+        track(tool, 'native');
+        toast('공유창에서 카톡·문자를 골라 보내면 돼요.');
+      }).catch(function (err) {
+        // 사용자가 공유창을 그냥 닫은 경우만 조용히 끝냄
+        if (err && err.name === 'AbortError') return;
+        copyFlow(el, copyBtn, true);
+      });
       return;
     }
 
