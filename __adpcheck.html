@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>adp390</title>
 <style>
-  body{margin:0;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;background:#f4f5f7}
-  iframe{width:390px;height:844px;border:1px solid #c8ccd4;background:#fff}
-  pre{white-space:pre-wrap;word-break:break-all;margin:0 0 10px}
+  body{margin:0;padding:0;font:12px/1.45 ui-monospace,Menlo,monospace;background:#eef0f4}
+  body.shot{background:#fff}
+  body.shot pre{display:none}
+  iframe{width:390px;height:844px;border:0;background:#fff;display:block}
+  pre{white-space:pre-wrap;word-break:break-all;margin:8px}
 </style>
 </head>
 <body>
@@ -15,14 +17,19 @@
 <iframe id="f" title="check"></iframe>
 <script>
 (function () {
-  var p = new URLSearchParams(location.search).get('p') || 'interior';
+  var q = new URLSearchParams(location.search);
+  var p = q.get('p') || 'interior';
+  var mode = q.get('mode') || 'check';
+  var scroll = parseInt(q.get('scroll') || '0', 10);
   var f = document.getElementById('f');
   var out = document.getElementById('out');
+  if (mode === 'shot') document.body.className = 'shot';
   f.onload = function () {
     setTimeout(function () {
+      var d, cw;
       try {
-        var d = f.contentDocument;
-        var cw = d.documentElement.clientWidth;
+        d = f.contentDocument;
+        cw = d.documentElement.clientWidth;
         var over = [];
         Array.prototype.forEach.call(d.querySelectorAll('body *'), function (el) {
           var r = el.getBoundingClientRect();
@@ -43,10 +50,13 @@
           overCount: over.length, over: over.slice(0, 10),
           adpFound: !!adp, adpH: adp ? Math.round(adp.getBoundingClientRect().height) : 0,
           discLen: disc ? disc.textContent.trim().length : 0,
-          discText: disc ? disc.textContent.trim() : '',
           cards: cards
         }, null, 1);
-        if (adp) adp.scrollIntoView({ block: 'start' });
+        if (mode === 'shot') {
+          f.contentWindow.scrollTo(0, scroll);
+        } else if (adp) {
+          adp.scrollIntoView({ block: 'start' });
+        }
       } catch (e) { out.textContent = 'ERR ' + e.message; }
     }, 1600);
   };
