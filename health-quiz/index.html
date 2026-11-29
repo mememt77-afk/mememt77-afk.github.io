@@ -253,6 +253,10 @@
   .btn-main:hover { background: var(--accent-deep); }
   .btn-main:active { transform: scale(.99); }
   .btn-main svg { width: 18px; height: 18px; flex: none; }
+  .btn-main .sub {
+    display: block; font-size: 12.5px; font-weight: 700;
+    letter-spacing: 0; opacity: .82; margin-top: 2px;
+  }
 
   .btn-ghost {
     display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -782,7 +786,7 @@
       <div class="share-box">
         <button type="button" class="btn-main" id="shareBtn">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 13.5 15 10M9 10.5 15 14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="17.5" cy="8" r="3" stroke="currentColor" stroke-width="2.1"/><circle cx="6.5" cy="12" r="3" stroke="currentColor" stroke-width="2.1"/><circle cx="17.5" cy="16" r="3" stroke="currentColor" stroke-width="2.1"/></svg>
-          친구에게 점수 공유하기 (링크 복사)
+          <span>친구에게 점수 공유하기<span class="sub">링크 복사</span></span>
         </button>
         <div class="copy-fallback" id="copyFallback" hidden>
           <input type="text" id="shareInput" readonly aria-label="공유 링크">
@@ -1211,7 +1215,7 @@
         var btn = $('shareBtn');
         var old = btn.getAttribute('data-old');
         if (!old) btn.setAttribute('data-old', btn.innerHTML);
-        btn.textContent = '복사됐어요! 붙여넣기만 하면 돼요';
+        btn.textContent = '복사됐어요!';
         setTimeout(function () {
           var o = btn.getAttribute('data-old');
           if (o) btn.innerHTML = o;
