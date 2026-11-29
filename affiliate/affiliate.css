@@ -1,0 +1,110 @@
+/* ==========================================================
+   무료 계산기 공통 — "이 결과에 맞는 추천 확인하기" 컴포넌트
+   기존 계산기 페이지의 디자인 토큰(--surface, --ink, --muted …)을 그대로 사용
+   ========================================================== */
+.aff { margin-top: 16px; }
+
+.aff-head { margin: 0 0 12px; }
+.aff-kicker {
+  display: inline-block;
+  font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em;
+  color: var(--blue-deep, #1b64da);
+  background: var(--blue-wash, #e8f3ff);
+  border-radius: 999px; padding: 4px 10px; margin-bottom: 9px;
+}
+.aff-title {
+  margin: 0 0 5px;
+  font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.35;
+  color: var(--ink, #191f28); word-break: keep-all;
+}
+.aff-sub {
+  margin: 0; font-size: 13px; line-height: 1.58;
+  color: var(--muted, #6b7684); word-break: keep-all;
+}
+
+.aff-picks { display: grid; gap: 10px; margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
+.aff-picks:empty { display: none; }
+@media (min-width: 720px) {
+  .aff-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aff-picks > .aff-item:only-child { grid-column: 1 / -1; }
+}
+
+.aff-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px;
+  min-width: 0;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line-soft, #eef1f4);
+  border-radius: var(--r-lg, 18px);
+  box-shadow: var(--shadow, 0 2px 8px rgba(25, 31, 40, .05));
+  color: inherit;
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .15s ease;
+}
+.aff-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-strong, 0 12px 28px -14px rgba(25, 31, 40, .3)); }
+.aff-item:active { transform: scale(.995); }
+
+.aff-thumb {
+  position: relative;
+  display: block;
+  width: 96px; height: 96px;
+  border-radius: 12px; overflow: hidden;
+  background: var(--surface-2, #f7f8fa);
+  flex: none;
+}
+.aff-thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+.aff-thumb .ph {
+  position: absolute; inset: 0; z-index: 0;
+  display: grid; place-items: center;
+  font-size: 22px; color: var(--muted-2, #8b95a1);
+}
+.aff-off {
+  position: absolute; z-index: 2; left: 5px; top: 5px;
+  padding: 2px 5px; border-radius: 5px;
+  background: #e5484d; color: #fff;
+  font-size: 10px; font-weight: 800; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.aff-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.aff-cat {
+  align-self: flex-start;
+  font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em;
+  color: var(--blue-deep, #1b64da);
+  background: var(--blue-wash, #e8f3ff);
+  border-radius: 999px; padding: 2px 7px;
+  white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.aff-name {
+  font-size: 13px; font-weight: 700; line-height: 1.42; letter-spacing: -0.02em;
+  color: var(--ink, #191f28); word-break: keep-all;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.aff-price { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+.aff-price b {
+  font-size: 15px; font-weight: 800; letter-spacing: -0.03em;
+  color: var(--ink, #191f28); font-variant-numeric: tabular-nums;
+}
+.aff-price s { font-size: 11px; color: var(--muted-2, #8b95a1); text-decoration-thickness: 1px; }
+.aff-meta {
+  font-size: 10.5px; line-height: 1.4;
+  color: var(--muted-2, #8b95a1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.aff-go {
+  margin-top: auto; padding-top: 3px;
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+  padding: 7px 12px; border-radius: 9px;
+  background: var(--blue, #3182f6); color: #fff;
+  font-size: 12px; font-weight: 800; letter-spacing: -0.02em;
+}
+.aff-go svg { width: 12px; height: 12px; }
+
+.aff-disc {
+  margin: 12px 2px 0;
+  font-size: 10.5px; line-height: 1.65;
+  color: var(--muted-2, #8b95a1);
+  word-break: keep-all;
+}
