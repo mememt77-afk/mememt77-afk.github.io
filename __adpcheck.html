@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>adp390</title>
+<style>
+  body{margin:0;padding:10px;font:12px/1.45 ui-monospace,Menlo,monospace;background:#f4f5f7}
+  iframe{width:390px;height:844px;border:1px solid #c8ccd4;background:#fff}
+  pre{white-space:pre-wrap;word-break:break-all;margin:0 0 10px}
+</style>
+</head>
+<body>
+<pre id="out">loading</pre>
+<iframe id="f" title="check"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search).get('p') || 'interior';
+  var f = document.getElementById('f');
+  var out = document.getElementById('out');
+  f.onload = function () {
+    setTimeout(function () {
+      try {
+        var d = f.contentDocument;
+        var cw = d.documentElement.clientWidth;
+        var over = [];
+        Array.prototype.forEach.call(d.querySelectorAll('body *'), function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.width > 0 && r.right > cw + 1) {
+            over.push(el.tagName + '.' + String(el.className || '').slice(0, 28) + ':' + Math.round(r.right));
+          }
+        });
+        var adp = d.querySelector('.adp');
+        var cards = Array.prototype.map.call(d.querySelectorAll('.adp-card'), function (a) {
+          var r = a.getBoundingClientRect();
+          return { name: a.querySelector('.adp-name') ? a.querySelector('.adp-name').textContent : null,
+                   w: Math.round(r.width), h: Math.round(r.height),
+                   href: a.getAttribute('href'), rel: a.getAttribute('rel') };
+        });
+        var disc = d.querySelector('.adp-disc');
+        out.textContent = JSON.stringify({
+          page: p, clientW: cw, scrollW: d.documentElement.scrollWidth,
+          overCount: over.length, over: over.slice(0, 10),
+          adpFound: !!adp, adpH: adp ? Math.round(adp.getBoundingClientRect().height) : 0,
+          discLen: disc ? disc.textContent.trim().length : 0,
+          discText: disc ? disc.textContent.trim() : '',
+          cards: cards
+        }, null, 1);
+        if (adp) adp.scrollIntoView({ block: 'start' });
+      } catch (e) { out.textContent = 'ERR ' + e.message; }
+    }, 1600);
+  };
+  f.src = '/' + p + '/';
+})();
+</script>
+</body>
+</html>

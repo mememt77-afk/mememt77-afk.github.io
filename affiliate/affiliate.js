@@ -343,6 +343,8 @@
   }
   function providerOf(href) {
     if (!href) return null;
+    if (href.indexOf('deg.kr') !== -1) return 'adpick';
+    if (href.indexOf('bitl.bz') !== -1) return 'adpick';
     if (href.indexOf('link.coupang.com') !== -1) return 'coupang';
     if (href.indexOf('partners.ajl.to') !== -1) return 'partner_lead';
     if (href.indexOf('ajdlife.co.kr') !== -1) return 'partner_official';
@@ -356,10 +358,12 @@
     var provider = providerOf(href);
     if (!provider) return;
     if (typeof gtag !== 'function') return;
+    var cls = String(el.className || '');
     gtag('event', 'tool_affiliate_click', {
       tool: pageTool(),
       provider: provider,
-      placement: el.className && String(el.className).indexOf('aff-item') !== -1 ? 'result_recommend' : 'cta',
+      placement: cls.indexOf('adp-card') !== -1 ? 'adp_recommend'
+        : (cls.indexOf('aff-item') !== -1 ? 'result_recommend' : 'cta'),
       item_name: el.getAttribute('data-aff-item') || '',
       item_no: el.getAttribute('data-aff-no') || ''
     });
