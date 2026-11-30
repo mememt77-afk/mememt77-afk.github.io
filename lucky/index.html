@@ -514,6 +514,7 @@
     plus.className = "plus"; plus.textContent = "+";
     var bonusTag = document.createElement("span");
     bonusTag.className = "bonus-tag"; bonusTag.textContent = "보너스";
+    if (animate) { bonusTag.style.opacity = "0"; setTimeout(function () { bonusTag.style.transition = "opacity .3s ease"; bonusTag.style.opacity = "1"; }, 1620 * SPEED); }
     var bb = ballEl(result.bonus, true);
     if (animate) {
       bb.classList.add("bonus-in");
