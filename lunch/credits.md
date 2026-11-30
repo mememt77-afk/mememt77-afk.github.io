@@ -10,7 +10,7 @@
 | 제육볶음 | `img/jeyuk.jpg` | Luis Becerra Fotógrafo | [Pexels 5774159](https://www.pexels.com/photo/5774159/) | Pexels License |
 | 돼지국밥 | `img/gukbap.jpg` | makafood | [Pexels 8953854](https://www.pexels.com/photo/8953854/) | Pexels License |
 | 짜장면 | `img/jajang.jpg` | Theodore Nguyen | [Pexels 32014946](https://www.pexels.com/photo/32014946/) | Pexels License |
-| 짬뽕 | `img/jjamppong.jpg` | makafood | [Pexels 8895732](https://www.pexels.com/photo/8895732/) | Pexels License |
+| 짬뽕 | `img/jjamppong.jpg` | Lio Photography | [Pexels 2313682](https://www.pexels.com/photo/2313682/) | Pexels License |
 | 돈까스 | `img/tonkatsu.jpg` | Collis Torrington | [Pexels 31318775](https://www.pexels.com/photo/31318775/) | Pexels License |
 | 칼국수 | `img/kalguksu.jpg` | makafood | [Pexels 9029281](https://www.pexels.com/photo/9029281/) | Pexels License |
 | 냉면 | `img/naengmyeon.jpg` | chomjong | [Wikimedia Commons — Jinju-mul-naengmyeon.jpg](https://commons.wikimedia.org/wiki/File:Jinju-mul-naengmyeon.jpg) | CC BY 2.0 |
