@@ -61,6 +61,13 @@ body {
 main { flex: 1 1 auto; display: flex; flex-direction: column; }
 .screen { display: none; }
 .screen.is-on { display: block; }
+#screenWheel.is-on {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  padding-bottom: 18px;
+}
 
 /* ---------- wheel ---------- */
 .wheel-stage {
@@ -105,10 +112,10 @@ main { flex: 1 1 auto; display: flex; flex-direction: column; }
 .sec-name { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 
 .sec-img {
-  width: 44px;
+  width: 46px;
   height: 44px;
-  margin-left: -22px;
-  margin-top: -22px;
+  margin-left: -23px;
+  margin-top: -23px;
   border-radius: 50%;
   overflow: hidden;
   background: #fff;
@@ -117,7 +124,7 @@ main { flex: 1 1 auto; display: flex; flex-direction: column; }
 .sec-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .sec-name {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   letter-spacing: -.02em;
   color: #8A4B2E;
@@ -199,6 +206,7 @@ main { flex: 1 1 auto; display: flex; flex-direction: column; }
 .shot img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
 }
