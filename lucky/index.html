@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0ZE3P8L2ZE"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0ZE3P8L2ZE');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070A12">
+<title>로또 번호 생성기 · 오늘의 행운 번호 6+1 무료 뽑기</title>
+<meta name="description" content="오늘의 행운 번호로 로또 번호를 뽑아보세요. 1~45 중 중복 없는 번호 6개와 보너스 번호 1개를 3초 만에. 가입·설치 없이 무료, 재미로 보는 번호 생성기입니다.">
+<meta name="keywords" content="로또 번호 생성기, 오늘의 행운 번호, 로또 번호 뽑기, 행운 번호, 번호 생성, 무료 로또 번호, 심심풀이">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://mememt77-afk.github.io/lucky/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="오늘의 행운 번호">
+<meta property="og:url" content="https://mememt77-afk.github.io/lucky/">
+<meta property="og:title" content="로또 번호 생성기 · 오늘의 행운 번호 6+1">
+<meta property="og:description" content="눌러서 오늘의 행운 번호를 뽑아보세요. 1~45 중 중복 없는 6개 + 보너스 1개. 무료, 가입 없이 3초.">
+<meta property="og:image" content="https://mememt77-afk.github.io/lucky/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="로또 번호 생성기 · 오늘의 행운 번호">
+<meta name="twitter:description" content="눌러서 오늘의 행운 번호 6+1을 뽑아보세요. 재미로 보는 무료 번호 생성기.">
+<meta name="twitter:image" content="https://mememt77-afk.github.io/lucky/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090D16'/%3E%3Ccircle cx='32' cy='30' r='17' fill='none' stroke='%235BE0A0' stroke-width='2.5'/%3E%3Ctext x='32' y='37' font-size='18' text-anchor='middle' fill='%23F2C86B' font-family='sans-serif' font-weight='700'%3E45%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "오늘의 행운 번호 - 로또 번호 생성기",
+  "url": "https://mememt77-afk.github.io/lucky/",
+  "inLanguage": "ko",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": "Web",
+  "description": "1~45 중 중복 없는 번호 6개와 보너스 번호 1개를 뽑아주는 무료 로또 번호 생성기. 재미로 보는 심심풀이 도구.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #070A12;
+    --bg-2: #0D1322;
+    --ink: #F3F6F2;
+    --ink-2: #A9B3C6;
+    --ink-3: #6F7A90;
+    --mint: #5BE0A0;
+    --mint-deep: #1F7A55;
+    --gold: #F2C86B;
+    --line: rgba(255,255,255,.09);
+    --panel: rgba(255,255,255,.045);
+    --radius: 20px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  html, body { margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100svh;
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(91,224,160,.16) 0%, rgba(91,224,160,0) 60%),
+      radial-gradient(90% 50% at 100% 100%, rgba(242,200,107,.10) 0%, rgba(242,200,107,0) 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 78% 12%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 62% 34%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 28% 58%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 88% 66%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 42% 84%, rgba(255,255,255,.35) 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 8% 88%, rgba(255,255,255,.3) 50%, transparent 51%);
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 460px; margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top, 0px)) 18px calc(28px + var(--safe-b));
+    display: flex; flex-direction: column; min-height: 100svh;
+  }
+
+  /* header */
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--mint); }
+  .brand .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  h1 {
+    margin: 10px 0 4px; font-size: 27px; line-height: 1.28; font-weight: 900; letter-spacing: -.02em;
+  }
+  h1 .accent { color: transparent; background: linear-gradient(100deg, var(--gold), #FFF1C9 55%, var(--mint)); -webkit-background-clip: text; background-clip: text; }
+  .date-line { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .date-line b { color: var(--ink); font-weight: 700; }
+
+  /* stage */
+  .stage {
+    margin: 22px 0 0; padding: 20px 14px 16px;
+    border: 1px solid var(--line); border-radius: 26px;
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 18px 40px -24px rgba(0,0,0,.9);
+    position: relative; overflow: hidden;
+  }
+  .stage::after {
+    content: ""; position: absolute; left: -30%; top: -60%; width: 160%; height: 120%;
+    background: radial-gradient(closest-side, rgba(91,224,160,.14), transparent 70%);
+    opacity: 0; transition: opacity .5s ease; pointer-events: none;
+  }
+  .stage.is-lit::after { opacity: 1; }
+  .balls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; justify-items: center; }
+  .row-label { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 12px 2px 2px; font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: .04em; }
+  .row-label::before, .row-label::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+
+  .slot {
+    width: 74px; height: 74px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1.5px dashed rgba(255,255,255,.16);
+    color: rgba(255,255,255,.18); font-size: 22px; font-weight: 900;
+    transition: border-color .25s ease, color .25s ease;
+  }
+  .ball {
+    width: 74px; height: 74px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 30px; font-weight: 900; letter-spacing: -.02em;
+    color: #fff;
+    position: relative;
+    will-change: transform, opacity;
+    box-shadow: 0 10px 18px -8px rgba(0,0,0,.85), inset 0 -6px 12px rgba(0,0,0,.22), inset 0 6px 10px rgba(255,255,255,.28);
+  }
+  .ball::after {
+    content: ""; position: absolute; left: 18%; top: 12%; width: 30%; height: 22%;
+    border-radius: 50%; background: rgba(255,255,255,.5); filter: blur(2px);
+  }
+  .ball.small { width: 62px; height: 62px; font-size: 25px; }
+  .c1 { background: radial-gradient(circle at 32% 26%, #FFE07A, #E8B32B 62%, #B98714); color: #3B2A00; }
+  .c2 { background: radial-gradient(circle at 32% 26%, #8FC0FF, #3C7BDE 62%, #2557A8); }
+  .c3 { background: radial-gradient(circle at 32% 26%, #FF9C93, #E2453C 62%, #A62A23); }
+  .c4 { background: radial-gradient(circle at 32% 26%, #C9CDD6, #8A909C 62%, #5D636E); color: #16181C; }
+  .c5 { background: radial-gradient(circle at 32% 26%, #A7EC9B, #3FA34D 62%, #2A7133); }
+
+  .ball.pop { animation: pop .62s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes pop {
+    0%   { transform: translateY(46px) scale(.3) rotate(-24deg); opacity: 0; }
+    55%  { transform: translateY(-10px) scale(1.09) rotate(5deg); opacity: 1; }
+    75%  { transform: translateY(3px) scale(.97) rotate(-2deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+  }
+  .ball.roll { animation: roll .8s cubic-bezier(.15,1.3,.35,1) both; }
+  @keyframes roll {
+    0%   { transform: translateX(-120px) translateY(-40px) rotate(-320deg) scale(.55); opacity: 0; }
+    60%  { transform: translateX(6px) translateY(0) rotate(10deg) scale(1.06); opacity: 1; }
+    100% { transform: translateX(0) translateY(0) rotate(0) scale(1); opacity: 1; }
+  }
+  .ball.bonus-in { animation: pop .7s cubic-bezier(.2,1.5,.4,1) both; }
+
+  .bonus-block { margin-top: 14px; display: flex; align-items: center; gap: 12px; justify-content: center; min-height: 66px; }
+  .bonus-tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--gold); border: 1px solid rgba(242,200,107,.35); background: rgba(242,200,107,.08); padding: 6px 10px; border-radius: 999px; }
+  .plus { color: var(--ink-3); font-weight: 900; font-size: 20px; }
+
+  .hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .hint span { font-size: 13px; color: var(--ink-3); letter-spacing: .02em; }
+
+  /* primary button */
+  .draw-btn {
+    margin-top: 18px; width: 100%; min-height: 62px;
+    border: 0; border-radius: 18px; cursor: pointer;
+    font-family: inherit; font-size: 18px; font-weight: 900; letter-spacing: -.01em;
+    color: #06231A;
+    background: linear-gradient(180deg, #7CF0B8, var(--mint) 45%, #2FBF83);
+    box-shadow: 0 14px 30px -14px rgba(91,224,160,.85), inset 0 1px 0 rgba(255,255,255,.55);
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .12s ease, filter .2s ease, box-shadow .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .draw-btn:active { transform: scale(.985); filter: brightness(.96); }
+  .draw-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .draw-btn[disabled] { cursor: default; filter: saturate(.5) brightness(.85); }
+  .draw-btn .ico { font-size: 20px; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .actions[hidden] { display: none; }
+  .btn-2 {
+    min-height: 54px; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink);
+    font-family: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .18s ease, transform .12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-2:active { transform: scale(.985); }
+  .btn-2:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .btn-2.gold { border-color: rgba(242,200,107,.34); background: rgba(242,200,107,.10); color: #FFE6A8; }
+  .btn-2[disabled] { opacity: .5; cursor: default; }
+
+  /* lucky line */
+  .lucky {
+    margin-top: 14px; padding: 14px 16px;
+    border-radius: 16px; border: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(91,224,160,.08), rgba(242,200,107,.05));
+    display: grid; gap: 8px;
+  }
+  .lucky[hidden] { display: none; }
+  .lucky .l-top { font-size: 12px; font-weight: 800; color: var(--ink-3); letter-spacing: .06em; }
+  .lucky-row { display: flex; align-items: center; gap: 9px; font-size: 14.5px; color: var(--ink); }
+  .lucky-row .sw { width: 15px; height: 15px; border-radius: 5px; box-shadow: 0 0 12px -2px currentColor; flex: 0 0 auto; }
+  .lucky-row b { font-weight: 800; }
+  .lucky-row span.v { color: var(--ink-2); }
+
+  /* footer */
+  footer { margin-top: auto; padding-top: 26px; }
+  .notice {
+    font-size: 12px; color: var(--ink-3); line-height: 1.7;
+    border-top: 1px solid var(--line); padding-top: 16px;
+  }
+  .guide { margin-top: 26px; }
+  .guide h2 { font-size: 15px; margin: 0 0 8px; color: var(--ink); font-weight: 800; letter-spacing: -.01em; }
+  .guide p, .guide li { font-size: 13px; color: var(--ink-2); }
+  .guide ul { margin: 0; padding-left: 18px; }
+  .guide li { margin: 4px 0; }
+  details { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 8px; background: var(--panel); }
+  details summary { font-size: 13.5px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; float: right; color: var(--ink-3); }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+
+  /* 제휴 카드 (하단, 번호 결과와 분리) */
+  .picks { margin-top: 46px; }
+  .picks-head { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 10px 2px; }
+  a.offer {
+    display: flex; gap: 14px; align-items: center;
+    padding: 12px; text-decoration: none; color: inherit;
+    border: 1px solid var(--line); border-radius: 18px;
+    background: linear-gradient(135deg, rgba(242,200,107,.07), rgba(91,224,160,.05));
+    transition: border-color .2s ease, transform .12s ease;
+  }
+  a.offer:active { transform: scale(.99); }
+  a.offer:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .offer-img { width: 84px; height: 84px; border-radius: 14px; overflow: hidden; flex: 0 0 auto; background: #F6F1E6; }
+  .offer-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .offer-body { min-width: 0; }
+  .offer-kicker { margin: 0; font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: .02em; }
+  .offer-name { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .offer-sub { margin: 4px 0 0; font-size: 12px; color: var(--ink-3); }
+  .offer-note { margin: 8px 2px 0; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translate(-50%, 20px);
+    background: rgba(18,24,38,.96); color: var(--ink); border: 1px solid var(--line);
+    padding: 11px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 50;
+    box-shadow: 0 12px 30px -12px rgba(0,0,0,.9); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 359px) {
+    .ball, .slot { width: 64px; height: 64px; font-size: 26px; }
+    .ball.small { width: 54px; height: 54px; font-size: 21px; }
+    h1 { font-size: 24px; }
+  }
+  @media (min-width: 420px) {
+    .ball, .slot { width: 82px; height: 82px; font-size: 33px; }
+    .ball.small { width: 68px; height: 68px; font-size: 27px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ball.pop, .ball.roll, .ball.bonus-in { animation: fade-in .3s ease both; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span>오늘의 행운 번호</div>
+    <h1>오늘의 <span class="accent">행운 번호</span>로<br>로또 번호 뽑기</h1>
+    <p class="date-line" id="todayDate">오늘</p>
+  </header>
+
+  <main>
+    <section class="stage" id="stage" aria-label="행운 번호 결과">
+      <div class="balls" id="ballGrid">
+        <div class="slot" aria-hidden="true">?</div>
+        <div class="slot" aria-hidden="true">?</div>
+        <div class="slot" aria-hidden="true">?</div>
+        <div class="slot" aria-hidden="true">?</div>
+        <div class="slot" aria-hidden="true">?</div>
+        <div class="slot" aria-hidden="true">?</div>
+        <div class="bonus-block" id="bonusBlock" aria-hidden="true">
+          <span class="plus">+</span>
+          <div class="slot" style="width:62px;height:62px;font-size:19px;">?</div>
+        </div>
+      </div>
+      <div class="hint" id="hint"><span>버튼을 누르면 번호가 나와요</span></div>
+      <p class="sr" id="srResult" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;"></p>
+    </section>
+
+    <button class="draw-btn" id="drawBtn" type="button">
+      <span class="ico" aria-hidden="true">🍀</span>
+      <span class="label">오늘의 행운 번호</span>
+    </button>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn-2" id="againBtn" type="button">🎲 다시 뽑기</button>
+      <button class="btn-2 gold" id="shareBtn" type="button">🔗 공유하기</button>
+    </div>
+
+    <div class="lucky" id="lucky" hidden>
+      <div class="l-top">오늘의 행운 포인트</div>
+      <div class="lucky-row"><span class="sw" id="luckySwatch"></span>행운의 색 <b id="luckyColor">—</b></div>
+      <div class="lucky-row">⏰ 행운의 시간 <span class="v" id="luckyTime">—</span></div>
+    </div>
+
+    <section class="guide">
+      <h2>로또 번호 생성기, 이렇게 쓰여요</h2>
+      <ul>
+        <li>1~45 중 겹치지 않는 번호 6개와 보너스 번호 1개를 뽑습니다.</li>
+        <li>버튼을 누를 때마다 매번 새로 뽑히고, 기록은 저장하지 않습니다.</li>
+        <li>마음에 드는 번호는 공유하기로 바로 보낼 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <section class="guide">
+      <h2>자주 묻는 질문</h2>
+      <details>
+        <summary>번호가 정말 무작위인가요?</summary>
+        <p>브라우저의 암호학적 난수(crypto.getRandomValues)로 섞습니다. 1~45가 모두 같은 확률로 나오도록 편향 없이 뽑습니다.</p>
+      </details>
+      <details>
+        <summary>같은 번호가 다시 나올 수 있나요?</summary>
+        <p>네, 무작위라서 이전 결과와 같은 조합이 나올 수도 있습니다. 기록을 저장하지 않으니 같은 날 다시 눌러도 매번 새로 뽑힙니다.</p>
+      </details>
+      <details>
+        <summary>이 번호로 당첨될 수 있나요?</summary>
+        <p>보장은 전혀 없습니다. 재미로 보는 도구이며, 어떤 번호든 나올 확률은 같습니다.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p class="notice">재미로 보는 오늘의 번호입니다. 결과에 대한 책임은 지지 않습니다.<br>번호는 어떤 결과도 보장하지 않으며, 특정 번호를 사도록 권하지 않습니다.</p>
+    </footer>
+
+    <section class="picks" aria-label="오늘 행운 한 스푼">
+      <p class="picks-head">오늘 행운 한 스푼</p>
+      <a class="offer" href="https://link.coupang.com/a/i6VaogpWNM" target="_blank" rel="noopener sponsored nofollow" data-offer="luck-keyring">
+        <span class="offer-img"><img src="img/luck-keyring.jpg" alt="재물운 조롱박 엽전 복주머니 키링" width="640" height="640" loading="lazy"></span>
+        <span class="offer-body">
+          <span class="offer-kicker">행운을 담아 두는 소품</span>
+          <span class="offer-name">라워스 재물운 조롱박 엽전 복주머니 키링 (2개)</span>
+          <span class="offer-sub">가방·차키에 다는 작은 재물 키링</span>
+        </span>
+      </a>
+      <p class="offer-note">이 링크로 구매하면 일정 수수료를 받을 수 있습니다.</p>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TOTAL = 45;
+  var grid = document.getElementById("ballGrid");
+  var bonusBlock = document.getElementById("bonusBlock");
+  var hint = document.getElementById("hint");
+  var stage = document.getElementById("stage");
+  var drawBtn = document.getElementById("drawBtn");
+  var againBtn = document.getElementById("againBtn");
+  var shareBtn = document.getElementById("shareBtn");
+  var actions = document.getElementById("actions");
+  var lucky = document.getElementById("lucky");
+  var toast = document.getElementById("toast");
+  var srResult = document.getElementById("srResult");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* ?speed=2 로 애니메이션을 느리게 볼 수 있다 (영상 촬영용) */
+  var SPEED = (function () {
+    var m = /[?&]speed=([\d.]+)/.exec(location.search);
+    var v = m ? parseFloat(m[1]) : 1;
+    return (!isNaN(v) && v >= 0.5 && v <= 4) ? v : 1;
+  })();
+  var drawing = false;
+  var current = null;
+
+  /* ---- 날짜 ---- */
+  (function today() {
+    var d = new Date();
+    var days = ["일", "월", "화", "수", "목", "금", "토"];
+    document.getElementById("todayDate").innerHTML =
+      d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " +
+      "<b>" + days[d.getDay()] + "요일</b>";
+  })();
+
+  /* ---- 편향 없는 난수 ---- */
+  var cryptoObj = window.crypto || window.msCrypto;
+  function randomInt(max) { // 0 <= x < max, modulo-bias free
+    if (cryptoObj && cryptoObj.getRandomValues) {
+      var buf = new Uint32Array(1);
+      var limit = Math.floor(4294967296 / max) * max;
+      var x;
+      do { cryptoObj.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+      return x % max;
+    }
+    var lim = Math.floor(4294967296 / max) * max; // fallback: rejection sampling on Math.random
+    var y;
+    do { y = Math.floor(Math.random() * 4294967296); } while (y >= lim);
+    return y % max;
+  }
+  function draw() {
+    var pool = [];
+    for (var i = 1; i <= TOTAL; i++) pool.push(i);
+    for (var k = pool.length - 1; k > 0; k--) {   // Fisher–Yates
+      var j = randomInt(k + 1);
+      var t = pool[k]; pool[k] = pool[j]; pool[j] = t;
+    }
+    return { main: pool.slice(0, 6).sort(function (a, b) { return a - b; }), bonus: pool[6] };
+  }
+
+  /* ---- 공 색 (구간별) ---- */
+  function colorClass(n) {
+    if (n <= 10) return "c1";
+    if (n <= 20) return "c2";
+    if (n <= 30) return "c3";
+    if (n <= 40) return "c4";
+    return "c5";
+  }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function ballEl(n, small) {
+    var b = document.createElement("div");
+    b.className = "ball " + colorClass(n) + (small ? " small" : "");
+    b.textContent = pad(n);
+    b.setAttribute("aria-hidden", "true");
+    return b;
+  }
+
+  /* ---- 오늘의 행운 색·시간 (날짜 고정, 번호와 무관) ---- */
+  var COLORS = [
+    ["민트 그린", "#5BE0A0"], ["샴페인 골드", "#F2C86B"], ["하늘 블루", "#7FB6FF"],
+    ["코랄 핑크", "#FF8E8E"], ["라벤더", "#B9A4FF"], ["포레스트", "#4FA968"],
+    ["아이보리", "#F4EEDC"], ["테라코타", "#D9764A"], ["네이비", "#3C5BB5"], ["레몬", "#EBD85B"]
+  ];
+  var TIMES = ["오전 7시~9시", "오전 9시~11시", "오전 11시~오후 1시", "오후 1시~3시",
+               "오후 3시~5시", "오후 5시~7시", "오후 7시~9시", "오후 9시~11시"];
+  function daySeed() {
+    var d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+  function seededIndex(seed, salt, len) {
+    var x = (seed * 2654435761 + salt * 40503) % 4294967296;
+    x ^= x >>> 13; x = (x * 1274126177) % 4294967296; x ^= x >>> 16;
+    return Math.abs(x) % len;
+  }
+  (function showLucky() {
+    var seed = daySeed();
+    var c = COLORS[seededIndex(seed, 17, COLORS.length)];
+    var t = TIMES[seededIndex(seed, 91, TIMES.length)];
+    document.getElementById("luckyColor").textContent = c[0];
+    var sw = document.getElementById("luckySwatch");
+    sw.style.background = c[1]; sw.style.color = c[1];
+    document.getElementById("luckyTime").textContent = t;
+  })();
+
+  /* ---- 렌더 ---- */
+  function clearStage() {
+    grid.innerHTML = "";
+  }
+  function renderSlots() {
+    clearStage();
+    for (var i = 0; i < 6; i++) {
+      var s = document.createElement("div");
+      s.className = "slot"; s.textContent = "?"; s.setAttribute("aria-hidden", "true");
+      grid.appendChild(s);
+    }
+    var bb = document.createElement("div");
+    bb.className = "bonus-block";
+    bb.innerHTML = '<span class="plus">+</span><div class="slot" style="width:62px;height:62px;font-size:19px;">?</div>';
+    grid.appendChild(bb);
+  }
+
+  function render(result, animate) {
+    clearStage();
+    var main = result.main;
+    main.forEach(function (n, i) {
+      var b = ballEl(n, false);
+      if (animate) {
+        var kind = i % 2 === 0 ? "pop" : "roll";
+        b.classList.add(kind);
+        b.style.animationDelay = (i * 0.26 * SPEED) + "s";
+        b.style.animationDuration = ((kind === "pop" ? 0.62 : 0.8) * SPEED) + "s";
+      }
+      grid.appendChild(b);
+    });
+    var row = document.createElement("div");
+    row.className = "bonus-block";
+    var plus = document.createElement("span");
+    plus.className = "plus"; plus.textContent = "+";
+    var bonusTag = document.createElement("span");
+    bonusTag.className = "bonus-tag"; bonusTag.textContent = "보너스";
+    var bb = ballEl(result.bonus, true);
+    if (animate) {
+      bb.classList.add("bonus-in");
+      bb.style.animationDelay = (1.62 * SPEED) + "s";
+      bb.style.animationDuration = (0.7 * SPEED) + "s";
+    }
+    row.appendChild(plus); row.appendChild(bb); row.appendChild(bonusTag);
+    grid.appendChild(row);
+
+    srResult.textContent = "뽑힌 번호는 " + main.join(", ") + ", 보너스 번호는 " + result.bonus + "입니다.";
+  }
+
+  function setBusy(busy) {
+    drawing = busy;
+    drawBtn.disabled = busy;
+    againBtn.disabled = busy;
+    shareBtn.disabled = busy;
+    drawBtn.querySelector(".label").textContent = busy ? "번호 뽑는 중…" : "오늘의 행운 번호";
+  }
+
+  function runDraw(isAgain) {
+    if (drawing) return;
+    var result = draw();
+    current = result;
+    hint.style.display = "none";
+    stage.classList.add("is-lit");
+    if (isAgain) {
+      setBusy(false);
+      render(result, !reduceMotion);
+      actions.hidden = false;
+      lucky.hidden = false;
+      if (window.gtag) gtag("event", "draw_again", { event_category: "lucky" });
+      return;
+    }
+    setBusy(false);
+    render(result, !reduceMotion);
+    actions.hidden = false;
+    lucky.hidden = false;
+    if (window.gtag) gtag("event", "draw", { event_category: "lucky" });
+  }
+
+  /* ---- 공유 ---- */
+  function shareText() {
+    if (!current) return "";
+    var line = "🍀 오늘의 행운 번호\n" +
+      current.main.map(pad).join("  ") + "  + 보너스 " + pad(current.bonus) +
+      "\n재미로 보는 번호예요. 너도 뽑아봐 👉 " + location.origin + "/lucky/";
+    return line;
+  }
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.top = "-1000px";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error("copy failed"));
+      } catch (e) { reject(e); }
+    });
+  }
+  function doShare() {
+    var text = shareText();
+    if (!text) return;
+    var url = location.origin + "/lucky/";
+    if (navigator.share) {
+      navigator.share({ title: "오늘의 행운 번호", text: text, url: url })
+        .then(function () { if (window.gtag) gtag("event", "share_native", { event_category: "lucky" }); })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return; // 사용자가 취소
+          copyText(text).then(function () { showToast("번호를 복사했어요"); })
+            .catch(function () { showToast("복사가 안 되면 길게 눌러 복사해 주세요"); });
+        });
+    } else {
+      copyText(text).then(function () {
+        showToast("번호를 복사했어요");
+        if (window.gtag) gtag("event", "share_copy", { event_category: "lucky" });
+      }).catch(function () { showToast("복사가 안 되면 길게 눌러 복사해 주세요"); });
+    }
+  }
+
+  var offer = document.querySelector("a.offer");
+  if (offer) offer.addEventListener("click", function () {
+    if (window.gtag) gtag("event", "affiliate_click", { event_category: "lucky", item_id: offer.getAttribute("data-offer") });
+  });
+
+  drawBtn.addEventListener("click", function () { runDraw(false); });
+  againBtn.addEventListener("click", function () { runDraw(true); });
+  shareBtn.addEventListener("click", doShare);
+
+  renderSlots();
+})();
+</script>
+</body>
+</html>
