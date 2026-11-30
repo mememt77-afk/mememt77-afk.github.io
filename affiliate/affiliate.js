@@ -202,7 +202,7 @@
     "badge": "로켓배송 · 리뷰 13,050개",
     "couponNote": "쿠폰 적용 시 25,950원",
     "url": "https://link.coupang.com/a/iZfZlJmv92",
-    "imageUrl": "/images/coupang-oa-hm048.png",
+    "imageUrl": null,
     "date": "2026-11-26"
   }
 ];

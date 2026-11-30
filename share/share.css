@@ -129,3 +129,62 @@
 @media (max-width: 359px) {
   .ts-btn { font-size: 13.5px; padding: 12px 10px; }
 }
+
+/* =========================================================
+   통합 포털 상단 내비 (2026-11-30)
+   모든 계산기·테스트 페이지에서 포털로 돌아가는 통일 바.
+   페이지 토큰(--surface/--line/--ink-2/--muted-2/--font)을 그대로 쓰고,
+   사주처럼 다크·골드 테마인 페이지에서는 --panel/--gold로 대체된다.
+   ========================================================= */
+.tnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0 0;
+}
+
+.tnav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px 8px 10px;
+  border-radius: 999px;
+  background: var(--surface, var(--panel, #fff));
+  border: 1px solid var(--line, #e5e8eb);
+  color: var(--ink-2, #333d4b);
+  font-family: var(--font, var(--sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif));
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04);
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tnav-home:hover,
+.tnav-home:focus-visible {
+  border-color: var(--blue, var(--gold, #3182f6));
+  color: var(--blue, var(--gold, #3182f6));
+  outline: none;
+}
+.tnav-home:active { transform: scale(0.98); }
+.tnav-home svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.tnav-home b { font-weight: 800; }
+
+.tnav-now {
+  font-family: var(--font, var(--sans, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--muted-2, #8b95a1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 54%;
+}
+
+@media (max-width: 359px) {
+  .tnav-now { display: none; }
+}
