@@ -91,9 +91,36 @@ main { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: c
     0 0 0 9px var(--line),
     var(--shadow);
   will-change: transform;
-  transition: transform 3.6s cubic-bezier(.15, .72, .05, 1);
+  transition: box-shadow .22s ease;
 }
 .wheel.no-anim { transition: none; }
+.wheel.win {
+  box-shadow:
+    0 0 0 8px #FFFFFF,
+    0 0 0 11px var(--accent),
+    0 0 42px rgba(255, 77, 46, .38),
+    var(--shadow);
+}
+
+/* 당첨 칸 강조 */
+.win-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+.sec-img { transition: box-shadow .22s ease; }
+.sec-img img { transition: transform .25s ease, opacity .2s ease; }
+.sec-name { transition: color .2s ease; }
+.wheel.win .sec:not(.win) .sec-img { box-shadow: 0 0 0 2.5px #fff, 0 4px 10px rgba(90, 45, 20, .16); }
+.wheel.win .sec:not(.win) .sec-img img { opacity: .55; }
+.sec.win .sec-img {
+  box-shadow: 0 0 0 3px var(--accent), 0 10px 20px rgba(216, 56, 30, .4);
+}
+.sec.win .sec-img img { transform: scale(1.12); }
+.sec.win .sec-name { color: var(--accent-deep); }
 
 .wheel-thumbs { position: absolute; inset: 0; }
 
@@ -133,6 +160,8 @@ main { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: c
   width: 30px;
   height: 34px;
   z-index: 5;
+  transform-origin: 50% 2px;
+  will-change: transform;
   filter: drop-shadow(0 4px 6px rgba(160, 60, 20, .35));
 }
 .pointer::before {
@@ -286,6 +315,13 @@ main { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: c
 .offer-name { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
 .offer-go { color: var(--ink-3); display: flex; }
 .offer-go svg { width: 18px; height: 18px; }
+.offer-note {
+  margin: 7px 2px 0;
+  font-size: 9px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  letter-spacing: -.01em;
+}
 
 /* ---------- footer ---------- */
 .foot { padding: 14px 2px 4px; text-align: center; }
@@ -333,6 +369,6 @@ body.frame .app {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel { transition: none; }
+  .wheel, .pointer, .sec-img, .sec-img img, .win-glow { transition: none; }
   .spin, .btn { transition: none; }
 }

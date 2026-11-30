@@ -21,6 +21,8 @@
 
   var wheel = document.getElementById("wheel");
   var thumbs = document.getElementById("wheelThumbs");
+  var winGlow = document.getElementById("winGlow");
+  var pointer = document.querySelector(".pointer");
   var spinBtn = document.getElementById("spinBtn");
   var againBtn = document.getElementById("againBtn");
   var shareBtn = document.getElementById("shareBtn");
@@ -34,23 +36,78 @@
   var offerCard = document.getElementById("offerCard");
 
   var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var SPIN_MS = 3600;
+
+  /* ---------- spin timing ---------- */
+  var SPIN_MS = 4500;   // 총 회전 시간 (감속 포함)
+  var HOLD_MS = 850;    // 멈춘 뒤 당첨 칸을 눈으로 확인하는 정지 시간
+  var TURNS = 7;        // 기본 회전 바퀴 수 (여기에 착지 보정이 더해진다)
 
   var params = new URLSearchParams(location.search);
   if (params.get("frame")) document.body.classList.add("frame");
   var speed = parseFloat(params.get("speed"));
-  if (!isNaN(speed) && speed >= 0.5 && speed <= 4) SPIN_MS = Math.round(SPIN_MS * speed);
+  if (!isNaN(speed) && speed >= 0.5 && speed <= 4) {
+    SPIN_MS = Math.round(SPIN_MS * speed);
+    HOLD_MS = Math.round(HOLD_MS * Math.max(0.4, speed));
+  }
 
-  var rot = 0;          // current rotation in degrees (grows, never reset backwards)
+  var rot = 0;          // current rotation in degrees
   var spinning = false;
   var current = MENUS[0];
   var toastTimer = 0;
+  var secEls = [];
 
-  function track(name, params) {
-    try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch (e) {}
+  function track(name, p) {
+    try { if (typeof gtag === "function") gtag("event", name, p || {}); } catch (e) {}
   }
 
-  /* ---------- build wheel sectors ---------- */
+  /* ================= 감속 곡선 =================
+     실제 룰렛처럼 "처음엔 확 돌고 마지막에 한 칸씩 기어가며 멈추는" 각속도 곡선.
+     위 표는 시간(u)에 따른 상대 각속도(v)이고, 적분해서 회전 위치 곡선으로 쓴다.
+     마지막 1.5초 동안 약 3~4칸만 지나가고, 마지막 한 칸은 0.3~0.8초에 걸쳐 넘어간다. */
+  var KNOTS = [
+    [0.00, 0.300], [0.04, 0.620], [0.10, 1.000], [0.20, 0.860],
+    [0.32, 0.660], [0.45, 0.440], [0.56, 0.270], [0.64, 0.165],
+    [0.72, 0.105], [0.80, 0.062], [0.88, 0.033], [0.94, 0.017], [1.00, 0.004]
+  ];
+  var STEPS = 1200;
+
+  function vAt(u) {
+    for (var i = 0; i < KNOTS.length - 1; i++) {
+      if (u <= KNOTS[i + 1][0] || i === KNOTS.length - 2) {
+        var u0 = KNOTS[i][0], v0 = KNOTS[i][1], u1 = KNOTS[i + 1][0], v1 = KNOTS[i + 1][1];
+        var t = Math.min(1, (u - u0) / (u1 - u0 || 1));
+        return v0 + (v1 - v0) * t;
+      }
+    }
+    return 0;
+  }
+
+  var TABLE = (function () {
+    var cum = new Array(STEPS + 1), acc = 0, prev = vAt(0), i, v;
+    cum[0] = 0;
+    for (i = 1; i <= STEPS; i++) {
+      v = vAt(i / STEPS);
+      acc += (prev + v) / 2 / STEPS;
+      prev = v;
+      cum[i] = acc;
+    }
+    for (i = 0; i <= STEPS; i++) cum[i] /= acc;
+    return cum;
+  })();
+
+  function posAt(u) {
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    var x = u * STEPS, i = Math.floor(x), f = x - i;
+    return TABLE[i] + (TABLE[i + 1] - TABLE[i]) * f;
+  }
+
+  function sectorAt(deg) {
+    var at = (360 - ((deg % 360) + 360) % 360) % 360;
+    return Math.floor(at / SLICE) % N;
+  }
+
+  /* ---------- build wheel ---------- */
   (function build() {
     var frag = document.createDocumentFragment();
     MENUS.forEach(function (m, i) {
@@ -58,6 +115,7 @@
 
       var sec = document.createElement("div");
       sec.className = "sec";
+      sec.setAttribute("data-i", i);
 
       var imgWrap = document.createElement("div");
       imgWrap.className = "sec-img";
@@ -80,38 +138,110 @@
       sec.appendChild(imgWrap);
       sec.appendChild(label);
       frag.appendChild(sec);
+      secEls.push(sec);
     });
     thumbs.appendChild(frag);
   })();
+
+  /* ---------- 포인터 틱 (칸 경계를 지날 때 톡톡) ---------- */
+  var tickAngle = 0;
+
+  function tick(degThisFrame) {
+    var amp = Math.min(9, Math.max(2.4, Math.abs(degThisFrame) * 0.45));
+    tickAngle = (tickAngle > 0 ? -1 : 1) * amp;
+  }
+
+  function pointerIdle() {
+    tickAngle = 0;
+    if (pointer) pointer.style.transform = "rotate(0deg)";
+  }
+
+  /* ---------- 당첨 칸 하이라이트 ---------- */
+  function clearWin() {
+    winGlow.style.opacity = "0";
+    wheel.classList.remove("win");
+    for (var i = 0; i < secEls.length; i++) secEls[i].classList.remove("win");
+  }
+
+  function markWin(index) {
+    var a0 = index * SLICE, a1 = a0 + SLICE;
+    winGlow.style.background = "conic-gradient(rgba(255,77,46,0) 0deg " + a0 + "deg," +
+      "rgba(255,66,28,.34) " + a0 + "deg " + a1 + "deg," +
+      "rgba(255,77,46,0) " + a1 + "deg 360deg)";
+    winGlow.style.opacity = "1";
+    wheel.classList.add("win");
+    if (secEls[index]) secEls[index].classList.add("win");
+    if (navigator.vibrate) { try { navigator.vibrate(26); } catch (e) {} }
+  }
 
   /* ---------- spin ---------- */
   function spinTo(index) {
     if (spinning) return;
     spinning = true;
     spinBtn.disabled = true;
+    clearWin();
+    pointerIdle();
 
     resImg.src = "img/" + MENUS[index].key + ".jpg";   // warm the result photo during the spin
 
     var target = index * SLICE + SLICE / 2;            // sector centre in wheel coordinates
-    var base = rot + 360 * 5;                          // five full turns
+    var base = rot + 360 * TURNS;
     var need = ((-target - base) % 360 + 360) % 360;
-    var jitter = (Math.random() * 16 - 8);             // land inside the sector, not dead centre
-    rot = base + need + jitter;
-
-    if (REDUCE) {
-      wheel.style.transitionDuration = "0ms";
-    } else {
-      wheel.style.transitionDuration = SPIN_MS + "ms";
-    }
-    wheel.style.transform = "rotate(" + rot + "deg)";
+    var jitter = (Math.random() * 10 - 5);             // land inside the sector, not dead centre
+    var from = rot;
+    var to = base + need + jitter;
+    rot = to;
 
     track("spin", { count: N });
 
+    if (REDUCE) {
+      wheel.style.transform = "rotate(" + to + "deg)";
+      land(index, 220);
+      return;
+    }
+
+    var t0 = 0, lastSec = sectorAt(from), lastDeg = from;
+
+    function frame(now) {
+      if (!t0) t0 = now;
+      var u = (now - t0) / SPIN_MS;
+      if (u > 1) u = 1;
+
+      var deg = from + (to - from) * posAt(u);
+      wheel.style.transform = "rotate(" + deg + "deg)";
+
+      var sec = sectorAt(deg);
+      if (sec !== lastSec) {
+        tick(deg - lastDeg);
+        lastSec = sec;
+      }
+      lastDeg = deg;
+
+      /* 틱 반동은 매 프레임 스프링처럼 되돌아온다 */
+      tickAngle *= 0.72;
+      if (Math.abs(tickAngle) < 0.05) tickAngle = 0;
+      if (pointer) pointer.style.transform = "rotate(" + tickAngle.toFixed(2) + "deg)";
+
+      if (u < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        wheel.style.transform = "rotate(" + to + "deg)";
+        pointerIdle();
+        land(index, HOLD_MS);
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* 멈춘 뒤 당첨 칸을 잠깐 보여 주고 결과 화면으로 */
+  function land(index, hold) {
+    markWin(index);
     window.setTimeout(function () {
       spinning = false;
       spinBtn.disabled = false;
       showResult(index);
-    }, REDUCE ? 60 : SPIN_MS + 120);
+    }, hold);
   }
 
   function showResult(index) {
@@ -134,12 +264,13 @@
     screenResult.classList.remove("is-on");
     screenWheel.classList.add("is-on");
     document.body.classList.remove("result-mode");
+    clearWin();
+    pointerIdle();
   }
 
   /* shake the result photo only on very short screens */
   function fitShot() {
-    var h = window.innerHeight;
-    shot.classList.toggle("cut", h < 900);
+    shot.classList.toggle("cut", window.innerHeight < 900);
   }
 
   /* ---------- share ---------- */
@@ -187,13 +318,13 @@
     backToWheel();
     window.setTimeout(function () {
       spinTo(Math.floor(Math.random() * N));
-    }, 120);
+    }, 140);
   });
 
   shareBtn.addEventListener("click", share);
 
   offerCard.addEventListener("click", function () {
-    track("offer_click", { menu: current.name, offer: "coupang_goldbox" });
+    track("offer_click", { menu: current.name, offer: "coupang_lunchbox" });
   });
 
   window.addEventListener("resize", fitShot);
@@ -201,19 +332,16 @@
   /* ---------- deep link helpers (for screenshots / sharing a result) ---------- */
   (function initFromQuery() {
     var q = params.get("menu");
-    if (q) {
-      var idx = MENUS.findIndex(function (m) { return m.key === q || m.name === q; });
-      if (idx >= 0) {
-        if (params.get("show") === "result") {
-          rot = -(idx * SLICE + SLICE / 2);
-          wheel.style.transitionDuration = "0ms";
-          wheel.style.transform = "rotate(" + rot + "deg)";
-          showResult(idx);
-          return;
-        }
-        rot = -(idx * SLICE + SLICE / 2);
-        wheel.style.transform = "rotate(" + rot + "deg)";
-      }
+    if (!q) return;
+    var idx = MENUS.findIndex(function (m) { return m.key === q || m.name === q; });
+    if (idx < 0) return;
+
+    rot = -(idx * SLICE + SLICE / 2);
+    wheel.style.transform = "rotate(" + rot + "deg)";
+
+    if (params.get("show") === "result") {
+      markWin(idx);
+      showResult(idx);
     }
   })();
 
@@ -227,18 +355,22 @@
         console.log("SELFTEST", JSON.stringify(log));
         return;
       }
-      var want = step;
-      spinTo(want);
+      spinTo(step);
       window.setTimeout(function () {
         var m = /rotate\(([-\d.]+)deg\)/.exec(wheel.style.transform) || [0, "0"];
         var r = parseFloat(m[1]);
         var atPointer = ((360 - ((r % 360) + 360) % 360) % 360);
         var sector = Math.floor(atPointer / SLICE) % N;
-        log.push({ want: MENUS[want].name, shown: resName.textContent, sector: MENUS[sector].name, ok: MENUS[sector].name === resName.textContent });
+        log.push({
+          want: MENUS[step].name,
+          shown: resName.textContent,
+          sector: MENUS[sector].name,
+          ok: MENUS[sector].name === resName.textContent
+        });
         step++;
         backToWheel();
-        window.setTimeout(run, 80);
-      }, SPIN_MS + 200);
+        window.setTimeout(run, 160);
+      }, SPIN_MS + HOLD_MS + 260);
     })();
   }
 })();
