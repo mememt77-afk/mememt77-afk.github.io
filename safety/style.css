@@ -267,6 +267,15 @@ input::placeholder{color:#5b6b84}
   .report table.sign th{font-size:6.6pt}
   .report table.sign td{font-size:6.2pt}
   .report .tail{font-size:6.4pt;margin-top:1.4mm;padding-top:1mm}
+  .report.compact{font-size:7.5pt;line-height:1.31}
+  .report.compact h1{font-size:12pt;margin-bottom:1.2mm}
+  .report.compact .meta{font-size:6.8pt;margin-bottom:1.6mm}
+  .report.compact .rulebox{font-size:6.8pt;padding:1mm 1.6mm;margin-bottom:1.6mm}
+  .report.compact h3{font-size:7.8pt;margin:1.5mm 0 .5mm}
+  .report.compact .pbox,.report.compact .slogan{font-size:6.9pt;padding:.9mm 1.6mm}
+  .report.compact .risk{font-size:6.5pt;padding:.7mm 1.6mm;margin-bottom:.9mm}
+  .report.compact table.sign th,.report.compact table.sign td{height:4mm;padding:.4mm .8mm;font-size:6pt}
+  .report.compact .tail{font-size:6pt;margin-top:1mm;padding-top:.8mm}
   .report, .report *{break-inside:avoid}
   .report .pagebreak{break-before:page}
 }

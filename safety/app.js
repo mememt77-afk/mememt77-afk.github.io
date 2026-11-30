@@ -132,12 +132,22 @@
       blocks.push({ type: "ol", h: "작업 후 확인", items: trade.after });
     }
 
+    var FAM = [["방한", "넥워머"], ["쿨링", "아이스"], ["절연"], ["안전모"], ["안전대"],
+               ["안전화", "작업화"], ["보안경", "보안면"], ["방진", "방독", "송기", "공기호흡기", "마스크"],
+               ["조끼"], ["장갑"], ["보호대"]];
+    function famOf(t) {
+      for (var i = 0; i < FAM.length; i++) {
+        for (var j = 0; j < FAM[i].length; j++) if (t.indexOf(FAM[i][j]) > -1) return FAM[i][0];
+      }
+      return t;
+    }
     var ppe = trade.ppe.slice();
+    var fams = ppe.map(famOf);
     sits.forEach(function (s) {
       s.ppe.forEach(function (p) {
-        var core = p.replace(/[()\s]/g, "").slice(0, 4);
-        var dup = ppe.some(function (x) { return x.replace(/[()\s]/g, "").indexOf(core) > -1 || p.replace(/[()\s]/g, "").indexOf(x.replace(/[()\s]/g, "").slice(0, 4)) > -1; });
-        if (!dup) ppe.push(p);
+        var f = famOf(p);
+        if (fams.indexOf(f) > -1) return;
+        fams.push(f); ppe.push(p);
       });
     });
     blocks.push({ type: "ppe", h: "필수 보호구 및 착용 확인", ppe: ppe });
@@ -147,12 +157,20 @@
     if (sits.length) {
       var lines = [];
       sits.forEach(function (s) {
-        s.pre.forEach(function (t) { lines.push("[" + s.name + "] " + t); });
-        s.during.forEach(function (t) { lines.push("[" + s.name + "] " + t); });
+        if (isShort) {
+          if (!lines.length) { lines.push("[" + s.name + "] " + s.pre[0]); }
+          return;
+        }
+        lines.push("[" + s.name + "] " + s.pre[0]);
+        lines.push("[" + s.name + "] " + s.during[0]);
+        if (sits.length === 1) {
+          lines.push("[" + s.name + "] " + s.pre[1]);
+          lines.push("[" + s.name + "] " + s.during[1]);
+        }
       });
       blocks.push({
         type: "ol", h: "현장 상황 반영 — " + sits.map(function (s) { return s.name; }).join(" · "),
-        items: isShort ? lines.slice(0, 4) : lines
+        items: lines
       });
     }
 
@@ -295,7 +313,9 @@
   /* ── 화면 반영 ── */
   function render() {
     var r = buildReport();
-    document.getElementById("report").innerHTML = renderHTML(r);
+    var el = document.getElementById("report");
+    el.innerHTML = renderHTML(r);
+    el.classList.toggle("compact", state.len === "long" && state.sits.length >= 4);
     renderPromo();
     renderTextCache = renderText(r);
   }
