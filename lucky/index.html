@@ -598,11 +598,16 @@
     var pts = [], guard = 0;
     while (guard++ < 8) {
       pts = [];
-      var rowH = s * 0.87, row = 0, y = -1 + rowH * 0.5, rMax = 1 - s * 0.12;
+      var rowH = s * 0.87, row = 0, y = -1 + rowH * 0.5, rMax = 1 - s * 0.12, k = 0;
       while (y <= rMax) {
         var off = (row % 2) ? s * 0.5 : 0;
         for (var x = -1 + off; x <= rMax; x += s) {
-          if (x * x + y * y <= rMax * rMax) pts.push([x, y]);
+          if (x * x + y * y <= rMax * rMax) {
+            var jx = (((k * 137) % 29) / 29 - 0.5) * s * 0.62;   /* 격자 티가 나지 않게 흩뜨린다 */
+            var jy = (((k * 191) % 31) / 31 - 0.5) * s * 0.62;
+            pts.push([x + jx, y + jy]);
+            k++;
+          }
         }
         y += rowH; row++;
       }
