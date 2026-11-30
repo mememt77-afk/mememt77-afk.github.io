@@ -125,7 +125,8 @@ input::placeholder{color:#5b6b84}
   word-break:keep-all;overflow-wrap:anywhere;
 }
 .report h1{font-size:18.5px;line-height:1.3;margin:0 0 4px;letter-spacing:-.6px}
-.report .meta{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:11.5px;color:#475569;margin:0 0 12px;line-height:1.45}
+.report .meta{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:1px 12px;font-size:11.5px;color:#475569;margin:0 0 12px;line-height:1.45}
+.report .meta span:first-child{grid-column:1 / -1}
 .report .meta b{color:#0F172A;font-weight:700}
 .report .rulebox{
   background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;
