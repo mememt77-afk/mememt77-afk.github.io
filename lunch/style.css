@@ -58,15 +58,11 @@ body {
 .screen.is-result ~ .top,
 
 /* ---------- screens ---------- */
-main { flex: 1 1 auto; display: flex; flex-direction: column; }
+main { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
 .screen { display: none; }
 .screen.is-on { display: block; }
 #screenWheel.is-on {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1 1 auto;
-  padding-bottom: 18px;
+  display: block;
 }
 
 /* ---------- wheel ---------- */
