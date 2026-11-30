@@ -35,8 +35,6 @@
   var toast = document.getElementById("toast");
   var offerCard = document.getElementById("offerCard");
 
-  var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   /* ---------- spin timing ---------- */
   var SPIN_MS = 4500;   // 총 회전 시간 (감속 포함)
   var HOLD_MS = 850;    // 멈춘 뒤 당첨 칸을 눈으로 확인하는 정지 시간
@@ -193,12 +191,6 @@
     rot = to;
 
     track("spin", { count: N });
-
-    if (REDUCE) {
-      wheel.style.transform = "rotate(" + to + "deg)";
-      land(index, 220);
-      return;
-    }
 
     var t0 = 0, lastSec = sectorAt(from), lastDeg = from;
 
