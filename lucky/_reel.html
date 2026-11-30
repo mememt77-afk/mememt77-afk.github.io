@@ -9,6 +9,9 @@
 </style>
 </head>
 <body>
-<iframe id="phone" src="./?speed=2.6" scrolling="no" title="lucky mobile view"></iframe>
+<iframe id="phone" scrolling="no" title="lucky mobile view"></iframe>
+<script>
+  document.getElementById('phone').src = './?speed=2.6&t=' + Date.now();
+</script>
 </body>
 </html>
