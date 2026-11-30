@@ -139,7 +139,7 @@
   /* shake the result photo only on very short screens */
   function fitShot() {
     var h = window.innerHeight;
-    shot.classList.toggle("cut", h < 800);
+    shot.classList.toggle("cut", h < 900);
   }
 
   /* ---------- share ---------- */
