@@ -190,10 +190,11 @@
   function renderHTML(r) {
     var h = "";
     h += "<h1>" + esc(r.h1) + "</h1>";
-    h += '<p class="meta"><b>현장</b> ' + esc(r.site) +
-         " &nbsp;|&nbsp; <b>일자</b> " + esc(r.dateText) +
-         " &nbsp;|&nbsp; <b>공종</b> " + esc(r.tradeName) +
-         " &nbsp;|&nbsp; <b>인원</b> " + esc(r.people) + "명</p>";
+    h += '<p class="meta">' +
+         "<span><b>현장</b> " + esc(r.site) + "</span>" +
+         "<span><b>일자</b> " + esc(r.dateText) + "</span>" +
+         "<span><b>공종</b> " + esc(r.tradeName) + "</span>" +
+         "<span><b>인원</b> " + esc(r.people) + "명</span></p>";
 
     h += '<div class="rulebox"><span class="rb-t">적용 법령</span>' + esc(r.laws) +
          (r.sitNames ? '<br><span class="rb-t" style="display:inline">적용 상황</span> ' + esc(r.sitNames) : "") +
