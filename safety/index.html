@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0ZE3P8L2ZE"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0ZE3P8L2ZE');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F172A">
+<title>세이프티 리포트 | 무료 TBM·안전교육 일지 생성기 (공종 12종)</title>
+<meta name="description" content="현장 안전팀장용 무료 TBM·일일 안전보건교육 일지 생성기. 공종 12종과 강풍·우천·야간·협소·폭염·한파 상황을 고르면 산업안전보건기준에 관한 규칙 조항과 작업 전·중·후 수칙, 보호구, 참석자 서명란까지 A4 한 장으로 만들어 줍니다. 로그인 없이 100% 무료.">
+<meta name="keywords" content="TBM 일지, 안전교육 일지, TBM 양식, 일일 안전보건교육, 산업안전보건기준에 관한 규칙, 현장 안전일지, 무료 TBM, 안전점검 일지, 건설현장 안전교육">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://mememt77-afk.github.io/safety/">
+<meta property="og:url" content="https://mememt77-afk.github.io/safety/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="세이프티 리포트">
+<meta property="og:title" content="세이프티 리포트 | 공종 12종 무료 TBM·안전교육 일지">
+<meta property="og:description" content="공종과 현장 상황만 고르면 법규 조항·작업 전중후 수칙·보호구·서명란까지 A4 한 장 TBM 일지가 바로 나옵니다. 로그인 없이 무료.">
+<meta property="og:image" content="https://mememt77-afk.github.io/safety/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="세이프티 리포트 | 무료 TBM·안전교육 일지">
+<meta name="twitter:description" content="공종 12종 × 현장 상황 6종. 법규 조항과 서명란이 들어간 TBM 일지를 A4 한 장으로.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F59E0B'/%3E%3Ctext x='32' y='45' font-family='sans-serif' font-size='38' font-weight='800' text-anchor='middle' fill='%230F172A'%3ES%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "세이프티 리포트 — 무료 TBM·안전교육 일지 생성기",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "description": "현장명과 공종(12종), 현장 상황(6종), 분량(3단)을 고르면 산업안전보건기준에 관한 규칙 조항과 작업 전·중·후 안전수칙, 필수 보호구, 참석자 서명란이 들어간 TBM·일일 안전보건교육 일지를 A4 한 장으로 생성하고 카카오톡으로 복사하거나 인쇄할 수 있습니다.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">S</span>
+    <div class="brand-txt">
+      <strong>세이프티 리포트</strong>
+      <small>현장 TBM · 안전교육 일지 생성기</small>
+    </div>
+  </div>
+  <span class="free-badge">로그인 없음 · 100% 무료</span>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="단계">
+  <button type="button" class="tab is-on" id="tab1" role="tab" aria-selected="true" aria-controls="panel-form" data-tab="1">① 현장·공종 선택</button>
+  <button type="button" class="tab" id="tab2" role="tab" aria-selected="false" aria-controls="panel-result" data-tab="2">② 리포트 결과</button>
+</nav>
+
+<main class="layout">
+
+  <section class="panel panel-form" id="panel-form" role="tabpanel" aria-labelledby="tab1">
+    <div class="card">
+
+      <div class="field">
+        <label for="site">현장명</label>
+        <input id="site" type="text" placeholder="예: 인천 경서동 물류센터 신축공사" autocomplete="off" enterkeyhint="done">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="workdate">작업일자</label>
+          <input id="workdate" type="date">
+        </div>
+        <div class="field">
+          <label for="people">작업인원</label>
+          <div class="input-suffix">
+            <input id="people" type="number" min="1" max="99" inputmode="numeric" value="12">
+            <span>명</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>공종 선택 <em>12종</em></label>
+        <div class="chip-grid" id="tradeGrid"></div>
+      </div>
+
+      <div class="field">
+        <label>현장 상황 <em>중복 선택</em></label>
+        <div class="chip-grid" id="sitGrid"></div>
+      </div>
+
+      <div class="field">
+        <label>분량 선택</label>
+        <div class="len-grid" id="lenGrid">
+          <button type="button" class="len" data-len="short"><b>짧은</b><span>TBM 복붙</span></button>
+          <button type="button" class="len is-on" data-len="mid"><b>중간</b><span>일일교육 A4</span></button>
+          <button type="button" class="len" data-len="long"><b>긴</b><span>종합·사례</span></button>
+        </div>
+      </div>
+
+      <button type="button" class="cta" id="btn-gen">리포트 바로 생성 →</button>
+      <p class="hint">입력값은 이 기기에만 저장됩니다. 서버로 보내지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="panel panel-result" id="panel-result" role="tabpanel" aria-labelledby="tab2" hidden>
+    <div class="preview-head">
+      <h2>실시간 리포트 미리보기</h2>
+      <div class="head-actions">
+        <button type="button" class="ghost" id="btn-copy-top">카톡 단톡방 복사</button>
+        <button type="button" class="primary" id="btn-print-top">A4 PDF 인쇄</button>
+      </div>
+    </div>
+
+    <article class="report" id="report" aria-live="polite"></article>
+
+    <section class="promo" id="promo" hidden>
+      <div class="promo-head">
+        <div>
+          <h3>이 공종에 많이 찾는 인증 보호구</h3>
+          <p class="promo-sub">작업 전 규격·후기를 확인할 때 바로 열어보세요.</p>
+        </div>
+        <span class="promo-trade" id="promoTrade">공종</span>
+      </div>
+      <div class="promo-list" id="promoList"></div>
+      <p class="disclosure" id="disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </section>
+
+    <div class="mobile-actions">
+      <button type="button" class="cta small" id="btn-back">← 설정 다시 고치기</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="bottombar" id="bottombar">
+  <button type="button" class="bar-btn ghost" id="btn-copy">카톡 복사</button>
+  <button type="button" class="bar-btn primary" id="btn-print">A4 인쇄</button>
+</div>
+
+<footer class="foot">
+  <p><strong>세이프티 리포트</strong> — 현장 안전팀장을 위한 무료 TBM·안전교육 일지 생성기</p>
+  <p class="tiny">법규 조항은 「산업안전보건기준에 관한 규칙」(고용노동부령 제450호, 2026. 3. 2. 시행) 기준으로 정리했습니다. 실제 작업 전에는 사업장의 유해·위험요인과 현장 조건을 확인해 항목을 보완해 사용하세요.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
