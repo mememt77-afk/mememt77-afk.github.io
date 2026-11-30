@@ -61,7 +61,7 @@
 
       var imgWrap = document.createElement("div");
       imgWrap.className = "sec-img";
-      imgWrap.style.transform = "translate(-50%, -50%) rotate(" + a + "deg) translateY(-94px)";
+      imgWrap.style.transform = "translate(-50%, -50%) rotate(" + a + "deg) translateY(-96px)";
 
       var img = document.createElement("img");
       img.src = "img/" + m.key + "-t.jpg";
@@ -75,7 +75,7 @@
       var label = document.createElement("span");
       label.className = "sec-name";
       label.textContent = m.name;
-      label.style.transform = "translate(-50%, -50%) rotate(" + a + "deg) translateY(-128px) rotate(" + (-a) + "deg)";
+      label.style.transform = "translate(-50%, -50%) rotate(" + a + "deg) translateY(-133px) rotate(" + (-a) + "deg)";
 
       sec.appendChild(imgWrap);
       sec.appendChild(label);
