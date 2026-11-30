@@ -216,4 +216,29 @@
       }
     }
   })();
+
+  /* ---------- 자체 점검: ?selftest=1 이면 12칸을 순서대로 돌려 결과와 포인터가 맞는지 확인 ---------- */
+  if (params.get("selftest")) {
+    var log = [];
+    var step = 0;
+    (function run() {
+      if (step >= N) {
+        document.title = "SELFTEST " + JSON.stringify(log);
+        console.log("SELFTEST", JSON.stringify(log));
+        return;
+      }
+      var want = step;
+      spinTo(want);
+      window.setTimeout(function () {
+        var m = /rotate\(([-\d.]+)deg\)/.exec(wheel.style.transform) || [0, "0"];
+        var r = parseFloat(m[1]);
+        var atPointer = ((360 - ((r % 360) + 360) % 360) % 360);
+        var sector = Math.floor(atPointer / SLICE) % N;
+        log.push({ want: MENUS[want].name, shown: resName.textContent, sector: MENUS[sector].name, ok: MENUS[sector].name === resName.textContent });
+        step++;
+        backToWheel();
+        window.setTimeout(run, 80);
+      }, SPIN_MS + 200);
+    })();
+  }
 })();
