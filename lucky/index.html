@@ -165,12 +165,14 @@
   }
   .ball.bonus-in { animation: pop .7s cubic-bezier(.2,1.5,.4,1) both; }
 
-  .bonus-block { margin-top: 14px; display: flex; align-items: center; gap: 12px; justify-content: center; min-height: 66px; }
+  .bonus-block { margin: 16px 0 0; display: flex; align-items: center; gap: 12px; justify-content: center; }
   .bonus-tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--gold); border: 1px solid rgba(242,200,107,.35); background: rgba(242,200,107,.08); padding: 6px 10px; border-radius: 999px; }
   .plus { color: var(--ink-3); font-weight: 900; font-size: 20px; }
 
-  .hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .hint { margin: 14px 0 0; text-align: center; }
   .hint span { font-size: 13px; color: var(--ink-3); letter-spacing: .02em; }
+  .hint[hidden] { display: none; }
+  .slot.small-slot { width: 62px; height: 62px; font-size: 19px; }
 
   /* primary button */
   .draw-btn {
@@ -299,12 +301,12 @@
         <div class="slot" aria-hidden="true">?</div>
         <div class="slot" aria-hidden="true">?</div>
         <div class="slot" aria-hidden="true">?</div>
-        <div class="bonus-block" id="bonusBlock" aria-hidden="true">
-          <span class="plus">+</span>
-          <div class="slot" style="width:62px;height:62px;font-size:19px;">?</div>
-        </div>
       </div>
-      <div class="hint" id="hint"><span>버튼을 누르면 번호가 나와요</span></div>
+      <div class="bonus-block" id="bonusBlock" aria-hidden="true">
+        <span class="plus">+</span>
+        <div class="slot small-slot">?</div>
+      </div>
+      <p class="hint" id="hint"><span>버튼을 누르면 번호가 나와요</span></p>
       <p class="sr" id="srResult" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;"></p>
     </section>
 
@@ -476,6 +478,7 @@
   /* ---- 렌더 ---- */
   function clearStage() {
     grid.innerHTML = "";
+    bonusBlock.innerHTML = "";
   }
   function renderSlots() {
     clearStage();
@@ -484,10 +487,12 @@
       s.className = "slot"; s.textContent = "?"; s.setAttribute("aria-hidden", "true");
       grid.appendChild(s);
     }
-    var bb = document.createElement("div");
-    bb.className = "bonus-block";
-    bb.innerHTML = '<span class="plus">+</span><div class="slot" style="width:62px;height:62px;font-size:19px;">?</div>';
-    grid.appendChild(bb);
+    var plus0 = document.createElement("span");
+    plus0.className = "plus"; plus0.textContent = "+";
+    var slot0 = document.createElement("div");
+    slot0.className = "slot small-slot"; slot0.textContent = "?"; slot0.setAttribute("aria-hidden", "true");
+    bonusBlock.appendChild(plus0);
+    bonusBlock.appendChild(slot0);
   }
 
   function render(result, animate) {
@@ -503,8 +508,8 @@
       }
       grid.appendChild(b);
     });
-    var row = document.createElement("div");
-    row.className = "bonus-block";
+    var row = bonusBlock;
+    row.innerHTML = "";
     var plus = document.createElement("span");
     plus.className = "plus"; plus.textContent = "+";
     var bonusTag = document.createElement("span");
@@ -516,7 +521,6 @@
       bb.style.animationDuration = (0.7 * SPEED) + "s";
     }
     row.appendChild(plus); row.appendChild(bb); row.appendChild(bonusTag);
-    grid.appendChild(row);
 
     srResult.textContent = "뽑힌 번호는 " + main.join(", ") + ", 보너스 번호는 " + result.bonus + "입니다.";
   }
