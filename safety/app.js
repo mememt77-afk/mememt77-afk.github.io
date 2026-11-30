@@ -107,17 +107,6 @@
     var isShort = len === "short";
 
     var lawLine = trade.laws.map(function (l) { return l.no + "(" + l.t + ")"; }).join("·");
-    var sitLawLine = [];
-    var seen = {};
-    trade.laws.forEach(function (l) { seen[l.no.replace(/[^0-9의]/g, "")] = 1; });
-    sits.forEach(function (s) {
-      s.rules.forEach(function (r) {
-        var k = r.no.replace(/[^0-9의]/g, "");
-        if (seen[k]) return;
-        seen[k] = 1;
-        sitLawLine.push(r.no + "(" + r.t + ")");
-      });
-    });
 
     var blocks = [];
     blocks.push({
@@ -193,7 +182,7 @@
       dateText: fmtDate(state.date),
       tradeName: trade.name,
       people: Number(state.people) || 0,
-      laws: "산업안전보건기준에 관한 규칙 " + lawLine + (sitLawLine.length ? " / " + sitLawLine.join("·") : ""),
+      laws: "산업안전보건기준에 관한 규칙 " + lawLine,
       sitNames: sits.map(function (s) { return s.name; }).join(" · "),
       blocks: blocks,
       table: !isShort,
