@@ -1010,146 +1010,146 @@
     "adpick": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 3
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     },
     "blog1": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 4
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 11
       },
       "today": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 7
       },
       "total": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 66
       }
     },
     "blog2": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 1
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 7
       },
       "today": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 11
       },
       "total": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 26
       }
     },
     "checkpick_flyer": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     },
     "checkpick_menu": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     },
     "checkpick_nail": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     },
     "checkpick_wedding": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     },
     "coupang": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 18
       },
       "orders": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 285
       }
     },
@@ -1173,97 +1173,97 @@
     "insta1": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 2
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 7
       }
     },
     "insta2": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 1
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 9
       }
     },
     "safety_report": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.247Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     },
     "yt1": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 33
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 11
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 6104
       }
     },
     "yt2": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 1
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 5
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 42
       }
     },
     "yt3": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 6
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 4
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-11-30T10:46:20.246Z",
+        "updatedAt": "2026-11-30T10:46:30.484Z",
         "value": 0
       }
     }
   },
-  "savedAt": "2026-11-30T10:46:20.534Z",
+  "savedAt": "2026-11-30T10:46:30.831Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
