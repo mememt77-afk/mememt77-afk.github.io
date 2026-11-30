@@ -283,7 +283,7 @@
       var p = PRODUCTS[id];
       if (!p) return "";
       return '<a class="item" href="' + esc(p.link) + '" target="_blank" rel="noopener noreferrer sponsored">' +
-        '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" referrerpolicy="no-referrer">' +
+        '<img src="' + esc(p.img) + '" alt="" loading="lazy">' +
         '<span class="nm">' + esc(p.name) + "<small>" + esc(p.tag) + "</small></span>" +
         '<span class="more">규격·후기 보기 →</span></a>';
     }).join("");
