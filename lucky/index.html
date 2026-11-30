@@ -168,6 +168,8 @@
   .bonus-block { margin: 16px 0 0; display: flex; align-items: center; gap: 12px; justify-content: center; }
   .bonus-tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--gold); border: 1px solid rgba(242,200,107,.35); background: rgba(242,200,107,.08); padding: 6px 10px; border-radius: 999px; }
   .plus { color: var(--ink-3); font-weight: 900; font-size: 20px; }
+  .bonus-tag.reveal { opacity: 0; animation: tagIn .28s ease both; }
+  @keyframes tagIn { from { opacity: 0; } to { opacity: 1; } }
 
   .hint { margin: 14px 0 0; text-align: center; }
   .hint span { font-size: 13px; color: var(--ink-3); letter-spacing: .02em; }
@@ -514,7 +516,10 @@
     plus.className = "plus"; plus.textContent = "+";
     var bonusTag = document.createElement("span");
     bonusTag.className = "bonus-tag"; bonusTag.textContent = "보너스";
-    if (animate) { bonusTag.style.opacity = "0"; setTimeout(function () { bonusTag.style.transition = "opacity .3s ease"; bonusTag.style.opacity = "1"; }, 1620 * SPEED); }
+    if (animate) {
+      bonusTag.classList.add("reveal");
+      bonusTag.style.animationDelay = (1.62 * SPEED) + "s";
+    }
     var bb = ballEl(result.bonus, true);
     if (animate) {
       bb.classList.add("bonus-in");
