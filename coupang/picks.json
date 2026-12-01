@@ -1,14 +1,32 @@
 {
  "ok": true,
- "count": 15,
- "total": 15,
+ "count": 17,
+ "total": 17,
  "limit": 50,
  "channels": {
-  "memem": 6,
-  "owl": 9
+  "memem": 7,
+  "owl": 10
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
+  {
+   "id": "pick-1796085380194",
+   "itemNo": "007",
+   "channel": "memem",
+   "category": "주방·홈카페",
+   "title": "착한살림 뭉툭 머그컵 300ml + 플레이트 세트 (오레오화이트)",
+   "price": "12,510원",
+   "listPrice": 53900,
+   "salePrice": 12510,
+   "discount": 76,
+   "couponNote": "정가 53,900원 · 무료배송/무료반품 · 내일 도착",
+   "badge": "No.007 · 화요일 홈카페",
+   "summary": "오돌토돌한 도자기 질감의 뭉툭 머그 300ml와 플레이트가 한 세트. 오레오화이트·옐로우·그린 3색, 상품평 260개.",
+   "url": "https://link.coupang.com/a/i7avB991Q4",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/8331518772624339-a4f347bc-286c-40fd-a62a-d3251d2d4a93.jpg",
+   "date": "2026-12-01",
+   "createdAt": "2026-12-01T00:36:20.194Z"
+  },
   {
    "id": "pick-1795997900132",
    "itemNo": "006",
@@ -116,6 +134,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1796085381104",
+   "itemNo": "010",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "PAWZ Road 반려동물 푹신 숨숨집 하우스 겨울집 지퍼형 (강아지·고양이)",
+   "price": "44,460원",
+   "listPrice": 68800,
+   "salePrice": 44460,
+   "discount": 35,
+   "couponNote": "정가 68,800원 · 무료배송/무료반품 · 내일 새벽 도착",
+   "badge": "No.010 · 화요일 꿀잠하우스",
+   "summary": "코듀로이 원단 지퍼형 숨숨집. 안쪽 퍼 안감, 커버 분리 세탁, 미끄럼방지 바닥, 화이트·그레이·브라운 3색, M/L 2사이즈. 상품평 283개.",
+   "url": "https://link.coupang.com/a/i7avDR9jI4",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/2f7c/6051ccf28cd054d2f4fa365a0a00ed81eb03dc72a0d413ebd015310b3c30.jpg",
+   "date": "2026-12-01",
+   "createdAt": "2026-12-01T00:36:21.104Z"
   },
   {
    "id": "pick-1795997900494",
@@ -275,7 +311,7 @@
    "badge": "로켓배송 · 리뷰 13,050개",
    "summary": "500ml 듀얼미스트 · 충전식 무선 · 물부족 알림 · 저소음 3W",
    "url": "https://link.coupang.com/a/iZfZlJmv92",
-   "imageUrl": null,
+   "imageUrl": "/images/coupang-oa-hm048.png",
    "date": "2026-11-26",
    "createdAt": "2026-11-28T15:54:09.661Z"
   }
@@ -284,7 +320,7 @@
   "seed": 11,
   "remoteUrl": "https://mememt77-afk.github.io/coupang/picks.json",
   "remoteOk": true,
-  "remoteCount": 13,
-  "remoteAt": "2026-11-30T00:11:23.424Z"
+  "remoteCount": 15,
+  "remoteAt": "2026-12-01T00:36:14.751Z"
  }
 }
