@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:39:16.510Z",
+ "updatedAt": "2026-12-01T23:45:10.661Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -153,7 +153,7 @@
    "desc": "매시간 · 수익/구매 알림 확인",
    "avatar": "/img/revenue.jpg",
    "status": "done",
-   "task": "08:43 애드픽 확인",
+   "task": "08:45 애드픽 확인 (변동 없음)",
    "since": "2026-12-02T05:43:00+09:00",
    "schedule": [
     "hourly"
