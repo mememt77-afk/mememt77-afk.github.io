@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T22:54:24.149Z",
+ "updatedAt": "2026-12-01T23:09:55.449Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -31,11 +31,6 @@
     {
      "title": "이놈아! 태종 이방원이 진짜 냉혈한인지 아느냐? (6편)",
      "url": "https://youtube.com/shorts/D-QOZWas2Y0",
-     "at": "2026-12-01T22:54:24.149Z"
-    },
-    {
-     "title": "이놈아! 태종 이방원이 진짜 냉혈한인지 아느냐? (6편)",
-     "url": "https://youtube.com/shorts/D-QOZWas2Y0",
      "at": "2026-12-02T05:40:00+09:00"
     }
    ]
@@ -48,7 +43,7 @@
    "desc": "매일 06:00 · 롱폼 건강 다큐 1편",
    "avatar": "/img/medical.jpg",
    "status": "done",
-   "task": "EP10 기립성 저혈압 공개",
+   "task": "EP10 공개 완료",
    "since": "2026-12-02T06:05:00+09:00",
    "schedule": [
     "06:00"
@@ -150,7 +145,7 @@
    "desc": "매시간 · 수익/구매 알림 확인",
    "avatar": "/img/revenue.jpg",
    "status": "done",
-   "task": "05:45 애드픽 리포트 확인",
+   "task": "애드픽 05:45 확인",
    "since": "2026-12-02T05:43:00+09:00",
    "schedule": [
     "hourly"
@@ -171,7 +166,7 @@
    "desc": "수시 · 제작/수정",
    "avatar": "/img/dev.jpg",
    "status": "working",
-   "task": "EUNMIN 사진 여러 장 체크·전송 수정",
+   "task": "EUNMIN 사진 수정 중",
    "since": "2026-12-02T07:28:00+09:00",
    "schedule": [],
    "results": []
