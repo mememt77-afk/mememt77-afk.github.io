@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:19:03.743Z",
+ "updatedAt": "2026-12-01T23:20:06.874Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -9,9 +9,10 @@
   "emoji": "🌙",
   "avatar": "/img/director.jpg",
   "status": "working",
-  "task": "팀 지휘 · 오피스 개설",
-  "since": "2026-12-02T07:46:00+09:00",
-  "fixed": true
+  "task": "팀 지휘 · 크림월드 08시 쇼츠 제작 중",
+  "since": "2026-12-01T23:20:06.874Z",
+  "fixed": true,
+  "startedAt": "2026-12-01T23:20:06.874Z"
  },
  "members": [
   {
@@ -63,15 +64,16 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
-   "status": "idle",
-   "task": "",
-   "since": "",
+   "status": "working",
+   "task": "08:00 관절·허리 쇼츠 제작 중",
+   "since": "2026-12-01T23:20:05.525Z",
    "schedule": [
     "08:00",
     "15:00",
     "20:00"
    ],
-   "results": []
+   "results": [],
+   "startedAt": "2026-12-01T23:20:05.525Z"
   },
   {
    "id": "affiliate",
@@ -170,11 +172,17 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "수시 · 제작/수정",
    "avatar": "/img/dev.jpg",
-   "status": "working",
-   "task": "EUNMIN 사진 수정 중",
+   "status": "done",
+   "task": "EUNMIN 다중사진·오피스 완료",
    "since": "2026-12-02T08:10:03+09:00",
    "schedule": [],
-   "results": [],
+   "results": [
+    {
+     "title": "EUNMIN 다중사진 수정",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
+     "at": "2026-12-01T23:20:04.216Z"
+    }
+   ],
    "startedAt": "2026-12-02T08:10:03+09:00"
   }
  ],
