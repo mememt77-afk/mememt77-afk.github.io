@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:10:00.891Z",
+ "updatedAt": "2026-12-01T23:10:03.433Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -167,9 +167,10 @@
    "avatar": "/img/dev.jpg",
    "status": "working",
    "task": "EUNMIN 사진 수정 중",
-   "since": "2026-12-02T07:28:00+09:00",
+   "since": "2026-12-01T23:10:03.433Z",
    "schedule": [],
-   "results": []
+   "results": [],
+   "startedAt": "2026-12-01T23:10:03.433Z"
   }
  ],
  "retired": [],
