@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:45:10.661Z",
+ "updatedAt": "2026-12-01T23:46:49.456Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -178,11 +178,16 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "수시 · 제작/수정",
    "avatar": "/img/dev.jpg",
-   "status": "working",
-   "task": "EUNMIN 연락처 연동 중",
+   "status": "done",
+   "task": "EUNMIN 연락처 연동 완료",
    "since": "2026-12-01T23:22:40.210Z",
    "schedule": [],
    "results": [
+    {
+     "title": "EUNMIN 연락처 연동 완료",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
+     "at": "2026-12-01T23:46:49.456Z"
+    },
     {
      "title": "EUNMIN 다중사진 수정",
      "url": "https://weary-ruddy-computergraphics.replit.app/voice",
