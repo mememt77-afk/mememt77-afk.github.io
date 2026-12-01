@@ -1,7 +1,7 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T08:17:59+09:00",
- "updatedBy": "command",
+ "updatedAt": "2026-12-01T23:19:03.743Z",
+ "updatedBy": "office_sync",
  "director": {
   "id": "director",
   "name": "밤순이 이사님",
@@ -145,12 +145,17 @@
    "desc": "매시간 · 수익/구매 알림 확인",
    "avatar": "/img/revenue.jpg",
    "status": "done",
-   "task": "애드픽 05:45 확인",
+   "task": "08:43 애드픽 확인",
    "since": "2026-12-02T05:43:00+09:00",
    "schedule": [
     "hourly"
    ],
    "results": [
+    {
+     "title": "애드픽 리포트 확인 (08:43)",
+     "url": "https://adpick.co.kr",
+     "at": "2026-12-01T23:19:03.743Z"
+    },
     {
      "title": "애드픽 리포트 변동 확인 (05:45)",
      "url": "https://adpick.co.kr",
