@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:39:13.513Z",
+ "updatedAt": "2026-12-01T23:39:16.510Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -9,10 +9,10 @@
   "emoji": "🌙",
   "avatar": "/img/director.jpg",
   "status": "working",
-  "task": "팀 지휘 · 크림월드 08시 쇼츠 제작 중",
-  "since": "2026-12-01T23:20:06.874Z",
+  "task": "팀 지휘 · 크림월드 08시 완료",
+  "since": "2026-12-01T23:39:16.509Z",
   "fixed": true,
-  "startedAt": "2026-12-01T23:20:06.874Z"
+  "startedAt": "2026-12-01T23:39:16.510Z"
  },
  "members": [
   {
