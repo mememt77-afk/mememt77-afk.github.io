@@ -7,7 +7,7 @@
       "metricType": "coupang",
       "order": 0,
       "title": "쿠팡 파트너스",
-      "updatedAt": "2026-12-01T07:11:28.945Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://partners.coupang.com/"
     },
     {
@@ -17,7 +17,7 @@
       "metricType": "affiliate",
       "order": 1,
       "title": "아정당 파트너스",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://partners.ajl.to/"
     },
     {
@@ -27,7 +27,7 @@
       "metricType": "affiliate",
       "order": 2,
       "title": "애드픽",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://www.adpick.co.kr/?ac=dashboard"
     },
     {
@@ -37,7 +37,7 @@
       "metricType": "analytics",
       "order": 3,
       "title": "GA4 애널리틱스",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://analytics.google.com/"
     },
     {
@@ -47,7 +47,7 @@
       "metricType": "affiliate",
       "order": 4,
       "title": "CHECKPICK 네일핏 (AI 네일)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://independent-creator.replit.app/nail"
     },
     {
@@ -57,7 +57,7 @@
       "metricType": "affiliate",
       "order": 5,
       "title": "체크픽 모바일 청첩장",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://independent-creator.replit.app/wedding-invitation"
     },
     {
@@ -67,7 +67,7 @@
       "metricType": "affiliate",
       "order": 6,
       "title": "체크픽 무료 전단지",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://independent-creator.replit.app/flyer"
     },
     {
@@ -77,7 +77,7 @@
       "metricType": "affiliate",
       "order": 7,
       "title": "체크픽 무료 메뉴판",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://independent-creator.replit.app/menu"
     },
     {
@@ -87,7 +87,7 @@
       "metricType": "affiliate",
       "order": 8,
       "title": "세이프티 리포트 (현장 TBM·안전교육)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://mememt77-afk.github.io/safety/"
     },
     {
@@ -97,7 +97,7 @@
       "metricType": "none",
       "order": 9,
       "title": "네이버 애드포스트 (조건 대기)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://adpost.naver.com"
     },
     {
@@ -107,7 +107,7 @@
       "metricType": "social",
       "order": 10,
       "title": "인스타 @memem.t77",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://www.instagram.com/memem.t77/"
     },
     {
@@ -117,17 +117,27 @@
       "metricType": "social",
       "order": 11,
       "title": "인스타 @owl.31011625",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://www.instagram.com/owl.31011625/"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-12-01T13:07:33Z",
+      "id": "insta3",
+      "metricType": "social",
+      "order": 12,
+      "title": "인스타 @drive.tem77 (차량용품)",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
+      "url": "https://www.instagram.com/drive.tem77/"
     },
     {
       "category": "sns",
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "blog1",
       "metricType": "blog",
-      "order": 12,
+      "order": 13,
       "title": "네이버 블로그 1호점 · 주부9단",
-      "updatedAt": "2026-12-01T07:39:58.928Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://blog.naver.com/mememt1119"
     },
     {
@@ -135,9 +145,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "blog2",
       "metricType": "blog",
-      "order": 13,
+      "order": 14,
       "title": "네이버 블로그 2호점 · 오늘의 가성비",
-      "updatedAt": "2026-12-01T07:39:58.928Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://blog.naver.com/mememt1118"
     },
     {
@@ -145,19 +155,29 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "fb",
       "metricType": "social",
-      "order": 14,
+      "order": 15,
       "title": "페이스북 페이지 · 생활꿀팁 계산기 연구소",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://www.facebook.com/61596873128400"
+    },
+    {
+      "category": "sns",
+      "createdAt": "2026-12-01T13:07:33Z",
+      "id": "fb_drive",
+      "metricType": "social",
+      "order": 16,
+      "title": "페이스북 · 차량용품·드라이브 꿀템 연구소",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
+      "url": "https://www.facebook.com/profile.php?id=61597221655510"
     },
     {
       "category": "sns",
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "yt1",
       "metricType": "youtube",
-      "order": 15,
+      "order": 17,
       "title": "유튜브 크림월드",
-      "updatedAt": "2026-12-01T07:11:28.945Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://studio.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA"
     },
     {
@@ -165,9 +185,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "yt2",
       "metricType": "youtube",
-      "order": 16,
+      "order": 18,
       "title": "유튜브 메디컬 아카이브",
-      "updatedAt": "2026-12-01T07:11:28.945Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://www.youtube.com/@medicalarchives_kr"
     },
     {
@@ -175,9 +195,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "yt3",
       "metricType": "youtube",
-      "order": 17,
+      "order": 19,
       "title": "유튜브 고철 할아버지",
-      "updatedAt": "2026-12-01T07:11:28.945Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://www.youtube.com/@gocheol_grandpa"
     },
     {
@@ -185,9 +205,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "c_mx1pbq0m7s1v",
       "metricType": "analytics",
-      "order": 18,
+      "order": 20,
       "title": "오늘의 사주 & 행운템",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://mememt77-afk.github.io/saju/"
     },
     {
@@ -195,9 +215,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "webtools",
       "metricType": "analytics",
-      "order": 19,
+      "order": 21,
       "title": "무료 웹툴 11종 허브",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://mememt77-afk.github.io/"
     },
     {
@@ -205,9 +225,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "autolead",
       "metricType": "analytics",
-      "order": 20,
+      "order": 22,
       "title": "오늘의 혜택 (auto-lead-hub)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://auto-lead-hub.replit.app/"
     },
     {
@@ -215,9 +235,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "c_mx1pei4i474f",
       "metricType": "analytics",
-      "order": 21,
+      "order": 23,
       "title": "쿠팡 추천템 (@owl 전용)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://auto-lead-hub.replit.app/coupang"
     },
     {
@@ -225,9 +245,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "elevenlabs",
       "metricType": "none",
-      "order": 22,
+      "order": 24,
       "title": "ElevenLabs",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech"
     },
     {
@@ -235,9 +255,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "drive",
       "metricType": "none",
-      "order": 23,
+      "order": 25,
       "title": "Google Drive",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://drive.google.com/"
     },
     {
@@ -245,9 +265,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "c_mx1pbptfjwya",
       "metricType": "none",
-      "order": 24,
+      "order": 26,
       "title": "Buffer (자동발행)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://publish.buffer.com/"
     },
     {
@@ -255,9 +275,9 @@
       "createdAt": "2026-11-29T12:02:47.638Z",
       "id": "c_mx1pbq9urcht",
       "metricType": "none",
-      "order": 25,
+      "order": 27,
       "title": "Replit (내 앱 관리)",
-      "updatedAt": "2026-12-01T07:03:25.355Z",
+      "updatedAt": "2026-12-01T13:07:34.194Z",
       "url": "https://replit.com/@mememt77"
     }
   ],
@@ -1383,7 +1403,7 @@
       "unit": "회"
     },
     {
-      "ack": false,
+      "ack": true,
       "cardId": "blog1",
       "cardTitle": "네이버 블로그 1호점 · 주부9단",
       "createdAt": "2026-12-01T07:39:58.928Z",
@@ -1397,7 +1417,7 @@
       "unit": "개"
     },
     {
-      "ack": false,
+      "ack": true,
       "cardId": "blog2",
       "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
       "createdAt": "2026-12-01T07:39:58.928Z",
@@ -1411,7 +1431,7 @@
       "unit": "개"
     },
     {
-      "ack": false,
+      "ack": true,
       "cardId": "blog2",
       "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
       "createdAt": "2026-12-01T07:39:58.928Z",
@@ -1425,7 +1445,7 @@
       "unit": "명"
     },
     {
-      "ack": false,
+      "ack": true,
       "cardId": "blog2",
       "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
       "createdAt": "2026-12-01T07:39:58.928Z",
@@ -1437,154 +1457,250 @@
       "oldValue": 36,
       "source": "myhub-all",
       "unit": "명"
+    },
+    {
+      "ack": true,
+      "cardId": "yt1",
+      "cardTitle": "유튜브 크림월드",
+      "createdAt": "2026-12-01T12:11:11.215Z",
+      "delta": 1,
+      "id": 85,
+      "metricKey": "videos",
+      "metricLabel": "영상",
+      "newValue": 15,
+      "oldValue": 14,
+      "source": "myhub-hourly",
+      "unit": "개"
+    },
+    {
+      "ack": true,
+      "cardId": "yt3",
+      "cardTitle": "유튜브 고철 할아버지",
+      "createdAt": "2026-12-01T12:11:11.215Z",
+      "delta": 2,
+      "id": 86,
+      "metricKey": "subscribers",
+      "metricLabel": "구독자",
+      "newValue": 8,
+      "oldValue": 6,
+      "source": "myhub-hourly",
+      "unit": "명"
+    },
+    {
+      "ack": true,
+      "cardId": "blog1",
+      "cardTitle": "네이버 블로그 1호점 · 주부9단",
+      "createdAt": "2026-12-01T12:11:11.215Z",
+      "delta": 4,
+      "id": 87,
+      "metricKey": "today",
+      "metricLabel": "오늘 방문",
+      "newValue": 9,
+      "oldValue": 5,
+      "source": "myhub-hourly",
+      "unit": "명"
+    },
+    {
+      "ack": true,
+      "cardId": "blog1",
+      "cardTitle": "네이버 블로그 1호점 · 주부9단",
+      "createdAt": "2026-12-01T12:11:11.215Z",
+      "delta": 4,
+      "id": 88,
+      "metricKey": "total",
+      "metricLabel": "누적 방문",
+      "newValue": 75,
+      "oldValue": 71,
+      "source": "myhub-hourly",
+      "unit": "명"
+    },
+    {
+      "ack": true,
+      "cardId": "blog2",
+      "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
+      "createdAt": "2026-12-01T12:11:11.215Z",
+      "delta": 1,
+      "id": 89,
+      "metricKey": "today",
+      "metricLabel": "오늘 방문",
+      "newValue": 9,
+      "oldValue": 8,
+      "source": "myhub-hourly",
+      "unit": "명"
+    },
+    {
+      "ack": true,
+      "cardId": "blog2",
+      "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
+      "createdAt": "2026-12-01T12:11:11.215Z",
+      "delta": 1,
+      "id": 90,
+      "metricKey": "total",
+      "metricLabel": "누적 방문",
+      "newValue": 38,
+      "oldValue": 37,
+      "source": "myhub-hourly",
+      "unit": "명"
     }
   ],
   "lastCoupang": null,
   "metrics": {
     "adpick": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 3
       },
       "conversions": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       }
     },
     "blog1": {
       "followers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 4
       },
       "posts": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 13
       },
       "today": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
-        "value": 5
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
+        "value": 9
       },
       "total": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
-        "value": 71
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
+        "value": 75
       }
     },
     "blog2": {
       "followers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 1
       },
       "posts": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 10
       },
       "today": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
-        "value": 8
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
+        "value": 9
       },
       "total": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
-        "value": 37
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
+        "value": 38
       }
     },
     "checkpick_flyer": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "conversions": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       }
     },
     "checkpick_menu": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       },
       "conversions": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       }
     },
     "checkpick_nail": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "conversions": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       }
     },
     "checkpick_wedding": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "conversions": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       }
     },
     "coupang": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 19
       },
       "orders": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 285
+      }
+    },
+    "fb_drive": {
+      "followers": {
+        "source": "drive-tem77-first-post-20261201",
+        "updatedAt": "2026-12-01T13:07:40.566Z",
+        "value": 0
+      },
+      "posts": {
+        "source": "drive-tem77-first-post-20261201",
+        "updatedAt": "2026-12-01T13:07:40.566Z",
+        "value": 1
       }
     },
     "ga4": {
@@ -1606,98 +1722,110 @@
     },
     "insta1": {
       "followers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 2
       },
       "posts": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 7
       }
     },
     "insta2": {
       "followers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 1
       },
       "posts": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 9
+      }
+    },
+    "insta3": {
+      "followers": {
+        "source": "drive-tem77-first-post-20261201",
+        "updatedAt": "2026-12-01T13:07:40.566Z",
+        "value": 0
+      },
+      "posts": {
+        "source": "drive-tem77-first-post-20261201",
+        "updatedAt": "2026-12-01T13:07:40.566Z",
+        "value": 1
       }
     },
     "safety_report": {
       "clicks": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       },
       "conversions": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       },
       "revenue": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.216Z",
         "value": 0
       }
     },
     "yt1": {
       "subscribers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 33
       },
       "videos": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
-        "value": 14
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
+        "value": 15
       },
       "views": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 7731
       }
     },
     "yt2": {
       "subscribers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 3
       },
       "videos": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 6
       },
       "views": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 64
       }
     },
     "yt3": {
       "subscribers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
-        "value": 6
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
+        "value": 8
       },
       "videos": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 5
       },
       "views": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T07:39:58.928Z",
+        "source": "myhub-hourly",
+        "updatedAt": "2026-12-01T12:11:11.215Z",
         "value": 1957
       }
     }
   },
-  "savedAt": "2026-12-01T07:39:59.330Z",
+  "savedAt": "2026-12-01T13:07:51.719Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
