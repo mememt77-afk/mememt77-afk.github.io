@@ -187,7 +187,7 @@
       "metricType": "youtube",
       "order": 18,
       "title": "유튜브 메디컬 아카이브",
-      "updatedAt": "2026-12-01T21:03:10.742Z",
+      "updatedAt": "2026-12-01T21:42:12.142Z",
       "url": "https://www.youtube.com/@medicalarchives_kr"
     },
     {
@@ -1667,6 +1667,20 @@
       "oldValue": 9,
       "source": "myhub-hourly",
       "unit": "명"
+    },
+    {
+      "ack": false,
+      "cardId": "yt2",
+      "cardTitle": "유튜브 메디컬 아카이브",
+      "createdAt": "2026-12-01T21:42:12.142Z",
+      "delta": 1,
+      "id": 100,
+      "metricKey": "videos",
+      "metricLabel": "영상",
+      "newValue": 7,
+      "oldValue": 6,
+      "source": "youtube-api",
+      "unit": "개"
     }
   ],
   "lastCoupang": null,
@@ -1901,57 +1915,57 @@
     },
     "yt1": {
       "subscribers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 34
       },
       "videos": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 15
       },
       "views": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.141Z",
         "value": 8097
       }
     },
     "yt2": {
       "subscribers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 3
       },
       "videos": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
-        "value": 6
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
+        "value": 7
       },
       "views": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 82
       }
     },
     "yt3": {
       "subscribers": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 11
       },
       "videos": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 6
       },
       "views": {
-        "source": "myhub-all",
-        "updatedAt": "2026-12-01T21:41:39.436Z",
+        "source": "youtube-api",
+        "updatedAt": "2026-12-01T21:42:12.142Z",
         "value": 2440
       }
     }
   },
-  "savedAt": "2026-12-01T21:41:39.903Z",
+  "savedAt": "2026-12-01T21:42:16.389Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
