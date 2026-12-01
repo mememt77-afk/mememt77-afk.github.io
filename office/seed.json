@@ -1,0 +1,178 @@
+{
+ "version": 2,
+ "updatedAt": "2026-12-02T07:55:00+09:00",
+ "updatedBy": "seed",
+ "director": {
+  "id": "director",
+  "name": "밤순이 이사님",
+  "role": "총괄 · 오빠 비서",
+  "emoji": "🌙",
+  "avatar": "/img/director.jpg",
+  "status": "working",
+  "task": "팀 지휘 · 오피스 개설",
+  "since": "2026-12-02T07:46:00+09:00",
+  "fixed": true
+ },
+ "members": [
+  {
+   "id": "gocheol",
+   "name": "고철 할아버지",
+   "emoji": "🍶",
+   "role": "한국사 쇼츠",
+   "desc": "매일 05:00 · 유튜브 한국사 쇼츠 1편",
+   "avatar": "/img/gocheol.jpg",
+   "status": "done",
+   "task": "6편 태종 공개",
+   "since": "2026-12-02T05:05:00+09:00",
+   "schedule": [
+    "05:00"
+   ],
+   "results": [
+    {
+     "title": "이놈아! 태종 이방원이 진짜 냉혈한인지 아느냐? (6편)",
+     "url": "https://youtube.com/shorts/D-QOZWas2Y0",
+     "at": "2026-12-02T05:40:00+09:00"
+    }
+   ]
+  },
+  {
+   "id": "medical",
+   "name": "메디컬 아카이브",
+   "emoji": "🎬",
+   "role": "5분 건강 다큐",
+   "desc": "매일 06:00 · 롱폼 건강 다큐 1편",
+   "avatar": "/img/medical.jpg",
+   "status": "done",
+   "task": "EP10 공개 완료",
+   "since": "2026-12-02T06:05:00+09:00",
+   "schedule": [
+    "06:00"
+   ],
+   "results": [
+    {
+     "title": "EP10 · 아침에 일어날 때 눈앞이 캄캄한 이유",
+     "url": "https://youtu.be/-Ajp74TAfVI",
+     "at": "2026-12-02T06:50:00+09:00"
+    }
+   ]
+  },
+  {
+   "id": "creamworld",
+   "name": "크림월드 쇼츠",
+   "emoji": "📺",
+   "role": "유튜브 쇼츠",
+   "desc": "매일 08:00 · 15:00 · 20:00",
+   "avatar": "/img/creamworld.jpg",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [
+    "08:00",
+    "15:00",
+    "20:00"
+   ],
+   "results": []
+  },
+  {
+   "id": "affiliate",
+   "name": "제휴 4채널",
+   "emoji": "📣",
+   "role": "인스타2 · 블로그2",
+   "desc": "매일 09:00 · 16:00 · 릴스+블로그",
+   "avatar": "/img/affiliate.jpg",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [
+    "09:00",
+    "16:00"
+   ],
+   "results": []
+  },
+  {
+   "id": "cafe",
+   "name": "네이버 카페",
+   "emoji": "☕",
+   "role": "무료 생활도구 연구소",
+   "desc": "매일 10:00 · 14:00 · 카페 글",
+   "avatar": "/img/cafe.jpg",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [
+    "10:00",
+    "14:00"
+   ],
+   "results": []
+  },
+  {
+   "id": "facebook",
+   "name": "페북 페이지",
+   "emoji": "📘",
+   "role": "생활꿀팁 · 차량",
+   "desc": "매일 11:00 · 13:00 · 정보글/릴스",
+   "avatar": "/img/facebook.jpg",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [
+    "11:00",
+    "13:00"
+   ],
+   "results": []
+  },
+  {
+   "id": "comments",
+   "name": "전 채널 댓글",
+   "emoji": "💬",
+   "role": "댓글 확인 · 답글",
+   "desc": "매일 12:30 · 19:30 · 전 채널 댓글",
+   "avatar": "/img/comments.jpg",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [
+    "12:30",
+    "19:30"
+   ],
+   "results": []
+  },
+  {
+   "id": "revenue",
+   "name": "수익·애드픽 감시",
+   "emoji": "💰",
+   "role": "쿠팡 · 애드픽 변동",
+   "desc": "매시간 · 수익/구매 알림 확인",
+   "avatar": "/img/revenue.jpg",
+   "status": "done",
+   "task": "애드픽 05:45 확인",
+   "since": "2026-12-02T05:43:00+09:00",
+   "schedule": [
+    "hourly"
+   ],
+   "results": [
+    {
+     "title": "애드픽 리포트 변동 확인 (05:45)",
+     "url": "https://adpick.co.kr",
+     "at": "2026-12-02T05:45:00+09:00"
+    }
+   ]
+  },
+  {
+   "id": "dev",
+   "name": "앱·웹툴 개발",
+   "emoji": "🛠️",
+   "role": "EUNMIN · 무료 웹툴",
+   "desc": "수시 · 제작/수정",
+   "avatar": "/img/dev.jpg",
+   "status": "working",
+   "task": "EUNMIN 사진 수정 중",
+   "since": "2026-12-02T07:28:00+09:00",
+   "schedule": [],
+   "results": []
+  }
+ ],
+ "retired": [],
+ "commands": [],
+ "log": []
+}
