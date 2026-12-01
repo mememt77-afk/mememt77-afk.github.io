@@ -1,7 +1,7 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:10:03.433Z",
- "updatedBy": "office_sync",
+ "updatedAt": "2026-12-01T23:11:52.497Z",
+ "updatedBy": "command",
  "director": {
   "id": "director",
   "name": "밤순이 이사님",
@@ -174,5 +174,17 @@
   }
  ],
  "retired": [],
- "commands": []
+ "commands": [
+  {
+   "id": "cmd_a6b01560",
+   "targetRole": "dev",
+   "targetName": "앱·웹툴 개발",
+   "text": "오피스 오픈 테스트 (무시해도 됩니다)",
+   "status": "done",
+   "createdAt": "2026-12-01T23:11:30.706Z",
+   "updatedAt": "2026-12-01T23:11:52.497Z",
+   "from": "office",
+   "reply": "오피스 오픈 테스트 완료"
+  }
+ ]
 }
