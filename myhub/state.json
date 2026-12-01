@@ -1660,146 +1660,146 @@
     "adpick": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 3
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       }
     },
     "blog1": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 4
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 13
       },
       "today": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "total": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 75
       }
     },
     "blog2": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 1
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 10
       },
       "today": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "total": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 38
       }
     },
     "checkpick_flyer": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       }
     },
     "checkpick_menu": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       }
     },
     "checkpick_nail": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       }
     },
     "checkpick_wedding": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       }
     },
     "coupang": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 19
       },
       "orders": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 285
       }
     },
@@ -1835,109 +1835,109 @@
     "insta1": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 2
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 7
       }
     },
     "insta2": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 1
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 9
       }
     },
     "insta3": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.249Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 1
       }
     },
     "safety_report": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 0
       }
     },
     "yt1": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.693Z",
         "value": 34
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.693Z",
         "value": 15
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.693Z",
         "value": 8097
       }
     },
     "yt2": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 3
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.693Z",
         "value": 6
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.693Z",
         "value": 82
       }
     },
     "yt3": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 9
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 6
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-01T20:34:32.248Z",
+        "updatedAt": "2026-12-01T20:34:45.694Z",
         "value": 2440
       }
     }
   },
-  "savedAt": "2026-12-01T20:34:33.101Z",
+  "savedAt": "2026-12-01T20:34:46.277Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
