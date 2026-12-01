@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:22:40.210Z",
+ "updatedAt": "2026-12-01T23:39:13.513Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -64,15 +64,21 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
-   "status": "working",
-   "task": "08:00 관절·허리 쇼츠 제작 중",
+   "status": "done",
+   "task": "08:00 관절·허리 쇼츠 공개",
    "since": "2026-12-01T23:20:05.525Z",
    "schedule": [
     "08:00",
     "15:00",
     "20:00"
    ],
-   "results": [],
+   "results": [
+    {
+     "title": "무릎·허리 아프면 가만히? 오히려 더 나빠집니다",
+     "url": "https://youtube.com/shorts/uHVa88cxFdI",
+     "at": "2026-12-01T23:39:13.513Z"
+    }
+   ],
    "startedAt": "2026-12-01T23:20:05.525Z"
   },
   {
