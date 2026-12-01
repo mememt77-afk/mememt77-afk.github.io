@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T08:17:28+09:00",
+ "updatedAt": "2026-12-02T08:17:59+09:00",
  "updatedBy": "command",
  "director": {
   "id": "director",
@@ -174,17 +174,5 @@
   }
  ],
  "retired": [],
- "commands": [
-  {
-   "id": "cmd_a6b01560",
-   "targetRole": "dev",
-   "targetName": "앱·웹툴 개발",
-   "text": "오피스 오픈 테스트 (무시해도 됩니다)",
-   "status": "done",
-   "createdAt": "2026-12-02T08:11:30+09:00",
-   "updatedAt": "2026-12-02T08:11:52+09:00",
-   "from": "office",
-   "reply": "오피스 오픈 테스트 완료"
-  }
- ]
+ "commands": []
 }
