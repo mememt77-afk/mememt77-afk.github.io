@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T00:57:12.354Z",
+ "updatedAt": "2026-12-02T01:05:48.381Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -175,7 +175,7 @@
     },
     {
      "label": "구독자",
-     "value": 35,
+     "value": 36,
      "unit": "명",
      "note": ""
     },
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -202,14 +202,20 @@
    "role": "인스타2 · 블로그2",
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/affiliate.jpg",
-   "status": "working",
-   "task": "09:00 제휴 4채널 발행 중",
+   "status": "done",
+   "task": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
    "since": "2026-12-02T00:06:05.140Z",
    "schedule": [
     "09:00",
     "16:00"
    ],
-   "results": [],
+   "results": [
+    {
+     "title": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
+     "url": "https://www.instagram.com/memem.t77/reel/DgbRObYBfgj/",
+     "at": "2026-12-02T01:05:46.754Z"
+    }
+   ],
    "person": "유나",
    "short": "제휴 4채널",
    "startedAt": "2026-12-02T00:06:05.140Z",
@@ -251,8 +257,16 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
-   "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일"
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
+   "todayHistory": [
+    {
+     "time": "2026-12-02T01:05:46.755Z",
+     "task": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
+     "title": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
+     "url": "https://www.instagram.com/memem.t77/reel/DgbRObYBfgj/"
+    }
+   ]
   },
   {
    "id": "cafe",
@@ -297,7 +311,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치"
   },
   {
@@ -441,7 +455,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:54.824Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -510,7 +524,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:57:12.048Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:47.932Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
