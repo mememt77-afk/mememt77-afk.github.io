@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T07:06:27.120Z",
+ "updatedAt": "2026-12-02T07:35:32.391Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:26:57.274Z",
+   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:26:57.274Z",
+   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
    "metricsNote": ""
   },
   {
@@ -208,7 +208,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:26:57.274Z",
+   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
    "metricsNote": ""
   },
   {
@@ -250,13 +250,13 @@
     },
     {
      "label": "블로그 오늘",
-     "value": 5,
+     "value": 6,
      "unit": "명",
      "note": "1·2호점 합"
     },
     {
      "label": "블로그 누적",
-     "value": 118,
+     "value": 119,
      "unit": "명",
      "note": "1·2호점 합"
     },
@@ -273,7 +273,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
+   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -325,13 +325,13 @@
    "metrics": [
     {
      "label": "1호점 오늘",
-     "value": 0,
+     "value": 1,
      "unit": "명",
      "note": ""
     },
     {
      "label": "1호점 누적",
-     "value": 75,
+     "value": 76,
      "unit": "명",
      "note": ""
     },
@@ -348,7 +348,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
+   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -558,7 +558,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
+   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -568,11 +568,16 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/dev.jpg",
-   "status": "working",
-   "task": "2D 오피스 김정기 사장님·직책·여성 캐릭터 수정 중",
+   "status": "done",
+   "task": "2D 오피스 v12 — 김정기 사장님·직책·여성 캐릭터 + 사장님 명령·대화·지우 부장 승진",
    "since": "2026-12-02T06:23:20.083Z",
    "schedule": [],
    "results": [
+    {
+     "title": "밤순이 2D 오피스 v12",
+     "url": "https://night-office.replit.app",
+     "at": "2026-12-02T07:35:30.393Z"
+    },
     {
      "title": "밤순이 2D 가상 오피스 v10",
      "url": "https://night-office.replit.app",
@@ -611,6 +616,12 @@
      "url": "https://night-office.replit.app"
     },
     {
+     "time": "2026-12-02T07:35:30.393Z",
+     "task": "2D 오피스 v12 — 김정기 사장님·직책·여성 캐릭터 + 사장님 명령·대화·지우 부장 승진",
+     "title": "밤순이 2D 오피스 v12",
+     "url": "https://night-office.replit.app"
+    },
+    {
      "time": "2026-12-02T07:20:00+09:00",
      "task": "다중사진 전송 수정",
      "title": "EUNMIN 음성 사진 여러 장 체크·한 번에 전송",
@@ -644,13 +655,14 @@
     },
     {
      "label": "오늘 배포",
-     "value": 6,
+     "value": 7,
      "unit": "건",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:06:26.764Z",
-   "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
+   "metricsUpdatedAt": "2026-12-02T07:35:31.875Z",
+   "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
+   "title": "부장"
   }
  ],
  "retired": [],
