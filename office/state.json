@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T01:28:57.718Z",
+ "updatedAt": "2026-12-02T01:30:15.670Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -477,13 +477,18 @@
    "name": "앱·웹툴 개발",
    "emoji": "🛠️",
    "role": "EUNMIN · 무료 웹툴",
-   "desc": "수시 · 제작/수정",
+   "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/dev.jpg",
    "status": "done",
-   "task": "EUNMIN 연락처 연동 완료",
+   "task": "EUNMIN 연락처 자동삽입 완료",
    "since": "2026-12-01T23:22:40.210Z",
    "schedule": [],
    "results": [
+    {
+     "title": "EUNMIN 연락처 자동삽입 완료",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
+     "at": "2026-12-02T01:30:14.045Z"
+    },
     {
      "title": "EUNMIN 연락처 연동 완료",
      "url": "https://weary-ruddy-computergraphics.replit.app/voice",
@@ -522,6 +527,12 @@
      "task": "배지 즉시반영 수정",
      "title": "EUNMIN 받은 지시함 배지·즉시반영 수정",
      "url": "https://weary-ruddy-computergraphics.replit.app/voice"
+    },
+    {
+     "time": "2026-12-02T01:30:14.045Z",
+     "task": "EUNMIN 연락처 자동삽입 완료",
+     "title": "EUNMIN 연락처 자동삽입 완료",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice"
     }
    ],
    "metrics": [
@@ -533,12 +544,12 @@
     },
     {
      "label": "오늘 배포",
-     "value": 4,
+     "value": 5,
      "unit": "건",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:28:57.146Z",
+   "metricsUpdatedAt": "2026-12-02T01:30:15.098Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
