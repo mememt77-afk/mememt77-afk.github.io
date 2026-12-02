@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T07:35:32.391Z",
+ "updatedAt": "2026-12-02T07:48:27.315Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:34.597Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:34.597Z",
    "metricsNote": ""
   },
   {
@@ -208,7 +208,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:34.597Z",
    "metricsNote": ""
   },
   {
@@ -218,14 +218,19 @@
    "role": "인스타2 · 블로그2",
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/affiliate.jpg",
-   "status": "working",
-   "task": "16:00 수 오후 유입꿀팁 4채널 발행 중",
+   "status": "done",
+   "task": "16:00 제휴(유입꿀팁) 4채널 발행",
    "since": "2026-12-02T07:06:24.935Z",
    "schedule": [
     "09:00",
     "16:00"
    ],
    "results": [
+    {
+     "title": "수 오후 유입꿀팁 4채널",
+     "url": "https://blog.naver.com/mememt1119/224501425803",
+     "at": "2026-12-02T07:48:25.872Z"
+    },
     {
      "title": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
      "url": "https://www.instagram.com/memem.t77/reel/DgbRObYBfgj/",
@@ -273,9 +278,15 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:34.597Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
+    {
+     "time": "2026-12-02T07:48:25.872Z",
+     "task": "16:00 제휴(유입꿀팁) 4채널 발행",
+     "title": "수 오후 유입꿀팁 4채널",
+     "url": "https://blog.naver.com/mememt1119/224501425803"
+    },
     {
      "time": "2026-12-02T01:05:46.755Z",
      "task": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
@@ -348,7 +359,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:34.597Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -457,7 +468,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:06:26Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:37Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -558,7 +569,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:11:08.798Z",
+   "metricsUpdatedAt": "2026-12-02T07:41:34.598Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -660,7 +671,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T07:35:31.875Z",
+   "metricsUpdatedAt": "2026-12-02T07:48:26.935Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
