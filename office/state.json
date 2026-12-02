@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T02:11:52.924Z",
+ "updatedAt": "2026-12-02T02:44:42.346Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -257,7 +257,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -317,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -402,7 +402,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:05:54Z",
+   "metricsUpdatedAt": "2026-12-02T02:44:41Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계"
   },
   {
@@ -413,12 +413,17 @@
    "desc": "매시간 · 수익/구매 알림 확인",
    "avatar": "/img/revenue.jpg",
    "status": "done",
-   "task": "08:45 애드픽 확인 (변동 없음)",
+   "task": "11:45 애드픽 확인 (변동 없음)",
    "since": "2026-12-02T05:43:00+09:00",
    "schedule": [
     "hourly"
    ],
    "results": [
+    {
+     "title": "애드픽 3시간 리포트 확인",
+     "url": "https://www.adpick.co.kr/?ac=report",
+     "at": "2026-12-02T02:44:39.911Z"
+    },
     {
      "title": "애드픽 리포트 확인 (08:43)",
      "url": "https://adpick.co.kr",
@@ -444,6 +449,12 @@
      "task": "05:45 애드픽 확인",
      "title": "애드픽 리포트 변동 확인 (05:45)",
      "url": "https://adpick.co.kr"
+    },
+    {
+     "time": "2026-12-02T02:44:39.911Z",
+     "task": "11:45 애드픽 확인 (변동 없음)",
+     "title": "애드픽 3시간 리포트 확인",
+     "url": "https://www.adpick.co.kr/?ac=report"
     }
    ],
    "metrics": [
@@ -484,7 +495,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:29.961Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -564,7 +575,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:11:52.340Z",
+   "metricsUpdatedAt": "2026-12-02T02:44:41.927Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
@@ -578,6 +589,16 @@
    "status": "accepted",
    "createdAt": "2026-12-02T01:40:05.209Z",
    "updatedAt": "2026-12-02T01:44:05.838Z",
+   "from": "office"
+  },
+  {
+   "id": "cmd_35ea8a8b",
+   "targetRole": "director",
+   "targetName": "밤순이 이사님",
+   "text": "밤 이사. 게임 만들수 있는 직원있나?",
+   "status": "pending",
+   "createdAt": "2026-12-02T02:29:54.613Z",
+   "updatedAt": "2026-12-02T02:29:54.613Z",
    "from": "office"
   }
  ]
