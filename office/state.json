@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T14:06:54.587Z",
+ "updatedAt": "2026-12-02T14:06:58.139Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,9 +82,9 @@
    "role": "5분 건강 다큐",
    "desc": "매일 06:00 · 롱폼 건강 다큐 1편",
    "avatar": "/img/medical.jpg",
-   "status": "idle",
-   "task": "버핏 특집 오디오 수정 대기",
-   "since": "2026-12-02T12:45:07.330Z",
+   "status": "working",
+   "task": "워렌 버핏 v3 교체 업로드 중",
+   "since": "2026-12-02T14:06:57.117Z",
    "schedule": [
     "06:00"
    ],
@@ -133,7 +133,7 @@
    ],
    "metricsUpdatedAt": "2026-12-02T13:11:33.822Z",
    "metricsNote": "",
-   "startedAt": "2026-12-02T12:45:07.330Z"
+   "startedAt": "2026-12-02T14:06:57.117Z"
   },
   {
    "id": "creamworld",
@@ -709,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:06:54.204Z",
+   "metricsUpdatedAt": "2026-12-02T14:06:57.801Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
