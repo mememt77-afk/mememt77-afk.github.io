@@ -1,14 +1,51 @@
 {
  "ok": true,
- "count": 17,
- "total": 17,
+ "count": 20,
+ "total": 20,
  "limit": 50,
  "channels": {
-  "memem": 7,
-  "owl": 10
+  "memem": 8,
+  "owl": 11,
+  "drive": 1
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
+  {
+   "id": "pick-2026-12-01-1",
+   "itemNo": "001",
+   "channel": "drive",
+   "category": "차량·워셔액",
+   "title": "불스원 Rain OK 에탄올 3in1 발수코팅 워셔액 1.8L (어는점 -25도)",
+   "price": "4,590원 (쿠폰 적용가 · 정가 4,740원)",
+   "listPrice": 4740,
+   "salePrice": 4590,
+   "discount": 3,
+   "couponNote": "쿠폰 150원 적용가",
+   "badge": "무료배송 · 상품평 52,131개",
+   "summary": "에탄올 배합 어는점 -25도 · 발수 코팅 3in1 · 1.8L · 한 달 2,000명 이상 구매",
+   "url": "https://link.coupang.com/a/i71GQOaWgm",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/715492802850655-38ca9a7e-1e18-4134-b273-ee6812d126a8.jpg",
+   "date": "2026-12-01",
+   "createdAt": "2026-12-02T00:06:26.696Z"
+  },
+  {
+   "id": "pick-1796171417954",
+   "itemNo": "008",
+   "channel": "memem",
+   "category": "룸테리어·무드등",
+   "title": "Anystar 실리콘 오리 무드등 타이머 수면등 (화이트)",
+   "price": "12,670원",
+   "listPrice": 29800,
+   "salePrice": 12670,
+   "discount": 57,
+   "couponNote": "",
+   "badge": "무료배송 · 상품평 508개",
+   "summary": "3단 밝기 조절 + 30분 타이머 · 토닥이면 켜지는 터치식 · USB 충전식 실리콘 무드등",
+   "url": "https://link.coupang.com/a/i8OrHzav92",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/5727/fcd721d462bd822a49b9c33833b0b717b24a7343797e4efa710ec5e992c8.jpg",
+   "date": "2026-12-02",
+   "createdAt": "2026-12-02T00:30:17.954Z"
+  },
   {
    "id": "pick-1796085380194",
    "itemNo": "007",
@@ -134,6 +171,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1796171418532",
+   "itemNo": "011",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "푸푸펫츠 반려동물 스마트 자동 급수기 (그레이 · 3L)",
+   "price": "49,900원",
+   "listPrice": 77000,
+   "salePrice": 49900,
+   "discount": 35,
+   "couponNote": "쿠폰 1,000원 적용가",
+   "badge": "무료배송 · 상품평 1,548개",
+   "summary": "정수·오수 분리 · 스테인리스 급수통 · 필터 프리 · 3L 내장배터리 무선",
+   "url": "https://link.coupang.com/a/i8OrJkZQ3E",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/76529654955991-924f8562-6dc3-4f35-a9df-a6f5ce55bf56.jpg",
+   "date": "2026-12-02",
+   "createdAt": "2026-12-02T00:30:18.532Z"
   },
   {
    "id": "pick-1796085381104",
@@ -315,12 +370,5 @@
    "date": "2026-11-26",
    "createdAt": "2026-11-28T15:54:09.661Z"
   }
- ],
- "storage": {
-  "seed": 11,
-  "remoteUrl": "https://mememt77-afk.github.io/coupang/picks.json",
-  "remoteOk": true,
-  "remoteCount": 15,
-  "remoteAt": "2026-12-01T00:36:14.751Z"
- }
+ ]
 }
