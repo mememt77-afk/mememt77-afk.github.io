@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T14:06:58.139Z",
+ "updatedAt": "2026-12-02T14:07:01.888Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -232,9 +232,9 @@
    "role": "인스타2 · 블로그2",
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/affiliate.jpg",
-   "status": "idle",
-   "task": "버핏 특집 오디오 수정 대기",
-   "since": "2026-12-02T12:45:10.845Z",
+   "status": "working",
+   "task": "워렌 버핏 v3 블로그 발행 중",
+   "since": "2026-12-02T14:07:00.966Z",
    "schedule": [
     "09:00",
     "16:00"
@@ -253,7 +253,7 @@
    ],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-02T12:45:10.845Z",
+   "startedAt": "2026-12-02T14:07:00.966Z",
    "metrics": [
     {
      "label": "인스타 팔로워",
@@ -709,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:06:57.801Z",
+   "metricsUpdatedAt": "2026-12-02T14:07:01.568Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
