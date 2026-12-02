@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T14:07:01.888Z",
+ "updatedAt": "2026-12-02T14:07:06.090Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -316,9 +316,9 @@
    "role": "무료 생활도구 연구소",
    "desc": "매일 10:00 · 14:00 · 카페 글",
    "avatar": "/img/cafe.jpg",
-   "status": "idle",
-   "task": "버핏 특집 오디오 수정 대기",
-   "since": "2026-12-02T12:45:14.182Z",
+   "status": "working",
+   "task": "워렌 버핏 v3 카페 발행 중",
+   "since": "2026-12-02T14:07:05.195Z",
    "schedule": [
     "10:00",
     "14:00"
@@ -395,7 +395,7 @@
      "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30030"
     }
    ],
-   "startedAt": "2026-12-02T12:45:14.194Z"
+   "startedAt": "2026-12-02T14:07:05.195Z"
   },
   {
    "id": "facebook",
@@ -709,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:07:01.568Z",
+   "metricsUpdatedAt": "2026-12-02T14:07:05.769Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
