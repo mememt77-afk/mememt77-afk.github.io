@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T05:41:23.614Z",
+ "updatedAt": "2026-12-02T06:05:23.836Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -140,9 +140,9 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
-   "status": "done",
-   "task": "08:00 관절·허리 쇼츠 공개",
-   "since": "2026-12-01T23:20:05.525Z",
+   "status": "working",
+   "task": "15:00 크림월드 난방비 절약 쇼츠 제작·발행 중",
+   "since": "2026-12-02T06:05:21.840Z",
    "schedule": [
     "08:00",
     "15:00",
@@ -155,7 +155,7 @@
      "at": "2026-12-01T23:39:13.513Z"
     }
    ],
-   "startedAt": "2026-12-01T23:20:05.525Z",
+   "startedAt": "2026-12-02T06:05:21.840Z",
    "person": "하은",
    "short": "크림월드",
    "todayHistory": [
@@ -606,7 +606,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:41:23.259Z",
+   "metricsUpdatedAt": "2026-12-02T06:05:22.765Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
