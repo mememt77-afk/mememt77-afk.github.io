@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T12:45:18.724Z",
+ "updatedAt": "2026-12-02T12:48:25.258Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -22,8 +22,8 @@
    "role": "한국사 쇼츠",
    "desc": "매일 05:00 · 유튜브 한국사 쇼츠 1편",
    "avatar": "/img/gocheol.jpg",
-   "status": "working",
-   "task": "워렌 버핏 특집 업로드 중",
+   "status": "idle",
+   "task": "버핏 특집 오디오 수정 대기",
    "since": "2026-12-02T12:45:03.564Z",
    "schedule": [
     "05:00"
@@ -679,7 +679,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T12:45:18.392Z",
+   "metricsUpdatedAt": "2026-12-02T12:48:24.723Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
