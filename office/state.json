@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T02:44:42.346Z",
+ "updatedAt": "2026-12-02T03:46:42.588Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
    "metricsNote": ""
   },
   {
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
    "metricsNote": ""
   },
   {
@@ -257,7 +257,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -317,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -402,7 +402,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:44:41Z",
+   "metricsUpdatedAt": "2026-12-02T03:46:41Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계"
   },
   {
@@ -495,7 +495,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -575,7 +575,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:44:41.927Z",
+   "metricsUpdatedAt": "2026-12-02T03:46:42.088Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
@@ -596,10 +596,11 @@
    "targetRole": "director",
    "targetName": "밤순이 이사님",
    "text": "밤 이사. 게임 만들수 있는 직원있나?",
-   "status": "pending",
+   "status": "done",
    "createdAt": "2026-12-02T02:29:54.613Z",
-   "updatedAt": "2026-12-02T02:29:54.613Z",
-   "from": "office"
+   "updatedAt": "2026-12-02T03:46:40.540Z",
+   "from": "office",
+   "reply": "서연(웹앱/리플릿 개발)이 웹 게임이나 미니게임 만들 수 있어! 어떤 게임 생각하고 있어?"
   }
  ]
 }
