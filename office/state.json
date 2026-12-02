@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-01T23:46:49.456Z",
+ "updatedAt": "2026-12-02T00:01:50.248Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -34,7 +34,9 @@
      "url": "https://youtube.com/shorts/D-QOZWas2Y0",
      "at": "2026-12-02T05:40:00+09:00"
     }
-   ]
+   ],
+   "person": "서연",
+   "short": "고철 할아버지"
   },
   {
    "id": "medical",
@@ -55,7 +57,9 @@
      "url": "https://youtu.be/-Ajp74TAfVI",
      "at": "2026-12-02T06:50:00+09:00"
     }
-   ]
+   ],
+   "person": "지민",
+   "short": "메디컬 아카이브"
   },
   {
    "id": "creamworld",
@@ -79,7 +83,9 @@
      "at": "2026-12-01T23:39:13.513Z"
     }
    ],
-   "startedAt": "2026-12-01T23:20:05.525Z"
+   "startedAt": "2026-12-01T23:20:05.525Z",
+   "person": "하은",
+   "short": "크림월드"
   },
   {
    "id": "affiliate",
@@ -95,7 +101,9 @@
     "09:00",
     "16:00"
    ],
-   "results": []
+   "results": [],
+   "person": "유나",
+   "short": "제휴 4채널"
   },
   {
    "id": "cafe",
@@ -111,7 +119,9 @@
     "10:00",
     "14:00"
    ],
-   "results": []
+   "results": [],
+   "person": "다인",
+   "short": "네이버 카페"
   },
   {
    "id": "facebook",
@@ -127,7 +137,9 @@
     "11:00",
     "13:00"
    ],
-   "results": []
+   "results": [],
+   "person": "수빈",
+   "short": "페북"
   },
   {
    "id": "comments",
@@ -143,7 +155,9 @@
     "12:30",
     "19:30"
    ],
-   "results": []
+   "results": [],
+   "person": "예린",
+   "short": "댓글"
   },
   {
    "id": "revenue",
@@ -169,7 +183,9 @@
      "url": "https://adpick.co.kr",
      "at": "2026-12-02T05:45:00+09:00"
     }
-   ]
+   ],
+   "person": "채원",
+   "short": "수익 감시"
   },
   {
    "id": "dev",
@@ -194,7 +210,9 @@
      "at": "2026-12-01T23:20:04.216Z"
     }
    ],
-   "startedAt": "2026-12-01T23:22:40.210Z"
+   "startedAt": "2026-12-01T23:22:40.210Z",
+   "person": "지우",
+   "short": "웹툴 개발"
   }
  ],
  "retired": [],
