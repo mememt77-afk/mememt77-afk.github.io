@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T00:01:50.248Z",
+ "updatedAt": "2026-12-02T00:06:05.140Z",
  "updatedBy": "office_sync",
  "director": {
   "id": "director",
@@ -94,16 +94,17 @@
    "role": "인스타2 · 블로그2",
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/affiliate.jpg",
-   "status": "idle",
-   "task": "",
-   "since": "",
+   "status": "working",
+   "task": "09:00 제휴 4채널 발행 중",
+   "since": "2026-12-02T00:06:05.140Z",
    "schedule": [
     "09:00",
     "16:00"
    ],
    "results": [],
    "person": "유나",
-   "short": "제휴 4채널"
+   "short": "제휴 4채널",
+   "startedAt": "2026-12-02T00:06:05.140Z"
   },
   {
    "id": "cafe",
