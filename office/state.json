@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T12:42:29.862Z",
+ "updatedAt": "2026-12-02T12:45:01.158Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -141,8 +141,8 @@
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
    "status": "working",
-   "task": "워렌 버핏 추모 특집 쇼츠 최종 렌더링 중",
-   "since": "2026-12-02T12:42:28.602Z",
+   "task": "워렌 버핏 특집 업로드 중",
+   "since": "2026-12-02T12:44:59.838Z",
    "schedule": [
     "08:00",
     "15:00",
@@ -165,7 +165,7 @@
      "at": "2026-12-01T23:39:13.513Z"
     }
    ],
-   "startedAt": "2026-12-02T12:42:28.602Z",
+   "startedAt": "2026-12-02T12:44:59.838Z",
    "person": "하은",
    "short": "크림월드",
    "todayHistory": [
@@ -677,7 +677,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T12:42:29.406Z",
+   "metricsUpdatedAt": "2026-12-02T12:45:00.567Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
