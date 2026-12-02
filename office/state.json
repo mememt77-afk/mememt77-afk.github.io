@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T11:46:11.513Z",
+ "updatedAt": "2026-12-02T12:42:25.266Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -468,7 +468,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T11:45:47Z",
+   "metricsUpdatedAt": "2026-12-02T12:42:21Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -585,9 +585,9 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/dev.jpg",
-   "status": "done",
-   "task": "2D 오피스 v12 — 김정기 사장님·직책·여성 캐릭터 + 사장님 명령·대화·지우 부장 승진",
-   "since": "2026-12-02T06:23:20.083Z",
+   "status": "working",
+   "task": "모모룸 v28 프레임·주방 끼임 수정 중",
+   "since": "2026-12-02T12:42:19.902Z",
    "schedule": [],
    "results": [
     {
@@ -616,7 +616,7 @@
      "at": "2026-12-01T23:20:04.216Z"
     }
    ],
-   "startedAt": "2026-12-02T06:23:20.083Z",
+   "startedAt": "2026-12-02T12:42:19.902Z",
    "person": "지우",
    "short": "웹툴 개발",
    "todayHistory": [
@@ -677,7 +677,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T11:46:10.960Z",
+   "metricsUpdatedAt": "2026-12-02T12:42:24.868Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
