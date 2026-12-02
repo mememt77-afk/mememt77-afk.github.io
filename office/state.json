@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T12:45:11.878Z",
+ "updatedAt": "2026-12-02T12:45:15.327Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -304,9 +304,9 @@
    "role": "무료 생활도구 연구소",
    "desc": "매일 10:00 · 14:00 · 카페 글",
    "avatar": "/img/cafe.jpg",
-   "status": "done",
-   "task": "카페 빈 게시판 채우기 완료",
-   "since": "2026-12-02T06:08:26.237Z",
+   "status": "working",
+   "task": "네이버 카페 특집 발행 중",
+   "since": "2026-12-02T12:45:14.182Z",
    "schedule": [
     "10:00",
     "14:00"
@@ -383,7 +383,7 @@
      "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30030"
     }
    ],
-   "startedAt": "2026-12-02T06:08:26.237Z"
+   "startedAt": "2026-12-02T12:45:14.194Z"
   },
   {
    "id": "facebook",
@@ -679,7 +679,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T12:45:11.450Z",
+   "metricsUpdatedAt": "2026-12-02T12:45:14.865Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
