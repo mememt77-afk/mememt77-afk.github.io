@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T06:25:24.211Z",
+ "updatedAt": "2026-12-02T06:27:14.212Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
+   "metricsUpdatedAt": "2026-12-02T06:26:57.274Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
+   "metricsUpdatedAt": "2026-12-02T06:26:57.274Z",
    "metricsNote": ""
   },
   {
@@ -140,8 +140,8 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
-   "status": "working",
-   "task": "15:00 크림월드 난방비 절약 쇼츠 제작·발행 중",
+   "status": "done",
+   "task": "15:00 크림월드 쇼츠 발행 완료",
    "since": "2026-12-02T06:05:21.840Z",
    "schedule": [
     "08:00",
@@ -149,6 +149,16 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/xztc_L0k6vE",
+     "at": "2026-12-02T06:27:12.687Z"
+    },
+    {
+     "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/xztc_L0k6vE",
+     "at": "2026-12-02T06:27:01.922Z"
+    },
     {
      "title": "무릎·허리 아프면 가만히? 오히려 더 나빠집니다",
      "url": "https://youtube.com/shorts/uHVa88cxFdI",
@@ -164,6 +174,12 @@
      "task": "08:00 관절·허리 쇼츠",
      "title": "무릎·허리 아프면 가만히? 오히려 더 나빠집니다",
      "url": "https://youtube.com/shorts/uHVa88cxFdI"
+    },
+    {
+     "time": "2026-12-02T06:27:01.922Z",
+     "task": "15:00 크림월드 쇼츠 발행 완료",
+     "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/xztc_L0k6vE"
     }
    ],
    "metrics": [
@@ -181,7 +197,7 @@
     },
     {
      "label": "영상",
-     "value": 16,
+     "value": 17,
      "unit": "개",
      "note": ""
     },
@@ -192,7 +208,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
+   "metricsUpdatedAt": "2026-12-02T06:26:57.274Z",
    "metricsNote": ""
   },
   {
@@ -633,7 +649,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:25:23.784Z",
+   "metricsUpdatedAt": "2026-12-02T06:27:13.684Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
