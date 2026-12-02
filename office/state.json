@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T14:01:37.921Z",
+ "updatedAt": "2026-12-02T14:04:55.856Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -142,8 +142,8 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
-   "status": "working",
-   "task": "워렌 버핏 v3 실화 대본 재녹음·렌더링 중",
+   "status": "done",
+   "task": "워렌 버핏 v3 실화 대본 완료",
    "since": "2026-12-02T13:36:02.974Z",
    "schedule": [
     "08:00",
@@ -171,6 +171,12 @@
    "person": "하은",
    "short": "크림월드",
    "todayHistory": [
+    {
+     "time": "2026-12-02T14:04:46.869Z",
+     "task": "워렌 버핏 v3 실화 대본 완료",
+     "title": "워렌 버핏 v3 실화 대본 완료",
+     "url": ""
+    },
     {
      "time": "2026-12-02T13:28:01.099Z",
      "task": "워렌 버핏 쇼츠 v2 오디오·스토리 재제작 완료 (승인 대기)",
@@ -703,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:01:37.412Z",
+   "metricsUpdatedAt": "2026-12-02T14:04:55.418Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
