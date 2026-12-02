@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T00:53:39.242Z",
+ "updatedAt": "2026-12-02T00:56:28.496Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -341,7 +341,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:55.718Z",
+   "metricsUpdatedAt": "2026-12-02T00:56:28.038Z",
    "metricsNote": "댓글 수 자동 집계는 다음 단계"
   },
   {
@@ -492,7 +492,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T00:11:55.718Z",
+   "metricsUpdatedAt": "2026-12-02T00:56:28.038Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
