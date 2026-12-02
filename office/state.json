@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T03:46:53.864Z",
+ "updatedAt": "2026-12-02T04:07:25.618Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -335,9 +335,9 @@
    "role": "생활꿀팁 · 차량",
    "desc": "매일 11:00 · 13:00 · 정보글/릴스",
    "avatar": "/img/facebook.jpg",
-   "status": "done",
-   "task": "11:00 생활 지혜 발행",
-   "since": "2026-12-02T02:05:52.715Z",
+   "status": "working",
+   "task": "13:00 페북 웹툴(난방비 계산기) 발행 중",
+   "since": "2026-12-02T04:07:20.339Z",
    "schedule": [
     "11:00",
     "13:00"
@@ -367,7 +367,7 @@
    ],
    "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
    "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
-   "startedAt": "2026-12-02T02:05:52.715Z",
+   "startedAt": "2026-12-02T04:07:20.339Z",
    "todayHistory": [
     {
      "time": "2026-12-02T02:11:46.886Z",
@@ -583,7 +583,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:46:53.247Z",
+   "metricsUpdatedAt": "2026-12-02T04:07:25.157Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
