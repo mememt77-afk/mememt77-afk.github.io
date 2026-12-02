@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T06:15:00.428Z",
+ "updatedAt": "2026-12-02T06:23:21.331Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -536,9 +536,9 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/dev.jpg",
-   "status": "done",
-   "task": "2D 가상 오피스 + 카드 전환형 개편 완료",
-   "since": "2026-12-02T05:41:21.361Z",
+   "status": "working",
+   "task": "2D 오피스 김정기 사장님·직책·여성 캐릭터 수정 중",
+   "since": "2026-12-02T06:23:20.083Z",
    "schedule": [],
    "results": [
     {
@@ -562,7 +562,7 @@
      "at": "2026-12-01T23:20:04.216Z"
     }
    ],
-   "startedAt": "2026-12-02T05:41:21.361Z",
+   "startedAt": "2026-12-02T06:23:20.083Z",
    "person": "지우",
    "short": "웹툴 개발",
    "todayHistory": [
@@ -617,7 +617,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:14:59.190Z",
+   "metricsUpdatedAt": "2026-12-02T06:23:20.804Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
