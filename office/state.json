@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T14:07:06.090Z",
+ "updatedAt": "2026-12-02T14:07:10.312Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -404,9 +404,9 @@
    "role": "생활꿀팁 · 차량",
    "desc": "매일 11:00 · 13:00 · 정보글/릴스",
    "avatar": "/img/facebook.jpg",
-   "status": "idle",
-   "task": "버핏 특집 오디오 수정 대기",
-   "since": "2026-12-02T12:45:17.812Z",
+   "status": "working",
+   "task": "워렌 버핏 v3 페북 발행 중",
+   "since": "2026-12-02T14:07:08.819Z",
    "schedule": [
     "11:00",
     "13:00"
@@ -441,7 +441,7 @@
    ],
    "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
    "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
-   "startedAt": "2026-12-02T12:45:17.812Z",
+   "startedAt": "2026-12-02T14:07:08.819Z",
    "todayHistory": [
     {
      "time": "2026-12-02T04:10:08.214Z",
@@ -709,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:07:05.769Z",
+   "metricsUpdatedAt": "2026-12-02T14:07:09.998Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
