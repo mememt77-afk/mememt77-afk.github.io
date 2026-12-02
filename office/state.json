@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T20:26:40.856Z",
+ "updatedAt": "2026-12-02T20:27:11.071Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,7 +23,7 @@
    "desc": "갈비찜·고철소주 · 90.93초 · 공개 발행 완료",
    "avatar": "/img/gocheol.jpg",
    "status": "done",
-   "task": "워렌 버핏 v3 공개 업로드 완료",
+   "task": "7편 황산벌 전투 그날(갈비찜·고철소주) 공개 발행 완료 · youtu.be/HudkCYxJ5jg",
    "since": "2026-12-02T20:05:59.668Z",
    "schedule": [
     "05:00"
@@ -48,6 +48,12 @@
    "person": "서연",
    "short": "고철 할아버지",
    "todayHistory": [
+    {
+     "time": "2026-12-02T20:27:10.027Z",
+     "task": "7편 황산벌 전투 그날(갈비찜·고철소주) 공개 발행 완료 · youtu.be/HudkCYxJ5jg",
+     "title": "7편 황산벌 전투 그날(갈비찜·고철소주) 공개 발행 완료 · youtu.be/HudkCYxJ5jg",
+     "url": ""
+    },
     {
      "time": "2026-12-02T20:26:35.249Z",
      "task": "워렌 버핏 v3 공개 업로드 완료",
@@ -758,7 +764,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T20:26:40.501Z",
+   "metricsUpdatedAt": "2026-12-02T20:27:10.699Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
