@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T04:10:12.514Z",
+ "updatedAt": "2026-12-02T05:08:01.500Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -275,9 +275,9 @@
    "role": "무료 생활도구 연구소",
    "desc": "매일 10:00 · 14:00 · 카페 글",
    "avatar": "/img/cafe.jpg",
-   "status": "done",
-   "task": "10:00 난방비 계산기 발행",
-   "since": "",
+   "status": "working",
+   "task": "14:00 카페 생활의 팁 4편 발행 중",
+   "since": "2026-12-02T05:07:08.552Z",
    "schedule": [
     "10:00",
     "14:00"
@@ -326,7 +326,8 @@
      "title": "이번 달 난방비 계산기 - 평수와 가동시간만 넣으면 예상 금액과 절감액까지 (무료, 로그인 없음)",
      "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30030"
     }
-   ]
+   ],
+   "startedAt": "2026-12-02T05:07:08.552Z"
   },
   {
    "id": "facebook",
@@ -413,7 +414,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:46:41Z",
+   "metricsUpdatedAt": "2026-12-02T05:07:10Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -594,7 +595,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T04:10:12.197Z",
+   "metricsUpdatedAt": "2026-12-02T05:08:01.087Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
