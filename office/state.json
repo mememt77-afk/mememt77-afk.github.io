@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T12:48:36.513Z",
+ "updatedAt": "2026-12-02T12:48:40.432Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -392,8 +392,8 @@
    "role": "생활꿀팁 · 차량",
    "desc": "매일 11:00 · 13:00 · 정보글/릴스",
    "avatar": "/img/facebook.jpg",
-   "status": "working",
-   "task": "페이스북 특집 릴스 발행 중",
+   "status": "idle",
+   "task": "버핏 특집 오디오 수정 대기",
    "since": "2026-12-02T12:45:17.812Z",
    "schedule": [
     "11:00",
@@ -679,7 +679,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T12:48:36.159Z",
+   "metricsUpdatedAt": "2026-12-02T12:48:40.102Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
