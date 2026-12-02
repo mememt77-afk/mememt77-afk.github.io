@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T20:26:21.413Z",
+ "updatedAt": "2026-12-02T20:26:36.400Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -20,15 +20,20 @@
    "name": "고철 할아버지",
    "emoji": "🍶",
    "role": "한국사 쇼츠",
-   "desc": "매일 05:00 · 유튜브 한국사 쇼츠 1편",
+   "desc": "갈비찜·고철소주 · 90.93초 · 공개 발행 완료",
    "avatar": "/img/gocheol.jpg",
-   "status": "working",
+   "status": "done",
    "task": "워렌 버핏 v3 공개 업로드 완료",
    "since": "2026-12-02T20:05:59.668Z",
    "schedule": [
     "05:00"
    ],
    "results": [
+    {
+     "title": "7편 황산벌 전투 그날",
+     "url": "https://www.youtube.com/shorts/HudkCYxJ5jg",
+     "at": "2026-12-02T20:26:35.249Z"
+    },
     {
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtube.com/shorts/Z9cWzeo0ww4",
@@ -44,16 +49,10 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-02T14:37:06.915Z",
+     "time": "2026-12-02T20:26:35.249Z",
      "task": "워렌 버핏 v3 공개 업로드 완료",
-     "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
-     "url": "https://youtube.com/shorts/Z9cWzeo0ww4"
-    },
-    {
-     "time": "2026-12-02T05:40:00+09:00",
-     "task": "6편 태종 공개",
-     "title": "이놈아! 태종 이방원이 진짜 냉혈한인지 아느냐? (6편)",
-     "url": "https://youtube.com/shorts/D-QOZWas2Y0"
+     "title": "7편 황산벌 전투 그날",
+     "url": "https://www.youtube.com/shorts/HudkCYxJ5jg"
     }
    ],
    "metrics": [
@@ -759,7 +758,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T20:26:20.813Z",
+   "metricsUpdatedAt": "2026-12-02T20:26:35.995Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
