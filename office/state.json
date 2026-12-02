@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T05:08:01.500Z",
+ "updatedAt": "2026-12-02T05:29:11.821Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
+   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
+   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
    "metricsNote": ""
   },
   {
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
+   "metricsUpdatedAt": "2026-12-02T05:11:26.511Z",
    "metricsNote": ""
   },
   {
@@ -234,19 +234,19 @@
     },
     {
      "label": "블로그 오늘",
-     "value": 2,
+     "value": 4,
      "unit": "명",
      "note": "1·2호점 합"
     },
     {
      "label": "블로그 누적",
-     "value": 115,
+     "value": 117,
      "unit": "명",
      "note": "1·2호점 합"
     },
     {
      "label": "쿠팡 7일 클릭",
-     "value": 19,
+     "value": 20,
      "unit": "회",
      "note": ""
     },
@@ -257,7 +257,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
+   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -275,14 +275,19 @@
    "role": "무료 생활도구 연구소",
    "desc": "매일 10:00 · 14:00 · 카페 글",
    "avatar": "/img/cafe.jpg",
-   "status": "working",
-   "task": "14:00 카페 생활의 팁 4편 발행 중",
+   "status": "done",
+   "task": "14:00 카페 생활의 팁 4편 발행",
    "since": "2026-12-02T05:07:08.552Z",
    "schedule": [
     "10:00",
     "14:00"
    ],
    "results": [
+    {
+     "title": "생활의 팁 4개 게시판 발행",
+     "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30031",
+     "at": "2026-12-02T05:29:06.851Z"
+    },
     {
      "title": "이번 달 난방비 계산기 - 평수와 가동시간만 넣으면 예상 금액과 절감액까지 (무료, 로그인 없음)",
      "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30030",
@@ -306,20 +311,26 @@
     },
     {
      "label": "2호점 오늘",
-     "value": 2,
+     "value": 4,
      "unit": "명",
      "note": ""
     },
     {
      "label": "2호점 누적",
-     "value": 40,
+     "value": 42,
      "unit": "명",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
+   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
+    {
+     "time": "2026-12-02T05:29:06.851Z",
+     "task": "14:00 카페 생활의 팁 4편 발행",
+     "title": "생활의 팁 4개 게시판 발행",
+     "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30031"
+    },
     {
      "time": "2026-12-02T01:28:51.034Z",
      "task": "10:00 난방비 계산기 발행",
@@ -480,7 +491,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 19,
+     "value": 20,
      "unit": "회",
      "note": ""
     },
@@ -515,7 +526,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:11:51.233Z",
+   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -595,7 +606,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:08:01.087Z",
+   "metricsUpdatedAt": "2026-12-02T05:29:11.344Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
