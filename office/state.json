@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T12:45:08.499Z",
+ "updatedAt": "2026-12-02T12:45:11.878Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -220,9 +220,9 @@
    "role": "인스타2 · 블로그2",
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/affiliate.jpg",
-   "status": "done",
-   "task": "16:00 제휴(유입꿀팁) 4채널 발행",
-   "since": "2026-12-02T07:06:24.935Z",
+   "status": "working",
+   "task": "블로그 1·2호점 특집 발행 중",
+   "since": "2026-12-02T12:45:10.845Z",
    "schedule": [
     "09:00",
     "16:00"
@@ -241,7 +241,7 @@
    ],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-02T07:06:24.935Z",
+   "startedAt": "2026-12-02T12:45:10.845Z",
    "metrics": [
     {
      "label": "인스타 팔로워",
@@ -679,7 +679,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T12:45:07.936Z",
+   "metricsUpdatedAt": "2026-12-02T12:45:11.450Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
