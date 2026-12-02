@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T02:05:55.313Z",
+ "updatedAt": "2026-12-02T02:11:52.924Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
    "metricsNote": ""
   },
   {
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
    "metricsNote": ""
   },
   {
@@ -257,7 +257,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -317,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:29.960Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -335,14 +335,20 @@
    "role": "생활꿀팁 · 차량",
    "desc": "매일 11:00 · 13:00 · 정보글/릴스",
    "avatar": "/img/facebook.jpg",
-   "status": "working",
-   "task": "11:00 생활 지혜 발행 중",
+   "status": "done",
+   "task": "11:00 생활 지혜 발행",
    "since": "2026-12-02T02:05:52.715Z",
    "schedule": [
     "11:00",
     "13:00"
    ],
-   "results": [],
+   "results": [
+    {
+     "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400",
+     "at": "2026-12-02T02:11:46.886Z"
+    }
+   ],
    "person": "수빈",
    "short": "페북",
    "metrics": [
@@ -361,7 +367,15 @@
    ],
    "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
    "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
-   "startedAt": "2026-12-02T02:05:52.715Z"
+   "startedAt": "2026-12-02T02:05:52.715Z",
+   "todayHistory": [
+    {
+     "time": "2026-12-02T02:11:46.886Z",
+     "task": "11:00 생활 지혜 발행",
+     "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400"
+    }
+   ]
   },
   {
    "id": "comments",
@@ -470,7 +484,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:29.961Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -550,7 +564,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T02:05:54.818Z",
+   "metricsUpdatedAt": "2026-12-02T02:11:52.340Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
