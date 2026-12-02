@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T14:37:11.797Z",
+ "updatedAt": "2026-12-02T14:45:13.664Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -545,7 +545,7 @@
    "desc": "클릭 3 · 0원 (20:45 점검 완료)",
    "avatar": "/img/revenue.jpg",
    "status": "done",
-   "task": "클릭 3 · 0원 (17:45 점검 완료)",
+   "task": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
    "since": "2026-12-02T05:43:00+09:00",
    "schedule": [
     "hourly"
@@ -570,6 +570,12 @@
    "person": "채원",
    "short": "수익 감시",
    "todayHistory": [
+    {
+     "time": "2026-12-02T14:45:07.206Z",
+     "task": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
+     "title": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
+     "url": ""
+    },
     {
      "time": "2026-12-02T11:45:45.639Z",
      "task": "클릭 3 · 0원 (17:45 점검 완료)",
@@ -616,7 +622,7 @@
     },
     {
      "label": "애드픽 클릭",
-     "value": 3,
+     "value": 4,
      "unit": "회",
      "note": ""
     },
@@ -633,7 +639,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:11:11.420Z",
+   "metricsUpdatedAt": "2026-12-02T14:45:06.733Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -753,7 +759,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T14:37:11.304Z",
+   "metricsUpdatedAt": "2026-12-02T14:45:13.319Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
