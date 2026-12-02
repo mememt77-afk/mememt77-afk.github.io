@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T03:46:42.588Z",
+ "updatedAt": "2026-12-02T03:46:53.864Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -384,8 +384,8 @@
    "role": "댓글 확인 · 답글",
    "desc": "매일 12:30 · 19:30 · 전 채널 댓글",
    "avatar": "/img/comments.jpg",
-   "status": "idle",
-   "task": "",
+   "status": "done",
+   "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
    "since": "",
    "schedule": [
     "12:30",
@@ -403,7 +403,15 @@
     }
    ],
    "metricsUpdatedAt": "2026-12-02T03:46:41Z",
-   "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계"
+   "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
+   "todayHistory": [
+    {
+     "time": "2026-12-02T03:46:52.161Z",
+     "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
+     "title": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
+     "url": ""
+    }
+   ]
   },
   {
    "id": "revenue",
@@ -575,7 +583,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T03:46:42.088Z",
+   "metricsUpdatedAt": "2026-12-02T03:46:53.247Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
