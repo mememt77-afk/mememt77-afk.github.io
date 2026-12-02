@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T12:45:04.812Z",
+ "updatedAt": "2026-12-02T12:45:08.499Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,9 +82,9 @@
    "role": "5분 건강 다큐",
    "desc": "매일 06:00 · 롱폼 건강 다큐 1편",
    "avatar": "/img/medical.jpg",
-   "status": "done",
-   "task": "EP10 공개 완료",
-   "since": "2026-12-02T06:05:00+09:00",
+   "status": "working",
+   "task": "워렌 버핏 특집 업로드 중",
+   "since": "2026-12-02T12:45:07.330Z",
    "schedule": [
     "06:00"
    ],
@@ -132,7 +132,8 @@
     }
    ],
    "metricsUpdatedAt": "2026-12-02T07:41:34.597Z",
-   "metricsNote": ""
+   "metricsNote": "",
+   "startedAt": "2026-12-02T12:45:07.330Z"
   },
   {
    "id": "creamworld",
@@ -678,7 +679,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T12:45:04.263Z",
+   "metricsUpdatedAt": "2026-12-02T12:45:07.936Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
