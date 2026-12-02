@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T13:36:04.682Z",
+ "updatedAt": "2026-12-02T14:00:59.570Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -476,7 +476,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T13:13:57Z",
+   "metricsUpdatedAt": "2026-12-02T14:00:58Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -593,8 +593,8 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/dev.jpg",
-   "status": "working",
-   "task": "모모룸 거실 가구레이어·앉기포즈 수정 중",
+   "status": "done",
+   "task": "모모룸 v29 거실 레이어·앉기포즈 완료",
    "since": "2026-12-02T13:13:55.157Z",
    "schedule": [],
    "results": [
@@ -628,6 +628,12 @@
    "person": "지우",
    "short": "웹툴 개발",
    "todayHistory": [
+    {
+     "time": "2026-12-02T14:00:55.545Z",
+     "task": "모모룸 v29 거실 레이어·앉기포즈 완료",
+     "title": "모모룸 v29 거실 레이어·앉기포즈 완료",
+     "url": ""
+    },
     {
      "time": "2026-12-02T13:08:30.461Z",
      "task": "모모룸 v28 주방 끼임·프레임 수정 완료",
@@ -686,12 +692,12 @@
     },
     {
      "label": "오늘 배포",
-     "value": 8,
+     "value": 9,
      "unit": "건",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T13:36:04.205Z",
+   "metricsUpdatedAt": "2026-12-02T14:00:59.119Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
