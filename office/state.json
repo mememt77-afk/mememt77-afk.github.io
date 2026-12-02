@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T06:23:21.331Z",
+ "updatedAt": "2026-12-02T06:25:24.211Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -275,14 +275,24 @@
    "role": "무료 생활도구 연구소",
    "desc": "매일 10:00 · 14:00 · 카페 글",
    "avatar": "/img/cafe.jpg",
-   "status": "working",
-   "task": "카페 빈 게시판·첫 글 채우기 중",
+   "status": "done",
+   "task": "카페 빈 게시판 채우기 완료",
    "since": "2026-12-02T06:08:26.237Z",
    "schedule": [
     "10:00",
     "14:00"
    ],
    "results": [
+    {
+     "title": "차량 이모저모 등 빈 게시판 채움",
+     "url": "https://cafe.naver.com/f-e/cafes/31006734/menus/16",
+     "at": "2026-12-02T06:25:23.073Z"
+    },
+    {
+     "title": "차량 이모저모 등 빈 게시판 채움",
+     "url": "https://cafe.naver.com/f-e/cafes/31006734/menus/16",
+     "at": "2026-12-02T06:25:18.281Z"
+    },
     {
      "title": "생활의 팁 4개 게시판 발행",
      "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30031",
@@ -325,6 +335,12 @@
    "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
+    {
+     "time": "2026-12-02T06:25:18.281Z",
+     "task": "카페 빈 게시판 채우기 완료",
+     "title": "차량 이모저모 등 빈 게시판 채움",
+     "url": "https://cafe.naver.com/f-e/cafes/31006734/menus/16"
+    },
     {
      "time": "2026-12-02T05:29:06.851Z",
      "task": "14:00 카페 생활의 팁 4편 발행",
@@ -617,7 +633,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:23:20.804Z",
+   "metricsUpdatedAt": "2026-12-02T06:25:23.784Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
