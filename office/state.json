@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T01:30:15.670Z",
+ "updatedAt": "2026-12-02T02:05:55.313Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:11:29.216Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:11:29.216Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:11:29.216Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": ""
   },
   {
@@ -257,7 +257,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:11:29.216Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -317,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:11:29.216Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -335,9 +335,9 @@
    "role": "생활꿀팁 · 차량",
    "desc": "매일 11:00 · 13:00 · 정보글/릴스",
    "avatar": "/img/facebook.jpg",
-   "status": "idle",
-   "task": "",
-   "since": "",
+   "status": "working",
+   "task": "11:00 생활 지혜 발행 중",
+   "since": "2026-12-02T02:05:52.715Z",
    "schedule": [
     "11:00",
     "13:00"
@@ -360,7 +360,8 @@
     }
    ],
    "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
-   "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전"
+   "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
+   "startedAt": "2026-12-02T02:05:52.715Z"
   },
   {
    "id": "comments",
@@ -387,7 +388,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:28:53Z",
+   "metricsUpdatedAt": "2026-12-02T02:05:54Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계"
   },
   {
@@ -469,7 +470,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:11:29.216Z",
+   "metricsUpdatedAt": "2026-12-02T01:05:14.797Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -549,10 +550,21 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T01:30:15.098Z",
+   "metricsUpdatedAt": "2026-12-02T02:05:54.818Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
  "retired": [],
- "commands": []
+ "commands": [
+  {
+   "id": "cmd_e5d853fe",
+   "targetRole": "director",
+   "targetName": "밤순이 이사님",
+   "text": "저장 안된다고. 만약 안되는거면 빨리 말해 메뉴를 바꾸게",
+   "status": "accepted",
+   "createdAt": "2026-12-02T01:40:05.209Z",
+   "updatedAt": "2026-12-02T01:44:05.838Z",
+   "from": "office"
+  }
+ ]
 }
