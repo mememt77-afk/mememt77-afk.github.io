@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T06:08:27.354Z",
+ "updatedAt": "2026-12-02T06:15:00.428Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -48,7 +48,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 2440,
+     "value": 3453,
      "unit": "회",
      "note": ""
     },
@@ -71,7 +71,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
+   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": ""
   },
   {
@@ -107,7 +107,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 82,
+     "value": 93,
      "unit": "회",
      "note": ""
     },
@@ -130,7 +130,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
+   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": ""
   },
   {
@@ -169,7 +169,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 8097,
+     "value": 8724,
      "unit": "회",
      "note": ""
     },
@@ -192,7 +192,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:11:26.511Z",
+   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": ""
   },
   {
@@ -234,13 +234,13 @@
     },
     {
      "label": "블로그 오늘",
-     "value": 4,
+     "value": 5,
      "unit": "명",
      "note": "1·2호점 합"
     },
     {
      "label": "블로그 누적",
-     "value": 117,
+     "value": 118,
      "unit": "명",
      "note": "1·2호점 합"
     },
@@ -257,7 +257,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
+   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -311,18 +311,18 @@
     },
     {
      "label": "2호점 오늘",
-     "value": 4,
+     "value": 5,
      "unit": "명",
      "note": ""
     },
     {
      "label": "2호점 누적",
-     "value": 42,
+     "value": 43,
      "unit": "명",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
+   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -425,7 +425,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:41:22Z",
+   "metricsUpdatedAt": "2026-12-02T06:14:58Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -526,7 +526,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T05:11:26.512Z",
+   "metricsUpdatedAt": "2026-12-02T06:11:25.786Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -536,11 +536,16 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/dev.jpg",
-   "status": "working",
-   "task": "밤순이 2D 가상 오피스 개편 중",
+   "status": "done",
+   "task": "2D 가상 오피스 + 카드 전환형 개편 완료",
    "since": "2026-12-02T05:41:21.361Z",
    "schedule": [],
    "results": [
+    {
+     "title": "밤순이 2D 가상 오피스 v10",
+     "url": "https://night-office.replit.app",
+     "at": "2026-12-02T06:14:57.523Z"
+    },
     {
      "title": "EUNMIN 연락처 자동삽입 완료",
      "url": "https://weary-ruddy-computergraphics.replit.app/voice",
@@ -586,6 +591,12 @@
      "url": "https://weary-ruddy-computergraphics.replit.app/voice"
     },
     {
+     "time": "2026-12-02T06:14:57.523Z",
+     "task": "2D 가상 오피스 + 카드 전환형 개편 완료",
+     "title": "밤순이 2D 가상 오피스 v10",
+     "url": "https://night-office.replit.app"
+    },
+    {
      "time": "2026-12-02T01:30:14.045Z",
      "task": "EUNMIN 연락처 자동삽입 완료",
      "title": "EUNMIN 연락처 자동삽입 완료",
@@ -601,12 +612,12 @@
     },
     {
      "label": "오늘 배포",
-     "value": 5,
+     "value": 6,
      "unit": "건",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T06:08:27.006Z",
+   "metricsUpdatedAt": "2026-12-02T06:14:59.190Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
