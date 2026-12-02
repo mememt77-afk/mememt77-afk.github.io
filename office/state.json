@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T04:07:25.618Z",
+ "updatedAt": "2026-12-02T04:10:12.514Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -335,14 +335,19 @@
    "role": "생활꿀팁 · 차량",
    "desc": "매일 11:00 · 13:00 · 정보글/릴스",
    "avatar": "/img/facebook.jpg",
-   "status": "working",
-   "task": "13:00 페북 웹툴(난방비 계산기) 발행 중",
+   "status": "done",
+   "task": "13:00 페북 난방비 계산기 발행",
    "since": "2026-12-02T04:07:20.339Z",
    "schedule": [
     "11:00",
     "13:00"
    ],
    "results": [
+    {
+     "title": "이번 달 난방비 계산기",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02yAk5HSgDDP41TcUBJzRxbjVGcY1awBwPnTwdah44ESgdruXHd6VJkFiCqAEnguPLl&id=61596873128400",
+     "at": "2026-12-02T04:10:08.214Z"
+    },
     {
      "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400",
@@ -369,6 +374,12 @@
    "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
    "startedAt": "2026-12-02T04:07:20.339Z",
    "todayHistory": [
+    {
+     "time": "2026-12-02T04:10:08.214Z",
+     "task": "13:00 페북 난방비 계산기 발행",
+     "title": "이번 달 난방비 계산기",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02yAk5HSgDDP41TcUBJzRxbjVGcY1awBwPnTwdah44ESgdruXHd6VJkFiCqAEnguPLl&id=61596873128400"
+    },
     {
      "time": "2026-12-02T02:11:46.886Z",
      "task": "11:00 생활 지혜 발행",
@@ -583,7 +594,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T04:07:25.157Z",
+   "metricsUpdatedAt": "2026-12-02T04:10:12.197Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
