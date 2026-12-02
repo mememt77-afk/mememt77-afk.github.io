@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T20:27:11.071Z",
+ "updatedAt": "2026-12-02T21:06:16.309Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -98,9 +98,9 @@
    "role": "5분 건강 다큐",
    "desc": "매일 06:00 · 롱폼 건강 다큐 1편",
    "avatar": "/img/medical.jpg",
-   "status": "done",
+   "status": "working",
    "task": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
-   "since": "2026-12-02T14:06:57.117Z",
+   "since": "2026-12-02T21:05:44.959Z",
    "schedule": [
     "06:00"
    ],
@@ -160,7 +160,7 @@
    ],
    "metricsUpdatedAt": "2026-12-02T20:25:34.322Z",
    "metricsNote": "",
-   "startedAt": "2026-12-02T14:06:57.117Z"
+   "startedAt": "2026-12-02T21:05:44.959Z"
   },
   {
    "id": "creamworld",
@@ -531,7 +531,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T20:06:02Z",
+   "metricsUpdatedAt": "2026-12-02T21:05:46Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -764,7 +764,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T20:27:10.699Z",
+   "metricsUpdatedAt": "2026-12-02T21:06:15.748Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   }
