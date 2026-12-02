@@ -1,7 +1,7 @@
 {
  "version": 2,
- "updatedAt": "2026-12-02T00:14:43.499Z",
- "updatedBy": "office_sync",
+ "updatedAt": "2026-12-02T00:53:39.242Z",
+ "updatedBy": "office_metrics",
  "director": {
   "id": "director",
   "name": "밤순이 이사님",
@@ -44,7 +44,29 @@
      "title": "이놈아! 태종 이방원이 진짜 냉혈한인지 아느냐? (6편)",
      "url": "https://youtube.com/shorts/D-QOZWas2Y0"
     }
-   ]
+   ],
+   "metrics": [
+    {
+     "label": "총 조회수",
+     "value": 2440,
+     "unit": "회",
+     "note": ""
+    },
+    {
+     "label": "구독자",
+     "value": 12,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "영상",
+     "value": 6,
+     "unit": "개",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsNote": ""
   },
   {
    "id": "medical",
@@ -75,7 +97,29 @@
      "title": "EP10 · 아침에 일어날 때 눈앞이 캄캄한 이유",
      "url": "https://youtu.be/-Ajp74TAfVI"
     }
-   ]
+   ],
+   "metrics": [
+    {
+     "label": "총 조회수",
+     "value": 82,
+     "unit": "회",
+     "note": ""
+    },
+    {
+     "label": "구독자",
+     "value": 3,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "영상",
+     "value": 7,
+     "unit": "개",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsNote": ""
   },
   {
    "id": "creamworld",
@@ -109,7 +153,29 @@
      "title": "무릎·허리 아프면 가만히? 오히려 더 나빠집니다",
      "url": "https://youtube.com/shorts/uHVa88cxFdI"
     }
-   ]
+   ],
+   "metrics": [
+    {
+     "label": "총 조회수",
+     "value": 8097,
+     "unit": "회",
+     "note": ""
+    },
+    {
+     "label": "구독자",
+     "value": 35,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "영상",
+     "value": 16,
+     "unit": "개",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsNote": ""
   },
   {
    "id": "affiliate",
@@ -128,7 +194,47 @@
    "results": [],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-02T00:06:05.140Z"
+   "startedAt": "2026-12-02T00:06:05.140Z",
+   "metrics": [
+    {
+     "label": "인스타 팔로워",
+     "value": 3,
+     "unit": "명",
+     "note": "3계정 합"
+    },
+    {
+     "label": "인스타 게시물",
+     "value": 17,
+     "unit": "개",
+     "note": "3계정 합"
+    },
+    {
+     "label": "블로그 오늘",
+     "value": 2,
+     "unit": "명",
+     "note": "1·2호점 합"
+    },
+    {
+     "label": "블로그 누적",
+     "value": 115,
+     "unit": "명",
+     "note": "1·2호점 합"
+    },
+    {
+     "label": "쿠팡 7일 클릭",
+     "value": 19,
+     "unit": "회",
+     "note": ""
+    },
+    {
+     "label": "쿠팡 7일 수익",
+     "value": 285,
+     "unit": "원",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일"
   },
   {
    "id": "cafe",
@@ -146,7 +252,35 @@
    ],
    "results": [],
    "person": "다인",
-   "short": "네이버 카페"
+   "short": "네이버 카페",
+   "metrics": [
+    {
+     "label": "1호점 오늘",
+     "value": 0,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "1호점 누적",
+     "value": 75,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "2호점 오늘",
+     "value": 2,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "2호점 누적",
+     "value": 40,
+     "unit": "명",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:54.823Z",
+   "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치"
   },
   {
    "id": "facebook",
@@ -164,7 +298,23 @@
    ],
    "results": [],
    "person": "수빈",
-   "short": "페북"
+   "short": "페북",
+   "metrics": [
+    {
+     "label": "차량 페이지 팔로워",
+     "value": 0,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "차량 페이지 게시물",
+     "value": 1,
+     "unit": "개",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
+   "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전"
   },
   {
    "id": "comments",
@@ -182,7 +332,17 @@
    ],
    "results": [],
    "person": "예린",
-   "short": "댓글"
+   "short": "댓글",
+   "metrics": [
+    {
+     "label": "전 채널 댓글",
+     "value": "집계 대기",
+     "unit": "",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:55.718Z",
+   "metricsNote": "댓글 수 자동 집계는 다음 단계"
   },
   {
    "id": "revenue",
@@ -224,7 +384,47 @@
      "title": "애드픽 리포트 변동 확인 (05:45)",
      "url": "https://adpick.co.kr"
     }
-   ]
+   ],
+   "metrics": [
+    {
+     "label": "쿠팡 7일 클릭",
+     "value": 19,
+     "unit": "회",
+     "note": ""
+    },
+    {
+     "label": "쿠팡 7일 주문",
+     "value": 0,
+     "unit": "건",
+     "note": ""
+    },
+    {
+     "label": "쿠팡 7일 수익",
+     "value": 285,
+     "unit": "원",
+     "note": ""
+    },
+    {
+     "label": "애드픽 클릭",
+     "value": 3,
+     "unit": "회",
+     "note": ""
+    },
+    {
+     "label": "애드픽 수익",
+     "value": 0,
+     "unit": "원",
+     "note": ""
+    },
+    {
+     "label": "합산 수익",
+     "value": 285,
+     "unit": "원",
+     "note": "쿠팡·애드픽·체크픽"
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:54.824Z",
+   "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
    "id": "dev",
@@ -277,7 +477,23 @@
      "title": "EUNMIN 받은 지시함 배지·즉시반영 수정",
      "url": "https://weary-ruddy-computergraphics.replit.app/voice"
     }
-   ]
+   ],
+   "metrics": [
+    {
+     "label": "무료 웹툴",
+     "value": 11,
+     "unit": "종",
+     "note": ""
+    },
+    {
+     "label": "오늘 배포",
+     "value": 4,
+     "unit": "건",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-02T00:11:55.718Z",
+   "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력"
   }
  ],
  "retired": [],
