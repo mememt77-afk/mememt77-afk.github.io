@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T09:48:53.488Z",
+ "updatedAt": "2026-12-03T10:36:04.986Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -64,7 +64,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 4838,
+     "value": 5028,
      "unit": "회",
      "note": ""
     },
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:36:21.020Z",
+   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:36:21.020Z",
+   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -252,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:36:21.020Z",
+   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
    "metricsNote": ""
   },
   {
@@ -308,7 +308,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:36:21.020Z",
+   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -497,9 +497,9 @@
    "role": "댓글 확인 · 답글",
    "desc": "매일 12:30 · 19:30 · 전 채널 댓글",
    "avatar": "/img/team/comments.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
-   "since": "",
+   "since": "2026-12-03T10:36:02.033Z",
    "schedule": [
     "12:30",
     "19:30"
@@ -515,7 +515,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:48:52Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:04Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -524,7 +524,8 @@
      "title": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
      "url": ""
     }
-   ]
+   ],
+   "startedAt": "2026-12-03T10:36:02.033Z"
   },
   {
    "id": "revenue",
@@ -622,7 +623,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:36:21.021Z",
+   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -688,7 +689,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:48:53.004Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:04.548Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
