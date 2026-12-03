@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T22:37:35.173Z",
+ "updatedAt": "2026-12-03T23:04:36.385Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -172,9 +172,9 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "20:00 의학(위장·소화) 쇼츠 발행",
-   "since": "2026-12-03T11:05:44.977Z",
+   "since": "2026-12-03T23:04:33.867Z",
    "schedule": [
     "08:00",
     "15:00",
@@ -212,7 +212,7 @@
      "at": "2026-12-01T23:39:13.513Z"
     }
    ],
-   "startedAt": "2026-12-03T11:05:44.977Z",
+   "startedAt": "2026-12-03T23:04:33.867Z",
    "person": "하은",
    "short": "크림월드",
    "todayHistory": [
@@ -524,7 +524,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:35Z",
+   "metricsUpdatedAt": "2026-12-03T23:04:35Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -698,7 +698,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:37:34.762Z",
+   "metricsUpdatedAt": "2026-12-03T23:04:35.861Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
