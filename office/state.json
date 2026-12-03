@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T23:04:36.385Z",
+ "updatedAt": "2026-12-03T23:54:14.303Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -91,7 +91,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
+   "metricsUpdatedAt": "2026-12-03T23:54:08.105Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -161,7 +161,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
+   "metricsUpdatedAt": "2026-12-03T23:54:08.105Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T22:37:34.057Z"
   },
@@ -172,7 +172,7 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "20:00 의학(위장·소화) 쇼츠 발행",
    "since": "2026-12-03T23:04:33.867Z",
    "schedule": [
@@ -217,21 +217,9 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-03T11:50:25.982Z",
+     "time": "2026-12-03T23:53:56.792Z",
      "task": "20:00 의학(위장·소화) 쇼츠 발행",
-     "title": "속 쓰릴 때 눕기·과식·탄산음료, 오히려 더 나빠집니다 | 3가지",
-     "url": "https://youtube.com/shorts/67rHIgaAaA4"
-    },
-    {
-     "time": "2026-12-03T06:36:46.626Z",
-     "task": "주방 기름 불, 물 부으면 불기둥 됩니다 | 식용유 화재 3가지 #Shorts",
-     "title": "주방 기름 불, 물 부으면 불기둥 됩니다 | 식용유 화재 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/I9BBY3qEnqo"
-    },
-    {
-     "time": "2026-12-03T00:15:00.618Z",
-     "task": "워렌 버핏 v3 공개 업로드 완료",
-     "title": "워렌 버핏 v3 공개 업로드 완료",
+     "title": "20:00 의학(위장·소화) 쇼츠 발행",
      "url": ""
     }
    ],
@@ -250,7 +238,7 @@
     },
     {
      "label": "영상",
-     "value": 21,
+     "value": 22,
      "unit": "개",
      "note": ""
     },
@@ -261,7 +249,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
+   "metricsUpdatedAt": "2026-12-03T23:54:08.105Z",
    "metricsNote": ""
   },
   {
@@ -317,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
+   "metricsUpdatedAt": "2026-12-03T23:54:08.105Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -524,7 +512,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T23:04:35Z",
+   "metricsUpdatedAt": "2026-12-03T23:53:55Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -632,7 +620,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
+   "metricsUpdatedAt": "2026-12-03T23:54:08.105Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -698,7 +686,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T23:04:35.861Z",
+   "metricsUpdatedAt": "2026-12-03T23:54:12.871Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
