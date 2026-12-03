@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T20:19:01.206Z",
+ "updatedAt": "2026-12-03T20:24:07.711Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -22,9 +22,9 @@
    "role": "한국사 쇼츠",
    "desc": "갈비찜·고철소주 · 90.93초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
-   "status": "idle",
+   "status": "working",
    "task": "7편 황산벌 전투 그날(갈비찜·고철소주) 공개 발행 완료 · youtu.be/HudkCYxJ5jg",
-   "since": "2026-12-03T20:07:50.506Z",
+   "since": "2026-12-03T20:24:06.404Z",
    "schedule": [
     "05:00"
    ],
@@ -89,7 +89,7 @@
    ],
    "metricsUpdatedAt": "2026-12-03T19:38:34.783Z",
    "metricsNote": "",
-   "startedAt": "2026-12-03T20:07:50.506Z"
+   "startedAt": "2026-12-03T20:24:06.404Z"
   },
   {
    "id": "medical",
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:19:00.717Z",
+   "metricsUpdatedAt": "2026-12-03T20:24:07.205Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
