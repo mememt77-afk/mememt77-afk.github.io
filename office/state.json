@@ -1,6 +1,6 @@
 {
- "version": 2,
- "updatedAt": "2026-12-02T21:42:34.722Z",
+ "version": 3,
+ "updatedAt": "2026-12-03T02:13:55.985Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -70,7 +70,7 @@
     },
     {
      "label": "구독자",
-     "value": 16,
+     "value": 20,
      "unit": "명",
      "note": ""
     },
@@ -82,12 +82,12 @@
     },
     {
      "label": "댓글",
-     "value": 3,
+     "value": 4,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:11:34.344Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -96,15 +96,20 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "매일 06:00 · 롱폼 건강 다큐 1편",
+   "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/medical.jpg",
-   "status": "working",
-   "task": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
+   "status": "done",
+   "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
    "since": "2026-12-02T21:42:25.956Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
+     "url": "https://youtu.be/QSYZuqyFMEo",
+     "at": "2026-12-02T22:08:56.152Z"
+    },
     {
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtu.be/nic5zvmZ5_k",
@@ -120,16 +125,16 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-02T14:37:03.051Z",
-     "task": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
-     "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
-     "url": "https://youtu.be/nic5zvmZ5_k"
+     "time": "2026-12-02T22:08:56.152Z",
+     "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
+     "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
+     "url": "https://youtu.be/QSYZuqyFMEo"
     },
     {
-     "time": "2026-12-02T06:50:00+09:00",
-     "task": "EP10 공개",
-     "title": "EP10 · 아침에 일어날 때 눈앞이 캄캄한 이유",
-     "url": "https://youtu.be/-Ajp74TAfVI"
+     "time": "2026-12-02T21:53:52.056Z",
+     "task": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
+     "title": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
+     "url": ""
     }
    ],
    "metrics": [
@@ -141,13 +146,13 @@
     },
     {
      "label": "구독자",
-     "value": 4,
+     "value": 7,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 8,
+     "value": 9,
      "unit": "개",
      "note": ""
     },
@@ -158,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:11:34.344Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -170,14 +175,19 @@
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
    "status": "done",
-   "task": "워렌 버핏 v3 공개 업로드 완료",
-   "since": "2026-12-02T14:06:49.150Z",
+   "task": "새 배우 눈 건조 쇼츠 업로드 완료(처리 대기)",
+   "since": "2026-12-03T00:58:54.143Z",
    "schedule": [
     "08:00",
     "15:00",
     "20:00"
    ],
    "results": [
+    {
+     "title": "겨울만 되면 눈이 뻑뻑? 인공눈물·온풍기·화면이 더 나쁩니다 | 3가지",
+     "url": "https://youtube.com/shorts/D_xgM_K5IOo",
+     "at": "2026-12-03T02:13:54.907Z"
+    },
     {
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtube.com/shorts/Dq-FdyG_-is",
@@ -199,39 +209,21 @@
      "at": "2026-12-01T23:39:13.513Z"
     }
    ],
-   "startedAt": "2026-12-02T14:06:49.150Z",
+   "startedAt": "2026-12-03T00:58:54.143Z",
    "person": "하은",
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-02T14:37:04.918Z",
+     "time": "2026-12-03T02:13:54.908Z",
+     "task": "새 배우 눈 건조 쇼츠 업로드 완료(처리 대기)",
+     "title": "겨울만 되면 눈이 뻑뻑? 인공눈물·온풍기·화면이 더 나쁩니다 | 3가지",
+     "url": "https://youtube.com/shorts/D_xgM_K5IOo"
+    },
+    {
+     "time": "2026-12-03T00:15:00.618Z",
      "task": "워렌 버핏 v3 공개 업로드 완료",
-     "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
-     "url": "https://youtube.com/shorts/Dq-FdyG_-is"
-    },
-    {
-     "time": "2026-12-02T14:04:46.869Z",
-     "task": "워렌 버핏 v3 실화 대본 완료",
-     "title": "워렌 버핏 v3 실화 대본 완료",
+     "title": "워렌 버핏 v3 공개 업로드 완료",
      "url": ""
-    },
-    {
-     "time": "2026-12-02T13:28:01.099Z",
-     "task": "워렌 버핏 쇼츠 v2 오디오·스토리 재제작 완료 (승인 대기)",
-     "title": "워렌 버핏 쇼츠 v2 오디오·스토리 재제작 완료 (승인 대기)",
-     "url": ""
-    },
-    {
-     "time": "2026-12-02T08:39:00+09:00",
-     "task": "08:00 관절·허리 쇼츠",
-     "title": "무릎·허리 아프면 가만히? 오히려 더 나빠집니다",
-     "url": "https://youtube.com/shorts/uHVa88cxFdI"
-    },
-    {
-     "time": "2026-12-02T06:27:01.922Z",
-     "task": "15:00 크림월드 쇼츠 발행 완료",
-     "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/xztc_L0k6vE"
     }
    ],
    "metrics": [
@@ -243,13 +235,13 @@
     },
     {
      "label": "구독자",
-     "value": 40,
+     "value": 44,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 18,
+     "value": 19,
      "unit": "개",
      "note": ""
     },
@@ -260,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:11:34.344Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
    "metricsNote": ""
   },
   {
@@ -271,8 +263,8 @@
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/affiliate.jpg",
    "status": "idle",
-   "task": "네이버 로그인 대기 (페이스북 완료)",
-   "since": "2026-12-02T14:07:00.966Z",
+   "task": "10번 야채 스파이럴라이저 판매쇼츠 완성(검수 대기) · 쿠팡 6,500원",
+   "since": "2026-12-03T00:19:36.548Z",
    "schedule": [
     "09:00",
     "16:00"
@@ -291,7 +283,7 @@
    ],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-02T14:07:00.966Z",
+   "startedAt": "2026-12-03T00:19:36.548Z",
    "metrics": [
     {
      "label": "인스타 팔로워",
@@ -307,13 +299,13 @@
     },
     {
      "label": "블로그 오늘",
-     "value": 1,
+     "value": 3,
      "unit": "명",
      "note": "1·2호점 합"
     },
     {
      "label": "블로그 누적",
-     "value": 121,
+     "value": 123,
      "unit": "명",
      "note": "1·2호점 합"
     },
@@ -330,20 +322,14 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:11:34.344Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
-     "time": "2026-12-02T07:48:25.872Z",
-     "task": "16:00 제휴(유입꿀팁) 4채널 발행",
-     "title": "수 오후 유입꿀팁 4채널",
-     "url": "https://blog.naver.com/mememt1119/224501425803"
-    },
-    {
-     "time": "2026-12-02T01:05:46.755Z",
-     "task": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
-     "title": "09:00 제휴 4채널 발행 완료 (memem 008·owl 011·블로그 1·2호점)",
-     "url": "https://www.instagram.com/memem.t77/reel/DgbRObYBfgj/"
+     "time": "2026-12-02T22:52:55.239Z",
+     "task": "10번 야채 스파이럴라이저 판매쇼츠 완성(검수 대기) · 쿠팡 6,500원",
+     "title": "10번 야채 스파이럴라이저 판매쇼츠 완성(검수 대기) · 쿠팡 6,500원",
+     "url": ""
     }
    ]
   },
@@ -388,30 +374,30 @@
    "metrics": [
     {
      "label": "1호점 오늘",
-     "value": 0,
-     "unit": "명",
-     "note": ""
-    },
-    {
-     "label": "1호점 누적",
-     "value": 76,
-     "unit": "명",
-     "note": ""
-    },
-    {
-     "label": "2호점 오늘",
      "value": 1,
      "unit": "명",
      "note": ""
     },
     {
+     "label": "1호점 누적",
+     "value": 77,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "2호점 오늘",
+     "value": 2,
+     "unit": "명",
+     "note": ""
+    },
+    {
      "label": "2호점 누적",
-     "value": 45,
+     "value": 46,
      "unit": "명",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:11:34.344Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -526,12 +512,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 7,
+     "value": 8,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:41:22Z",
+   "metricsUpdatedAt": "2026-12-03T02:10:37Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -644,7 +630,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:11:34.344Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -764,12 +750,127 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-02T21:42:34.183Z",
+   "metricsUpdatedAt": "2026-12-03T02:13:55.645Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
+  },
+  {
+   "id": "shopshorts",
+   "name": "쇼핑 쇼츠",
+   "person": "유진",
+   "title": "",
+   "short": "쇼핑 쇼츠",
+   "emoji": "🛒",
+   "role": "쇼핑 쇼츠",
+   "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
+   "avatar": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCACgAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6UzxTgBim9+lO7ZFfIn1Q4U73FMB9aeKaAcpyM070xTQOeK5bx/8AEbwv8NfDZ1bxJebWfIt7SL5prlh2Rf5k8CqSbdkS3bVnXr0xWR4i8V+HfCOmG/8AEWr21hD/AA+a3zP7KvVvwFfKer/tSeM9Rme6060s9F0/d+7iCedMw/2mPH5AV4j8Q/E3inxxrja3d6lJeSzrsMZJXYoHCr2A9hXXDByuufRHNPExt7up9b6r+1l4Fs7xotO06+vUB/1jFYwfcDk1Jp37V3gu6kVbnRtShz/EmGH9K+BUvb21lKOpjbuCdv8A9euq0DxBdR3C74BKhPKg/wBa6HhIJbGMMRKTP0S8N/F/wB4pkWGw1pLedjgQ3YEZJ9Aclc/jXdD1r4JsZdO1C0WSJA0mOEPDr+Ir07wB8atU8ITx6X4gebVNEB27jzPaj1Geq+35Y78s8P1idKn3PqbvSgjvVLSdX0zX9Eg1fRr2K8sp13RzRHIPsfQjuDyKuGuXY0Dcc4pffpTR09aXOaQxaCcik/lRk4piDkDmjk96QnsaMkH2oAoE88CjORTc5oHWoNBwBqQdKZzT1poDP8Q6/p3hbwrfeINWkEdnZRGWQ5wTjoB7k4Ffm747+IGs/EL4g3fiPWJizSSFYIM5S3iz8saj0A/M19J/tjeOm0/wxpfgazkxLfN9rucHpGvC5/HNfGVvOfPWUHCqfkHv6/1r1cDS052edjKv2Ed/cRG40lBnlR0zXOrqE2nXO113o/BU/pVvTdVWYbWbg9F9B2H9a39N8LLrmqIV+aKP53I5zj/OK9GpZRuzhoxlKXKi1D4WHirRPMW2HnAYEqj27jueK4XUvB2u6JekfYXAByG2EZ/EGvsz4T+BILawgM0Iyw3Efh/9evTrv4faVeRMsmnwsCMfcFeWsVJN2Wh7P1GFk5PU+EvCfikWzJYa7BLGp4WTrtP1HP55rs9QnRhGwnVw4/dzryM+h/zzXsXjT4EWEiST2FusbkEgAcf/AFq+b/Een6t4Q1R7G6hkFvnBTt14x/Q+taU6sZPsyatCUF3R3/wx+M198LfG6xXJkm0C5kCajZA58rt5sY9R19xx6V912d5aajplvqFhcR3FrcxrNDNGcrIjDIYH0INflhrNx5ojuQd+FALf3l/xr65/ZD+IsmpeHLv4eancb5tPX7TpxY8tAT8yD/dJz/wI+lZYukvjRFCb+Fn02Bjmg4xSn6U3Ge9eedAueMUmcUvfmkPFMAzzTSaXtxRjIoGZ5PYUU0e1PHPasyxy9OakUcD1qMZoklEFvLcNwsaFz9AM/wBKpCPzh/aR8Uv4m/aF8QyrIWgtJhpsHPRYgA5H/At1eUSSqFxnAPp2Hf8Aw/GrviC8fUfE93euxLzzPOxJzlnYsf51lSH5+vNfRUY8sUjxKz5pNmla3LrJuBwc549fSvoj4VafIfCAu5EzLeSCNCR/COtfOul28lxeRW6DJdgoH1Nfa/ww8OIzWFjjZbWcILn37nNcuMqNLlR35fTV3J9D3DwNpiW+mRsyAAgBeOo//XmvQY7eNUB2DFcI/i7wroUQS81qzhKjGwPuI9sCtXSPH2i61+70y4EoHcgjNc9JqK1OuspT1iauqafHJESU4NeCfF34aW2vaNJNDCDKoIBA65/+vivdtV1Vk053C5wuQPWvGNc0LxJ4ljuL/wATeK10PRlyRHE4j+X3JIpVHHm0Kpc3JqfDetafcaY11pk6nzLaQ8eq962/hL4zm8EfFDSNejchbWceaB/HC3yuv5Emuz+KvhHwtpjf2p4Q1capGG2XLCYSHP4fjXi88M1ldiWNSUVuCO3sa6YtVI2OKpB0pXP1thniurSK5t3DwyoJEcdGUjIP5GndK8U/Zj+IcfjL4RQaNcz7tS0ZRbsD1eL+BvfA4P0Fe1knNeXKPK7M6FqA6Uh6YpfwpKRQUhx0o/lRjng4pAZ38PFKKAeMUADFZljsnPFUfELOvgvWGTlxYT7fr5bYq6D2qK/XzNFvIiMhoJFwe+VIqkJn5JTH/TZ3PRAF+pqm2S+D171e1bFldywsMusrkr75xz/nvUuraC9kmm3dvcGWG9tvNLkcBsAkDH1/Q19JGSSXmeM6cndrod/8GvDDa54l+3yJuhtyCBjq3avr3RfCc11aiC71KWysSd0sUHDyn0LdlHp3r58/ZrkWC+u7OcAOQHGetfXA0JNU0XyIrqSAyDG+PqPpXkYqb9q0e3g4r2SZ59qXi/4J+DtUfTJrE6nqKKzusSmd1CjLEknAwOTiu48NaxoGq3H2fTNPk067RBKbWaPy5Nh6MB3X3HFY2m/ADwy0cEN9pUeprBI0qNdP/ExBLHuc4Feo6Z4Ns9Hhe9ZEM4XapC9B0xk84p8qlHS5TlySd2iW8t/tHhjzVOWU4YV4x8SPhbrXj7V7Qy63c2mmW6sEghiEyyblwxKEYzyQDyR2wea9s09o3eW0bJDjpTLC5Flem0n4GeA3eiLs1Im28WrnkH/CkNB1C5hvdTs2klitltjJsEW9VUKCwHU8ck96+V/jh4FT4VeP7S3haWXTdSjaS3ZxnBU4ZG9SMrg+9fo5c+Q8W6MDmvkT9t/TI5/hz4c1KNMywam0eR1CvESf1QVrSX71KTvczxD/AHLklaxxP7Mvi77N8a7CwsQoN2rxSxj5Ay4JPHTPGa+8jX55fslaOdZ+N2n3sm4GyR5SR/FgYwfw5r9DSea5sUkqlkZUW3BNidKTtQT60gIFc5qBo4xRnmkyc0wM3OMA0oOBTOcUZ44rIsfnJqUYZdp6HgioB1qRG5oBn5UfErS2074teItOZCDBqE0aj2DnFbPw0NpqGsReFdZw8VzG32MynhJeuwZ6Z5/H616b+0h4FfSv2hZtVEP+iaoPtQOON3Rv6V45qqQfZ4Hs5GhuopciVTgqQeCD2ORX0FO1WijyZSdGs5f1Y9x8L6WfB/ii3vIYZI0H7uRGGMoTjcD0IzxX1R4U1RJ7GPDgivjLw18ddEPhN9D8fWt4L6JiVvbOMOs3uVyNreuOD14r3n4T+MLHxD4dgvNNuPMiYYGeDkccjsfavLrwqQd5o97DVKVVWpv5dUfTel3CKQXPFO1rVwtnIlvHvfaSAPpXJadqsphAKnIqjrHjDRPD93GNd1OCzkuTthjlbDSY7KOpP0qlV05UKdH3rsYPF+naXfwSYuZpH/1myFmVDn+IgYFXm1q61rVFktbIC0YZMrnaev8ACO9ULfxBfatOqaB4UvbxJMDz5o/KQgjg5bHHvUWtWniez0ttW1vVbPw9aAEJbRnzZWwcbV9SfxpRhJrTY1cYXV2k/W7+5am9/ac9vOYSC6Hoe4r5z/a01JW8K+F9OmG77VqbnZ1JCxEfzcV7L8ObLVI/CT6x4j1KW+vrx2kO/AWJeioo9B69zXzj8fl1vx/8fdG8K6Fpl5c22l2zLLcxW7yRxXEvz4YqDjAWPP1qqLtUu+hy4uNouHXY9R/Z4+HVt4QudOmj+a7ltGurls8DcCqr+GR+dfRpzmvKfgQ11L4EefWbO5stajb7Lc2tzGUaPb0xnqDxgjPAFeq5zXPOTlJtmVktEIRnmkJpT0xTe1QNBnilGQeaB6Gl780AZZPp0oFN6DijdmoKHZIOacrcc1Fz3pQTSuOx5v8AHLwB/wAJx8OpZLGENqlgrSwY6uMfMv41+dWqtJaajNaXCtBIrFSrjBRgehzX6wg5r5o+O/7Mq+MryfxR4IEMGqON09i2FSc+qns314+ld+DxKp+5PY5MTQc/ejufDd5bvLIZnKqMeor0v4B+L7zw54zk04uxtLpTIqf7S9SPqP5VqQfst/GGRTInhhig/haWMH8iay7PwH4t8CfFjR08R6TLZTxXUaSRtIrbUk+UE7SQM5/lXfWrU6lOUE7kYLD1IVo1Enpv6dfwPu3wp4js9Rs0ljlXfjkZ6102raFoXizTPs2rWEFwBzGzqCUYdCp7GvELbSdR0pVvtNdgv3inY11+g/EFbeRYdRUxHo2a8OFWzPpq+Gb96maK+HPE+hXAttN1PUZLJSMJHeOjYBJxyfUk0r+FNV1u+E16k6oGy0k0jSyY9Mk13+j65pl/CjpPG4P3TnNbF1qNgls3zIgAzkkDFdkbSjqzD6/VpO0YJPulZnNT2pttOt9NtV2s22JFHQf5FdLaWkFnbLDBGqgDBIGC3uazNLMeoSnVlZXj5SAjngcFv6Vr54rmm7s86bezHHHpSZ9KbnFBPpU3IDvzS96THGaXFAC5pOgo6UDrmmBkZPSjAxmkzkdKTPbNZ3NBd1KDimHmgVIWJgTmpFbBqJRxWLrPiqx0hGii/wBJuv8Anmp4X6n+lUaUaE60uSmrs0de1uHQtFkvZFDyfdhizzI/YfT1NfO2raE2ualdXuqOZbu6k815T1D5yCPQDAx9K7i61i91+7ea/Zd0ZwiKMKqn0H51WeBeuBWU6jWx93k2ULCRcqqvJ7+nY3fC9qt94fVXUGRBsdfQiszX/CkTFmEOM9xV/wANXgsNZAdsRT4RvZux/p+VdpeRRTxHODx1q6aUkeBmVKWDxDitnqvQ8Kk0bWNPnJsL+4gGeiMQKuW8urupTUNSuLgYxtZuK9GvNNgCkmPI9a5DUjFDcNhQqqCfrWlrI45VXM9L+G+r29/4SFhHhZbFzE656jOQf1I/CuwzxXzt8JL+S98a6jYi5eIPqJi3qfuAhWB/U177LqNwbt7SwcxRQO0Jf70jMpKnc3rkHpW+Hw0qt+iRxZxGlhJQcHdySdu3fX1uXhFK/KxSH6KTS+Rcd4Jf++TWJrGv32kWW+GzvNWu2UtHawuAz4IHU8DqPwz6VhJ8Vrm2YJqvgvXbdh1Ns0dzj/vlgf0rd4SC0cjyViJtXUTtyGX7ykfUUdRXLQfGTwZkLfahqGmN6ajZyxD8yuP1resPGvg3VwPsXiLRrrPQLcIG/LINH1PtIPrTXxRLhAozgcVcWG0nTfC3ynoyMGFMa0kAymJB/s9fyrKeGqR6GkcRCWlzm88YxQBQAT0qG9vbfTdOlvryQRwxLlmP8h71xnak5NRW7JsVWu9TsrBMzyjd2ReTXnd7491C+uWW1DW8PQKvUj3NQx3zXIJYksefm61DkkfSYbhurJKVZ28lub+reJ7u7VoLb/R4eh2n5m+prmJNpJJ61JJIcEjpVR3YmolJs+nweBpYdcsFYhgk8rUVG75XJT9Mj+X61pYBHesO/cxwGZeqYfP0Of6VuKfm7EdqzZ6XS4hG5CBkHtXT6Vqr3OnLvOXX5X+orncDGMVY0aTZrhtmPE68f7w/+tmtaLs7HhZ7hfbYf2iWsdfl1/zNDU9REcDYPSvO9ZuJ5YZJXJAdhGvvk13t9al53jYcg1zviLTCZNNsYE+Z5N5/l/WuvlZ8XGSQvwV8MT2+oa3rd2hVby6xbg/3VUAt+JGPwr3gWK3MpuYmWK6bG9mGVmwMZbHIbAA3D8Qa5zQLCPS9PgiAAhRFXd/dIHf2PrXX23CivocPSUYWPlcfiJVa3M2UpEMEiNd25hKnKu3KZ9nHH8j7VoHUZJY8TpHMp7OoYH86vwscdevBo/svT5jkweU396ElP0HH6VbpdjlVbuYk+n6BfKVu9Ds3B7omw/8AjuKxLz4afD7UX3S6Q8LnuH3/AKOGrux4X8xd1vqBX2ljDfqMfyqKbw7qUIyslrIB/tsv/spqHRfY0VfzPNZfg9oNtE8+iazf2EiglfJJQ/hsdRn8K7Hw8dR/4R+3GpxzpcqCh85lMjAHAZtvGT149auPa38XBhgP0m/+xpjG/VcD7HF7l3k/QKP51Ko2d0huvdWbOcUivOPirqhQ6do6N8r5uJB644X/ANmr0UHBrxb4jTNd/EWSIEkQxRxfpuP/AKFXzR9xkdNTxcW+mpWstjIpIxmtZY8LuUnIrKtQgtlVeo71f3SxrvQb/UVgz9DimydnLfMePUetV34bHQ1IJlkTch6jkUwqrp3yO9Iu1incxCSGSPP3lI/OtG0kzp1q5/iiQk++BVRo8E96zZpfEcJC2LadLAvCpPG6sB6blP8ASjctK6sdQCNpJPAqrPJJCyzxcOjBwfcVjaTq2u3V9La6lo9vbxIm43ENyZFJzwu0qD6n8Ku3M+EO40WsS6d7xZ1EN42q6nELFN7Spu256cZIqzaot54ljR48PAuCD/Cc1j/DXzbjxNI4H7m2ySx6Et0H866jSBbzeMdZlj/5ZypET23bckfqK9XCrnkj80zTDrCupHt+TO5sI1WAVow2pjGbeTy/9gjKfl2/CspbqG0tw0zfRR1NTxawFG+RREgPQ8k17cq9On7rep8bHCVq7coLQ10llj/1sDD/AGo/nH+P6VZguYpGxHKrN3API/CmqQQGHAIzj0pzRRSD95Gjj/bUGuk4TUhuiqYyc0ye8ZwQCapC2twnyiSP2R2A/LOKgkiZT8l1MPrtP9KAHSyEk1QuHJFPkinz/wAfb/8AfC/4VUnibb89zMR7YH8hQMweM9a8I8TXPn+O9TmB4Nwyg+y8f0r3YsFUsegGa+c7ic3GrzTE4aSRn59yTXxz2P03h2F60n5GzAcQj371Zjv/ALPxMh8vu3pVS3LG2C1ZU4Xa4ytYM+/hFWHzgK32i2bcjdcdPrSW9wHuWQn7w3VmSyyaVMWXJs3OWXr5Z9R7U2a5WHUbeRXwrHGR71Jpy3NqQnJGaRGLfKBknilb50DDniqtwLhUEts37yM7gpOA/qp+tOxnHcvttji8pPXJPqaxNSudqtzWgtylzZrcQk7WHfgg9wfcdK5jUJGuNQitFPzTSLGPxOKErste6m2ew/DHSzB4NfUHG1rgtLk+nQfoKzPCF7ttNZnhBlkm1OUDJyWwcZ/DFdlBf2VhoMemwJhVQRqq/TAFc/ovho+FNFlWIyXLs7zEt1LOxbA9ucV6FKfs17u5+YYur9aqTnPq72NvVtestMtYoYd15qNx8scC8sT/AIVo+HtLMarqmvXqy3GcrF0SL047n3P4VyPhawvJ/EU+qazGIZXyIVB3bU9SexNddq2r6ZYKtuziS6k/1cSfM7f/AFq6aFSMPetzS/r8Ty8TTnL92nyw/P8AyR10GqW8rlEDEDqxG0frUs9w5vrS3hP7uZXkZx6ADA/Hd+hrk9L07VtSCTaiyWkHUQr8zH6nt+FdeqbVQbFIT7uD07V7GHlVkr1FY8DGQoQajRd+5BeSjRdFup4olVEzcOgGSx7/AImrjGmSlZsCVXKgg7Tz06U15UB5OPqMV0HEMc5qncNgdKsSSxDo4/OqVxIhU43H6A0Af//Z",
+   "status": "done",
+   "task": "1편 '홈플래닛 폴더블 핸디 스팀다리미' 공개 업로드 완료",
+   "since": "2026-12-03T01:00:58.374Z",
+   "schedule": [],
+   "results": [
+    {
+     "title": "1편 홈플래닛 폴더블 핸디 스팀다리미 공개 업로드",
+     "url": "https://youtube.com/shorts/h3wO4QLc0N0",
+     "at": "2026-12-03T02:13:14.480Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-03T02:13:14.480Z",
+     "task": "1편 '홈플래닛 폴더블 핸디 스팀다리미' 공개 업로드 완료",
+     "title": "1편 홈플래닛 폴더블 핸디 스팀다리미 공개 업로드",
+     "url": "https://youtube.com/shorts/h3wO4QLc0N0"
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-03T01:00:54.225Z",
+   "startedAt": "2026-12-03T01:00:58.374Z"
+  },
+  {
+   "id": "hotissue",
+   "name": "핫이슈 쇼츠",
+   "person": "소연",
+   "title": "",
+   "short": "핫이슈 쇼츠",
+   "emoji": "📰",
+   "role": "팀원",
+   "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
+   "avatar": "data:image/jpeg;base64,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",
+   "status": "done",
+   "task": "1편 정년 65세 법안 공개 업로드 완료",
+   "since": "",
+   "schedule": [
+    "07:30"
+   ],
+   "results": [
+    {
+     "title": "정년 65세 법안, 오늘 국회 발의!",
+     "url": "https://youtube.com/shorts/O7d69fqO4Ts",
+     "at": "2026-12-03T01:54:35.551Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-03T01:54:35.551Z",
+     "task": "1편 정년 65세 법안 공개 업로드 완료",
+     "title": "정년 65세 법안, 오늘 국회 발의!",
+     "url": "https://youtube.com/shorts/O7d69fqO4Ts"
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-03T01:54:34.689Z"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "id": "hotissue",
+   "name": "오늘의 이슈 1분",
+   "person": "소연",
+   "title": "",
+   "short": "핫이슈",
+   "emoji": "📰",
+   "role": "핫이슈 쇼츠",
+   "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
+   "avatar": "https://mememt77-afk.github.io/office/hotissue.jpg",
+   "status": "retired",
+   "task": "1편 '정년 65세 법안' 공개 업로드 완료",
+   "since": "2026-12-02T23:49:00.270Z",
+   "schedule": [],
+   "results": [
+    {
+     "title": "정년 65세 법안, 오늘 국회 발의! 1년 8개월 회의 결론은? #Shorts",
+     "url": "https://youtube.com/shorts/O7d69fqO4Ts",
+     "at": "2026-12-03T00:33:39.691Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-03T00:34:57.168Z",
+     "task": "1편 '정년 65세 법안' 공개 업로드 완료",
+     "title": "1편 '정년 65세 법안' 공개 업로드 완료",
+     "url": ""
+    },
+    {
+     "time": "2026-12-03T00:18:16.704Z",
+     "task": "1편 '정년 65세 법안' 공개 업로드 완료",
+     "title": "정년 65세 법안, 오늘 국회 발의! 1년 8개월 회의 결론은? #Shorts",
+     "url": "https://youtube.com/shorts/O7d69fqO4Ts"
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-02T23:48:48.977Z",
+   "startedAt": "2026-12-02T23:49:00.270Z",
+   "retiredAt": "2026-12-03T01:54:34.157Z",
+   "prevStatus": "done"
+  }
+ ],
  "commands": [
   {
    "id": "cmd_e5d853fe",

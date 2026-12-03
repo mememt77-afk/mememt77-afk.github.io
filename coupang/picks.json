@@ -1,11 +1,11 @@
 {
  "ok": true,
- "count": 20,
- "total": 20,
+ "count": 22,
+ "total": 22,
  "limit": 50,
  "channels": {
-  "memem": 8,
-  "owl": 11,
+  "memem": 9,
+  "owl": 12,
   "drive": 1
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
@@ -27,6 +27,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/715492802850655-38ca9a7e-1e18-4134-b273-ee6812d126a8.jpg",
    "date": "2026-12-01",
    "createdAt": "2026-12-02T00:06:26.696Z"
+  },
+  {
+   "id": "pick-1796258823822",
+   "itemNo": "009",
+   "channel": "memem",
+   "category": "파우치·패션잡화",
+   "title": "Arzo 코듀로이 화장품 미니 파우치 원터치 다용도 여행용 3종 SET",
+   "price": "9,900원",
+   "listPrice": 21000,
+   "salePrice": 9900,
+   "discount": 52,
+   "couponNote": "3P(커피·연두·크림) · 무료배송/무료반품 · 오늘 도착",
+   "badge": "No.009 · 목요일 파우치·패션잡화",
+   "summary": "13×5×12cm 미니 사이즈 원터치 똑딱이 · 코듀로이 3색 세트 · 상품평 208개 · 한 달 300명+ 구매",
+   "url": "https://link.coupang.com/a/jauaMLbbZA",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/e481/c1f753ac07a40fc8747e9abaf7b7c265429b04e8f1ed254a2704159abb6a.png",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T00:47:03.822Z"
   },
   {
    "id": "pick-1796171417954",
@@ -171,6 +189,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1796258824256",
+   "itemNo": "012",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "디아쿠아 애견 당근 뽑기 노즈워크 강아지 장난감",
+   "price": "14,000원",
+   "listPrice": 24900,
+   "salePrice": 14000,
+   "discount": 43,
+   "couponNote": "정가 24,900원 · 무료배송/무료반품 · 내일 새벽 도착",
+   "badge": "No.012 · 목요일 장난감·노즈워크",
+   "summary": "당근에 간식 숨겨 뽑아 먹는 노즈워크 · 폭신한 원단 · 상품평 1,224개 · 한 달 500명+ 구매",
+   "url": "https://link.coupang.com/a/jauaPwjn5g",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/8034/1208b4e63df8f7d2c607d378c674cf1298a299d55cfcdf82c239ab5c30c6.jpg",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T00:47:04.256Z"
   },
   {
    "id": "pick-1796171418532",
@@ -370,5 +406,6 @@
    "date": "2026-11-26",
    "createdAt": "2026-11-28T15:54:09.661Z"
   }
- ]
+ ],
+ "updatedAt": "2026-12-03T00:50:00.000Z"
 }
