@@ -2372,34 +2372,34 @@
     "adpick": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 3
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       }
     },
     "coupang": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 16
       },
       "orders": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 285
       }
     },
@@ -2423,131 +2423,131 @@
     "insta1": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 2
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 7
       }
     },
     "insta2": {
       "followers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 1
       },
       "posts": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 9
       }
     },
     "safety_report": {
       "clicks": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       },
       "conversions": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       },
       "revenue": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       }
     },
     "yt1": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 47
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 20
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.096Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 9393
       }
     },
     "yt2": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 8
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 9
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 679
       }
     },
     "yt3": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 20
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 8
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 4838
       }
     },
     "yt4": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 1
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 1
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       }
     },
     "yt5": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 2
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-03T07:34:30.097Z",
+        "updatedAt": "2026-12-03T07:34:54.325Z",
         "value": 0
       }
     }
   },
-  "savedAt": "2026-12-03T07:34:30.427Z",
+  "savedAt": "2026-12-03T07:34:54.627Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
