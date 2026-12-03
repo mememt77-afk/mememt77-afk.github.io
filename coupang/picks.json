@@ -1,12 +1,13 @@
 {
  "ok": true,
- "count": 22,
- "total": 22,
+ "count": 23,
+ "total": 23,
  "limit": 50,
  "channels": {
   "memem": 9,
   "owl": 12,
-  "drive": 1
+  "drive": 1,
+  "ytshop": 1
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
@@ -405,7 +406,25 @@
    "imageUrl": "/images/coupang-oa-hm048.png",
    "date": "2026-11-26",
    "createdAt": "2026-11-28T15:54:09.661Z"
+  },
+  {
+   "id": "pick-2026-12-03-ytshop-1",
+   "itemNo": "001",
+   "channel": "ytshop",
+   "category": "주방·미니가전",
+   "title": "인플리바타 무선 휴대용 블렌더 다기능 미니 믹서기 (모델 889)",
+   "price": "15,990원 (정가 21,290원)",
+   "listPrice": 21290,
+   "salePrice": 15990,
+   "discount": 24,
+   "couponNote": "핑크색 -420원 옵션 · 로켓배송 · 무료배송/무료반품",
+   "badge": "No.001 · 꿀템 1분 리뷰 EP.02",
+   "summary": "10중 스테인리스 칼날 · 1,300mAh · USB 충전 · 330g · 상품평 3,082개(가성비 82%) · 40초 분쇄",
+   "url": "https://link.coupang.com/a/jaPUvPstY4",
+   "imageUrl": "https://mememt77-afk.github.io/coupang/ep02-8867048012.jpg",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T06:12:40.193Z"
   }
  ],
- "updatedAt": "2026-12-03T00:50:00.000Z"
+ "updatedAt": "2026-12-03T06:12:40.000Z"
 }

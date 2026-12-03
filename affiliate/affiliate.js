@@ -11,6 +11,81 @@
 
   var FALLBACK = [
   {
+    "channel": "drive",
+    "itemNo": "001",
+    "category": "차량·워셔액",
+    "title": "불스원 Rain OK 에탄올 3in1 발수코팅 워셔액 1.8L (어는점 -25도)",
+    "price": "4,590원 (쿠폰 적용가 · 정가 4,740원)",
+    "listPrice": 4740,
+    "salePrice": 4590,
+    "discount": 3,
+    "badge": "무료배송 · 상품평 52,131개",
+    "couponNote": "쿠폰 150원 적용가",
+    "url": "https://link.coupang.com/a/i71GQOaWgm",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/715492802850655-38ca9a7e-1e18-4134-b273-ee6812d126a8.jpg",
+    "date": "2026-12-01"
+  },
+  {
+    "channel": "memem",
+    "itemNo": "009",
+    "category": "파우치·패션잡화",
+    "title": "Arzo 코듀로이 화장품 미니 파우치 원터치 다용도 여행용 3종 SET",
+    "price": "9,900원",
+    "listPrice": 21000,
+    "salePrice": 9900,
+    "discount": 52,
+    "badge": "No.009 · 목요일 파우치·패션잡화",
+    "couponNote": "3P(커피·연두·크림) · 무료배송/무료반품 · 오늘 도착",
+    "url": "https://link.coupang.com/a/jauaMLbbZA",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/e481/c1f753ac07a40fc8747e9abaf7b7c265429b04e8f1ed254a2704159abb6a.png",
+    "date": "2026-12-03"
+  },
+  {
+    "channel": "memem",
+    "itemNo": "008",
+    "category": "룸테리어·무드등",
+    "title": "Anystar 실리콘 오리 무드등 타이머 수면등 (화이트)",
+    "price": "12,670원",
+    "listPrice": 29800,
+    "salePrice": 12670,
+    "discount": 57,
+    "badge": "무료배송 · 상품평 508개",
+    "couponNote": "",
+    "url": "https://link.coupang.com/a/i8OrHzav92",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/5727/fcd721d462bd822a49b9c33833b0b717b24a7343797e4efa710ec5e992c8.jpg",
+    "date": "2026-12-02"
+  },
+  {
+    "channel": "memem",
+    "itemNo": "007",
+    "category": "주방·홈카페",
+    "title": "착한살림 뭉툭 머그컵 300ml + 플레이트 세트 (오레오화이트)",
+    "price": "12,510원",
+    "listPrice": 53900,
+    "salePrice": 12510,
+    "discount": 76,
+    "badge": "No.007 · 화요일 홈카페",
+    "couponNote": "정가 53,900원 · 무료배송/무료반품 · 내일 도착",
+    "url": "https://link.coupang.com/a/i7avB991Q4",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/8331518772624339-a4f347bc-286c-40fd-a62a-d3251d2d4a93.jpg",
+    "date": "2026-12-01"
+  },
+  {
+    "channel": "memem",
+    "itemNo": "006",
+    "category": "문구·데스크",
+    "title": "스티코니 스크랩북 다이어리 꾸미기 세트 (고양이피크닉 27종)",
+    "price": "12,800원",
+    "listPrice": 15000,
+    "salePrice": 12800,
+    "discount": 14,
+    "badge": "No.006 · 월요일 데스크템",
+    "couponNote": "정가 15,000원 · 무료배송",
+    "url": "https://link.coupang.com/a/i5umBqa63M",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/2026/08/26/17/7/021a5ccb-3e55-4191-af92-e3d1758ac12c.jpg",
+    "date": "2026-11-30"
+  },
+  {
     "channel": "memem",
     "itemNo": "005",
     "category": "건강·찜질",
@@ -84,6 +159,66 @@
     "url": "https://link.coupang.com/a/i2YVAgwT2i",
     "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
     "date": "2026-11-28"
+  },
+  {
+    "channel": "owl",
+    "itemNo": "012",
+    "category": "반려동물",
+    "title": "디아쿠아 애견 당근 뽑기 노즈워크 강아지 장난감",
+    "price": "14,000원",
+    "listPrice": 24900,
+    "salePrice": 14000,
+    "discount": 43,
+    "badge": "No.012 · 목요일 장난감·노즈워크",
+    "couponNote": "정가 24,900원 · 무료배송/무료반품 · 내일 새벽 도착",
+    "url": "https://link.coupang.com/a/jauaPwjn5g",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/8034/1208b4e63df8f7d2c607d378c674cf1298a299d55cfcdf82c239ab5c30c6.jpg",
+    "date": "2026-12-03"
+  },
+  {
+    "channel": "owl",
+    "itemNo": "011",
+    "category": "반려동물",
+    "title": "푸푸펫츠 반려동물 스마트 자동 급수기 (그레이 · 3L)",
+    "price": "49,900원",
+    "listPrice": 77000,
+    "salePrice": 49900,
+    "discount": 35,
+    "badge": "무료배송 · 상품평 1,548개",
+    "couponNote": "쿠폰 1,000원 적용가",
+    "url": "https://link.coupang.com/a/i8OrJkZQ3E",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/76529654955991-924f8562-6dc3-4f35-a9df-a6f5ce55bf56.jpg",
+    "date": "2026-12-02"
+  },
+  {
+    "channel": "owl",
+    "itemNo": "010",
+    "category": "반려동물",
+    "title": "PAWZ Road 반려동물 푹신 숨숨집 하우스 겨울집 지퍼형 (강아지·고양이)",
+    "price": "44,460원",
+    "listPrice": 68800,
+    "salePrice": 44460,
+    "discount": 35,
+    "badge": "No.010 · 화요일 꿀잠하우스",
+    "couponNote": "정가 68,800원 · 무료배송/무료반품 · 내일 새벽 도착",
+    "url": "https://link.coupang.com/a/i7avDR9jI4",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/2f7c/6051ccf28cd054d2f4fa365a0a00ed81eb03dc72a0d413ebd015310b3c30.jpg",
+    "date": "2026-12-01"
+  },
+  {
+    "channel": "owl",
+    "itemNo": "009",
+    "category": "반려동물",
+    "title": "퍼피허그 강아지·고양이 이동 산책 가방 대용량 슬링백 + 구성품",
+    "price": "22,900원",
+    "listPrice": 30900,
+    "salePrice": 22900,
+    "discount": 25,
+    "badge": "No.009 · 월요일 산책템",
+    "couponNote": "정가 30,900원 · 무료배송",
+    "url": "https://link.coupang.com/a/i5umFiujlY",
+    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/4fa4/7858283d6ddd766c06c0390126d64b2ccd9081a9485a319fd9e9c4d688ea.jpg",
+    "date": "2026-11-30"
   },
   {
     "channel": "owl",
@@ -202,8 +337,23 @@
     "badge": "로켓배송 · 리뷰 13,050개",
     "couponNote": "쿠폰 적용 시 25,950원",
     "url": "https://link.coupang.com/a/iZfZlJmv92",
-    "imageUrl": null,
+    "imageUrl": "/images/coupang-oa-hm048.png",
     "date": "2026-11-26"
+  },
+  {
+    "channel": "ytshop",
+    "itemNo": "001",
+    "category": "주방·미니가전",
+    "title": "인플리바타 무선 휴대용 블렌더 다기능 미니 믹서기 (모델 889)",
+    "price": "15,990원 (정가 21,290원)",
+    "listPrice": 21290,
+    "salePrice": 15990,
+    "discount": 24,
+    "badge": "No.001 · 꿀템 1분 리뷰 EP.02",
+    "couponNote": "핑크색 -420원 옵션 · 로켓배송 · 무료배송/무료반품",
+    "url": "https://link.coupang.com/a/jaPUvPstY4",
+    "imageUrl": "https://mememt77-afk.github.io/coupang/ep02-8867048012.jpg",
+    "date": "2026-12-03"
   }
 ];
 
@@ -343,8 +493,6 @@
   }
   function providerOf(href) {
     if (!href) return null;
-    if (href.indexOf('deg.kr') !== -1) return 'adpick';
-    if (href.indexOf('bitl.bz') !== -1) return 'adpick';
     if (href.indexOf('link.coupang.com') !== -1) return 'coupang';
     if (href.indexOf('partners.ajl.to') !== -1) return 'partner_lead';
     if (href.indexOf('ajdlife.co.kr') !== -1) return 'partner_official';
@@ -358,12 +506,10 @@
     var provider = providerOf(href);
     if (!provider) return;
     if (typeof gtag !== 'function') return;
-    var cls = String(el.className || '');
     gtag('event', 'tool_affiliate_click', {
       tool: pageTool(),
       provider: provider,
-      placement: cls.indexOf('adp-card') !== -1 ? 'adp_recommend'
-        : (cls.indexOf('aff-item') !== -1 ? 'result_recommend' : 'cta'),
+      placement: el.className && String(el.className).indexOf('aff-item') !== -1 ? 'result_recommend' : 'cta',
       item_name: el.getAttribute('data-aff-item') || '',
       item_no: el.getAttribute('data-aff-no') || ''
     });
