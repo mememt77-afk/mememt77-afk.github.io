@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T12:08:38.469Z",
+ "updatedAt": "2026-12-03T20:07:53.064Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -22,9 +22,9 @@
    "role": "한국사 쇼츠",
    "desc": "갈비찜·고철소주 · 90.93초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "7편 황산벌 전투 그날(갈비찜·고철소주) 공개 발행 완료 · youtu.be/HudkCYxJ5jg",
-   "since": "2026-12-02T20:05:59.668Z",
+   "since": "2026-12-03T20:07:50.506Z",
    "schedule": [
     "05:00"
    ],
@@ -82,14 +82,14 @@
     },
     {
      "label": "댓글",
-     "value": 5,
+     "value": 6,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:50:36.787Z",
+   "metricsUpdatedAt": "2026-12-03T19:38:34.783Z",
    "metricsNote": "",
-   "startedAt": "2026-12-02T20:05:59.668Z"
+   "startedAt": "2026-12-03T20:07:50.506Z"
   },
   {
    "id": "medical",
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:50:36.787Z",
+   "metricsUpdatedAt": "2026-12-03T19:38:34.783Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -246,7 +246,7 @@
     },
     {
      "label": "구독자",
-     "value": 47,
+     "value": 49,
      "unit": "명",
      "note": ""
     },
@@ -263,7 +263,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:50:36.787Z",
+   "metricsUpdatedAt": "2026-12-03T19:38:34.783Z",
    "metricsNote": ""
   },
   {
@@ -308,7 +308,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 16,
+     "value": 13,
      "unit": "회",
      "note": ""
     },
@@ -319,7 +319,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:50:36.787Z",
+   "metricsUpdatedAt": "2026-12-03T19:38:34.783Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -521,12 +521,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 10,
+     "value": 11,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:50:27Z",
+   "metricsUpdatedAt": "2026-12-03T20:07:52Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -605,7 +605,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 16,
+     "value": 13,
      "unit": "회",
      "note": ""
     },
@@ -634,7 +634,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:50:36.787Z",
+   "metricsUpdatedAt": "2026-12-03T19:38:34.783Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T12:08:38.155Z",
+   "metricsUpdatedAt": "2026-12-03T20:07:52.641Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
