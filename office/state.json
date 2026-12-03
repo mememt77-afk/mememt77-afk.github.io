@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T10:36:04.986Z",
+ "updatedAt": "2026-12-03T10:46:31.469Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:17.571Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:17.571Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -252,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:17.571Z",
    "metricsNote": ""
   },
   {
@@ -308,7 +308,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:17.571Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -497,7 +497,7 @@
    "role": "댓글 확인 · 답글",
    "desc": "매일 12:30 · 19:30 · 전 채널 댓글",
    "avatar": "/img/team/comments.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
    "since": "2026-12-03T10:36:02.033Z",
    "schedule": [
@@ -519,7 +519,7 @@
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
-     "time": "2026-12-02T03:46:52.161Z",
+     "time": "2026-12-03T10:46:26.084Z",
      "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
      "title": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
      "url": ""
@@ -623,7 +623,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T09:49:08.718Z",
+   "metricsUpdatedAt": "2026-12-03T10:36:17.571Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -689,7 +689,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T10:36:04.548Z",
+   "metricsUpdatedAt": "2026-12-03T10:46:31.160Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
