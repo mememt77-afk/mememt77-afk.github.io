@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T21:48:16.719Z",
+ "updatedAt": "2026-12-03T22:23:38.173Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -91,7 +91,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -150,7 +150,7 @@
     },
     {
      "label": "영상",
-     "value": 9,
+     "value": 10,
      "unit": "개",
      "note": ""
     },
@@ -161,7 +161,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T21:04:23.264Z"
   },
@@ -261,7 +261,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
    "metricsNote": ""
   },
   {
@@ -317,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -524,7 +524,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:45:31Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:35Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -632,7 +632,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -698,7 +698,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:48:16.318Z",
+   "metricsUpdatedAt": "2026-12-03T22:23:37.611Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -776,13 +776,18 @@
    "role": "팀원",
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "working",
-   "task": "1편 정년 65세 법안 공개 업로드 완료",
+   "status": "done",
+   "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
    "since": "2026-12-03T21:45:30.155Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
+     "url": "https://youtube.com/shorts/s3NyJdUaYmI",
+     "at": "2026-12-03T22:23:36.963Z"
+    },
     {
      "title": "정년 65세 법안, 오늘 국회 발의!",
      "url": "https://youtube.com/shorts/O7d69fqO4Ts",
@@ -791,10 +796,10 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-03T01:54:35.551Z",
-     "task": "1편 정년 65세 법안 공개 업로드 완료",
-     "title": "정년 65세 법안, 오늘 국회 발의!",
-     "url": "https://youtube.com/shorts/O7d69fqO4Ts"
+     "time": "2026-12-03T22:23:36.964Z",
+     "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
+     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
+     "url": "https://youtube.com/shorts/s3NyJdUaYmI"
     }
    ],
    "metrics": [],
