@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T06:39:37.279Z",
+ "updatedAt": "2026-12-03T06:40:29.766Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -640,8 +640,8 @@
    "role": "EUNMIN · 무료 웹툴",
    "desc": "연락처 자동삽입·예시수정",
    "avatar": "/img/team/dev.jpg?v=3",
-   "status": "working",
-   "task": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편",
+   "status": "done",
+   "task": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
    "since": "2026-12-03T06:08:03.361Z",
    "schedule": [],
    "results": [
@@ -676,64 +676,10 @@
    "short": "웹툴 개발",
    "todayHistory": [
     {
-     "time": "2026-12-02T14:01:36.633Z",
-     "task": "모모룸 v29 가구레이어·앉기포즈 완료",
-     "title": "모모룸 v29 가구레이어·앉기포즈 완료",
+     "time": "2026-12-03T06:40:28.625Z",
+     "task": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
+     "title": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
      "url": ""
-    },
-    {
-     "time": "2026-12-02T14:00:55.545Z",
-     "task": "모모룸 v29 거실 레이어·앉기포즈 완료",
-     "title": "모모룸 v29 거실 레이어·앉기포즈 완료",
-     "url": ""
-    },
-    {
-     "time": "2026-12-02T13:08:30.461Z",
-     "task": "모모룸 v28 주방 끼임·프레임 수정 완료",
-     "title": "모모룸 v28 주방 끼임·프레임 수정 완료",
-     "url": ""
-    },
-    {
-     "time": "2026-12-02T08:46:00+09:00",
-     "task": "EUNMIN 연락처 연동 완료",
-     "title": "EUNMIN 연락처 연동 완료",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice"
-    },
-    {
-     "time": "2026-12-02T08:19:00+09:00",
-     "task": "오피스 개설",
-     "title": "밤순이 실시간 오피스 개설·첫 게시",
-     "url": "https://night-office.replit.app"
-    },
-    {
-     "time": "2026-12-02T07:35:30.393Z",
-     "task": "2D 오피스 v12 — 김정기 사장님·직책·여성 캐릭터 + 사장님 명령·대화·지우 부장 승진",
-     "title": "밤순이 2D 오피스 v12",
-     "url": "https://night-office.replit.app"
-    },
-    {
-     "time": "2026-12-02T07:20:00+09:00",
-     "task": "다중사진 전송 수정",
-     "title": "EUNMIN 음성 사진 여러 장 체크·한 번에 전송",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice"
-    },
-    {
-     "time": "2026-12-02T06:45:00+09:00",
-     "task": "배지 즉시반영 수정",
-     "title": "EUNMIN 받은 지시함 배지·즉시반영 수정",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice"
-    },
-    {
-     "time": "2026-12-02T06:14:57.523Z",
-     "task": "2D 가상 오피스 + 카드 전환형 개편 완료",
-     "title": "밤순이 2D 가상 오피스 v10",
-     "url": "https://night-office.replit.app"
-    },
-    {
-     "time": "2026-12-02T01:30:14.045Z",
-     "task": "EUNMIN 연락처 자동삽입 완료",
-     "title": "EUNMIN 연락처 자동삽입 완료",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice"
     }
    ],
    "metrics": [
@@ -745,12 +691,12 @@
     },
     {
      "label": "오늘 배포",
-     "value": 10,
+     "value": 1,
      "unit": "건",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:39:36.739Z",
+   "metricsUpdatedAt": "2026-12-03T06:40:29.272Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
