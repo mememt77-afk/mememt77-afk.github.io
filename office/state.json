@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T11:55:06.663Z",
+ "updatedAt": "2026-12-03T12:00:59.409Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T11:55:06.319Z",
+   "metricsUpdatedAt": "2026-12-03T12:00:59.054Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -714,9 +714,9 @@
    "role": "쇼핑 쇼츠",
    "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
    "avatar": "/img/team/shopshorts.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "유진 꿀템 EP.03 (티엘팩토리 손난로) 유튜브·페북·상페 발행 완료",
-   "since": "2026-12-03T09:05:45.165Z",
+   "since": "2026-12-03T12:00:58.225Z",
    "schedule": [],
    "results": [
     {
@@ -755,7 +755,7 @@
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:00:54.225Z",
-   "startedAt": "2026-12-03T09:05:45.165Z"
+   "startedAt": "2026-12-03T12:00:58.225Z"
   },
   {
    "id": "hotissue",
