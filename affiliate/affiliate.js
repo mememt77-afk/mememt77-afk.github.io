@@ -12,6 +12,21 @@
   var FALLBACK = [
   {
     "channel": "ytshop",
+    "itemNo": "004",
+    "category": "차량·미니가전",
+    "title": "캬오유 무선 차량용 미니 청소기 COU-0403 (COU-블랙)",
+    "price": "17,900원 (정가 32,600원)",
+    "listPrice": 32600,
+    "salePrice": 17900,
+    "discount": 45,
+    "badge": "No.004 · 꿀템 1분 리뷰 EP.04",
+    "couponNote": "로켓배송 · 무료배송/무료반품",
+    "url": "https://link.coupang.com/a/jbdMkea5PU",
+    "imageUrl": "https://mememt77-afk.github.io/coupang/ep04-9269071841.jpg",
+    "date": "2026-12-03"
+  },
+  {
+    "channel": "ytshop",
     "itemNo": "003",
     "category": "생활·겨울용품",
     "title": "티엘팩토리 충전식 손난로 RY-HW5000 (플랫블랙)",

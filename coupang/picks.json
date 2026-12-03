@@ -1,16 +1,36 @@
 {
  "ok": true,
- "count": 25,
- "total": 25,
+ "count": 26,
+ "total": 26,
  "limit": 50,
  "channels": {
   "memem": 9,
   "owl": 12,
   "drive": 1,
-  "ytshop": 3
+  "ytshop": 4
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
+  {
+   "id": "pick-2026-12-03-ytshop-ep04",
+   "itemNo": "004",
+   "channel": "ytshop",
+   "category": "차량·미니가전",
+   "title": "캬오유 무선 차량용 미니 청소기 COU-0403 (COU-블랙)",
+   "price": "17,900원 (정가 32,600원)",
+   "listPrice": 32600,
+   "salePrice": 17900,
+   "discount": 45,
+   "couponNote": "로켓배송 · 무료배송/무료반품",
+   "badge": "No.004 · 꿀템 1분 리뷰 EP.04",
+   "summary": "시트 틈새·송풍구·매트까지 한 대로 · 상품평 220개(평점 4.8·최고 88%) · 50W·1,800mAh·24.8cm · KC 인증",
+   "url": "https://link.coupang.com/a/jbdMkea5PU",
+   "imageUrl": "https://mememt77-afk.github.io/coupang/ep04-9269071841.jpg",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T12:12:00.000Z",
+   "ep": "EP.04",
+   "videoUrl": "https://www.youtube.com/shorts/jnRab5xAKBs"
+  },
   {
    "id": "pick-2026-12-03-ytshop-ep03",
    "itemNo": "003",
@@ -468,5 +488,5 @@
    "videoUrl": "https://www.youtube.com/shorts/h3wO4QLc0N0"
   }
  ],
- "updatedAt": "2026-12-03T09:40:28.000Z"
+ "updatedAt": "2026-12-03T12:12:00.000Z"
 }
