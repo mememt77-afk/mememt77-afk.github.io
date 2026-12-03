@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T07:34:23.855Z",
+ "updatedAt": "2026-12-03T07:34:49.542Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -140,13 +140,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 107,
+     "value": 679,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 7,
+     "value": 8,
      "unit": "명",
      "note": ""
     },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -252,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
    "metricsNote": ""
   },
   {
@@ -308,7 +308,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -622,7 +622,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -688,7 +688,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:23.443Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:48.982Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
