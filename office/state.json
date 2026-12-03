@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T20:39:43.422Z",
+ "updatedAt": "2026-12-03T20:41:17.478Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -20,7 +20,7 @@
    "name": "고철 할아버지",
    "emoji": "🍶",
    "role": "한국사 쇼츠",
-   "desc": "갈비찜·고철소주 · 90.93초 · 공개 발행 완료",
+   "desc": "해물파전·고철막걸리(5편 컷) · 89.37초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
    "task": "8편 신립·탄금대 배수진(5편 해물파전·고철막걸리 컷 재사용) 공개 발행 완료 · youtu.be/dkR1cfFCBk0",
@@ -29,6 +29,11 @@
     "05:00"
    ],
    "results": [
+    {
+     "title": "이놈아! 신립 장군이 진짜 바보라서 배수진을 쳤는지 아느냐? | 고철 할아버지 #Shorts",
+     "url": "https://www.youtube.com/shorts/dkR1cfFCBk0",
+     "at": "2026-12-03T20:41:16.035Z"
+    },
     {
      "title": "이놈아! 신립 장군이 진짜 바보라서 배수진을 쳤는지 아느냐? | 고철 할아버지 #Shorts",
      "url": "https://www.youtube.com/shorts/dkR1cfFCBk0",
@@ -699,7 +704,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:39:42.896Z",
+   "metricsUpdatedAt": "2026-12-03T20:41:16.875Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
