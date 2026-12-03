@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T06:40:29.766Z",
+ "updatedAt": "2026-12-03T07:07:56.135Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:36:14.886Z",
+   "metricsUpdatedAt": "2026-12-03T06:45:17.986Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:36:14.886Z",
+   "metricsUpdatedAt": "2026-12-03T06:45:17.986Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -235,7 +235,7 @@
     },
     {
      "label": "구독자",
-     "value": 46,
+     "value": 47,
      "unit": "명",
      "note": ""
     },
@@ -252,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:36:14.886Z",
+   "metricsUpdatedAt": "2026-12-03T06:45:17.986Z",
    "metricsNote": ""
   },
   {
@@ -262,9 +262,9 @@
    "role": "인스타2 · 블로그2",
    "desc": "매일 09:00 · 16:00 · 릴스+블로그",
    "avatar": "/img/team/affiliate.jpg?v=3",
-   "status": "idle",
+   "status": "working",
    "task": "10번 야채 스파이럴라이저 판매쇼츠 완성(검수 대기) · 쿠팡 6,500원",
-   "since": "2026-12-03T00:19:36.548Z",
+   "since": "2026-12-03T07:07:43.087Z",
    "schedule": [
     "09:00",
     "16:00"
@@ -283,32 +283,8 @@
    ],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-03T00:19:36.548Z",
+   "startedAt": "2026-12-03T07:07:43.087Z",
    "metrics": [
-    {
-     "label": "인스타 팔로워",
-     "value": 3,
-     "unit": "명",
-     "note": "3계정 합"
-    },
-    {
-     "label": "인스타 게시물",
-     "value": 17,
-     "unit": "개",
-     "note": "3계정 합"
-    },
-    {
-     "label": "블로그 오늘",
-     "value": 5,
-     "unit": "명",
-     "note": "1·2호점 합"
-    },
-    {
-     "label": "블로그 누적",
-     "value": 125,
-     "unit": "명",
-     "note": "1·2호점 합"
-    },
     {
      "label": "쿠팡 7일 클릭",
      "value": 16,
@@ -322,7 +298,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:36:14.886Z",
+   "metricsUpdatedAt": "2026-12-03T06:45:17.986Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -517,7 +493,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:22:52Z",
+   "metricsUpdatedAt": "2026-12-03T07:07:44Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -622,15 +598,9 @@
      "value": 0,
      "unit": "원",
      "note": ""
-    },
-    {
-     "label": "합산 수익",
-     "value": 285,
-     "unit": "원",
-     "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:36:14.886Z",
+   "metricsUpdatedAt": "2026-12-03T06:45:17.986Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -685,7 +655,7 @@
    "metrics": [
     {
      "label": "무료 웹툴",
-     "value": 11,
+     "value": 19,
      "unit": "종",
      "note": ""
     },
@@ -696,7 +666,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T06:40:29.272Z",
+   "metricsUpdatedAt": "2026-12-03T07:07:55.670Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
