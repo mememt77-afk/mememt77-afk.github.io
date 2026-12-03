@@ -1,13 +1,13 @@
 {
  "ok": true,
- "count": 23,
- "total": 23,
+ "count": 24,
+ "total": 24,
  "limit": 50,
  "channels": {
   "memem": 9,
   "owl": 12,
   "drive": 1,
-  "ytshop": 1
+  "ytshop": 2
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
@@ -409,7 +409,7 @@
   },
   {
    "id": "pick-2026-12-03-ytshop-1",
-   "itemNo": "001",
+   "itemNo": "002",
    "channel": "ytshop",
    "category": "주방·미니가전",
    "title": "인플리바타 무선 휴대용 블렌더 다기능 미니 믹서기 (모델 889)",
@@ -418,13 +418,34 @@
    "salePrice": 15990,
    "discount": 24,
    "couponNote": "핑크색 -420원 옵션 · 로켓배송 · 무료배송/무료반품",
-   "badge": "No.001 · 꿀템 1분 리뷰 EP.02",
+   "badge": "No.002 · 꿀템 1분 리뷰 EP.02",
    "summary": "10중 스테인리스 칼날 · 1,300mAh · USB 충전 · 330g · 상품평 3,082개(가성비 82%) · 40초 분쇄",
    "url": "https://link.coupang.com/a/jaPUvPstY4",
    "imageUrl": "https://mememt77-afk.github.io/coupang/ep02-8867048012.jpg",
    "date": "2026-12-03",
-   "createdAt": "2026-12-03T06:12:40.193Z"
+   "createdAt": "2026-12-03T06:12:40.193Z",
+   "ep": "EP.02",
+   "videoUrl": "https://www.youtube.com/shorts/uDJHUVaSi5o"
+  },
+  {
+   "id": "pick-2026-12-03-ytshop-ep01",
+   "itemNo": "001",
+   "channel": "ytshop",
+   "category": "주방·생활가전",
+   "title": "홈플래닛 폴더블 핸디 스팀다리미 (YPZ-146, 화이트)",
+   "price": "20,990원",
+   "listPrice": null,
+   "salePrice": 20990,
+   "discount": null,
+   "couponNote": "로켓배송 · 무료배송/무료반품 · 오늘 도착",
+   "badge": "No.001 · 꿀템 1분 리뷰 EP.01",
+   "ep": "EP.01",
+   "summary": "150ml 분리형 물통 · 드라이기처럼 접히는 폴더블 · 유선 다기능 스팀 · 상품평 931개(만족도 최고 81%)",
+   "url": "https://link.coupang.com/a/japOtqJc9Q",
+   "imageUrl": "https://mememt77-afk.github.io/coupang/ep01-steam.jpg",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T06:25:00.000Z"
   }
  ],
- "updatedAt": "2026-12-03T06:12:40.000Z"
+ "updatedAt": "2026-12-03T06:25:00.000Z"
 }

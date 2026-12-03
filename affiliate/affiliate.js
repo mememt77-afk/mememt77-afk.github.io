@@ -342,17 +342,32 @@
   },
   {
     "channel": "ytshop",
-    "itemNo": "001",
+    "itemNo": "002",
     "category": "주방·미니가전",
     "title": "인플리바타 무선 휴대용 블렌더 다기능 미니 믹서기 (모델 889)",
     "price": "15,990원 (정가 21,290원)",
     "listPrice": 21290,
     "salePrice": 15990,
     "discount": 24,
-    "badge": "No.001 · 꿀템 1분 리뷰 EP.02",
+    "badge": "No.002 · 꿀템 1분 리뷰 EP.02",
     "couponNote": "핑크색 -420원 옵션 · 로켓배송 · 무료배송/무료반품",
     "url": "https://link.coupang.com/a/jaPUvPstY4",
     "imageUrl": "https://mememt77-afk.github.io/coupang/ep02-8867048012.jpg",
+    "date": "2026-12-03"
+  },
+  {
+    "channel": "ytshop",
+    "itemNo": "001",
+    "category": "주방·생활가전",
+    "title": "홈플래닛 폴더블 핸디 스팀다리미 (YPZ-146, 화이트)",
+    "price": "20,990원",
+    "listPrice": null,
+    "salePrice": 20990,
+    "discount": null,
+    "badge": "No.001 · 꿀템 1분 리뷰 EP.01",
+    "couponNote": "로켓배송 · 무료배송/무료반품 · 오늘 도착",
+    "url": "https://link.coupang.com/a/japOtqJc9Q",
+    "imageUrl": "https://mememt77-afk.github.io/coupang/ep01-steam.jpg",
     "date": "2026-12-03"
   }
 ];
