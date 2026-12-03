@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T07:27:59.897Z",
+ "updatedAt": "2026-12-03T07:28:03.178Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -677,7 +677,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:27:59.387Z",
+   "metricsUpdatedAt": "2026-12-03T07:28:02.698Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
