@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T20:41:17.478Z",
+ "updatedAt": "2026-12-03T21:04:25.155Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -102,9 +102,9 @@
    "role": "5분 건강 다큐",
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
-   "since": "2026-12-02T21:42:25.956Z",
+   "since": "2026-12-03T21:04:23.264Z",
    "schedule": [
     "06:00"
    ],
@@ -169,7 +169,7 @@
    ],
    "metricsUpdatedAt": "2026-12-03T20:38:37.599Z",
    "metricsNote": "",
-   "startedAt": "2026-12-02T21:42:25.956Z"
+   "startedAt": "2026-12-03T21:04:23.264Z"
   },
   {
    "id": "creamworld",
@@ -704,7 +704,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:41:16.875Z",
+   "metricsUpdatedAt": "2026-12-03T21:04:24.584Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
