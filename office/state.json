@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T07:26:00.201Z",
+ "updatedAt": "2026-12-03T07:26:10.858Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -260,16 +260,21 @@
    "name": "제휴 4채널",
    "emoji": "📣",
    "role": "인스타2 · 블로그2",
-   "desc": "매일 09:00 · 16:00 · 릴스+블로그",
+   "desc": "@memem.t77 겨울 연비 3가지 36.9초 / @owl.31011625 슬개골 미끄럼 방지 3가지 32.9초 · GitHub Pages 임시 호스팅 → Buffer sent · tmp_reels 정리 완료",
    "avatar": "/img/team/affiliate.jpg?v=3",
-   "status": "working",
-   "task": "10번 야채 스파이럴라이저 판매쇼츠 완성(검수 대기) · 쿠팡 6,500원",
+   "status": "done",
+   "task": "16:00 인스타 유입 꿀팁 2건 발행",
    "since": "2026-12-03T07:07:43.087Z",
    "schedule": [
     "09:00",
     "16:00"
    ],
    "results": [
+    {
+     "title": "겨울 연비 3가지 · 슬개골 미끄럼 방지 3가지",
+     "url": "https://www.instagram.com/memem.t77/reel/DgelE3VBpzc/",
+     "at": "2026-12-03T07:26:09.633Z"
+    },
     {
      "title": "수 오후 유입꿀팁 4채널",
      "url": "https://blog.naver.com/mememt1119/224501425803",
@@ -301,6 +306,12 @@
    "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
+    {
+     "time": "2026-12-03T07:26:09.633Z",
+     "task": "16:00 인스타 유입 꿀팁 2건 발행",
+     "title": "겨울 연비 3가지 · 슬개골 미끄럼 방지 3가지",
+     "url": "https://www.instagram.com/memem.t77/reel/DgelE3VBpzc/"
+    },
     {
      "time": "2026-12-02T22:52:55.239Z",
      "task": "10번 야채 스파이럴라이저 판매쇼츠 완성(검수 대기) · 쿠팡 6,500원",
@@ -666,7 +677,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:25:59.804Z",
+   "metricsUpdatedAt": "2026-12-03T07:26:10.335Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
