@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T22:23:52.823Z",
+ "updatedAt": "2026-12-03T22:37:35.173Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -91,7 +91,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
+   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -102,9 +102,9 @@
    "role": "5분 건강 다큐",
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
-   "since": "2026-12-03T21:04:23.264Z",
+   "since": "2026-12-03T22:37:34.057Z",
    "schedule": [
     "06:00"
    ],
@@ -161,9 +161,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
+   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
    "metricsNote": "",
-   "startedAt": "2026-12-03T21:04:23.264Z"
+   "startedAt": "2026-12-03T22:37:34.057Z"
   },
   {
    "id": "creamworld",
@@ -261,7 +261,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
+   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
    "metricsNote": ""
   },
   {
@@ -317,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
+   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -632,7 +632,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:32.210Z",
+   "metricsUpdatedAt": "2026-12-03T22:36:01.742Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -698,7 +698,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T22:23:52.330Z",
+   "metricsUpdatedAt": "2026-12-03T22:37:34.762Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
