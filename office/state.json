@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T12:00:59.409Z",
+ "updatedAt": "2026-12-03T12:08:38.469Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T12:00:59.054Z",
+   "metricsUpdatedAt": "2026-12-03T12:08:38.155Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -714,11 +714,16 @@
    "role": "쇼핑 쇼츠",
    "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
    "avatar": "/img/team/shopshorts.jpg?v=3",
-   "status": "working",
-   "task": "유진 꿀템 EP.03 (티엘팩토리 손난로) 유튜브·페북·상페 발행 완료",
+   "status": "done",
+   "task": "유진 꿀템 EP.04 (캬오유 차량용 청소기) 유튜브·페북·상페 발행 완료",
    "since": "2026-12-03T12:00:58.225Z",
    "schedule": [],
    "results": [
+    {
+     "title": "유진 꿀템·차량용 청소기 EP.04 발행",
+     "url": "https://youtube.com/shorts/jnRab5xAKBs",
+     "at": "2026-12-03T12:08:36.573Z"
+    },
     {
      "title": "유진 꿀템 리브랜딩 완료",
      "url": "https://www.youtube.com/@ggultem_1min_review",
@@ -726,6 +731,12 @@
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-03T12:08:36.573Z",
+     "task": "유진 꿀템 EP.04 (캬오유 차량용 청소기) 유튜브·페북·상페 발행 완료",
+     "title": "유진 꿀템·차량용 청소기 EP.04 발행",
+     "url": "https://youtube.com/shorts/jnRab5xAKBs"
+    },
     {
      "time": "2026-12-03T09:48:51.373Z",
      "task": "유진 꿀템 EP.03 (티엘팩토리 손난로) 유튜브·페북·상페 발행 완료",
