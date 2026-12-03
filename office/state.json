@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T02:13:55.985Z",
+ "updatedAt": "2026-12-03T04:39:50.431Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
+   "metricsUpdatedAt": "2026-12-03T04:36:14.956Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
+   "metricsUpdatedAt": "2026-12-03T04:36:14.956Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -174,8 +174,8 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/creamworld.jpg",
-   "status": "done",
-   "task": "새 배우 눈 건조 쇼츠 업로드 완료(처리 대기)",
+   "status": "working",
+   "task": "워렌 버핏 v3 공개 업로드 완료",
    "since": "2026-12-03T00:58:54.143Z",
    "schedule": [
     "08:00",
@@ -183,11 +183,6 @@
     "20:00"
    ],
    "results": [
-    {
-     "title": "겨울만 되면 눈이 뻑뻑? 인공눈물·온풍기·화면이 더 나쁩니다 | 3가지",
-     "url": "https://youtube.com/shorts/D_xgM_K5IOo",
-     "at": "2026-12-03T02:13:54.907Z"
-    },
     {
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtube.com/shorts/Dq-FdyG_-is",
@@ -214,12 +209,6 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-03T02:13:54.908Z",
-     "task": "새 배우 눈 건조 쇼츠 업로드 완료(처리 대기)",
-     "title": "겨울만 되면 눈이 뻑뻑? 인공눈물·온풍기·화면이 더 나쁩니다 | 3가지",
-     "url": "https://youtube.com/shorts/D_xgM_K5IOo"
-    },
-    {
      "time": "2026-12-03T00:15:00.618Z",
      "task": "워렌 버핏 v3 공개 업로드 완료",
      "title": "워렌 버핏 v3 공개 업로드 완료",
@@ -235,7 +224,7 @@
     },
     {
      "label": "구독자",
-     "value": 44,
+     "value": 46,
      "unit": "명",
      "note": ""
     },
@@ -252,7 +241,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
+   "metricsUpdatedAt": "2026-12-03T04:36:14.956Z",
    "metricsNote": ""
   },
   {
@@ -299,13 +288,13 @@
     },
     {
      "label": "블로그 오늘",
-     "value": 3,
+     "value": 4,
      "unit": "명",
      "note": "1·2호점 합"
     },
     {
      "label": "블로그 누적",
-     "value": 123,
+     "value": 124,
      "unit": "명",
      "note": "1·2호점 합"
     },
@@ -322,7 +311,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
+   "metricsUpdatedAt": "2026-12-03T04:36:14.956Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -386,18 +375,18 @@
     },
     {
      "label": "2호점 오늘",
-     "value": 2,
+     "value": 3,
      "unit": "명",
      "note": ""
     },
     {
      "label": "2호점 누적",
-     "value": 46,
+     "value": 47,
      "unit": "명",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
+   "metricsUpdatedAt": "2026-12-03T04:36:14.956Z",
    "metricsNote": "네이버 카페 자체 지표는 아직 수집 전 · 블로그 연동 수치",
    "todayHistory": [
     {
@@ -517,7 +506,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:10:37Z",
+   "metricsUpdatedAt": "2026-12-03T04:39:49Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -630,7 +619,7 @@
      "note": "쿠팡·애드픽·체크픽"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:49.705Z",
+   "metricsUpdatedAt": "2026-12-03T04:36:14.956Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -750,7 +739,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T02:13:55.645Z",
+   "metricsUpdatedAt": "2026-12-03T04:39:49.836Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -764,25 +753,12 @@
    "role": "쇼핑 쇼츠",
    "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
    "avatar": "data:image/jpeg;base64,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",
-   "status": "done",
-   "task": "1편 '홈플래닛 폴더블 핸디 스팀다리미' 공개 업로드 완료",
+   "status": "working",
+   "task": "1편 홈플래닛 스팀다리미 쇼츠 업로드 중 (32초, 공개 예정)",
    "since": "2026-12-03T01:00:58.374Z",
    "schedule": [],
-   "results": [
-    {
-     "title": "1편 홈플래닛 폴더블 핸디 스팀다리미 공개 업로드",
-     "url": "https://youtube.com/shorts/h3wO4QLc0N0",
-     "at": "2026-12-03T02:13:14.480Z"
-    }
-   ],
-   "todayHistory": [
-    {
-     "time": "2026-12-03T02:13:14.480Z",
-     "task": "1편 '홈플래닛 폴더블 핸디 스팀다리미' 공개 업로드 완료",
-     "title": "1편 홈플래닛 폴더블 핸디 스팀다리미 공개 업로드",
-     "url": "https://youtube.com/shorts/h3wO4QLc0N0"
-    }
-   ],
+   "results": [],
+   "todayHistory": [],
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
