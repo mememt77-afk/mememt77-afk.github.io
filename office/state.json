@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T08:04:23.226Z",
+ "updatedAt": "2026-12-03T08:17:25.475Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
+   "metricsUpdatedAt": "2026-12-03T08:16:43.258Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
+   "metricsUpdatedAt": "2026-12-03T08:16:43.258Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -229,7 +229,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 9393,
+     "value": 11573,
      "unit": "회",
      "note": ""
     },
@@ -252,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
+   "metricsUpdatedAt": "2026-12-03T08:16:43.258Z",
    "metricsNote": ""
   },
   {
@@ -308,7 +308,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
+   "metricsUpdatedAt": "2026-12-03T08:16:43.258Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -622,7 +622,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
+   "metricsUpdatedAt": "2026-12-03T08:16:43.258Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -688,7 +688,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T08:04:22.749Z",
+   "metricsUpdatedAt": "2026-12-03T08:17:25.005Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -702,12 +702,24 @@
    "role": "쇼핑 쇼츠",
    "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
    "avatar": "/img/team/shopshorts.jpg?v=3",
-   "status": "working",
-   "task": "쇼호스트 유진 EP.02 유튜브·페북·상페 발행 완료",
+   "status": "done",
+   "task": "유튜브 '유진 꿀템' 개명·프로필·배너 교체, 상페·수익허브 통일",
    "since": "2026-12-03T08:03:35.534Z",
    "schedule": [],
-   "results": [],
+   "results": [
+    {
+     "title": "유진 꿀템 리브랜딩 완료",
+     "url": "https://www.youtube.com/@ggultem_1min_review",
+     "at": "2026-12-03T08:17:23.851Z"
+    }
+   ],
    "todayHistory": [
+    {
+     "time": "2026-12-03T08:17:23.851Z",
+     "task": "유튜브 '유진 꿀템' 개명·프로필·배너 교체, 상페·수익허브 통일",
+     "title": "유진 꿀템 리브랜딩 완료",
+     "url": "https://www.youtube.com/@ggultem_1min_review"
+    },
     {
      "time": "2026-12-03T06:22:56.894Z",
      "task": "쇼호스트 유진 EP.02 유튜브·페북·상페 발행 완료",
