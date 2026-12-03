@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T07:28:03.178Z",
+ "updatedAt": "2026-12-03T07:34:23.855Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -262,14 +262,19 @@
    "role": "인스타2 · 블로그2",
    "desc": "@memem.t77 겨울 연비 3가지 36.9초 / @owl.31011625 슬개골 미끄럼 방지 3가지 32.9초 · GitHub Pages 임시 호스팅 → Buffer sent · tmp_reels 정리 완료",
    "avatar": "/img/team/affiliate.jpg?v=3",
-   "status": "working",
-   "task": "16:00 인스타 유입 꿀팁 2건 발행",
+   "status": "done",
+   "task": "009·012 인스타 릴스 발행",
    "since": "2026-12-03T07:27:58.699Z",
    "schedule": [
     "09:00",
     "16:00"
    ],
    "results": [
+    {
+     "title": "No.009 파우치 & No.012 노즈워크",
+     "url": "https://www.instagram.com/memem.t77/reel/DgemF5rhCgM/",
+     "at": "2026-12-03T07:34:22.677Z"
+    },
     {
      "title": "겨울 연비 3가지 · 슬개골 미끄럼 방지 3가지",
      "url": "https://www.instagram.com/memem.t77/reel/DgelE3VBpzc/",
@@ -306,6 +311,12 @@
    "metricsUpdatedAt": "2026-12-03T07:25:51.298Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
+    {
+     "time": "2026-12-03T07:34:22.677Z",
+     "task": "009·012 인스타 릴스 발행",
+     "title": "No.009 파우치 & No.012 노즈워크",
+     "url": "https://www.instagram.com/memem.t77/reel/DgemF5rhCgM/"
+    },
     {
      "time": "2026-12-03T07:26:09.633Z",
      "task": "16:00 인스타 유입 꿀팁 2건 발행",
@@ -677,7 +688,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:28:02.698Z",
+   "metricsUpdatedAt": "2026-12-03T07:34:23.443Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
