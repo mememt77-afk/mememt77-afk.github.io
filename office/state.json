@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T21:04:25.155Z",
+ "updatedAt": "2026-12-03T21:48:16.719Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -91,7 +91,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:38:37.599Z",
+   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -102,7 +102,7 @@
    "role": "5분 건강 다큐",
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
    "since": "2026-12-03T21:04:23.264Z",
    "schedule": [
@@ -129,15 +129,9 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-02T22:08:56.152Z",
+     "time": "2026-12-03T21:48:15.527Z",
      "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
      "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
-     "url": "https://youtu.be/QSYZuqyFMEo"
-    },
-    {
-     "time": "2026-12-02T21:53:52.056Z",
-     "task": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
-     "title": "워렌 버핏 v3 교체 업로드 완료 · 구버전 삭제",
      "url": ""
     }
    ],
@@ -167,7 +161,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:38:37.599Z",
+   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T21:04:23.264Z"
   },
@@ -267,7 +261,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:38:37.599Z",
+   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
    "metricsNote": ""
   },
   {
@@ -323,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:38:37.599Z",
+   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -530,7 +524,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:38:26Z",
+   "metricsUpdatedAt": "2026-12-03T21:45:31Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -638,7 +632,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T20:38:37.599Z",
+   "metricsUpdatedAt": "2026-12-03T21:48:03.177Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -704,7 +698,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T21:04:24.584Z",
+   "metricsUpdatedAt": "2026-12-03T21:48:16.318Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -782,9 +776,9 @@
    "role": "팀원",
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "1편 정년 65세 법안 공개 업로드 완료",
-   "since": "",
+   "since": "2026-12-03T21:45:30.155Z",
    "schedule": [
     "07:30"
    ],
@@ -806,7 +800,8 @@
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
-   "hiredAt": "2026-12-03T01:54:34.689Z"
+   "hiredAt": "2026-12-03T01:54:34.689Z",
+   "startedAt": "2026-12-03T21:45:30.155Z"
   }
  ],
  "retired": [
