@@ -11,6 +11,21 @@
 
   var FALLBACK = [
   {
+    "channel": "ytshop",
+    "itemNo": "003",
+    "category": "생활·겨울용품",
+    "title": "티엘팩토리 충전식 손난로 RY-HW5000 (플랫블랙)",
+    "price": "14,000원 (정가 24,800원)",
+    "listPrice": 24800,
+    "salePrice": 14000,
+    "discount": 43,
+    "badge": "No.003 · 꿀템 1분 리뷰 EP.03",
+    "couponNote": "로켓배송 · 무료배송/무료반품 · 내일 새벽 도착",
+    "url": "https://link.coupang.com/a/ja5CHAX0F2",
+    "imageUrl": "https://mememt77-afk.github.io/coupang/ep03-6130716221.jpg",
+    "date": "2026-12-03"
+  },
+  {
     "channel": "drive",
     "itemNo": "001",
     "category": "차량·워셔액",

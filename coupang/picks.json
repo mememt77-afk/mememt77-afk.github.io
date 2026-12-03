@@ -1,16 +1,36 @@
 {
  "ok": true,
- "count": 24,
- "total": 24,
+ "count": 25,
+ "total": 25,
  "limit": 50,
  "channels": {
   "memem": 9,
   "owl": 12,
   "drive": 1,
-  "ytshop": 2
+  "ytshop": 3
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
+  {
+   "id": "pick-2026-12-03-ytshop-ep03",
+   "itemNo": "003",
+   "channel": "ytshop",
+   "category": "생활·겨울용품",
+   "title": "티엘팩토리 충전식 손난로 RY-HW5000 (플랫블랙)",
+   "price": "14,000원 (정가 24,800원)",
+   "listPrice": 24800,
+   "salePrice": 14000,
+   "discount": 43,
+   "couponNote": "로켓배송 · 무료배송/무료반품 · 내일 새벽 도착",
+   "badge": "No.003 · 꿀템 1분 리뷰 EP.03",
+   "summary": "5,000mAh 보조배터리 겸용 · 양면 발열 3단 온도 · 143g · KC 안전확인 · 상품평 5,378개(평점 4.5)",
+   "url": "https://link.coupang.com/a/ja5CHAX0F2",
+   "imageUrl": "https://mememt77-afk.github.io/coupang/ep03-6130716221.jpg",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T09:40:28.000Z",
+   "ep": "EP.03",
+   "videoUrl": "https://www.youtube.com/shorts/D3mOMMmNJbk"
+  },
   {
    "id": "pick-2026-12-01-1",
    "itemNo": "001",
@@ -448,5 +468,5 @@
    "videoUrl": "https://www.youtube.com/shorts/h3wO4QLc0N0"
   }
  ],
- "updatedAt": "2026-12-03T06:30:00.000Z"
+ "updatedAt": "2026-12-03T09:40:28.000Z"
 }
