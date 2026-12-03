@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T07:34:49.542Z",
+ "updatedAt": "2026-12-03T08:04:23.226Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -87,7 +87,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
+   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T20:05:59.668Z"
   },
@@ -163,7 +163,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
+   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
    "metricsNote": "",
    "startedAt": "2026-12-02T21:42:25.956Z"
   },
@@ -252,7 +252,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
+   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
    "metricsNote": ""
   },
   {
@@ -308,7 +308,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
+   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -515,7 +515,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:07:44Z",
+   "metricsUpdatedAt": "2026-12-03T08:03:37Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -622,7 +622,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:30.097Z",
+   "metricsUpdatedAt": "2026-12-03T07:35:59.204Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -688,7 +688,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T07:34:48.982Z",
+   "metricsUpdatedAt": "2026-12-03T08:04:22.749Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -702,9 +702,9 @@
    "role": "쇼핑 쇼츠",
    "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
    "avatar": "/img/team/shopshorts.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "쇼호스트 유진 EP.02 유튜브·페북·상페 발행 완료",
-   "since": "2026-12-03T06:09:32.964Z",
+   "since": "2026-12-03T08:03:35.534Z",
    "schedule": [],
    "results": [],
    "todayHistory": [
@@ -725,7 +725,7 @@
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:00:54.225Z",
-   "startedAt": "2026-12-03T06:09:32.964Z"
+   "startedAt": "2026-12-03T08:03:35.534Z"
   },
   {
    "id": "hotissue",
