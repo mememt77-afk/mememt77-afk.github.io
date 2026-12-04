@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-03T23:54:14.303Z",
+ "updatedAt": "2026-12-04T00:05:06.581Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -259,9 +259,9 @@
    "role": "인스타2 · 블로그2",
    "desc": "@memem.t77 겨울 연비 3가지 36.9초 / @owl.31011625 슬개골 미끄럼 방지 3가지 32.9초 · GitHub Pages 임시 호스팅 → Buffer sent · tmp_reels 정리 완료",
    "avatar": "/img/team/affiliate.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "009·012 인스타 릴스 발행",
-   "since": "2026-12-03T07:27:58.699Z",
+   "since": "2026-12-04T00:05:05.351Z",
    "schedule": [
     "09:00",
     "16:00"
@@ -290,7 +290,7 @@
    ],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-03T07:27:58.699Z",
+   "startedAt": "2026-12-04T00:05:05.351Z",
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
@@ -686,7 +686,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T23:54:12.871Z",
+   "metricsUpdatedAt": "2026-12-04T00:05:06.140Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
