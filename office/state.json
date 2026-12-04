@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T05:06:01.757Z",
+ "updatedAt": "2026-12-04T07:04:49.721Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -102,9 +102,9 @@
    "role": "5분 건강 다큐",
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "done",
-   "task": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
-   "since": "2026-12-03T22:37:34.057Z",
+   "status": "working",
+   "task": "금요일 16시 의학 쇼츠 EP13 제작 중",
+   "since": "2026-12-04T07:04:47.239Z",
    "schedule": [
     "06:00"
    ],
@@ -169,7 +169,7 @@
    ],
    "metricsUpdatedAt": "2026-12-04T04:41:22.825Z",
    "metricsNote": "",
-   "startedAt": "2026-12-03T22:37:34.057Z"
+   "startedAt": "2026-12-04T07:04:47.239Z"
   },
   {
    "id": "creamworld",
@@ -506,7 +506,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T05:05:52Z",
+   "metricsUpdatedAt": "2026-12-04T07:04:48Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -680,7 +680,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T05:06:01.322Z",
+   "metricsUpdatedAt": "2026-12-04T07:04:49.179Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
