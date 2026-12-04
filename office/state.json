@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T07:54:46.619Z",
+ "updatedAt": "2026-12-04T08:24:46.943Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,12 +23,17 @@
    "desc": "해물파전·고철막걸리(5편 컷) · 89.37초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "8편 신립·탄금대 배수진(5편 해물파전·고철막걸리 컷 재사용) 공개 발행 완료 · youtu.be/dkR1cfFCBk0",
+   "task": "9편 계유정난 그날 밤 공개 발행",
    "since": "2026-12-03T20:24:06.404Z",
    "schedule": [
     "05:00"
    ],
    "results": [
+    {
+     "title": "이놈아! 수양대군이 진짜 김종서 집에 철퇴 들고 쳐들어간 줄 아느냐? | 고철 할아버지 #Shorts",
+     "url": "https://youtube.com/shorts/KtrG16_qo64",
+     "at": "2026-12-04T08:24:44.893Z"
+    },
     {
      "title": "이놈아! 신립 장군이 진짜 바보라서 배수진을 쳤는지 아느냐? | 고철 할아버지 #Shorts",
      "url": "https://www.youtube.com/shorts/dkR1cfFCBk0",
@@ -59,6 +64,12 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
+     "time": "2026-12-04T08:24:44.893Z",
+     "task": "9편 계유정난 그날 밤 공개 발행",
+     "title": "이놈아! 수양대군이 진짜 김종서 집에 철퇴 들고 쳐들어간 줄 아느냐? | 고철 할아버지 #Shorts",
+     "url": "https://youtube.com/shorts/KtrG16_qo64"
+    },
+    {
      "time": "2026-12-03T20:39:42.009Z",
      "task": "8편 신립·탄금대 배수진(5편 해물파전·고철막걸리 컷 재사용) 공개 발행 완료 · youtu.be/dkR1cfFCBk0",
      "title": "이놈아! 신립 장군이 진짜 바보라서 배수진을 쳤는지 아느냐? | 고철 할아버지 #Shorts",
@@ -80,7 +91,7 @@
     },
     {
      "label": "영상",
-     "value": 9,
+     "value": 10,
      "unit": "개",
      "note": ""
     },
@@ -91,7 +102,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -178,7 +189,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.267Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T07:04:47.239Z"
   },
@@ -266,7 +277,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.267Z",
    "metricsNote": ""
   },
   {
@@ -322,7 +333,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -517,7 +528,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:33Z",
+   "metricsUpdatedAt": "2026-12-04T08:24:46Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -625,7 +636,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -691,7 +702,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:54:46.144Z",
+   "metricsUpdatedAt": "2026-12-04T08:24:46.437Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
