@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T20:17:47.981Z",
+ "updatedAt": "2026-12-04T22:04:28.195Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -107,7 +107,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
+   "metricsUpdatedAt": "2026-12-04T22:03:38.717Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -119,12 +119,17 @@
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP13 의학 쇼츠 공개 발행 완료",
-   "since": "2026-12-04T07:04:47.239Z",
+   "task": "EP14 「눈 밑이 파르르 떨리는 이유」 공개 발행 완료",
+   "since": "2026-12-04T21:01:48.153Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
+     "url": "https://youtu.be/VrdrvPZa2JA",
+     "at": "2026-12-04T22:04:26.642Z"
+    },
     {
      "title": "EP13 의학 쇼츠 공개 발행 완료",
      "url": "https://youtu.be/9bvaGQBXQpo",
@@ -150,22 +155,10 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-04T07:54:34.928Z",
-     "task": "EP13 의학 쇼츠 공개 발행 완료",
-     "title": "EP13 의학 쇼츠 공개 발행 완료",
-     "url": "https://youtu.be/9bvaGQBXQpo"
-    },
-    {
-     "time": "2026-12-04T00:53:39.329Z",
-     "task": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
-     "title": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
-     "url": ""
-    },
-    {
-     "time": "2026-12-03T21:48:15.527Z",
-     "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
-     "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
-     "url": ""
+     "time": "2026-12-04T22:04:26.642Z",
+     "task": "EP14 「눈 밑이 파르르 떨리는 이유」 공개 발행 완료",
+     "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
+     "url": "https://youtu.be/VrdrvPZa2JA"
     }
    ],
    "metrics": [
@@ -183,7 +176,7 @@
     },
     {
      "label": "영상",
-     "value": 11,
+     "value": 12,
      "unit": "개",
      "note": ""
     },
@@ -194,9 +187,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
+   "metricsUpdatedAt": "2026-12-04T22:03:38.717Z",
    "metricsNote": "",
-   "startedAt": "2026-12-04T07:04:47.239Z"
+   "startedAt": "2026-12-04T21:01:48.153Z"
   },
   {
    "id": "creamworld",
@@ -265,7 +258,7 @@
     },
     {
      "label": "구독자",
-     "value": 52,
+     "value": 53,
      "unit": "명",
      "note": ""
     },
@@ -282,7 +275,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
+   "metricsUpdatedAt": "2026-12-04T22:03:38.717Z",
    "metricsNote": ""
   },
   {
@@ -338,7 +331,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
+   "metricsUpdatedAt": "2026-12-04T22:03:38.718Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -533,7 +526,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:01:30Z",
+   "metricsUpdatedAt": "2026-12-04T22:03:42Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -641,7 +634,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
+   "metricsUpdatedAt": "2026-12-04T22:03:38.718Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -707,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:17:47.440Z",
+   "metricsUpdatedAt": "2026-12-04T22:04:27.762Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
