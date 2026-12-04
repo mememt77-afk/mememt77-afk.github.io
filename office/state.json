@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T10:16:53.338Z",
+ "updatedAt": "2026-12-04T20:01:31.725Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -22,9 +22,9 @@
    "role": "한국사 쇼츠",
    "desc": "해물파전·고철막걸리(5편 컷) · 89.37초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "9편 계유정난 그날 밤 공개 발행",
-   "since": "2026-12-03T20:24:06.404Z",
+   "since": "2026-12-04T20:01:28.653Z",
    "schedule": [
     "05:00"
    ],
@@ -85,7 +85,7 @@
     },
     {
      "label": "구독자",
-     "value": 22,
+     "value": 21,
      "unit": "명",
      "note": ""
     },
@@ -97,14 +97,14 @@
     },
     {
      "label": "댓글",
-     "value": 7,
+     "value": 8,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:40.298Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
    "metricsNote": "",
-   "startedAt": "2026-12-03T20:24:06.404Z"
+   "startedAt": "2026-12-04T20:01:28.653Z"
   },
   {
    "id": "medical",
@@ -184,12 +184,12 @@
     },
     {
      "label": "댓글",
-     "value": 2,
+     "value": 3,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:40.298Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.267Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T07:04:47.239Z"
   },
@@ -277,7 +277,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:40.298Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.267Z",
    "metricsNote": ""
   },
   {
@@ -333,7 +333,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:40.299Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -523,12 +523,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 12,
+     "value": 14,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:43Z",
+   "metricsUpdatedAt": "2026-12-04T20:01:30Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -636,7 +636,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:40.299Z",
+   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -702,7 +702,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T10:16:52.854Z",
+   "metricsUpdatedAt": "2026-12-04T20:01:31.210Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
