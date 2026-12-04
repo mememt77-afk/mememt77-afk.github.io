@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T04:14:54.455Z",
+ "updatedAt": "2026-12-04T04:32:29.693Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -680,7 +680,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:14:54.001Z",
+   "metricsUpdatedAt": "2026-12-04T04:32:29.224Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -736,15 +736,28 @@
    "role": "심리·인간관계 1분 다큐",
    "desc": "매일 12:00 · 18:00 · 논문 기반 심리학 쇼츠",
    "avatar": "/img/team/shopshorts.jpg?v=3",
-   "status": "working",
-   "task": "EP.01 아카이브 다큐 스타일 재제작 중",
+   "status": "done",
+   "task": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
    "since": "2026-12-04T04:14:44.922Z",
    "schedule": [
     "12:00",
     "18:00"
    ],
-   "results": [],
-   "todayHistory": [],
+   "results": [
+    {
+     "title": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
+     "url": "https://youtube.com/shorts/e_9CSrIg5G8",
+     "at": "2026-12-04T04:32:18.599Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-04T04:32:18.600Z",
+     "task": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
+     "title": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
+     "url": "https://youtube.com/shorts/e_9CSrIg5G8"
+    }
+   ],
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
