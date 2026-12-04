@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T07:04:53.648Z",
+ "updatedAt": "2026-12-04T07:54:46.619Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -74,7 +74,7 @@
     },
     {
      "label": "구독자",
-     "value": 20,
+     "value": 21,
      "unit": "명",
      "note": ""
     },
@@ -91,7 +91,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:41:22.825Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -102,13 +102,18 @@
    "role": "5분 건강 다큐",
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "working",
-   "task": "금요일 16시 의학 쇼츠 EP13 제작 중",
+   "status": "done",
+   "task": "EP13 의학 쇼츠 공개 발행 완료",
    "since": "2026-12-04T07:04:47.239Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP13 의학 쇼츠 공개 발행 완료",
+     "url": "https://youtu.be/9bvaGQBXQpo",
+     "at": "2026-12-04T07:54:34.928Z"
+    },
     {
      "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
      "url": "https://youtu.be/QSYZuqyFMEo",
@@ -129,6 +134,12 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
+     "time": "2026-12-04T07:54:34.928Z",
+     "task": "EP13 의학 쇼츠 공개 발행 완료",
+     "title": "EP13 의학 쇼츠 공개 발행 완료",
+     "url": "https://youtu.be/9bvaGQBXQpo"
+    },
+    {
      "time": "2026-12-04T00:53:39.329Z",
      "task": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
      "title": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
@@ -144,7 +155,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 1340,
+     "value": 1351,
      "unit": "회",
      "note": ""
     },
@@ -156,7 +167,7 @@
     },
     {
      "label": "영상",
-     "value": 10,
+     "value": 11,
      "unit": "개",
      "note": ""
     },
@@ -167,7 +178,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:41:22.825Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T07:04:47.239Z"
   },
@@ -232,13 +243,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 13139,
+     "value": 14095,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 50,
+     "value": 51,
      "unit": "명",
      "note": ""
     },
@@ -255,7 +266,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:41:22.825Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
    "metricsNote": ""
   },
   {
@@ -311,7 +322,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:41:22.825Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -506,7 +517,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:04:48Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:33Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -614,7 +625,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:41:22.825Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:30.345Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -680,7 +691,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T07:04:53.135Z",
+   "metricsUpdatedAt": "2026-12-04T07:54:46.144Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
