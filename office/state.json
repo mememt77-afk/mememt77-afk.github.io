@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T23:01:40.600Z",
+ "updatedAt": "2026-12-04T23:31:06.912Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -107,7 +107,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:54:03.717Z",
+   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -187,7 +187,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:54:03.717Z",
+   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -198,7 +198,7 @@
    "role": "유튜브 쇼츠",
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "20:00 의학(위장·소화) 쇼츠 발행",
    "since": "2026-12-04T23:01:29.887Z",
    "schedule": [
@@ -243,7 +243,7 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-03T23:53:56.792Z",
+     "time": "2026-12-04T23:30:58.627Z",
      "task": "20:00 의학(위장·소화) 쇼츠 발행",
      "title": "20:00 의학(위장·소화) 쇼츠 발행",
      "url": ""
@@ -264,7 +264,7 @@
     },
     {
      "label": "영상",
-     "value": 22,
+     "value": 23,
      "unit": "개",
      "note": ""
     },
@@ -275,7 +275,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:54:03.717Z",
+   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
    "metricsNote": ""
   },
   {
@@ -331,7 +331,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:54:03.717Z",
+   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -526,7 +526,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:34:17Z",
+   "metricsUpdatedAt": "2026-12-04T23:30:56Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -634,7 +634,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:54:03.717Z",
+   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:01:39.956Z",
+   "metricsUpdatedAt": "2026-12-04T23:31:06.290Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
