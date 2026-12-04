@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T22:54:29.722Z",
+ "updatedAt": "2026-12-04T22:54:33.383Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T22:54:29.181Z",
+   "metricsUpdatedAt": "2026-12-04T22:54:32.921Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -714,13 +714,18 @@
    "role": "팀원",
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "working",
-   "task": "12/5 오전 4편 제작",
+   "status": "done",
+   "task": "윤석열 2심 징역 23년 쇼츠",
    "since": "2026-12-04T22:54:28.311Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "윤석열 2심 징역 23년 쇼츠",
+     "url": "https://youtube.com/shorts/xGOCrym4vKw",
+     "at": "2026-12-04T22:54:32.277Z"
+    },
     {
      "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
      "url": "https://youtube.com/shorts/s3NyJdUaYmI",
@@ -734,16 +739,10 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-04T10:16:45.319Z",
-     "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
-     "title": "2편 · 서울 아파트값 95주 만에 하락 공개",
-     "url": ""
-    },
-    {
-     "time": "2026-12-03T22:23:36.964Z",
-     "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
-     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
-     "url": "https://youtube.com/shorts/s3NyJdUaYmI"
+     "time": "2026-12-04T22:54:32.277Z",
+     "task": "윤석열 2심 징역 23년 쇼츠",
+     "title": "윤석열 2심 징역 23년 쇼츠",
+     "url": "https://youtube.com/shorts/xGOCrym4vKw"
     }
    ],
    "metrics": [],
