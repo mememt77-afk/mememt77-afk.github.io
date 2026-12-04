@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T04:32:29.693Z",
+ "updatedAt": "2026-12-04T04:41:13.632Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -68,7 +68,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 6386,
+     "value": 6407,
      "unit": "회",
      "note": ""
     },
@@ -91,7 +91,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
+   "metricsUpdatedAt": "2026-12-04T04:33:34.334Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -144,7 +144,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 1340,
+     "value": 1351,
      "unit": "회",
      "note": ""
     },
@@ -167,7 +167,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
+   "metricsUpdatedAt": "2026-12-04T04:33:34.334Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T22:37:34.057Z"
   },
@@ -232,7 +232,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 13139,
+     "value": 14095,
      "unit": "회",
      "note": ""
     },
@@ -255,7 +255,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
+   "metricsUpdatedAt": "2026-12-04T04:33:34.334Z",
    "metricsNote": ""
   },
   {
@@ -300,18 +300,18 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 13,
+     "value": 15,
      "unit": "회",
      "note": ""
     },
     {
      "label": "쿠팡 7일 수익",
-     "value": 285,
+     "value": 0,
      "unit": "원",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
+   "metricsUpdatedAt": "2026-12-04T04:33:34.334Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -585,7 +585,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 13,
+     "value": 15,
      "unit": "회",
      "note": ""
     },
@@ -597,7 +597,7 @@
     },
     {
      "label": "쿠팡 7일 수익",
-     "value": 285,
+     "value": 0,
      "unit": "원",
      "note": ""
     },
@@ -614,7 +614,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
+   "metricsUpdatedAt": "2026-12-04T04:33:34.334Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -680,7 +680,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T04:32:29.224Z",
+   "metricsUpdatedAt": "2026-12-04T04:41:13.111Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -737,7 +737,7 @@
    "desc": "매일 12:00 · 18:00 · 논문 기반 심리학 쇼츠",
    "avatar": "/img/team/shopshorts.jpg?v=3",
    "status": "done",
-   "task": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
+   "task": "EP.01 스틸 다큐 1·2·3 구조 · 공개 업로드 완료",
    "since": "2026-12-04T04:14:44.922Z",
    "schedule": [
     "12:00",
@@ -745,12 +745,23 @@
    ],
    "results": [
     {
+     "title": "EP.01 스틸 다큐 1·2·3 구조 · 공개 업로드 완료",
+     "url": "https://youtube.com/shorts/MfeYMnupZoM",
+     "at": "2026-12-04T04:41:12.342Z"
+    },
+    {
      "title": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
      "url": "https://youtube.com/shorts/e_9CSrIg5G8",
      "at": "2026-12-04T04:32:18.599Z"
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-04T04:41:12.343Z",
+     "task": "EP.01 스틸 다큐 1·2·3 구조 · 공개 업로드 완료",
+     "title": "EP.01 스틸 다큐 1·2·3 구조 · 공개 업로드 완료",
+     "url": "https://youtube.com/shorts/MfeYMnupZoM"
+    },
     {
      "time": "2026-12-04T04:32:18.600Z",
      "task": "EP.01 다큐 스틸 재제작·공개 업로드 완료",
