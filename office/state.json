@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T00:57:13.782Z",
+ "updatedAt": "2026-12-04T04:14:54.455Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -86,12 +86,12 @@
     },
     {
      "label": "댓글",
-     "value": 6,
+     "value": 7,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:56:50.736Z",
+   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T20:24:06.404Z"
   },
@@ -167,7 +167,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:56:50.736Z",
+   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
    "metricsNote": "",
    "startedAt": "2026-12-03T22:37:34.057Z"
   },
@@ -255,7 +255,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:56:50.736Z",
+   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
    "metricsNote": ""
   },
   {
@@ -311,7 +311,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:56:50.736Z",
+   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -501,12 +501,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 11,
+     "value": 12,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:53:40Z",
+   "metricsUpdatedAt": "2026-12-04T04:14:40Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -614,7 +614,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:56:50.736Z",
+   "metricsUpdatedAt": "2026-12-04T02:28:00.769Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -680,24 +680,96 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:57:13.330Z",
+   "metricsUpdatedAt": "2026-12-04T04:14:54.001Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
+  {
+   "id": "hotissue",
+   "name": "핫이슈 쇼츠",
+   "person": "소연",
+   "title": "",
+   "short": "핫이슈 쇼츠",
+   "emoji": "📰",
+   "role": "팀원",
+   "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
+   "avatar": "/img/team/hotissue.jpg?v=3",
+   "status": "done",
+   "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
+   "since": "2026-12-03T21:45:30.155Z",
+   "schedule": [
+    "07:30"
+   ],
+   "results": [
+    {
+     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
+     "url": "https://youtube.com/shorts/s3NyJdUaYmI",
+     "at": "2026-12-03T22:23:36.963Z"
+    },
+    {
+     "title": "정년 65세 법안, 오늘 국회 발의!",
+     "url": "https://youtube.com/shorts/O7d69fqO4Ts",
+     "at": "2026-12-03T01:54:35.551Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-03T22:23:36.964Z",
+     "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
+     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
+     "url": "https://youtube.com/shorts/s3NyJdUaYmI"
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-03T01:54:34.689Z",
+   "startedAt": "2026-12-03T21:45:30.155Z"
+  },
+  {
+   "id": "mindarchive",
+   "name": "마음 아카이브",
+   "person": "유진",
+   "title": "",
+   "short": "마음아카이브",
+   "emoji": "🧠",
+   "role": "심리·인간관계 1분 다큐",
+   "desc": "매일 12:00 · 18:00 · 논문 기반 심리학 쇼츠",
+   "avatar": "/img/team/shopshorts.jpg?v=3",
+   "status": "working",
+   "task": "EP.01 아카이브 다큐 스타일 재제작 중",
+   "since": "2026-12-04T04:14:44.922Z",
+   "schedule": [
+    "12:00",
+    "18:00"
+   ],
+   "results": [],
+   "todayHistory": [],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-04T04:14:42.640Z",
+   "startedAt": "2026-12-04T04:14:44.922Z"
+  }
+ ],
+ "retired": [
   {
    "id": "shopshorts",
    "name": "쇼핑 쇼츠",
    "person": "유진",
    "title": "",
-   "short": "쇼핑 쇼츠",
+   "short": "마음아카이브",
    "emoji": "🛒",
    "role": "쇼핑 쇼츠",
    "desc": "꿀템 1분 리뷰 — 매일 1분 생활 꿀템 쇼츠 (쿠팡 파트너스)",
    "avatar": "/img/team/shopshorts.jpg?v=3",
-   "status": "done",
-   "task": "유진 꿀템 EP.04 (캬오유 차량용 청소기) 유튜브·페북·상페 발행 완료",
-   "since": "2026-12-03T12:00:58.225Z",
-   "schedule": [],
+   "status": "retired",
+   "task": "EP.01 아카이브 다큐 스타일 재제작 중",
+   "since": "2026-12-04T04:14:27.337Z",
+   "schedule": [
+    "12:00",
+    "18:00"
+   ],
    "results": [
     {
      "title": "유진 꿀템·차량용 청소기 EP.04 발행",
@@ -746,52 +818,10 @@
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:00:54.225Z",
-   "startedAt": "2026-12-03T12:00:58.225Z"
+   "startedAt": "2026-12-04T04:14:27.337Z",
+   "retiredAt": "2026-12-04T04:14:39.267Z",
+   "prevStatus": "working"
   },
-  {
-   "id": "hotissue",
-   "name": "핫이슈 쇼츠",
-   "person": "소연",
-   "title": "",
-   "short": "핫이슈 쇼츠",
-   "emoji": "📰",
-   "role": "팀원",
-   "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
-   "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "done",
-   "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
-   "since": "2026-12-03T21:45:30.155Z",
-   "schedule": [
-    "07:30"
-   ],
-   "results": [
-    {
-     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
-     "url": "https://youtube.com/shorts/s3NyJdUaYmI",
-     "at": "2026-12-03T22:23:36.963Z"
-    },
-    {
-     "title": "정년 65세 법안, 오늘 국회 발의!",
-     "url": "https://youtube.com/shorts/O7d69fqO4Ts",
-     "at": "2026-12-03T01:54:35.551Z"
-    }
-   ],
-   "todayHistory": [
-    {
-     "time": "2026-12-03T22:23:36.964Z",
-     "task": "2편 · 서울 아파트값 95주 만에 하락 공개",
-     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
-     "url": "https://youtube.com/shorts/s3NyJdUaYmI"
-    }
-   ],
-   "metrics": [],
-   "metricsUpdatedAt": "",
-   "metricsNote": "",
-   "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-03T21:45:30.155Z"
-  }
- ],
- "retired": [
   {
    "id": "hotissue",
    "name": "오늘의 이슈 1분",
