@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T00:05:10.643Z",
+ "updatedAt": "2026-12-04T00:53:49.991Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -102,8 +102,8 @@
    "role": "5분 건강 다큐",
    "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "working",
-   "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
+   "status": "done",
+   "task": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
    "since": "2026-12-03T22:37:34.057Z",
    "schedule": [
     "06:00"
@@ -128,6 +128,12 @@
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
+    {
+     "time": "2026-12-04T00:53:39.329Z",
+     "task": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
+     "title": "EP12 v2 재제작 완료(핫이슈 스타일·49.8초·검수 대기)",
+     "url": ""
+    },
     {
      "time": "2026-12-03T21:48:15.527Z",
      "task": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
@@ -512,7 +518,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-03T23:53:55Z",
+   "metricsUpdatedAt": "2026-12-04T00:53:40Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -686,7 +692,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T00:05:10.063Z",
+   "metricsUpdatedAt": "2026-12-04T00:53:49.622Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
