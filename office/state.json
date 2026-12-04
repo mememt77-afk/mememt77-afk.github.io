@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T20:01:31.725Z",
+ "updatedAt": "2026-12-04T20:17:14.264Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -22,7 +22,7 @@
    "role": "한국사 쇼츠",
    "desc": "해물파전·고철막걸리(5편 컷) · 89.37초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "9편 계유정난 그날 밤 공개 발행",
    "since": "2026-12-04T20:01:28.653Z",
    "schedule": [
@@ -64,34 +64,28 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-04T08:24:44.893Z",
+     "time": "2026-12-04T20:17:12.810Z",
      "task": "9편 계유정난 그날 밤 공개 발행",
-     "title": "이놈아! 수양대군이 진짜 김종서 집에 철퇴 들고 쳐들어간 줄 아느냐? | 고철 할아버지 #Shorts",
-     "url": "https://youtube.com/shorts/KtrG16_qo64"
-    },
-    {
-     "time": "2026-12-03T20:39:42.009Z",
-     "task": "8편 신립·탄금대 배수진(5편 해물파전·고철막걸리 컷 재사용) 공개 발행 완료 · youtu.be/dkR1cfFCBk0",
-     "title": "이놈아! 신립 장군이 진짜 바보라서 배수진을 쳤는지 아느냐? | 고철 할아버지 #Shorts",
-     "url": "https://www.youtube.com/shorts/dkR1cfFCBk0"
+     "title": "9편 계유정난 그날 밤 공개 발행",
+     "url": ""
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 6407,
+     "value": 7514,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 21,
+     "value": 25,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 10,
+     "value": 11,
      "unit": "개",
      "note": ""
     },
@@ -102,7 +96,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
+   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -166,7 +160,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 1351,
+     "value": 2111,
      "unit": "회",
      "note": ""
     },
@@ -189,7 +183,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T08:21:30.267Z",
+   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T07:04:47.239Z"
   },
@@ -254,13 +248,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 14095,
+     "value": 15262,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 51,
+     "value": 52,
      "unit": "명",
      "note": ""
     },
@@ -277,7 +271,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T08:21:30.267Z",
+   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
    "metricsNote": ""
   },
   {
@@ -322,7 +316,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 15,
+     "value": 8,
      "unit": "회",
      "note": ""
     },
@@ -333,7 +327,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
+   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -607,7 +601,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 15,
+     "value": 8,
      "unit": "회",
      "note": ""
     },
@@ -636,7 +630,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T08:21:30.268Z",
+   "metricsUpdatedAt": "2026-12-04T20:16:35.715Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -702,7 +696,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:01:31.210Z",
+   "metricsUpdatedAt": "2026-12-04T20:17:13.777Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
