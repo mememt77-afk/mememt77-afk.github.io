@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T20:17:14.264Z",
+ "updatedAt": "2026-12-04T20:17:47.981Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -20,15 +20,20 @@
    "name": "고철 할아버지",
    "emoji": "🍶",
    "role": "한국사 쇼츠",
-   "desc": "해물파전·고철막걸리(5편 컷) · 89.37초 · 공개 발행 완료",
+   "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "9편 계유정난 그날 밤 공개 발행",
+   "task": "10편 사도세자 뒤주 사건 공개 발행",
    "since": "2026-12-04T20:01:28.653Z",
    "schedule": [
     "05:00"
    ],
    "results": [
+    {
+     "title": "이놈아! 영조가 진짜 미쳐서 아들 사도세자를 뒤주에 가둔 줄 아느냐? | 고철 할아버지 #Shorts",
+     "url": "https://youtube.com/shorts/0Tr4fn9pmto",
+     "at": "2026-12-04T20:17:46.433Z"
+    },
     {
      "title": "이놈아! 수양대군이 진짜 김종서 집에 철퇴 들고 쳐들어간 줄 아느냐? | 고철 할아버지 #Shorts",
      "url": "https://youtube.com/shorts/KtrG16_qo64",
@@ -63,6 +68,12 @@
    "person": "서연",
    "short": "고철 할아버지",
    "todayHistory": [
+    {
+     "time": "2026-12-04T20:17:46.433Z",
+     "task": "10편 사도세자 뒤주 사건 공개 발행",
+     "title": "이놈아! 영조가 진짜 미쳐서 아들 사도세자를 뒤주에 가둔 줄 아느냐? | 고철 할아버지 #Shorts",
+     "url": "https://youtube.com/shorts/0Tr4fn9pmto"
+    },
     {
      "time": "2026-12-04T20:17:12.810Z",
      "task": "9편 계유정난 그날 밤 공개 발행",
@@ -696,7 +707,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T20:17:13.777Z",
+   "metricsUpdatedAt": "2026-12-04T20:17:47.440Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
