@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-05T11:43:17.182Z",
+ "updatedAt": "2026-12-05T12:07:27.200Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -96,7 +96,7 @@
     },
     {
      "label": "구독자",
-     "value": 25,
+     "value": 26,
      "unit": "명",
      "note": ""
     },
@@ -113,7 +113,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:18.503Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -193,7 +193,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:18.493Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -270,7 +270,7 @@
     },
     {
      "label": "영상",
-     "value": 23,
+     "value": 24,
      "unit": "개",
      "note": ""
     },
@@ -281,7 +281,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:18.493Z",
    "metricsNote": ""
   },
   {
@@ -337,7 +337,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:18.503Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -532,7 +532,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:22:29Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:09Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -640,7 +640,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:18.503Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -706,7 +706,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:43:16.689Z",
+   "metricsUpdatedAt": "2026-12-05T12:07:26.697Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
