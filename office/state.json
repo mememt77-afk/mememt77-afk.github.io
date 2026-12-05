@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-05T20:23:33.718Z",
+ "updatedAt": "2026-12-05T22:00:19.715Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:22.847Z",
+   "metricsUpdatedAt": "2026-12-05T21:59:45.821Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -110,15 +110,20 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "썸네일·설명란 포함 · 5분52초 · HD",
+   "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP14 「눈 밑이 파르르 떨리는 이유」 공개 발행 완료",
+   "task": "EP15 「밤마다 가슴이 화끈거리는 이유」 주말 5분 롱폼",
    "since": "2026-12-04T21:01:48.153Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP15 위식도역류 롱폼 공개",
+     "url": "https://youtu.be/ie8H7r8fRr0",
+     "at": "2026-12-05T22:00:17.876Z"
+    },
     {
      "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
      "url": "https://youtu.be/VrdrvPZa2JA",
@@ -149,10 +154,10 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-04T22:04:26.642Z",
-     "task": "EP14 「눈 밑이 파르르 떨리는 이유」 공개 발행 완료",
-     "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
-     "url": "https://youtu.be/VrdrvPZa2JA"
+     "time": "2026-12-05T22:00:17.876Z",
+     "task": "EP15 「밤마다 가슴이 화끈거리는 이유」 주말 5분 롱폼",
+     "title": "EP15 위식도역류 롱폼 공개",
+     "url": "https://youtu.be/ie8H7r8fRr0"
     }
    ],
    "metrics": [
@@ -170,7 +175,7 @@
     },
     {
      "label": "영상",
-     "value": 12,
+     "value": 13,
      "unit": "개",
      "note": ""
     },
@@ -181,7 +186,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:22.847Z",
+   "metricsUpdatedAt": "2026-12-05T21:59:45.821Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -252,7 +257,7 @@
     },
     {
      "label": "구독자",
-     "value": 57,
+     "value": 58,
      "unit": "명",
      "note": ""
     },
@@ -269,7 +274,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:22.847Z",
+   "metricsUpdatedAt": "2026-12-05T21:59:45.820Z",
    "metricsNote": ""
   },
   {
@@ -325,7 +330,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:22.847Z",
+   "metricsUpdatedAt": "2026-12-05T21:59:45.821Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -520,7 +525,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:14Z",
+   "metricsUpdatedAt": "2026-12-05T21:59:50Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -628,7 +633,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:22.847Z",
+   "metricsUpdatedAt": "2026-12-05T21:59:45.821Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -694,7 +699,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T20:23:33.229Z",
+   "metricsUpdatedAt": "2026-12-05T22:00:19.002Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
