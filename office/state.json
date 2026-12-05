@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-05T07:53:27.953Z",
+ "updatedAt": "2026-12-05T11:22:37.037Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -526,7 +526,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:47:57Z",
+   "metricsUpdatedAt": "2026-12-05T11:22:29Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:53:27.492Z",
+   "metricsUpdatedAt": "2026-12-05T11:22:36.514Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -714,9 +714,9 @@
    "role": "팀원",
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "done",
+   "status": "working",
    "task": "윤석열 2심 징역 23년 쇼츠",
-   "since": "2026-12-04T22:54:28.311Z",
+   "since": "2026-12-05T11:22:35.293Z",
    "schedule": [
     "07:30"
    ],
@@ -749,7 +749,7 @@
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-04T22:54:28.312Z"
+   "startedAt": "2026-12-05T11:22:35.293Z"
   }
  ],
  "retired": [
