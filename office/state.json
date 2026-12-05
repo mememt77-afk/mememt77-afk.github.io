@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-05T11:22:37.037Z",
+ "updatedAt": "2026-12-05T11:43:17.182Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -69,6 +69,12 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
+     "time": "2026-12-05T11:43:16.023Z",
+     "task": "10편 사도세자 뒤주 사건 공개 발행",
+     "title": "10편 사도세자 뒤주 사건 공개 발행",
+     "url": ""
+    },
+    {
      "time": "2026-12-04T20:17:46.433Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
      "title": "이놈아! 영조가 진짜 미쳐서 아들 사도세자를 뒤주에 가둔 줄 아느냐? | 고철 할아버지 #Shorts",
@@ -96,7 +102,7 @@
     },
     {
      "label": "영상",
-     "value": 11,
+     "value": 12,
      "unit": "개",
      "note": ""
     },
@@ -107,7 +113,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
+   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -187,7 +193,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
+   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -275,7 +281,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
+   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
    "metricsNote": ""
   },
   {
@@ -331,7 +337,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
+   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -634,7 +640,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
+   "metricsUpdatedAt": "2026-12-05T11:42:44.653Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -700,7 +706,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T11:22:36.514Z",
+   "metricsUpdatedAt": "2026-12-05T11:43:16.689Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
