@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-05T12:07:27.200Z",
+ "updatedAt": "2026-12-05T12:15:27.476Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -96,7 +96,7 @@
     },
     {
      "label": "구독자",
-     "value": 26,
+     "value": 27,
      "unit": "명",
      "note": ""
     },
@@ -113,7 +113,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T12:07:18.503Z",
+   "metricsUpdatedAt": "2026-12-05T12:15:16.120Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -193,7 +193,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T12:07:18.493Z",
+   "metricsUpdatedAt": "2026-12-05T12:15:16.120Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -281,7 +281,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T12:07:18.493Z",
+   "metricsUpdatedAt": "2026-12-05T12:15:16.120Z",
    "metricsNote": ""
   },
   {
@@ -337,7 +337,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T12:07:18.503Z",
+   "metricsUpdatedAt": "2026-12-05T12:15:16.120Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -640,7 +640,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T12:07:18.503Z",
+   "metricsUpdatedAt": "2026-12-05T12:15:16.120Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -706,7 +706,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T12:07:26.697Z",
+   "metricsUpdatedAt": "2026-12-05T12:15:26.906Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -720,7 +720,7 @@
    "role": "팀원",
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "윤석열 2심 징역 23년 쇼츠",
    "since": "2026-12-05T11:22:35.293Z",
    "schedule": [
@@ -744,6 +744,12 @@
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-05T12:15:26.337Z",
+     "task": "윤석열 2심 징역 23년 쇼츠",
+     "title": "윤석열 2심 징역 23년 쇼츠",
+     "url": ""
+    },
     {
      "time": "2026-12-04T22:54:32.277Z",
      "task": "윤석열 2심 징역 23년 쇼츠",
