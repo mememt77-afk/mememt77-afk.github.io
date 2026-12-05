@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-04T23:31:06.912Z",
+ "updatedAt": "2026-12-05T07:53:24.816Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -84,7 +84,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 7514,
+     "value": 7803,
      "unit": "회",
      "note": ""
     },
@@ -107,7 +107,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
+   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -164,7 +164,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 2111,
+     "value": 2898,
      "unit": "회",
      "note": ""
     },
@@ -187,7 +187,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
+   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -252,7 +252,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 15262,
+     "value": 15917,
      "unit": "회",
      "note": ""
     },
@@ -275,7 +275,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
+   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
    "metricsNote": ""
   },
   {
@@ -286,7 +286,7 @@
    "desc": "@memem.t77 겨울 연비 3가지 36.9초 / @owl.31011625 슬개골 미끄럼 방지 3가지 32.9초 · GitHub Pages 임시 호스팅 → Buffer sent · tmp_reels 정리 완료",
    "avatar": "/img/team/affiliate.jpg?v=3",
    "status": "done",
-   "task": "금요일 09시 인스타 2계정 쿠팡 릴스 발행 완료",
+   "task": "2026-12-05 16시 제휴 마케팅 · 인스타 2계정 + 페북 릴스 2편 동시 발행 완료",
    "since": "2026-12-04T00:05:05.351Z",
    "schedule": [
     "09:00",
@@ -320,24 +320,24 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 8,
+     "value": 10,
      "unit": "회",
      "note": ""
     },
     {
      "label": "쿠팡 7일 수익",
-     "value": 0,
+     "value": 1150,
      "unit": "원",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
+   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
-     "time": "2026-12-04T00:57:09.036Z",
-     "task": "금요일 09시 인스타 2계정 쿠팡 릴스 발행 완료",
-     "title": "금요일 09시 인스타 2계정 쿠팡 릴스 발행 완료",
+     "time": "2026-12-05T07:53:22.746Z",
+     "task": "2026-12-05 16시 제휴 마케팅 · 인스타 2계정 + 페북 릴스 2편 동시 발행 완료",
+     "title": "2026-12-05 16시 제휴 마케팅 · 인스타 2계정 + 페북 릴스 2편 동시 발행 완료",
      "url": ""
     }
    ]
@@ -526,7 +526,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:30:56Z",
+   "metricsUpdatedAt": "2026-12-05T07:47:57Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -605,7 +605,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 8,
+     "value": 10,
      "unit": "회",
      "note": ""
     },
@@ -617,7 +617,7 @@
     },
     {
      "label": "쿠팡 7일 수익",
-     "value": 0,
+     "value": 1150,
      "unit": "원",
      "note": ""
     },
@@ -634,7 +634,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:30:53.668Z",
+   "metricsUpdatedAt": "2026-12-05T07:47:49.142Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -700,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-04T23:31:06.290Z",
+   "metricsUpdatedAt": "2026-12-05T07:53:23.498Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
