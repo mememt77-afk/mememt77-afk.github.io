@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-06T22:52:23.414Z",
+ "updatedAt": "2026-12-06T23:28:52.328Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -84,7 +84,7 @@
     },
     {
      "label": "구독자",
-     "value": 40,
+     "value": 41,
      "unit": "명",
      "note": ""
     },
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
+   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -191,7 +191,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
+   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -203,14 +203,19 @@
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
    "status": "done",
-   "task": "20:00 의학(위장·소화) 쇼츠 발행",
-   "since": "2026-12-04T23:01:29.887Z",
+   "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
+   "since": "2026-12-06T23:22:19.820Z",
    "schedule": [
     "08:00",
     "15:00",
     "20:00"
    ],
    "results": [
+    {
+     "title": "밥 5분 만에 끝내면, 배부르기 전에 다 먹습니다 | 20분 식사 #Shorts",
+     "url": "https://youtube.com/shorts/qg1v-Bvko9k",
+     "at": "2026-12-06T23:28:51.056Z"
+    },
     {
      "title": "속 쓰릴 때 눕기·과식·탄산음료, 오히려 더 나빠집니다 | 3가지",
      "url": "https://youtube.com/shorts/67rHIgaAaA4",
@@ -242,15 +247,15 @@
      "at": "2026-12-01T23:39:13.513Z"
     }
    ],
-   "startedAt": "2026-12-04T23:01:29.887Z",
+   "startedAt": "2026-12-06T23:22:19.820Z",
    "person": "하은",
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-05T23:29:44.452Z",
-     "task": "20:00 의학(위장·소화) 쇼츠 발행",
-     "title": "20:00 의학(위장·소화) 쇼츠 발행",
-     "url": ""
+     "time": "2026-12-06T23:28:51.056Z",
+     "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
+     "title": "밥 5분 만에 끝내면, 배부르기 전에 다 먹습니다 | 20분 식사 #Shorts",
+     "url": "https://youtube.com/shorts/qg1v-Bvko9k"
     }
    ],
    "metrics": [
@@ -268,7 +273,7 @@
     },
     {
      "label": "영상",
-     "value": 25,
+     "value": 26,
      "unit": "개",
      "note": ""
     },
@@ -279,7 +284,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
+   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
    "metricsNote": ""
   },
   {
@@ -334,7 +339,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
+   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -535,7 +540,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:35:56Z",
+   "metricsUpdatedAt": "2026-12-06T23:22:21Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -643,7 +648,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
+   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -709,7 +714,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T22:52:22.930Z",
+   "metricsUpdatedAt": "2026-12-06T23:28:51.765Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
