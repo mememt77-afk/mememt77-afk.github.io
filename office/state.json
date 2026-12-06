@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-06T21:30:16.735Z",
+ "updatedAt": "2026-12-06T22:52:23.414Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -84,7 +84,7 @@
     },
     {
      "label": "구독자",
-     "value": 39,
+     "value": 40,
      "unit": "명",
      "note": ""
     },
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
+   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -180,7 +180,7 @@
     },
     {
      "label": "영상",
-     "value": 13,
+     "value": 14,
      "unit": "개",
      "note": ""
     },
@@ -191,7 +191,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
+   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -279,7 +279,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
+   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
    "metricsNote": ""
   },
   {
@@ -334,7 +334,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
+   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -535,7 +535,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:29:39Z",
+   "metricsUpdatedAt": "2026-12-06T22:35:56Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -643,7 +643,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
+   "metricsUpdatedAt": "2026-12-06T22:52:17.145Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -709,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T21:30:16.034Z",
+   "metricsUpdatedAt": "2026-12-06T22:52:22.930Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -725,7 +725,7 @@
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
    "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-   "since": "2026-12-05T22:34:04.239Z",
+   "since": "2026-12-06T22:35:54.946Z",
    "schedule": [
     "07:30"
    ],
@@ -753,17 +753,17 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-05T22:55:07.257Z",
+     "time": "2026-12-06T22:52:22.165Z",
      "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
      "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-     "url": "https://youtube.com/shorts/uPWAVOGnqsE"
+     "url": ""
     }
    ],
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-05T22:34:04.239Z"
+   "startedAt": "2026-12-06T22:35:54.946Z"
   }
  ],
  "retired": [
