@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-06T00:59:55.291Z",
+ "updatedAt": "2026-12-06T07:30:26.421Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -78,7 +78,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 7966,
+     "value": 8589,
      "unit": "회",
      "note": ""
     },
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:44.290Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:11.267Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -163,7 +163,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 3108,
+     "value": 3359,
      "unit": "회",
      "note": ""
     },
@@ -186,7 +186,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:44.290Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:11.267Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -251,13 +251,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 16396,
+     "value": 17838,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 59,
+     "value": 60,
      "unit": "명",
      "note": ""
     },
@@ -274,7 +274,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:44.290Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:11.267Z",
    "metricsNote": ""
   },
   {
@@ -282,13 +282,12 @@
    "name": "제휴 4채널",
    "emoji": "📣",
    "role": "인스타2 · 블로그2",
-   "desc": "@memem.t77 겨울 연비 3가지 36.9초 / @owl.31011625 슬개골 미끄럼 방지 3가지 32.9초 · GitHub Pages 임시 호스팅 → Buffer sent · tmp_reels 정리 완료",
+   "desc": "싱크대 배수구 냄새·물때 3가지 / 겨울 패딩·기모 보온력 지키는 세탁·보관 3가지 · 판매 링크 0",
    "avatar": "/img/team/affiliate.jpg?v=3",
    "status": "done",
-   "task": "2026-12-06 09시 회차 — 인스타 2편 + 페북 2편 발행 (memem 012 수세미 · owl 015 뽁뽁이)",
+   "task": "16시 유입 꿀팁 릴스",
    "since": "2026-12-04T00:05:05.351Z",
    "schedule": [
-    "09:00",
     "16:00"
    ],
    "results": [
@@ -330,9 +329,15 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:44.291Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:11.267Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
+    {
+     "time": "2026-12-06T07:30:25.192Z",
+     "task": "16시 유입 꿀팁 릴스",
+     "title": "16시 유입 꿀팁 릴스",
+     "url": ""
+    },
     {
      "time": "2026-12-06T00:59:53.980Z",
      "task": "2026-12-06 09시 회차 — 인스타 2편 + 페북 2편 발행 (memem 012 수세미 · owl 015 뽁뽁이)",
@@ -525,7 +530,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:48Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:16Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -633,7 +638,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:44.291Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:11.267Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -699,7 +704,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T00:59:54.713Z",
+   "metricsUpdatedAt": "2026-12-06T07:30:25.885Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
