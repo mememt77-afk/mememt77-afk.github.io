@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-05T23:29:45.679Z",
+ "updatedAt": "2026-12-05T07:01:23.689Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -69,28 +69,34 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-05T20:23:32.456Z",
+     "time": "2026-12-04T20:17:46.433Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
-     "title": "10편 사도세자 뒤주 사건 공개 발행",
+     "title": "이놈아! 영조가 진짜 미쳐서 아들 사도세자를 뒤주에 가둔 줄 아느냐? | 고철 할아버지 #Shorts",
+     "url": "https://youtube.com/shorts/0Tr4fn9pmto"
+    },
+    {
+     "time": "2026-12-04T20:17:12.810Z",
+     "task": "9편 계유정난 그날 밤 공개 발행",
+     "title": "9편 계유정난 그날 밤 공개 발행",
      "url": ""
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 7966,
+     "value": 7514,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 28,
+     "value": 25,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 13,
+     "value": 11,
      "unit": "개",
      "note": ""
     },
@@ -101,7 +107,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:34.515Z",
+   "metricsUpdatedAt": "2026-12-05T04:51:50.207Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -110,20 +116,15 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
+   "desc": "썸네일·설명란 포함 · 5분52초 · HD",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP15 「밤마다 가슴이 화끈거리는 이유」 주말 5분 롱폼",
+   "task": "EP14 「눈 밑이 파르르 떨리는 이유」 공개 발행 완료",
    "since": "2026-12-04T21:01:48.153Z",
    "schedule": [
     "06:00"
    ],
    "results": [
-    {
-     "title": "EP15 위식도역류 롱폼 공개",
-     "url": "https://youtu.be/ie8H7r8fRr0",
-     "at": "2026-12-05T22:00:17.876Z"
-    },
     {
      "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
      "url": "https://youtu.be/VrdrvPZa2JA",
@@ -154,16 +155,16 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-05T22:00:17.876Z",
-     "task": "EP15 「밤마다 가슴이 화끈거리는 이유」 주말 5분 롱폼",
-     "title": "EP15 위식도역류 롱폼 공개",
-     "url": "https://youtu.be/ie8H7r8fRr0"
+     "time": "2026-12-04T22:04:26.642Z",
+     "task": "EP14 「눈 밑이 파르르 떨리는 이유」 공개 발행 완료",
+     "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
+     "url": "https://youtu.be/VrdrvPZa2JA"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 3108,
+     "value": 2898,
      "unit": "회",
      "note": ""
     },
@@ -175,7 +176,7 @@
     },
     {
      "label": "영상",
-     "value": 13,
+     "value": 12,
      "unit": "개",
      "note": ""
     },
@@ -186,7 +187,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:34.515Z",
+   "metricsUpdatedAt": "2026-12-05T04:51:50.207Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -242,7 +243,7 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-05T23:29:44.452Z",
+     "time": "2026-12-04T23:30:58.627Z",
      "task": "20:00 의학(위장·소화) 쇼츠 발행",
      "title": "20:00 의학(위장·소화) 쇼츠 발행",
      "url": ""
@@ -251,19 +252,19 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 16396,
+     "value": 15262,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 58,
+     "value": 53,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 25,
+     "value": 23,
      "unit": "개",
      "note": ""
     },
@@ -274,7 +275,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:34.515Z",
+   "metricsUpdatedAt": "2026-12-05T04:51:50.207Z",
    "metricsNote": ""
   },
   {
@@ -284,9 +285,9 @@
    "role": "인스타2 · 블로그2",
    "desc": "@memem.t77 겨울 연비 3가지 36.9초 / @owl.31011625 슬개골 미끄럼 방지 3가지 32.9초 · GitHub Pages 임시 호스팅 → Buffer sent · tmp_reels 정리 완료",
    "avatar": "/img/team/affiliate.jpg?v=3",
-   "status": "done",
-   "task": "2026-12-05 16시 제휴 마케팅 · 인스타 2계정 + 페북 릴스 2편 동시 발행 완료",
-   "since": "2026-12-04T00:05:05.351Z",
+   "status": "working",
+   "task": "금요일 09시 인스타 2계정 쿠팡 릴스 발행 완료",
+   "since": "2026-12-05T07:01:21.164Z",
    "schedule": [
     "09:00",
     "16:00"
@@ -315,28 +316,28 @@
    ],
    "person": "유나",
    "short": "제휴 4채널",
-   "startedAt": "2026-12-04T00:05:05.351Z",
+   "startedAt": "2026-12-05T07:01:21.164Z",
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 6,
+     "value": 10,
      "unit": "회",
      "note": ""
     },
     {
      "label": "쿠팡 7일 수익",
-     "value": 865,
+     "value": 1150,
      "unit": "원",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:34.515Z",
+   "metricsUpdatedAt": "2026-12-05T04:51:50.207Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
-     "time": "2026-12-05T07:53:22.746Z",
-     "task": "2026-12-05 16시 제휴 마케팅 · 인스타 2계정 + 페북 릴스 2편 동시 발행 완료",
-     "title": "2026-12-05 16시 제휴 마케팅 · 인스타 2계정 + 페북 릴스 2편 동시 발행 완료",
+     "time": "2026-12-04T00:57:09.036Z",
+     "task": "금요일 09시 인스타 2계정 쿠팡 릴스 발행 완료",
+     "title": "금요일 09시 인스타 2계정 쿠팡 릴스 발행 완료",
      "url": ""
     }
    ]
@@ -525,7 +526,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:38Z",
+   "metricsUpdatedAt": "2026-12-05T07:01:22Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -604,7 +605,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 6,
+     "value": 10,
      "unit": "회",
      "note": ""
     },
@@ -616,7 +617,7 @@
     },
     {
      "label": "쿠팡 7일 수익",
-     "value": 865,
+     "value": 1150,
      "unit": "원",
      "note": ""
     },
@@ -633,7 +634,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:34.515Z",
+   "metricsUpdatedAt": "2026-12-05T04:51:50.207Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -699,7 +700,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-05T23:29:45.177Z",
+   "metricsUpdatedAt": "2026-12-05T07:01:23.122Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -714,17 +715,12 @@
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
-   "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-   "since": "2026-12-05T22:34:04.239Z",
+   "task": "윤석열 2심 징역 23년 쇼츠",
+   "since": "2026-12-04T22:54:28.311Z",
    "schedule": [
     "07:30"
    ],
    "results": [
-    {
-     "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-     "url": "https://youtube.com/shorts/uPWAVOGnqsE",
-     "at": "2026-12-05T22:55:07.256Z"
-    },
     {
      "title": "윤석열 2심 징역 23년 쇼츠",
      "url": "https://youtube.com/shorts/xGOCrym4vKw",
@@ -743,17 +739,17 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-05T22:55:07.257Z",
-     "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-     "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-     "url": "https://youtube.com/shorts/uPWAVOGnqsE"
+     "time": "2026-12-04T22:54:32.277Z",
+     "task": "윤석열 2심 징역 23년 쇼츠",
+     "title": "윤석열 2심 징역 23년 쇼츠",
+     "url": "https://youtube.com/shorts/xGOCrym4vKw"
     }
    ],
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-05T22:34:04.239Z"
+   "startedAt": "2026-12-04T22:54:28.312Z"
   }
  ],
  "retired": [
