@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-06T20:21:23.496Z",
+ "updatedAt": "2026-12-06T21:30:16.735Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -84,7 +84,7 @@
     },
     {
      "label": "구독자",
-     "value": 34,
+     "value": 39,
      "unit": "명",
      "note": ""
     },
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
+   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -113,12 +113,17 @@
    "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP15 「밤마다 가슴이 화끈거리는 이유」 주말 5분 롱폼",
+   "task": "EP16 「하루 만 보, 정말 필요했을까」 평일 의학 쇼츠 공개 발행 (#Shorts)",
    "since": "2026-12-04T21:01:48.153Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
+     "url": "https://youtu.be/4M1hjBsaCQI",
+     "at": "2026-12-06T21:30:14.910Z"
+    },
     {
      "title": "EP15 위식도역류 롱폼 공개",
      "url": "https://youtu.be/ie8H7r8fRr0",
@@ -154,10 +159,10 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-05T22:00:17.876Z",
-     "task": "EP15 「밤마다 가슴이 화끈거리는 이유」 주말 5분 롱폼",
-     "title": "EP15 위식도역류 롱폼 공개",
-     "url": "https://youtu.be/ie8H7r8fRr0"
+     "time": "2026-12-06T21:30:14.910Z",
+     "task": "EP16 「하루 만 보, 정말 필요했을까」 평일 의학 쇼츠 공개 발행 (#Shorts)",
+     "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
+     "url": "https://youtu.be/4M1hjBsaCQI"
     }
    ],
    "metrics": [
@@ -186,7 +191,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
+   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -274,7 +279,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
+   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
    "metricsNote": ""
   },
   {
@@ -329,7 +334,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
+   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -530,7 +535,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:20:34Z",
+   "metricsUpdatedAt": "2026-12-06T21:29:39Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -638,7 +643,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
+   "metricsUpdatedAt": "2026-12-06T21:29:36.377Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -704,7 +709,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T20:21:22.877Z",
+   "metricsUpdatedAt": "2026-12-06T21:30:16.034Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
