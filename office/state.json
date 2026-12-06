@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-06T08:31:25.911Z",
+ "updatedAt": "2026-12-06T20:21:23.496Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -69,7 +69,7 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-05T20:23:32.456Z",
+     "time": "2026-12-06T20:21:22.101Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
      "title": "10편 사도세자 뒤주 사건 공개 발행",
      "url": ""
@@ -78,19 +78,19 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 8589,
+     "value": 8690,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 28,
+     "value": 34,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 14,
+     "value": 15,
      "unit": "개",
      "note": ""
     },
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:15.484Z",
+   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -163,13 +163,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 3359,
+     "value": 3431,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 8,
+     "value": 9,
      "unit": "명",
      "note": ""
     },
@@ -186,7 +186,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:15.484Z",
+   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -251,7 +251,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17838,
+     "value": 18921,
      "unit": "회",
      "note": ""
     },
@@ -274,7 +274,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:15.484Z",
+   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
    "metricsNote": ""
   },
   {
@@ -318,7 +318,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 6,
+     "value": 5,
      "unit": "회",
      "note": ""
     },
@@ -329,7 +329,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:15.484Z",
+   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -530,7 +530,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:07Z",
+   "metricsUpdatedAt": "2026-12-06T20:20:34Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -609,7 +609,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 6,
+     "value": 5,
      "unit": "회",
      "note": ""
     },
@@ -638,7 +638,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:15.484Z",
+   "metricsUpdatedAt": "2026-12-06T20:20:42.134Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -704,7 +704,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T08:31:25.303Z",
+   "metricsUpdatedAt": "2026-12-06T20:21:22.877Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
