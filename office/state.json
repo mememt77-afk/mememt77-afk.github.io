@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T22:57:22.318Z",
+ "updatedAt": "2026-12-07T22:58:29.021Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -294,7 +294,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -652,7 +652,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -718,7 +718,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:21.585Z",
+   "metricsUpdatedAt": "2026-12-07T22:58:28.427Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -733,12 +733,17 @@
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
-   "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
+   "task": "8편 LG엔솔 사이버공격 셧다운 공개",
    "since": "2026-12-06T22:35:54.946Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "해킹 한 번에 전 세계 15개 공장 멈춰…LG엔솔 32시간 만에 10곳 재가동",
+     "url": "https://youtube.com/shorts/9A6UKyFedGU",
+     "at": "2026-12-07T22:58:27.582Z"
+    },
     {
      "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
      "url": "https://youtube.com/shorts/uPWAVOGnqsE",
@@ -761,6 +766,12 @@
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-07T22:58:27.582Z",
+     "task": "8편 LG엔솔 사이버공격 셧다운 공개",
+     "title": "해킹 한 번에 전 세계 15개 공장 멈춰…LG엔솔 32시간 만에 10곳 재가동",
+     "url": "https://youtube.com/shorts/9A6UKyFedGU"
+    },
     {
      "time": "2026-12-07T22:57:05.592Z",
      "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
