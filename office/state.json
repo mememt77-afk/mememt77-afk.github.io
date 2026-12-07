@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T22:58:29.021Z",
+ "updatedAt": "2026-12-07T23:29:58.133Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -184,7 +184,7 @@
     },
     {
      "label": "구독자",
-     "value": 11,
+     "value": 12,
      "unit": "명",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "잠 설친 날 보충하면, 밤잠을 또 잃습니다 | 15분",
+     "url": "https://youtube.com/shorts/El7izihZWgg",
+     "at": "2026-12-07T23:29:56.670Z"
+    },
     {
      "title": "밥 5분 만에 끝내면, 배부르기 전에 다 먹습니다 | 20분 식사 #Shorts",
      "url": "https://youtube.com/shorts/qg1v-Bvko9k",
@@ -262,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-06T23:28:51.056Z",
+     "time": "2026-12-07T23:29:56.670Z",
      "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
-     "title": "밥 5분 만에 끝내면, 배부르기 전에 다 먹습니다 | 20분 식사 #Shorts",
-     "url": "https://youtube.com/shorts/qg1v-Bvko9k"
+     "title": "잠 설친 날 보충하면, 밤잠을 또 잃습니다 | 15분",
+     "url": "https://youtube.com/shorts/El7izihZWgg"
     }
    ],
    "metrics": [
@@ -283,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 26,
+     "value": 27,
      "unit": "개",
      "note": ""
     },
@@ -294,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +354,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -544,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:07Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:43Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -652,7 +657,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:57:28.137Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -718,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T22:58:28.427Z",
+   "metricsUpdatedAt": "2026-12-07T23:29:57.671Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
