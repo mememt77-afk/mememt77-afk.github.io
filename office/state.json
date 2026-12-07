@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T20:20:53.934Z",
+ "updatedAt": "2026-12-07T21:29:02.212Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 41,
+     "value": 42,
      "unit": "명",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
+   "metricsUpdatedAt": "2026-12-07T21:28:24.898Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
-   "since": "2026-12-04T21:01:48.153Z",
+   "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
+   "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "누우면 한쪽 코만 막히는 이유 | 콧물 탓 아니었습니다 #Shorts",
+     "url": "https://youtu.be/UeiNYE2eXyU",
+     "at": "2026-12-07T21:29:00.239Z"
+    },
     {
      "title": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
      "url": "https://youtu.be/11fgX_-8924",
@@ -158,27 +163,16 @@
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtu.be/nic5zvmZ5_k",
      "at": "2026-12-02T14:37:03.051Z"
-    },
-    {
-     "title": "EP10 · 아침에 일어날 때 눈앞이 캄캄한 이유",
-     "url": "https://youtu.be/-Ajp74TAfVI",
-     "at": "2026-12-02T06:50:00+09:00"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-07T07:27:43.498Z",
-     "task": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
-     "title": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
-     "url": "https://youtu.be/11fgX_-8924"
-    },
-    {
-     "time": "2026-12-06T21:30:14.910Z",
-     "task": "EP16 「하루 만 보, 정말 필요했을까」 평일 의학 쇼츠 공개 발행 (#Shorts)",
-     "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
-     "url": "https://youtu.be/4M1hjBsaCQI"
+     "time": "2026-12-07T21:29:00.240Z",
+     "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
+     "title": "누우면 한쪽 코만 막히는 이유 | 콧물 탓 아니었습니다 #Shorts",
+     "url": "https://youtu.be/UeiNYE2eXyU"
     }
    ],
    "metrics": [
@@ -196,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 15,
+     "value": 16,
      "unit": "개",
      "note": ""
     },
@@ -207,9 +201,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
+   "metricsUpdatedAt": "2026-12-07T21:28:24.898Z",
    "metricsNote": "",
-   "startedAt": "2026-12-04T21:01:48.153Z"
+   "startedAt": "2026-12-07T21:27:07.302Z"
   },
   {
    "id": "creamworld",
@@ -300,7 +294,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
+   "metricsUpdatedAt": "2026-12-07T21:28:24.898Z",
    "metricsNote": ""
   },
   {
@@ -355,7 +349,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
+   "metricsUpdatedAt": "2026-12-07T21:28:24.899Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -550,7 +544,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:14:00Z",
+   "metricsUpdatedAt": "2026-12-07T21:27:09Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -658,7 +652,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
+   "metricsUpdatedAt": "2026-12-07T21:28:24.899Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -724,7 +718,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T20:20:53.464Z",
+   "metricsUpdatedAt": "2026-12-07T21:29:01.498Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
