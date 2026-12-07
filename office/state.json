@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T02:06:57.838Z",
+ "updatedAt": "2026-12-07T07:27:44.751Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
+   "metricsUpdatedAt": "2026-12-07T07:27:05.455Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -113,12 +113,17 @@
    "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP16 「하루 만 보, 정말 필요했을까」 평일 의학 쇼츠 공개 발행 (#Shorts)",
+   "task": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
    "since": "2026-12-04T21:01:48.153Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
+     "url": "https://youtu.be/11fgX_-8924",
+     "at": "2026-12-07T07:27:43.498Z"
+    },
     {
      "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
      "url": "https://youtu.be/4M1hjBsaCQI",
@@ -159,6 +164,12 @@
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
+     "time": "2026-12-07T07:27:43.498Z",
+     "task": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
+     "title": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
+     "url": "https://youtu.be/11fgX_-8924"
+    },
+    {
      "time": "2026-12-06T21:30:14.910Z",
      "task": "EP16 「하루 만 보, 정말 필요했을까」 평일 의학 쇼츠 공개 발행 (#Shorts)",
      "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
@@ -174,13 +185,13 @@
     },
     {
      "label": "구독자",
-     "value": 9,
+     "value": 10,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 14,
+     "value": 15,
      "unit": "개",
      "note": ""
     },
@@ -191,7 +202,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
+   "metricsUpdatedAt": "2026-12-07T07:27:05.455Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -284,7 +295,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
+   "metricsUpdatedAt": "2026-12-07T07:27:05.455Z",
    "metricsNote": ""
   },
   {
@@ -328,7 +339,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 5,
+     "value": 6,
      "unit": "회",
      "note": ""
     },
@@ -339,7 +350,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
+   "metricsUpdatedAt": "2026-12-07T07:27:05.455Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -534,7 +545,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T02:06:56Z",
+   "metricsUpdatedAt": "2026-12-07T07:06:25Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -613,7 +624,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 5,
+     "value": 6,
      "unit": "회",
      "note": ""
     },
@@ -642,7 +653,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
+   "metricsUpdatedAt": "2026-12-07T07:27:05.456Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -708,7 +719,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T02:06:57.289Z",
+   "metricsUpdatedAt": "2026-12-07T07:27:44.238Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
