@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T21:29:02.212Z",
+ "updatedAt": "2026-12-07T22:57:22.318Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:28:24.898Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:28:24.898Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -294,7 +294,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:28:24.898Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:28:24.899Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -544,7 +544,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:27:09Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:07Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -652,7 +652,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:28:24.899Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:12.781Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -718,7 +718,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T21:29:01.498Z",
+   "metricsUpdatedAt": "2026-12-07T22:57:21.585Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -762,7 +762,7 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-06T22:52:22.165Z",
+     "time": "2026-12-07T22:57:05.592Z",
      "task": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
      "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
      "url": ""
