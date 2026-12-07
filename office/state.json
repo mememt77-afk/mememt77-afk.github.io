@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-06T23:28:52.328Z",
+ "updatedAt": "2026-12-07T02:06:57.838Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -101,7 +101,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
+   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T20:01:28.653Z"
   },
@@ -191,7 +191,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
+   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -284,7 +284,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
+   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
    "metricsNote": ""
   },
   {
@@ -339,19 +339,13 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
+   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
-     "time": "2026-12-06T07:30:25.192Z",
+     "time": "2026-12-07T02:06:55.349Z",
      "task": "16시 유입 꿀팁 릴스",
      "title": "16시 유입 꿀팁 릴스",
-     "url": ""
-    },
-    {
-     "time": "2026-12-06T00:59:53.980Z",
-     "task": "2026-12-06 09시 회차 — 인스타 2편 + 페북 2편 발행 (memem 012 수세미 · owl 015 뽁뽁이)",
-     "title": "2026-12-06 09시 회차 — 인스타 2편 + 페북 2편 발행 (memem 012 수세미 · owl 015 뽁뽁이)",
      "url": ""
     }
    ]
@@ -540,7 +534,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:22:21Z",
+   "metricsUpdatedAt": "2026-12-07T02:06:56Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -648,7 +642,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:28:42.767Z",
+   "metricsUpdatedAt": "2026-12-07T00:56:47.191Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -714,7 +708,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-06T23:28:51.765Z",
+   "metricsUpdatedAt": "2026-12-07T02:06:57.289Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
