@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T07:41:25.499Z",
+ "updatedAt": "2026-12-07T20:20:53.934Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -24,11 +24,16 @@
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
    "task": "10편 사도세자 뒤주 사건 공개 발행",
-   "since": "2026-12-04T20:01:28.653Z",
+   "since": "2026-12-07T20:13:58.494Z",
    "schedule": [
     "05:00"
    ],
    "results": [
+    {
+     "title": "결과",
+     "url": "https://youtube.com/shorts/RlfZ2vqWTu0",
+     "at": "2026-12-07T20:20:52.533Z"
+    },
     {
      "title": "이놈아! 영조가 진짜 미쳐서 아들 사도세자를 뒤주에 가둔 줄 아느냐? | 고철 할아버지 #Shorts",
      "url": "https://youtube.com/shorts/0Tr4fn9pmto",
@@ -69,16 +74,16 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-06T20:21:22.101Z",
+     "time": "2026-12-07T20:20:52.533Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
-     "title": "10편 사도세자 뒤주 사건 공개 발행",
-     "url": ""
+     "title": "결과",
+     "url": "https://youtube.com/shorts/RlfZ2vqWTu0"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 8690,
+     "value": 11489,
      "unit": "회",
      "note": ""
     },
@@ -90,7 +95,7 @@
     },
     {
      "label": "영상",
-     "value": 15,
+     "value": 16,
      "unit": "개",
      "note": ""
     },
@@ -101,9 +106,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:14.565Z",
+   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
    "metricsNote": "",
-   "startedAt": "2026-12-04T20:01:28.653Z"
+   "startedAt": "2026-12-07T20:13:58.494Z"
   },
   {
    "id": "medical",
@@ -179,13 +184,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 3431,
+     "value": 3818,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 10,
+     "value": 11,
      "unit": "명",
      "note": ""
     },
@@ -202,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:14.565Z",
+   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
    "metricsNote": "",
    "startedAt": "2026-12-04T21:01:48.153Z"
   },
@@ -272,13 +277,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18921,
+     "value": 19676,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 60,
+     "value": 61,
      "unit": "명",
      "note": ""
     },
@@ -295,7 +300,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:14.565Z",
+   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
    "metricsNote": ""
   },
   {
@@ -339,7 +344,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 6,
+     "value": 5,
      "unit": "회",
      "note": ""
     },
@@ -350,7 +355,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:14.565Z",
+   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
@@ -545,7 +550,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:04Z",
+   "metricsUpdatedAt": "2026-12-07T20:14:00Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -624,7 +629,7 @@
    "metrics": [
     {
      "label": "쿠팡 7일 클릭",
-     "value": 6,
+     "value": 5,
      "unit": "회",
      "note": ""
     },
@@ -653,7 +658,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:14.565Z",
+   "metricsUpdatedAt": "2026-12-07T20:20:06.719Z",
    "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
   },
   {
@@ -719,7 +724,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T07:41:24.956Z",
+   "metricsUpdatedAt": "2026-12-07T20:20:53.464Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
