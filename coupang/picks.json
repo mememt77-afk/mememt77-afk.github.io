@@ -1,15 +1,33 @@
 {
  "ok": true,
- "count": 32,
- "total": 32,
+ "count": 34,
+ "total": 34,
  "channels": {
-  "memem": 12,
-  "owl": 15,
+  "memem": 13,
+  "owl": 16,
   "drive": 1,
   "ytshop": 4
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
+  {
+   "id": "pick-1796604193657",
+   "itemNo": "013",
+   "channel": "memem",
+   "category": "주방·수납",
+   "title": "오틀리 올인원 길이조절 모두수납 싱크대 하부장 정리 선반 (2단 실속 패키지, 화이트)",
+   "price": "32,940원 (정가 50,000원)",
+   "listPrice": 50000,
+   "salePrice": 32940,
+   "discount": 34,
+   "couponNote": "쿠폰 500원 적용가 · 무료배송/무료반품 · 내일(12/8 화) 도착",
+   "badge": "No.013 · 월요일 주방 정리템",
+   "summary": "가로 56~88cm 폭조절 · 높이 48.5cm 2단 · 배수관 피해서 설치 · 냄비·프라이팬 세워 수납 · 상품평 165개(100명+ 만족)",
+   "url": "https://link.coupang.com/a/jg74x8BAHs",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/vendor_inventory/24e7/418caab30e32fa4235ccb1fe217efab2bb9109cc70d0b36cb15a3a247d45.jpg",
+   "date": "2026-12-07",
+   "createdAt": "2026-12-07T00:43:13.657Z"
+  },
   {
    "id": "pick-1796518510552",
    "itemNo": "012",
@@ -225,6 +243,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1796604194267",
+   "itemNo": "016",
+   "channel": "owl",
+   "category": "방한용품",
+   "title": "TRENDOUX 신슐레이트 방수 방풍 터치장갑 (검정, XS~XL 남녀공용)",
+   "price": "23,000원 (정가 54,500원)",
+   "listPrice": 54500,
+   "salePrice": 23000,
+   "discount": 57,
+   "couponNote": "무료배송/무료반품 · 내일(12/8 화) 도착",
+   "badge": "No.016 · 월요일 방한장갑",
+   "summary": "3M 신슐레이트 충전재 · 방수 코팅·롱 손목 밴드 · 엄지·검지 터치 · 손바닥 논슬립 그립 · 상품평 38개(최고 평가 93%)",
+   "url": "https://link.coupang.com/a/jg74zS5Oy4",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/vendor_inventory/4682/95cb8d8f935e729d3f5a3a49a0772b6b28cc3f2a8b1548ef6a11c56a0cbf.png",
+   "date": "2026-12-07",
+   "createdAt": "2026-12-07T00:43:14.267Z"
   },
   {
    "id": "pick-1796517525114",
