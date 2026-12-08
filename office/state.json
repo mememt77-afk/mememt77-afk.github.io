@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-07T23:29:58.133Z",
+ "updatedAt": "2026-12-08T07:25:49.268Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -83,7 +83,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 11489,
+     "value": 11504,
      "unit": "회",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
+   "metricsUpdatedAt": "2026-12-08T07:25:37.559Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -124,6 +124,11 @@
     "06:00"
    ],
    "results": [
+    {
+     "title": "결과",
+     "url": "https://youtu.be/T3aRYnd8EVU",
+     "at": "2026-12-08T07:25:48.070Z"
+    },
     {
      "title": "누우면 한쪽 코만 막히는 이유 | 콧물 탓 아니었습니다 #Shorts",
      "url": "https://youtu.be/UeiNYE2eXyU",
@@ -158,16 +163,17 @@
      "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
      "url": "https://youtu.be/QSYZuqyFMEo",
      "at": "2026-12-02T22:08:56.152Z"
-    },
-    {
-     "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
-     "url": "https://youtu.be/nic5zvmZ5_k",
-     "at": "2026-12-02T14:37:03.051Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
+    {
+     "time": "2026-12-08T07:25:48.070Z",
+     "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
+     "title": "결과",
+     "url": "https://youtu.be/T3aRYnd8EVU"
+    },
     {
      "time": "2026-12-07T21:29:00.240Z",
      "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
@@ -178,19 +184,19 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 3818,
+     "value": 4309,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 12,
+     "value": 13,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 16,
+     "value": 17,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
+   "metricsUpdatedAt": "2026-12-08T07:25:37.559Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -276,7 +282,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 19676,
+     "value": 19865,
      "unit": "회",
      "note": ""
     },
@@ -299,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
+   "metricsUpdatedAt": "2026-12-08T07:25:37.559Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +555,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T23:29:43Z",
+   "metricsUpdatedAt": "2026-12-08T07:04:45Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -711,19 +717,13 @@
    ],
    "metrics": [
     {
-     "label": "무료 웹툴",
-     "value": 19,
-     "unit": "종",
-     "note": ""
-    },
-    {
      "label": "오늘 배포",
      "value": 1,
      "unit": "건",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-07T23:29:57.671Z",
+   "metricsUpdatedAt": "2026-12-08T07:25:48.808Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
