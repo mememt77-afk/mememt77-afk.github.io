@@ -27,7 +27,7 @@
       "metricType": "youtube",
       "order": 9,
       "title": "유튜브 고철 할아버지",
-      "updatedAt": "2026-12-08T07:08:43.108Z",
+      "updatedAt": "2026-12-08T08:30:16.438Z",
       "url": "https://www.youtube.com/@gocheol_grandpa"
     },
     {
@@ -47,7 +47,7 @@
       "metricType": "youtube",
       "order": 12,
       "title": "유튜브 이건 뭐꼬!",
-      "updatedAt": "2026-12-08T07:25:37.559Z",
+      "updatedAt": "2026-12-08T08:30:16.438Z",
       "url": "https://www.youtube.com/@igonmwokko"
     },
     {
@@ -4361,6 +4361,34 @@
       "oldValue": 1613,
       "source": "myhub-all",
       "unit": "회"
+    },
+    {
+      "ack": false,
+      "cardId": "yt3",
+      "cardTitle": "유튜브 고철 할아버지",
+      "createdAt": "2026-12-08T08:30:16.438Z",
+      "delta": 1,
+      "id": 306,
+      "metricKey": "videos",
+      "metricLabel": "영상",
+      "newValue": 17,
+      "oldValue": 16,
+      "source": "myhub-all",
+      "unit": "개"
+    },
+    {
+      "ack": false,
+      "cardId": "yt6",
+      "cardTitle": "유튜브 이건 뭐꼬!",
+      "createdAt": "2026-12-08T08:30:16.438Z",
+      "delta": 50,
+      "id": 307,
+      "metricKey": "views",
+      "metricLabel": "조회수",
+      "newValue": 1613,
+      "oldValue": 1563,
+      "source": "myhub-all",
+      "unit": "회"
     }
   ],
   "lastCoupang": null,
@@ -4368,90 +4396,90 @@
     "yt1": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 61
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 27
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 19865
       }
     },
     "yt2": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 13
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 17
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 4309
       }
     },
     "yt3": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 42
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
-        "value": 16
+        "updatedAt": "2026-12-08T08:30:16.438Z",
+        "value": 17
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 11504
       }
     },
     "yt4": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 23
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 8
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 7536
       }
     },
     "yt6": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 2
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
+        "updatedAt": "2026-12-08T08:30:16.438Z",
         "value": 4
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-08T07:25:37.559Z",
-        "value": 1563
+        "updatedAt": "2026-12-08T08:30:16.438Z",
+        "value": 1613
       }
     }
   },
-  "savedAt": "2026-12-08T07:25:38.442Z",
+  "savedAt": "2026-12-08T08:30:16.994Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
