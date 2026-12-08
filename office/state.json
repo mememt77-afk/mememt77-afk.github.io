@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-08T07:25:49.268Z",
+ "updatedAt": "2026-12-08T07:27:48.664Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -118,12 +118,17 @@
    "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
+   "task": "EP19 「잠들 때 몸이 움찔하는 이유」 공개 발행 완료",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "잠들 때 몸이 움찔하는 이유 | 떨어지는 느낌, 심장이 아니었습니다 #Shorts",
+     "url": "https://youtu.be/T3aRYnd8EVU",
+     "at": "2026-12-08T07:27:47.474Z"
+    },
     {
      "title": "결과",
      "url": "https://youtu.be/T3aRYnd8EVU",
@@ -158,16 +163,17 @@
      "title": "EP13 의학 쇼츠 공개 발행 완료",
      "url": "https://youtu.be/9bvaGQBXQpo",
      "at": "2026-12-04T07:54:34.928Z"
-    },
-    {
-     "title": "EP11 「자다가 손이 저리는 이유」 공개 발행 완료",
-     "url": "https://youtu.be/QSYZuqyFMEo",
-     "at": "2026-12-02T22:08:56.152Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
+    {
+     "time": "2026-12-08T07:27:47.474Z",
+     "task": "EP19 「잠들 때 몸이 움찔하는 이유」 공개 발행 완료",
+     "title": "잠들 때 몸이 움찔하는 이유 | 떨어지는 느낌, 심장이 아니었습니다 #Shorts",
+     "url": "https://youtu.be/T3aRYnd8EVU"
+    },
     {
      "time": "2026-12-08T07:25:48.070Z",
      "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
@@ -723,7 +729,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T07:25:48.808Z",
+   "metricsUpdatedAt": "2026-12-08T07:27:48.188Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
