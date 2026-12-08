@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-08T20:22:40.984Z",
+ "updatedAt": "2026-12-08T21:18:06.733Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 42,
+     "value": 44,
      "unit": "명",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T20:21:29.657Z",
+   "metricsUpdatedAt": "2026-12-08T21:17:40.444Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP19 「잠들 때 몸이 움찔하는 이유」 공개 발행 완료",
+   "task": "EP20 「술 마시고 잔 날 개운하지 않은 이유」 공개 발행 완료",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "술 마시고 잔 날 개운하지 않은 이유 | 두 잔에도 렘수면이 밀립니다 #Shorts",
+     "url": "https://youtu.be/g-1PSmiZnLs",
+     "at": "2026-12-08T21:18:04.193Z"
+    },
     {
      "title": "잠들 때 몸이 움찔하는 이유 | 떨어지는 느낌, 심장이 아니었습니다 #Shorts",
      "url": "https://youtu.be/T3aRYnd8EVU",
@@ -158,33 +163,16 @@
      "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
      "url": "https://youtu.be/VrdrvPZa2JA",
      "at": "2026-12-04T22:04:26.642Z"
-    },
-    {
-     "title": "EP13 의학 쇼츠 공개 발행 완료",
-     "url": "https://youtu.be/9bvaGQBXQpo",
-     "at": "2026-12-04T07:54:34.928Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-08T07:27:47.474Z",
-     "task": "EP19 「잠들 때 몸이 움찔하는 이유」 공개 발행 완료",
-     "title": "잠들 때 몸이 움찔하는 이유 | 떨어지는 느낌, 심장이 아니었습니다 #Shorts",
-     "url": "https://youtu.be/T3aRYnd8EVU"
-    },
-    {
-     "time": "2026-12-08T07:25:48.070Z",
-     "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
-     "title": "결과",
-     "url": "https://youtu.be/T3aRYnd8EVU"
-    },
-    {
-     "time": "2026-12-07T21:29:00.240Z",
-     "task": "EP18 「누우면 한쪽 코만 막히는 이유」 공개 발행 완료",
-     "title": "누우면 한쪽 코만 막히는 이유 | 콧물 탓 아니었습니다 #Shorts",
-     "url": "https://youtu.be/UeiNYE2eXyU"
+     "time": "2026-12-08T21:18:04.193Z",
+     "task": "EP20 「술 마시고 잔 날 개운하지 않은 이유」 공개 발행 완료",
+     "title": "술 마시고 잔 날 개운하지 않은 이유 | 두 잔에도 렘수면이 밀립니다 #Shorts",
+     "url": "https://youtu.be/g-1PSmiZnLs"
     }
    ],
    "metrics": [
@@ -202,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 17,
+     "value": 18,
      "unit": "개",
      "note": ""
     },
@@ -213,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T20:21:29.657Z",
+   "metricsUpdatedAt": "2026-12-08T21:17:40.444Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -288,7 +276,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 19865,
+     "value": 20661,
      "unit": "회",
      "note": ""
     },
@@ -311,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T20:21:29.657Z",
+   "metricsUpdatedAt": "2026-12-08T21:17:40.444Z",
    "metricsNote": ""
   },
   {
@@ -561,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T20:21:35Z",
+   "metricsUpdatedAt": "2026-12-08T21:17:47Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -729,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T20:22:40.456Z",
+   "metricsUpdatedAt": "2026-12-08T21:18:06.007Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
