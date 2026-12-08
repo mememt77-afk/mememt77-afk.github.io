@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-08T07:27:48.664Z",
+ "updatedAt": "2026-12-08T08:31:03.974Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -74,6 +74,12 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
+     "time": "2026-12-08T08:31:02.903Z",
+     "task": "10편 사도세자 뒤주 사건 공개 발행",
+     "title": "10편 사도세자 뒤주 사건 공개 발행",
+     "url": ""
+    },
+    {
      "time": "2026-12-07T20:20:52.533Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
      "title": "결과",
@@ -95,7 +101,7 @@
     },
     {
      "label": "영상",
-     "value": 16,
+     "value": 17,
      "unit": "개",
      "note": ""
     },
@@ -106,7 +112,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T07:25:37.559Z",
+   "metricsUpdatedAt": "2026-12-08T08:30:30.000Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -213,7 +219,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T07:25:37.559Z",
+   "metricsUpdatedAt": "2026-12-08T08:30:29.999Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -311,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T07:25:37.559Z",
+   "metricsUpdatedAt": "2026-12-08T08:30:29.999Z",
    "metricsNote": ""
   },
   {
@@ -561,7 +567,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T07:04:45Z",
+   "metricsUpdatedAt": "2026-12-08T08:30:20Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -729,7 +735,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T07:27:48.188Z",
+   "metricsUpdatedAt": "2026-12-08T08:31:03.509Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
