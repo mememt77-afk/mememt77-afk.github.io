@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-08T08:31:03.974Z",
+ "updatedAt": "2026-12-08T20:22:40.984Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -74,22 +74,16 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-08T08:31:02.903Z",
+     "time": "2026-12-08T20:22:39.233Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
      "title": "10편 사도세자 뒤주 사건 공개 발행",
      "url": ""
-    },
-    {
-     "time": "2026-12-07T20:20:52.533Z",
-     "task": "10편 사도세자 뒤주 사건 공개 발행",
-     "title": "결과",
-     "url": "https://youtube.com/shorts/RlfZ2vqWTu0"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 11504,
+     "value": 11772,
      "unit": "회",
      "note": ""
     },
@@ -101,7 +95,7 @@
     },
     {
      "label": "영상",
-     "value": 17,
+     "value": 18,
      "unit": "개",
      "note": ""
     },
@@ -112,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T08:30:30.000Z",
+   "metricsUpdatedAt": "2026-12-08T20:21:29.657Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -196,13 +190,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 4309,
+     "value": 5292,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 13,
+     "value": 15,
      "unit": "명",
      "note": ""
     },
@@ -219,7 +213,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T08:30:29.999Z",
+   "metricsUpdatedAt": "2026-12-08T20:21:29.657Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -317,7 +311,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T08:30:29.999Z",
+   "metricsUpdatedAt": "2026-12-08T20:21:29.657Z",
    "metricsNote": ""
   },
   {
@@ -567,7 +561,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T08:30:20Z",
+   "metricsUpdatedAt": "2026-12-08T20:21:35Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -735,7 +729,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T08:31:03.509Z",
+   "metricsUpdatedAt": "2026-12-08T20:22:40.456Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
