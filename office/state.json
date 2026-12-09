@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-09T07:18:49.347Z",
+ "updatedAt": "2026-12-09T07:19:24.585Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -115,7 +115,7 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
+   "desc": "레이노 현상 3색 변화·혈관 과수축 · 56.02초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
    "task": "EP21 「겨울만 되면 손끝이 하얗게 변하는 이유」 공개 발행 완료",
@@ -124,6 +124,11 @@
     "06:00"
    ],
    "results": [
+    {
+     "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
+     "url": "https://youtu.be/61wBkgyEEXE",
+     "at": "2026-12-09T07:19:23.394Z"
+    },
     {
      "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
      "url": "https://youtu.be/61wBkgyEEXE",
@@ -158,11 +163,6 @@
      "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
      "url": "https://youtu.be/4M1hjBsaCQI",
      "at": "2026-12-06T21:30:14.910Z"
-    },
-    {
-     "title": "EP15 위식도역류 롱폼 공개",
-     "url": "https://youtu.be/ie8H7r8fRr0",
-     "at": "2026-12-05T22:00:17.876Z"
     }
    ],
    "person": "지민",
@@ -723,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T07:18:48.776Z",
+   "metricsUpdatedAt": "2026-12-09T07:19:24.056Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
