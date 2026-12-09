@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-09T21:23:58.394Z",
+ "updatedAt": "2026-12-09T22:55:05.623Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -555,7 +555,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T21:23:40Z",
+   "metricsUpdatedAt": "2026-12-09T22:54:54Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -723,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T21:23:57.832Z",
+   "metricsUpdatedAt": "2026-12-09T22:55:05.005Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -738,12 +738,22 @@
    "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
-   "task": "9편 촉법소년 14세→13세 공개",
+   "task": "10편 철도 총파업 유보 공개 발행 완료",
    "since": "2026-12-08T22:32:57.266Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "철도 총파업 9시간 전 극적 합의…오늘 전 열차 정상 운행 #Shorts",
+     "url": "https://youtube.com/shorts/JfRgpKE5C2I",
+     "at": "2026-12-09T22:55:04.230Z"
+    },
+    {
+     "title": "철도 총파업 9시간 전 극적 합의…오늘 전 열차 정상 운행 #Shorts",
+     "url": "https://youtube.com/shorts/JfRgpKE5C2I",
+     "at": "2026-12-09T22:54:52.141Z"
+    },
     {
      "title": "촉법소년 14세→13세, 73년 만에 바뀝니다…13살도 형사처벌 대상 #Shorts",
      "url": "https://youtube.com/shorts/r77EqVSTlqk",
@@ -777,10 +787,10 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-08T22:53:09.122Z",
-     "task": "9편 촉법소년 14세→13세 공개",
-     "title": "촉법소년 14세→13세, 73년 만에 바뀝니다…13살도 형사처벌 대상 #Shorts",
-     "url": "https://youtube.com/shorts/r77EqVSTlqk"
+     "time": "2026-12-09T22:54:52.142Z",
+     "task": "10편 철도 총파업 유보 공개 발행 완료",
+     "title": "철도 총파업 9시간 전 극적 합의…오늘 전 열차 정상 운행 #Shorts",
+     "url": "https://youtube.com/shorts/JfRgpKE5C2I"
     }
    ],
    "metrics": [],
