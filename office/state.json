@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-08T23:26:07.382Z",
+ "updatedAt": "2026-12-09T07:18:49.347Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -83,13 +83,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 11772,
+     "value": 11816,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 44,
+     "value": 47,
      "unit": "명",
      "note": ""
     },
@@ -101,12 +101,12 @@
     },
     {
      "label": "댓글",
-     "value": 8,
+     "value": 9,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T23:25:35.301Z",
+   "metricsUpdatedAt": "2026-12-09T07:18:11.704Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "위산 과다가 아니라 일과성 하부식도조임근 이완이 원인 · 5분 00.9초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP20 「술 마시고 잔 날 개운하지 않은 이유」 공개 발행 완료",
+   "task": "EP21 「겨울만 되면 손끝이 하얗게 변하는 이유」 공개 발행 완료",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
+     "url": "https://youtu.be/61wBkgyEEXE",
+     "at": "2026-12-09T07:18:47.894Z"
+    },
     {
      "title": "술 마시고 잔 날 개운하지 않은 이유 | 두 잔에도 렘수면이 밀립니다 #Shorts",
      "url": "https://youtu.be/g-1PSmiZnLs",
@@ -158,16 +163,17 @@
      "title": "EP15 위식도역류 롱폼 공개",
      "url": "https://youtu.be/ie8H7r8fRr0",
      "at": "2026-12-05T22:00:17.876Z"
-    },
-    {
-     "title": "눈 밑이 파르르 떨리는 이유 | 마그네슘이 아니라, 눈꺼풀 신경의 과흥분",
-     "url": "https://youtu.be/VrdrvPZa2JA",
-     "at": "2026-12-04T22:04:26.642Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
+    {
+     "time": "2026-12-09T07:18:47.894Z",
+     "task": "EP21 「겨울만 되면 손끝이 하얗게 변하는 이유」 공개 발행 완료",
+     "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
+     "url": "https://youtu.be/61wBkgyEEXE"
+    },
     {
      "time": "2026-12-08T21:18:04.193Z",
      "task": "EP20 「술 마시고 잔 날 개운하지 않은 이유」 공개 발행 완료",
@@ -178,7 +184,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 5292,
+     "value": 6111,
      "unit": "회",
      "note": ""
     },
@@ -190,7 +196,7 @@
     },
     {
      "label": "영상",
-     "value": 18,
+     "value": 19,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T23:25:35.301Z",
+   "metricsUpdatedAt": "2026-12-09T07:18:11.704Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -276,13 +282,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 20661,
+     "value": 21105,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 61,
+     "value": 62,
      "unit": "명",
      "note": ""
     },
@@ -299,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T23:25:35.301Z",
+   "metricsUpdatedAt": "2026-12-09T07:18:11.704Z",
    "metricsNote": ""
   },
   {
@@ -544,12 +550,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 14,
+     "value": 15,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T23:25:39Z",
+   "metricsUpdatedAt": "2026-12-09T07:18:05Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-08T23:26:06.453Z",
+   "metricsUpdatedAt": "2026-12-09T07:18:48.776Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
