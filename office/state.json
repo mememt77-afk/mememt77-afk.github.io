@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-09T20:30:21.954Z",
+ "updatedAt": "2026-12-09T20:30:58.102Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,12 +23,17 @@
    "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "10편 사도세자 뒤주 사건 공개 발행",
+   "task": "19편 무신정변 공개 발행",
    "since": "2026-12-07T20:13:58.494Z",
    "schedule": [
     "05:00"
    ],
    "results": [
+    {
+     "title": "이놈아! 무신정변이 그냥 무신들 권력욕인 줄 아느냐?",
+     "url": "https://youtube.com/shorts/xt4TfF3FLzw",
+     "at": "2026-12-09T20:30:56.631Z"
+    },
     {
      "title": "결과",
      "url": "https://youtube.com/shorts/RlfZ2vqWTu0",
@@ -63,16 +68,17 @@
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtube.com/shorts/Z9cWzeo0ww4",
      "at": "2026-12-02T14:37:06.915Z"
-    },
-    {
-     "title": "이놈아! 태종 이방원이 진짜 냉혈한인지 아느냐? (6편)",
-     "url": "https://youtube.com/shorts/D-QOZWas2Y0",
-     "at": "2026-12-02T05:40:00+09:00"
     }
    ],
    "person": "서연",
    "short": "고철 할아버지",
    "todayHistory": [
+    {
+     "time": "2026-12-09T20:30:56.631Z",
+     "task": "19편 무신정변 공개 발행",
+     "title": "이놈아! 무신정변이 그냥 무신들 권력욕인 줄 아느냐?",
+     "url": "https://youtube.com/shorts/xt4TfF3FLzw"
+    },
     {
      "time": "2026-12-09T20:30:20.547Z",
      "task": "10편 사도세자 뒤주 사건 공개 발행",
@@ -723,7 +729,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T20:30:21.470Z",
+   "metricsUpdatedAt": "2026-12-09T20:30:57.487Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
