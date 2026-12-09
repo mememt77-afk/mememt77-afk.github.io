@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-09T22:55:05.623Z",
+ "updatedAt": "2026-12-09T23:30:28.714Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -112,7 +112,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T21:23:46.477Z",
+   "metricsUpdatedAt": "2026-12-09T23:30:13.689Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -207,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T21:23:46.477Z",
+   "metricsUpdatedAt": "2026-12-09T23:30:13.689Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -227,6 +227,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "입술 트면 침 바르세요? 그게 더 마릅니다 | 겨울 입술 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/Tvglc1DT0h0",
+     "at": "2026-12-09T23:30:27.199Z"
+    },
     {
      "title": "구부정하게 앉으면, 허리 디스크 빨라져요 | 의자 자세 3가지 #Shorts",
      "url": "https://youtube.com/shorts/hUa0r6dtu50",
@@ -261,11 +266,6 @@
      "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
      "url": "https://youtube.com/shorts/xztc_L0k6vE",
      "at": "2026-12-02T06:27:12.687Z"
-    },
-    {
-     "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/xztc_L0k6vE",
-     "at": "2026-12-02T06:27:01.922Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -273,10 +273,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-08T23:26:05.747Z",
+     "time": "2026-12-09T23:30:27.199Z",
      "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
-     "title": "구부정하게 앉으면, 허리 디스크 빨라져요 | 의자 자세 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/hUa0r6dtu50"
+     "title": "입술 트면 침 바르세요? 그게 더 마릅니다 | 겨울 입술 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/Tvglc1DT0h0"
     }
    ],
    "metrics": [
@@ -294,7 +294,7 @@
     },
     {
      "label": "영상",
-     "value": 28,
+     "value": 29,
      "unit": "개",
      "note": ""
     },
@@ -305,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T21:23:46.477Z",
+   "metricsUpdatedAt": "2026-12-09T23:30:13.689Z",
    "metricsNote": ""
   },
   {
@@ -555,7 +555,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T22:54:54Z",
+   "metricsUpdatedAt": "2026-12-09T23:30:17Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -723,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T22:55:05.005Z",
+   "metricsUpdatedAt": "2026-12-09T23:30:28.185Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
