@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-09T20:30:58.102Z",
+ "updatedAt": "2026-12-09T21:23:58.394Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -95,7 +95,7 @@
     },
     {
      "label": "구독자",
-     "value": 47,
+     "value": 48,
      "unit": "명",
      "note": ""
     },
@@ -112,7 +112,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T20:30:15.262Z",
+   "metricsUpdatedAt": "2026-12-09T21:23:46.477Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -121,15 +121,20 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "레이노 현상 3색 변화·혈관 과수축 · 56.02초 · 썸네일 적용 완료",
+   "desc": "겨울 코피 90%는 코 앞부분 · 습도 1%↑ 코피 1.1%↓ · 56.70초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP21 「겨울만 되면 손끝이 하얗게 변하는 이유」 공개 발행 완료",
+   "task": "EP22 겨울 코피·고개 뒤로 젖히기 통설 반전 공개 발행 완료",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP22 「겨울만 되면 코피가 나는 이유」 공개 발행",
+     "url": "https://youtu.be/hOc8ShvqsYk",
+     "at": "2026-12-09T21:23:57.001Z"
+    },
     {
      "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
      "url": "https://youtu.be/61wBkgyEEXE",
@@ -164,27 +169,16 @@
      "title": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
      "url": "https://youtu.be/11fgX_-8924",
      "at": "2026-12-07T07:27:43.498Z"
-    },
-    {
-     "title": "하루 만 보, 정말 필요했을까 | 4,400보에서 사망 위험 41% 낮아진 이유 #Shorts",
-     "url": "https://youtu.be/4M1hjBsaCQI",
-     "at": "2026-12-06T21:30:14.910Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-09T07:18:47.894Z",
-     "task": "EP21 「겨울만 되면 손끝이 하얗게 변하는 이유」 공개 발행 완료",
-     "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
-     "url": "https://youtu.be/61wBkgyEEXE"
-    },
-    {
-     "time": "2026-12-08T21:18:04.193Z",
-     "task": "EP20 「술 마시고 잔 날 개운하지 않은 이유」 공개 발행 완료",
-     "title": "술 마시고 잔 날 개운하지 않은 이유 | 두 잔에도 렘수면이 밀립니다 #Shorts",
-     "url": "https://youtu.be/g-1PSmiZnLs"
+     "time": "2026-12-09T21:23:57.002Z",
+     "task": "EP22 겨울 코피·고개 뒤로 젖히기 통설 반전 공개 발행 완료",
+     "title": "EP22 「겨울만 되면 코피가 나는 이유」 공개 발행",
+     "url": "https://youtu.be/hOc8ShvqsYk"
     }
    ],
    "metrics": [
@@ -202,7 +196,7 @@
     },
     {
      "label": "영상",
-     "value": 19,
+     "value": 20,
      "unit": "개",
      "note": ""
     },
@@ -213,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T20:30:15.262Z",
+   "metricsUpdatedAt": "2026-12-09T21:23:46.477Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -311,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T20:30:15.262Z",
+   "metricsUpdatedAt": "2026-12-09T21:23:46.477Z",
    "metricsNote": ""
   },
   {
@@ -561,7 +555,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T20:29:54Z",
+   "metricsUpdatedAt": "2026-12-09T21:23:40Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -729,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T20:30:57.487Z",
+   "metricsUpdatedAt": "2026-12-09T21:23:57.832Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
