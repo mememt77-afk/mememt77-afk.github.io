@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-10T07:18:55.888Z",
+ "updatedAt": "2026-12-10T08:26:29.463Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,7 +23,7 @@
    "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "19편 무신정변 공개 발행",
+   "task": "20편 수원 화성 공개 발행",
    "since": "2026-12-07T20:13:58.494Z",
    "schedule": [
     "05:00"
@@ -74,6 +74,12 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
+     "time": "2026-12-10T08:26:27.901Z",
+     "task": "20편 수원 화성 공개 발행",
+     "title": "20편 수원 화성 공개 발행",
+     "url": ""
+    },
+    {
      "time": "2026-12-09T20:30:56.631Z",
      "task": "19편 무신정변 공개 발행",
      "title": "이놈아! 무신정변이 그냥 무신들 권력욕인 줄 아느냐?",
@@ -101,7 +107,7 @@
     },
     {
      "label": "영상",
-     "value": 20,
+     "value": 21,
      "unit": "개",
      "note": ""
     },
@@ -112,7 +118,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T07:18:44.312Z",
+   "metricsUpdatedAt": "2026-12-10T08:26:15.111Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -213,7 +219,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T07:18:44.312Z",
+   "metricsUpdatedAt": "2026-12-10T08:26:15.111Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -311,7 +317,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T07:18:44.312Z",
+   "metricsUpdatedAt": "2026-12-10T08:26:15.111Z",
    "metricsNote": ""
   },
   {
@@ -561,7 +567,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T07:09:06Z",
+   "metricsUpdatedAt": "2026-12-10T08:26:04Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -729,7 +735,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T07:18:55.150Z",
+   "metricsUpdatedAt": "2026-12-10T08:26:28.783Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
