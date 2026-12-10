@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-10T09:56:38.754Z",
+ "updatedAt": "2026-12-10T10:03:16.306Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -735,7 +735,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T09:56:38.241Z",
+   "metricsUpdatedAt": "2026-12-10T10:03:15.786Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -747,15 +747,20 @@
    "short": "핫이슈 쇼츠",
    "emoji": "📰",
    "role": "팀원",
-   "desc": "11편 · 조희대 대법원장 탄핵소추안 가결(찬성 169·반대 4·기권 3·무효 4) · 직무정지·천대엽 권한대행 · 헌재 180일",
+   "desc": "11편 · 찬성 169·반대 4·기권 3·무효 4 · 직무정지·천대엽 권한대행 · 헌재 180일",
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
-   "task": "10편 철도 총파업 유보 공개 발행 완료",
+   "task": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
    "since": "2026-12-10T09:35:59.384Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "조희대 대법원장 탄핵 가결…찬성 169표, 헌정사 첫 직무정지 #Shorts",
+     "url": "https://youtube.com/shorts/AXGdUfEXX0w",
+     "at": "2026-12-10T10:03:15.047Z"
+    },
     {
      "title": "조희대 대법원장 탄핵 가결…찬성 169표, 헌정사 첫 직무정지 #Shorts",
      "url": "https://youtube.com/shorts/AXGdUfEXX0w",
@@ -790,11 +795,6 @@
      "title": "윤석열 2심 징역 23년 쇼츠",
      "url": "https://youtube.com/shorts/xGOCrym4vKw",
      "at": "2026-12-04T22:54:32.277Z"
-    },
-    {
-     "title": "서울 아파트값 95주 만에 하락, 1년 9개월 상승 끝 #Shorts",
-     "url": "https://youtube.com/shorts/s3NyJdUaYmI",
-     "at": "2026-12-03T22:23:36.963Z"
     }
    ],
    "todayHistory": [
