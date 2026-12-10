@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-10T20:42:17.709Z",
+ "updatedAt": "2026-12-10T21:07:13.328Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 48,
+     "value": 49,
      "unit": "명",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:41:31.625Z",
+   "metricsUpdatedAt": "2026-12-10T21:07:01.058Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:41:31.625Z",
+   "metricsUpdatedAt": "2026-12-10T21:07:01.058Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:41:31.624Z",
+   "metricsUpdatedAt": "2026-12-10T21:07:01.058Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:25:28Z",
+   "metricsUpdatedAt": "2026-12-10T21:07:06Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:42:16.931Z",
+   "metricsUpdatedAt": "2026-12-10T21:07:12.787Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -733,11 +733,16 @@
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
    "task": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
-   "since": "2026-12-10T09:35:59.384Z",
+   "since": "2026-12-10T20:44:08.770Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "한준호 청문회 15시간…경찰 계급도 빼먹고 보고서 채택도 불발 #Shorts",
+     "url": "https://youtube.com/shorts/YDoKzZBxE6k",
+     "at": "2026-12-10T21:07:12.145Z"
+    },
     {
      "title": "조희대 대법원장 탄핵 가결…찬성 169표, 헌정사 첫 직무정지 #Shorts",
      "url": "https://youtube.com/shorts/AXGdUfEXX0w",
@@ -772,32 +777,21 @@
      "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
      "url": "https://youtube.com/shorts/uPWAVOGnqsE",
      "at": "2026-12-05T22:55:07.256Z"
-    },
-    {
-     "title": "윤석열 2심 징역 23년 쇼츠",
-     "url": "https://youtube.com/shorts/xGOCrym4vKw",
-     "at": "2026-12-04T22:54:32.277Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-10T09:56:37.626Z",
-     "task": "10편 철도 총파업 유보 공개 발행 완료",
-     "title": "조희대 대법원장 탄핵 가결…찬성 169표, 헌정사 첫 직무정지 #Shorts",
-     "url": "https://youtube.com/shorts/AXGdUfEXX0w"
-    },
-    {
-     "time": "2026-12-09T22:54:52.142Z",
-     "task": "10편 철도 총파업 유보 공개 발행 완료",
-     "title": "철도 총파업 9시간 전 극적 합의…오늘 전 열차 정상 운행 #Shorts",
-     "url": "https://youtube.com/shorts/JfRgpKE5C2I"
+     "time": "2026-12-10T21:07:12.145Z",
+     "task": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
+     "title": "한준호 청문회 15시간…경찰 계급도 빼먹고 보고서 채택도 불발 #Shorts",
+     "url": "https://youtube.com/shorts/YDoKzZBxE6k"
     }
    ],
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-10T09:35:59.384Z"
+   "startedAt": "2026-12-10T20:44:08.770Z"
   }
  ],
  "retired": [
