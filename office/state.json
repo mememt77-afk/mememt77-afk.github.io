@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-09T23:30:28.714Z",
+ "updatedAt": "2026-12-10T07:18:55.888Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 12725,
+     "value": 12946,
      "unit": "회",
      "note": ""
     },
@@ -112,7 +112,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T23:30:13.689Z",
+   "metricsUpdatedAt": "2026-12-10T07:18:44.312Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -121,15 +121,20 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "겨울 코피 90%는 코 앞부분 · 습도 1%↑ 코피 1.1%↓ · 56.70초 · 썸네일 적용 완료",
+   "desc": "겨울 저온화상 — 44도×6시간이면 화상 · 전기요 이불 덮으면 5시간 56.1도 · 전기장판 화상 902건 중 2도 63.1% · 55.67초 · 썸네일 적용 완료",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP22 겨울 코피·고개 뒤로 젖히기 통설 반전 공개 발행 완료",
+   "task": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행 완료",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행",
+     "url": "https://youtu.be/xbFTgi7g7b4",
+     "at": "2026-12-10T07:18:53.937Z"
+    },
     {
      "title": "EP22 「겨울만 되면 코피가 나는 이유」 공개 발행",
      "url": "https://youtu.be/hOc8ShvqsYk",
@@ -164,16 +169,17 @@
      "title": "누우면 한쪽 코만 막히는 이유 | 콧물 탓 아니었습니다 #Shorts",
      "url": "https://youtu.be/UeiNYE2eXyU",
      "at": "2026-12-07T21:29:00.239Z"
-    },
-    {
-     "title": "EP17 「겨울만 되면 혈압이 오르는 이유」 공개 발행 완료",
-     "url": "https://youtu.be/11fgX_-8924",
-     "at": "2026-12-07T07:27:43.498Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
+    {
+     "time": "2026-12-10T07:18:53.938Z",
+     "task": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행 완료",
+     "title": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행",
+     "url": "https://youtu.be/xbFTgi7g7b4"
+    },
     {
      "time": "2026-12-09T21:23:57.002Z",
      "task": "EP22 겨울 코피·고개 뒤로 젖히기 통설 반전 공개 발행 완료",
@@ -184,7 +190,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 6166,
+     "value": 6266,
      "unit": "회",
      "note": ""
     },
@@ -196,7 +202,7 @@
     },
     {
      "label": "영상",
-     "value": 20,
+     "value": 21,
      "unit": "개",
      "note": ""
     },
@@ -207,7 +213,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T23:30:13.689Z",
+   "metricsUpdatedAt": "2026-12-10T07:18:44.312Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -282,7 +288,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 21450,
+     "value": 21555,
      "unit": "회",
      "note": ""
     },
@@ -305,7 +311,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T23:30:13.689Z",
+   "metricsUpdatedAt": "2026-12-10T07:18:44.312Z",
    "metricsNote": ""
   },
   {
@@ -555,7 +561,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T23:30:17Z",
+   "metricsUpdatedAt": "2026-12-10T07:09:06Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -723,7 +729,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-09T23:30:28.185Z",
+   "metricsUpdatedAt": "2026-12-10T07:18:55.150Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
