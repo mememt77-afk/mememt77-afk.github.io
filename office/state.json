@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-10T20:25:49.521Z",
+ "updatedAt": "2026-12-10T20:42:17.709Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:25:42.999Z",
+   "metricsUpdatedAt": "2026-12-10T20:41:31.625Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -115,15 +115,20 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "겨울 저온화상 — 44도×6시간이면 화상 · 전기요 이불 덮으면 5시간 56.1도 · 전기장판 화상 902건 중 2도 63.1% · 55.67초 · 썸네일 적용 완료",
+   "desc": "EP24 평일 쇼츠 공개 — 귀지 자정작용·면봉 압입·소아 응급실 26만 명, 52.9초, 맞춤 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행 완료",
+   "task": "EP24 「면봉으로 귀 파면 안 되는 이유」 공개 발행 완료",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "면봉으로 귀 파면 안 되는 이유 | 귀지는 1년에 2.5cm씩 스스로 나옵니다 #Shorts",
+     "url": "https://youtu.be/t6klyjctJcI",
+     "at": "2026-12-10T20:42:15.807Z"
+    },
     {
      "title": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행",
      "url": "https://youtu.be/xbFTgi7g7b4",
@@ -158,27 +163,16 @@
      "title": "결과",
      "url": "https://youtu.be/T3aRYnd8EVU",
      "at": "2026-12-08T07:25:48.070Z"
-    },
-    {
-     "title": "누우면 한쪽 코만 막히는 이유 | 콧물 탓 아니었습니다 #Shorts",
-     "url": "https://youtu.be/UeiNYE2eXyU",
-     "at": "2026-12-07T21:29:00.239Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-10T07:18:53.938Z",
-     "task": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행 완료",
-     "title": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행",
-     "url": "https://youtu.be/xbFTgi7g7b4"
-    },
-    {
-     "time": "2026-12-09T21:23:57.002Z",
-     "task": "EP22 겨울 코피·고개 뒤로 젖히기 통설 반전 공개 발행 완료",
-     "title": "EP22 「겨울만 되면 코피가 나는 이유」 공개 발행",
-     "url": "https://youtu.be/hOc8ShvqsYk"
+     "time": "2026-12-10T20:42:15.807Z",
+     "task": "EP24 「면봉으로 귀 파면 안 되는 이유」 공개 발행 완료",
+     "title": "면봉으로 귀 파면 안 되는 이유 | 귀지는 1년에 2.5cm씩 스스로 나옵니다 #Shorts",
+     "url": "https://youtu.be/t6klyjctJcI"
     }
    ],
    "metrics": [
@@ -196,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 21,
+     "value": 22,
      "unit": "개",
      "note": ""
     },
@@ -207,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:25:42.999Z",
+   "metricsUpdatedAt": "2026-12-10T20:41:31.625Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -305,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:25:42.999Z",
+   "metricsUpdatedAt": "2026-12-10T20:41:31.624Z",
    "metricsNote": ""
   },
   {
@@ -723,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T20:25:48.794Z",
+   "metricsUpdatedAt": "2026-12-10T20:42:16.931Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
