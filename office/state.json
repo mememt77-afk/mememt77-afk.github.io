@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-10T21:07:13.328Z",
+ "updatedAt": "2026-12-10T21:38:02.018Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 49,
+     "value": 51,
      "unit": "명",
      "note": ""
     },
@@ -101,12 +101,12 @@
     },
     {
      "label": "댓글",
-     "value": 12,
+     "value": 13,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T21:07:01.058Z",
+   "metricsUpdatedAt": "2026-12-10T21:37:33.301Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T21:07:01.058Z",
+   "metricsUpdatedAt": "2026-12-10T21:37:33.301Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "과일 갈아 마시면 건강한 줄 알았죠? 혈당은 더 빨리 뜁니다 | 3가지",
+     "url": "https://youtube.com/shorts/BDznAlcGU3g",
+     "at": "2026-12-10T21:38:00.667Z"
+    },
     {
      "title": "입술 트면 침 바르세요? 그게 더 마릅니다 | 겨울 입술 3가지 #Shorts",
      "url": "https://youtube.com/shorts/Tvglc1DT0h0",
@@ -255,11 +260,6 @@
      "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
      "url": "https://youtube.com/shorts/Dq-FdyG_-is",
      "at": "2026-12-02T14:37:04.918Z"
-    },
-    {
-     "title": "겨울 난방비, 외출마다 보일러 끄면 오히려 더 나옵니다 | 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/xztc_L0k6vE",
-     "at": "2026-12-02T06:27:12.687Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-09T23:30:27.199Z",
+     "time": "2026-12-10T21:38:00.667Z",
      "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
-     "title": "입술 트면 침 바르세요? 그게 더 마릅니다 | 겨울 입술 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/Tvglc1DT0h0"
+     "title": "과일 갈아 마시면 건강한 줄 알았죠? 혈당은 더 빨리 뜁니다 | 3가지",
+     "url": "https://youtube.com/shorts/BDznAlcGU3g"
     }
    ],
    "metrics": [
@@ -288,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 29,
+     "value": 30,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T21:07:01.058Z",
+   "metricsUpdatedAt": "2026-12-10T21:37:33.301Z",
    "metricsNote": ""
   },
   {
@@ -544,12 +544,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 18,
+     "value": 19,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T21:07:06Z",
+   "metricsUpdatedAt": "2026-12-10T21:37:37Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-10T21:07:12.787Z",
+   "metricsUpdatedAt": "2026-12-10T21:38:01.386Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
