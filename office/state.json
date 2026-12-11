@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-11T21:08:00.789Z",
+ "updatedAt": "2026-12-11T21:17:02.927Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T20:27:03.549Z",
+   "metricsUpdatedAt": "2026-12-11T21:16:50.220Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -115,7 +115,7 @@
    "name": "메디컬 아카이브",
    "emoji": "🎬",
    "role": "5분 건강 다큐",
-   "desc": "EP24 평일 쇼츠 공개 — 귀지 자정작용·면봉 압입·소아 응급실 26만 명, 52.9초, 맞춤 썸네일 적용",
+   "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
    "task": "EP24 「면봉으로 귀 파면 안 되는 이유」 공개 발행 완료",
@@ -124,6 +124,11 @@
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP25 「밤새 굶었는데 아침 공복 혈당이 더 높은 이유」 공개 발행",
+     "url": "https://youtu.be/wFY51xSPtGY",
+     "at": "2026-12-11T21:17:01.215Z"
+    },
     {
      "title": "면봉으로 귀 파면 안 되는 이유 | 귀지는 1년에 2.5cm씩 스스로 나옵니다 #Shorts",
      "url": "https://youtu.be/t6klyjctJcI",
@@ -158,21 +163,16 @@
      "title": "잠들 때 몸이 움찔하는 이유 | 떨어지는 느낌, 심장이 아니었습니다 #Shorts",
      "url": "https://youtu.be/T3aRYnd8EVU",
      "at": "2026-12-08T07:27:47.474Z"
-    },
-    {
-     "title": "결과",
-     "url": "https://youtu.be/T3aRYnd8EVU",
-     "at": "2026-12-08T07:25:48.070Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-10T20:42:15.807Z",
+     "time": "2026-12-11T21:17:01.215Z",
      "task": "EP24 「면봉으로 귀 파면 안 되는 이유」 공개 발행 완료",
-     "title": "면봉으로 귀 파면 안 되는 이유 | 귀지는 1년에 2.5cm씩 스스로 나옵니다 #Shorts",
-     "url": "https://youtu.be/t6klyjctJcI"
+     "title": "EP25 「밤새 굶었는데 아침 공복 혈당이 더 높은 이유」 공개 발행",
+     "url": "https://youtu.be/wFY51xSPtGY"
     }
    ],
    "metrics": [
@@ -190,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 22,
+     "value": 23,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T20:27:03.549Z",
+   "metricsUpdatedAt": "2026-12-11T21:16:50.220Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T20:27:03.549Z",
+   "metricsUpdatedAt": "2026-12-11T21:16:50.220Z",
    "metricsNote": ""
   },
   {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T21:08:00.290Z",
+   "metricsUpdatedAt": "2026-12-11T21:17:02.395Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
