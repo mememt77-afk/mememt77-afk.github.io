@@ -139,7 +139,7 @@ window.DAMOAJOB_PRODUCTS = [
     category: "office",
     status: "live",
     title: "노란 칸만 채우면 끝 · 실무 엑셀 자동화 5종 세트",
-    price: "9,900원~",
+    price: "10,000원~",
     summary:
       "매크로 없는 표준 엑셀 5종(견적·거래명세서, 일용직 급여·주휴수당, 현장 지출집계, 미수금·자금일보, 작업일보·재고). 노란 입력 칸만 채우면 자동 계산·A4 인쇄됩니다.",
     keywords: "엑셀 자동화 견적서 거래명세서 일용직 급여 주휴수당 지출 집계 미수금 자금일보 작업일보 재고관리",
@@ -205,13 +205,13 @@ window.DAMOAJOB_PRODUCTS = [
     packages: [
       {
         name: "STANDARD",
-        price: "9,900원",
+        price: "10,000원",
         scope:
           "실무 엑셀 자동화 5종 원본(.xlsx) · 예시 데이터 포함 · 사용안내 시트"
       },
       {
         name: "DELUXE",
-        price: "19,900원",
+        price: "20,000원",
         scope:
           "5종 원본 전체 + 초보자용 8쪽 사용설명서 PDF + 인쇄 설정·수식 범위 안내"
       },
