@@ -830,7 +830,7 @@ body.is-locked { overflow: hidden; }
 
 @media (max-width: 700px) {
   .wrap { padding: 0 20px; }
-  .header-inner { height: 64px; }
+  .header-inner { height: auto; padding-top: 10px; }
   .brand-name { font-size: 19px; }
   .brand-mark { width: 26px; height: 26px; flex-basis: 26px; font-size: 15px; }
   .header-cta { height: 36px; padding: 0 14px; font-size: 13px; }
@@ -861,6 +861,9 @@ body.is-locked { overflow: hidden; }
   .catalog { padding: 8px 0 60px; }
   .catalog-head { padding-top: 16px; gap: 10px; }
   .tabs { gap: 8px; width: 100%; }
+  .nav { gap: 14px; padding: 10px 0 11px; }
+  .nav a { font-size: 12.5px; gap: 5px; }
+  .nav-idx { font-size: 10.5px; }
   .tab { height: 38px; padding: 0 12px; font-size: 14px; }
   .tab-sub { display: none; }
   .search { width: 100%; margin-left: 0; }
