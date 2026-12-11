@@ -389,7 +389,7 @@ button { font: inherit; color: inherit; }
 }
 .card.is-soon .card-no { color: var(--meta); }
 .card-price { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
-.card-status { font-size: 14px; color: var(--meta); white-space: nowrap; }
+.card-status { font-size: 14px; font-weight: 700; color: #dc2626; white-space: nowrap; }
 .card h3 {
   margin-top: 14px;
   font-size: 22px;
