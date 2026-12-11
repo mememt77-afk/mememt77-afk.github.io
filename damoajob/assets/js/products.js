@@ -127,6 +127,7 @@ window.DAMOAJOB_PRODUCTS = [
     },
     links: {
       demo: "https://damoajob.replit.app",
+      video: "assets/영수증톡톡_시연영상.mp4",
       pdf: "assets/영수증톡톡_1분_사용설명서.pdf",
       kmong: null
     }

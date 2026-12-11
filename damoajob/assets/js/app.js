@@ -180,6 +180,16 @@
   function liveBodyHTML(p) {
     var out = '<div class="modal-body">';
 
+    if (p.links && p.links.video) {
+      out +=
+        '<section class="m-block">' +
+        '<h3 class="m-block-title"><span>00</span> 실사용 시연 영상 (52초)</h3>' +
+        '<div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0b1120;">' +
+        '<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:460px;">' +
+        '<source src="' + esc(p.links.video) + '" type="video/mp4" />' +
+        "</video></div></section>";
+    }
+
     /* 01 기능 요약 */
     out +=
       '<section class="m-block">' +
