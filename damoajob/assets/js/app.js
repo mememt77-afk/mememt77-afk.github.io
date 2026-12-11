@@ -1,0 +1,362 @@
+/* 다모아잡 쇼룸 — 카드 렌더 · 카테고리/검색 필터 · 상세 모달 */
+(function () {
+  "use strict";
+
+  var CATEGORY_LABEL = {
+    office: "오피스 웹",
+    business: "비즈니스 웹",
+    life: "생활 웹"
+  };
+
+  var PRODUCTS = window.DAMOAJOB_PRODUCTS || [];
+  var state = { category: "all", query: "" };
+  var modalStack = [];
+
+  var grid = document.getElementById("productGrid");
+  var emptyState = document.getElementById("emptyState");
+  var searchInput = document.getElementById("q");
+  var detailModal = document.getElementById("detailModal");
+  var detailContent = document.getElementById("detailContent");
+  var kmongModal = document.getElementById("kmongModal");
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function productById(id) {
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    }
+    return null;
+  }
+
+  function metaLine(p) {
+    return "NO." + p.no + " · " + (CATEGORY_LABEL[p.category] || p.category);
+  }
+
+  function matches(p, q) {
+    if (!q) return true;
+    var hay = [p.no, p.title, p.summary, p.keywords, CATEGORY_LABEL[p.category], "no" + p.no]
+      .join(" ")
+      .toLowerCase()
+      .replace(/\s+/g, "");
+    var needle = q.toLowerCase().replace(/\s+/g, "");
+    return hay.indexOf(needle) !== -1;
+  }
+
+  /* ---------- 카드 ---------- */
+  function cardHTML(p) {
+    var live = p.status === "live";
+    var head =
+      '<div class="card-head">' +
+      '<p class="card-no">' + esc(metaLine(p)) + "</p>" +
+      (live
+        ? '<p class="card-price">' + esc(p.price) + "</p>"
+        : '<p class="card-status">' + esc(p.price) + "</p>") +
+      "</div>";
+
+    var title = live
+      ? '<h3><button class="card-title-btn" type="button" data-open="' + esc(p.id) + '">' +
+        esc(p.title) + ' <span aria-hidden="true">→</span></button></h3>'
+      : "<h3>" + esc(p.title) + "</h3>";
+
+    var actions = "";
+    if (live) {
+      var demo = p.links && p.links.demo
+        ? '<a class="btn btn-sm" href="' + esc(p.links.demo) + '" target="_blank" rel="noopener">라이브 시연</a>'
+        : "";
+      var pdf = p.links && p.links.pdf
+        ? '<a class="btn btn-sm" href="' + esc(p.links.pdf) + '" target="_blank" rel="noopener">PDF 설명서</a>'
+        : "";
+      actions =
+        '<div class="card-actions">' + demo + pdf +
+        '<button class="btn btn-primary btn-sm btn-wide" type="button" data-kmong>크몽에서 안전결제 · 의뢰</button>' +
+        "</div>";
+    } else {
+      actions =
+        '<div class="card-soon-note"><span>상세 설명 · 라이브 시연 · 1분 PDF 설명서 순차 오픈 예정</span>' +
+        '<span class="arrow" aria-hidden="true">→</span></div>';
+    }
+
+    return (
+      '<article class="card ' + (live ? "is-live" : "is-soon") + '" data-id="' + esc(p.id) + '"' +
+      (live ? "" : ' role="button" tabindex="0" aria-label="' + esc(p.title + " 준비 중 상세 보기") + '"') +
+      ">" +
+      head +
+      title +
+      "<p>" + esc(p.summary) + "</p>" +
+      actions +
+      "</article>"
+    );
+  }
+
+  function render() {
+    var list = PRODUCTS.filter(function (p) {
+      var catOk = state.category === "all" || p.category === state.category;
+      return catOk && matches(p, state.query);
+    });
+
+    grid.innerHTML = list.map(cardHTML).join("");
+    emptyState.hidden = list.length !== 0;
+  }
+
+  /* ---------- 탭 ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      state.category = tab.getAttribute("data-cat");
+      tabs.forEach(function (t) {
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  searchInput.addEventListener("input", function () {
+    state.query = searchInput.value.trim();
+    render();
+  });
+
+  /* ---------- 모달 공통 ---------- */
+  function lockBody() {
+    document.body.classList.add("is-locked");
+  }
+  function unlockBody() {
+    if (!modalStack.length) document.body.classList.remove("is-locked");
+  }
+  function openModal(el) {
+    if (modalStack.indexOf(el) !== -1) return;
+    el.classList.add("is-open");
+    el.setAttribute("aria-hidden", "false");
+    modalStack.push(el);
+    lockBody();
+    var panel = el.querySelector(".modal-panel");
+    if (panel) {
+      panel.scrollTop = 0;
+      panel.focus({ preventScroll: true });
+    }
+  }
+  function closeModal(el) {
+    el.classList.remove("is-open");
+    el.setAttribute("aria-hidden", "true");
+    modalStack = modalStack.filter(function (m) { return m !== el; });
+    unlockBody();
+  }
+  function closeAll() {
+    modalStack.slice().forEach(closeModal);
+  }
+
+  /* ---------- 상세 모달 내용 ---------- */
+  function headHTML(p, priceLine) {
+    var links = p.links || {};
+    var actions = "";
+    if (p.status === "live") {
+      if (links.demo) {
+        actions += '<a class="btn btn-sm" href="' + esc(links.demo) + '" target="_blank" rel="noopener">라이브 시연 ↗</a>';
+      }
+      if (links.pdf) {
+        actions += '<a class="btn btn-sm" href="' + esc(links.pdf) + '" target="_blank" rel="noopener">1분 PDF 설명서</a>';
+      }
+      actions += '<button class="btn btn-primary btn-sm" type="button" data-kmong>크몽에서 안전결제</button>';
+    }
+    return (
+      '<div class="modal-head">' +
+      '<div class="modal-head-main">' +
+      '<p class="eyebrow eyebrow-sm">' + esc(metaLine(p)) + "</p>" +
+      '<h2 class="modal-title" id="detailTitle">' + esc(p.title) + "</h2>" +
+      '<p class="modal-price">' + esc(priceLine) + "</p>" +
+      "</div>" +
+      (actions ? '<div class="modal-head-actions">' + actions + "</div>" : "") +
+      '<button class="modal-close" type="button" data-close aria-label="상세 닫기">닫기 ✕</button>' +
+      "</div>"
+    );
+  }
+
+  function liveBodyHTML(p) {
+    var out = '<div class="modal-body">';
+
+    /* 01 기능 요약 */
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>01</span> 기능 요약</h3>' +
+      '<div class="feature-list">' +
+      p.features.map(function (f) {
+        return '<div class="feature"><h4>' + esc(f.t) + "</h4><p>" + esc(f.d) + "</p></div>";
+      }).join("") +
+      "</div></section>";
+
+    /* 02 실제 화면 */
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>02</span> 실제 화면 4종</h3>' +
+      '<div class="screen-grid">' +
+      p.screens.map(function (s) {
+        return (
+          '<figure class="screen">' +
+          '<img src="' + esc(s.src) + '" alt="' + esc(s.alt) + '" loading="lazy" />' +
+          "<figcaption><b>" + esc(s.title) + "</b><span>" + esc(s.desc) + "</span></figcaption>" +
+          "</figure>"
+        );
+      }).join("") +
+      "</div></section>";
+
+    /* 03 패키지 가격 */
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>03</span> 패키지 가격</h3>' +
+      '<div class="pkgs">' +
+      p.packages.map(function (pk, i) {
+        return (
+          '<div class="pkg' + (i === 0 ? " is-featured" : "") + '">' +
+          '<span class="pkg-name">' + esc(pk.name) + "</span>" +
+          '<span class="pkg-price">' + esc(pk.price) + "</span>" +
+          '<span class="pkg-scope">' + esc(pk.scope) + "</span>" +
+          "</div>"
+        );
+      }).join("") +
+      "</div>" +
+      (p.packageNote ? '<p class="fine">' + esc(p.packageNote) + "</p>" : "") +
+      "</section>";
+
+    /* 04 데이터 저장 안내 */
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>04</span> 데이터 저장 안내</h3>' +
+      '<div class="split">' +
+      p.storage.map(function (s) {
+        return (
+          '<div class="note-box' + (s.accent ? " is-accent" : "") + '">' +
+          "<h4>" + esc(s.t) + "</h4><p>" + esc(s.d) + "</p></div>"
+        );
+      }).join("") +
+      "</div></section>";
+
+    /* 05 A/S · 납품물 */
+    var as = p.aftersales || {};
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>05</span> A/S · 납품물</h3>' +
+      '<div class="as-block">' +
+      "<h4>" + esc(as.title || "A/S 안내") + "</h4>" +
+      "<p>" + esc(as.d || "") + "</p>" +
+      (as.bullets && as.bullets.length
+        ? '<ul class="as-list">' + as.bullets.map(function (b) {
+            return "<li>" + esc(b) + "</li>";
+          }).join("") + "</ul>"
+        : "") +
+      "</div></section>";
+
+    /* CTA */
+    var links = p.links || {};
+    out += '<div class="modal-cta">';
+    if (links.demo) {
+      out += '<a class="btn" href="' + esc(links.demo) + '" target="_blank" rel="noopener">라이브 시연 열기</a>';
+    }
+    if (links.pdf) {
+      out += '<a class="btn" href="' + esc(links.pdf) + '" target="_blank" rel="noopener">1분 PDF 설명서</a>';
+    }
+    out += '<button class="btn btn-primary" type="button" data-kmong>크몽에서 안전결제 · 의뢰</button>';
+    out += "</div></div>";
+    return out;
+  }
+
+  function soonBodyHTML(p) {
+    var out = '<div class="modal-body">';
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>01</span> 무엇을 해결하나</h3>' +
+      '<p class="modal-p">' + esc(p.summary) + "</p></section>";
+
+    if (p.plan && p.plan.length) {
+      out +=
+        '<section class="m-block">' +
+        '<h3 class="m-block-title"><span>02</span> 예정 기능</h3>' +
+        '<ul class="plan-list">' + p.plan.map(function (t) {
+          return "<li>" + esc(t) + "</li>";
+        }).join("") + "</ul></section>";
+    }
+
+    out +=
+      '<section class="m-block">' +
+      '<h3 class="m-block-title"><span>03</span> 오픈 안내</h3>' +
+      '<p class="modal-p">완성되는 순서대로 이 쇼룸에 상세 설명 · 라이브 시연 · 1분 PDF 설명서가 올라갑니다. ' +
+      "지금 바로 쓰실 수 있는 솔루션은 NO.001 영수증톡톡입니다.</p>" +
+      '<div class="modal-cta"><button class="btn btn-primary" type="button" data-open="receipt-talk">NO.001 영수증톡톡 보기</button></div>' +
+      "</section>";
+
+    out += "</div>";
+    return out;
+  }
+
+  function openDetail(id) {
+    var p = productById(id);
+    if (!p) return;
+    if (p.status === "live") {
+      detailContent.innerHTML =
+        headHTML(p, p.price + " · 패키지 3종") + liveBodyHTML(p);
+    } else {
+      detailContent.innerHTML = headHTML(p, "준비 중 · 가격은 오픈 시 공개") + soonBodyHTML(p);
+    }
+    openModal(detailModal);
+  }
+
+  function openKmong() {
+    var p = productById("receipt-talk");
+    if (p && p.links && p.links.kmong) {
+      window.open(p.links.kmong, "_blank", "noopener");
+      return;
+    }
+    openModal(kmongModal);
+  }
+
+  /* ---------- 전역 클릭 ---------- */
+  document.addEventListener("click", function (e) {
+    var kmongBtn = e.target.closest("[data-kmong]");
+    if (kmongBtn) {
+      e.preventDefault();
+      openKmong();
+      return;
+    }
+
+    var openBtn = e.target.closest("[data-open]");
+    if (openBtn) {
+      e.preventDefault();
+      var id = openBtn.getAttribute("data-open");
+      closeAll();
+      window.setTimeout(function () { openDetail(id); }, 0);
+      return;
+    }
+
+    var closeBtn = e.target.closest("[data-close]");
+    if (closeBtn) {
+      e.preventDefault();
+      var modal = closeBtn.closest(".modal");
+      if (modal) closeModal(modal);
+      return;
+    }
+
+    var card = e.target.closest(".card.is-soon");
+    if (card && !e.target.closest("a, button")) {
+      openDetail(card.getAttribute("data-id"));
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modalStack.length) {
+      closeModal(modalStack[modalStack.length - 1]);
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList &&
+        e.target.classList.contains("card") && e.target.classList.contains("is-soon")) {
+      e.preventDefault();
+      openDetail(e.target.getAttribute("data-id"));
+    }
+  });
+
+  render();
+})();

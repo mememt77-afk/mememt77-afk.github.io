@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>다모아잡 DAMOAJOB — 업무용 웹앱을 만드는 소프트웨어 스튜디오</title>
+<meta name="description" content="당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다. 영수증 정리, 견적서, 예약 관리처럼 매일 반복되는 업무를 모바일 웹앱 하나로 바꿉니다. 결제 전에 실물 데모와 1분 설명서로 먼저 확인하세요." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="다모아잡 DAMOAJOB — 업무용 웹앱 스튜디오" />
+<meta property="og:description" content="당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다." />
+<meta name="theme-color" content="#F5F5F2" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="다모아잡 홈">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span class="brand-name">DAMOAJOB</span>
+      <span class="brand-sub">다모아잡 소프트웨어 스튜디오</span>
+    </a>
+    <nav class="nav" aria-label="주요 섹션">
+      <a href="#solutions"><span class="nav-idx">01</span> 솔루션</a>
+      <a href="#process"><span class="nav-idx">02</span> 제작·납품 방식</a>
+      <a href="#support"><span class="nav-idx">03</span> 도입·A/S 안내</a>
+    </nav>
+    <button class="btn btn-dark header-cta" type="button" data-kmong>크몽 의뢰하기</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ 대문 ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">DAMOAJOB STUDIO · CUSTOM WEB APPLICATIONS</p>
+        <h1>당신의 시간을 낭비하지 마세요.<br />다모아잡이 만들어 드립니다.</h1>
+        <p class="lead">
+          매일 반복되는 영수증 정리, 견적서 작성, 예약 확인을 모바일 웹 하나로 바꿉니다.
+          결제 전에 실제로 동작하는 데모와 1분 설명서를 먼저 확인하세요.
+        </p>
+
+        <dl class="specs">
+          <div class="spec">
+            <dt>0원</dt>
+            <dd>설치 후 월 서버 유지비</dd>
+          </div>
+          <div class="spec">
+            <dt>100%</dt>
+            <dd>실물 데모 · PDF 사전 공개</dd>
+          </div>
+          <div class="spec">
+            <dt>14일</dt>
+            <dd>납품 후 기본 오류 무상 A/S</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="featured" aria-label="대표 솔루션 미리보기">
+        <p class="eyebrow eyebrow-sm">FEATURED · NO.001</p>
+        <h2>영수증톡톡 라이브 화면</h2>
+        <div class="featured-shots">
+          <img src="assets/img/app-01-upload.png" alt="영수증톡톡 촬영·업로드 화면" loading="lazy" />
+          <img src="assets/img/app-02-review.png" alt="영수증톡톡 원본 대조·검수 화면" loading="lazy" />
+          <img src="assets/img/app-03-ledger.png" alt="영수증톡톡 보관함·장부 화면" loading="lazy" />
+        </div>
+        <button class="featured-link" type="button" data-open="receipt-talk">
+          실제 화면 4종 · 가격 · 데이터 저장 안내 보기 <span aria-hidden="true">→</span>
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 01 솔루션 ============ -->
+  <section class="catalog" id="solutions">
+    <div class="wrap">
+      <div class="catalog-head">
+        <div class="tabs" role="tablist" aria-label="카테고리">
+          <button class="tab" type="button" role="tab" data-cat="all" aria-selected="true">전체</button>
+          <button class="tab" type="button" role="tab" data-cat="office" aria-selected="false">오피스 웹<span class="tab-sub">경리·엑셀·견적</span></button>
+          <button class="tab" type="button" role="tab" data-cat="business" aria-selected="false">비즈니스 웹<span class="tab-sub">매장·예약·관리</span></button>
+          <button class="tab" type="button" role="tab" data-cat="life" aria-selected="false">생활 웹<span class="tab-sub">QR·유틸</span></button>
+        </div>
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="q">상품 검색</label>
+          <input id="q" type="search" placeholder="번호(001) 또는 키워드 검색" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid" aria-live="polite"></div>
+      <p class="empty" id="emptyState" hidden>조건에 맞는 솔루션이 없습니다. 번호나 다른 키워드로 검색해 보세요.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 제작·납품 방식 ============ -->
+  <section class="section" id="process">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-no">02</p>
+        <div>
+          <h2 class="section-title">제작·납품 방식</h2>
+          <p class="section-lead">
+            상담부터 A/S까지 다섯 단계입니다. 결제 전에 실물 데모를 먼저 확인하고,
+            납품 후에는 소스와 설명서를 함께 받습니다.
+          </p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step-no">01</span>
+          <span class="step-name">상담 · 범위 확정</span>
+          <span class="step-desc">지금 쓰는 업무 흐름과 꼭 필요한 화면만 추려 범위·일정·금액을 확정합니다.</span>
+        </li>
+        <li class="step">
+          <span class="step-no">02</span>
+          <span class="step-name">실물 데모 확인</span>
+          <span class="step-desc">결제 전에 실제로 동작하는 라이브 데모와 1분 PDF 설명서를 먼저 보여드립니다.</span>
+        </li>
+        <li class="step">
+          <span class="step-no">03</span>
+          <span class="step-name">제작 · 커스텀</span>
+          <span class="step-desc">회사명·로고·계정과목·항목 이름을 업무에 맞게 조정하고, 필요한 기능만 붙입니다.</span>
+        </li>
+        <li class="step">
+          <span class="step-no">04</span>
+          <span class="step-name">설치 · 납품</span>
+          <span class="step-desc">사내 PC·VPS에 설치해 드리고, 사용 설명서와 엑셀 양식을 함께 전달합니다.</span>
+        </li>
+        <li class="step">
+          <span class="step-no">05</span>
+          <span class="step-name">14일 무상 A/S</span>
+          <span class="step-desc">납품 후 14일 동안 기본 기능 오류를 무상으로 수정합니다.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 03 도입·A/S 안내 ============ -->
+  <section class="section" id="support">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-no">03</p>
+        <div>
+          <h2 class="section-title">도입·A/S 안내</h2>
+          <p class="section-lead">
+            월 구독료 없이 한 번 세팅으로 쓰는 구조입니다. 비용과 데이터가 어디에 남는지 먼저 확인하세요.
+          </p>
+        </div>
+      </div>
+
+      <div class="notes">
+        <article class="note">
+          <h3>월 유지비 0원 구조</h3>
+          <p>
+            서버 구독료 없이 사내 PC나 개인 서버(VPS)에 설치합니다. AI 판독은 구매자가 발급받은
+            무료 Gemini API 키를 연결해 쓰기 때문에 월 API 비용도 들지 않습니다.
+          </p>
+        </article>
+        <article class="note">
+          <h3>결제 전 실물 데모</h3>
+          <p>
+            상품마다 라이브 데모 주소와 실제 화면 캡처, 1분 PDF 설명서를 공개합니다.
+            설명만 보고 고르는 대신, 직접 눌러 보고 결정하세요.
+          </p>
+        </article>
+        <article class="note">
+          <h3>데이터는 내 기기에</h3>
+          <p>
+            영수증 원본과 장부는 설치한 기기(서버)에 저장됩니다. 언제든 세무사 전달용 엑셀로
+            내려받아 백업할 수 있고, 무료 호스팅은 체험용으로만 권장합니다.
+          </p>
+        </article>
+        <article class="note">
+          <h3>납품 후 14일 A/S</h3>
+          <p>
+            구매 확정 후 14일 이내 기본 기능 오류는 무상 수정합니다. 신규 기능 추가나
+            업무 범위 변경은 별도로 상담해 진행합니다.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <div>
+        <p class="footer-name">DAMOAJOB</p>
+        <p class="footer-sub">다모아잡 소프트웨어 스튜디오 · 업무용 웹앱 제작</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <p>문의·의뢰는 크몽 메시지로 받습니다.</p>
+      <p>© 2026 DAMOAJOB. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ 상품 상세 모달 ============ -->
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- ============ 크몽 안내 모달 ============ -->
+<div class="modal modal-sm" id="kmongModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="kmongTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow eyebrow-sm">KMONG · SAFE PAYMENT</p>
+        <h2 class="modal-title" id="kmongTitle">크몽 등록 준비 중입니다</h2>
+      </div>
+      <button class="modal-close" type="button" data-close aria-label="닫기">닫기 ✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-p">
+        NO.001 영수증톡톡은 크몽 1호 상품으로 등록을 준비하고 있습니다. 등록이 완료되면
+        이 버튼이 크몽 안전결제(에스크로) 페이지로 바로 연결됩니다.
+      </p>
+      <p class="modal-p">
+        그 전까지는 <strong>라이브 시연</strong>과 <strong>1분 PDF 설명서</strong>로 실제 동작과
+        설치 방식을 먼저 확인하실 수 있습니다.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" data-open="receipt-talk">NO.001 상세 보기</button>
+        <a class="btn" href="https://damoajob.replit.app" target="_blank" rel="noopener">라이브 시연 열기</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
