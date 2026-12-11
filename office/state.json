@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-11T21:17:02.927Z",
+ "updatedAt": "2026-12-11T21:23:30.557Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T21:16:50.220Z",
+   "metricsUpdatedAt": "2026-12-11T21:23:17.599Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T21:16:50.220Z",
+   "metricsUpdatedAt": "2026-12-11T21:23:17.599Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -213,7 +213,7 @@
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
    "status": "done",
-   "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
+   "task": "12-12 아침 건강 쇼츠(기도폐쇄 대처) 발행",
    "since": "2026-12-06T23:22:19.820Z",
    "schedule": [
     "08:00",
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "목에 음식 걸렸을 때, 물 마시면 더 깊이 박힙니다 | 기도폐쇄 대처 3가지",
+     "url": "https://youtube.com/shorts/vB-n2naSy14",
+     "at": "2026-12-11T21:23:29.205Z"
+    },
     {
      "title": "과일 갈아 마시면 건강한 줄 알았죠? 혈당은 더 빨리 뜁니다 | 3가지",
      "url": "https://youtube.com/shorts/BDznAlcGU3g",
@@ -255,11 +260,6 @@
      "title": "주방 기름 불, 물 부으면 불기둥 됩니다 | 식용유 화재 3가지 #Shorts",
      "url": "https://youtube.com/shorts/I9BBY3qEnqo",
      "at": "2026-12-03T06:36:46.625Z"
-    },
-    {
-     "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
-     "url": "https://youtube.com/shorts/Dq-FdyG_-is",
-     "at": "2026-12-02T14:37:04.918Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-10T21:38:00.667Z",
-     "task": "08시 건강(월·식습관) 쇼츠 발행 — 밥 5분·20분",
-     "title": "과일 갈아 마시면 건강한 줄 알았죠? 혈당은 더 빨리 뜁니다 | 3가지",
-     "url": "https://youtube.com/shorts/BDznAlcGU3g"
+     "time": "2026-12-11T21:23:29.206Z",
+     "task": "12-12 아침 건강 쇼츠(기도폐쇄 대처) 발행",
+     "title": "목에 음식 걸렸을 때, 물 마시면 더 깊이 박힙니다 | 기도폐쇄 대처 3가지",
+     "url": "https://youtube.com/shorts/vB-n2naSy14"
     }
    ],
    "metrics": [
@@ -288,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 30,
+     "value": 31,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T21:16:50.220Z",
+   "metricsUpdatedAt": "2026-12-11T21:23:17.599Z",
    "metricsNote": ""
   },
   {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T21:17:02.395Z",
+   "metricsUpdatedAt": "2026-12-11T21:23:29.948Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
