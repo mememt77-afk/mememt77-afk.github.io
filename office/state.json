@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-11T20:27:17.575Z",
+ "updatedAt": "2026-12-11T21:08:00.789Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T20:26:38Z",
+   "metricsUpdatedAt": "2026-12-11T21:07:52Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-11T20:27:17.077Z",
+   "metricsUpdatedAt": "2026-12-11T21:08:00.290Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -781,10 +781,10 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-10T21:07:12.145Z",
+     "time": "2026-12-11T21:07:51.033Z",
      "task": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
-     "title": "한준호 청문회 15시간…경찰 계급도 빼먹고 보고서 채택도 불발 #Shorts",
-     "url": "https://youtube.com/shorts/YDoKzZBxE6k"
+     "title": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
+     "url": ""
     }
    ],
    "metrics": [],
