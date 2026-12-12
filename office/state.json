@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-12T21:12:22.222Z",
+ "updatedAt": "2026-12-12T21:16:00.402Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:54:48.462Z",
+   "metricsUpdatedAt": "2026-12-12T21:12:36.379Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -196,7 +196,7 @@
     },
     {
      "label": "영상",
-     "value": 24,
+     "value": 25,
      "unit": "개",
      "note": ""
     },
@@ -207,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:54:48.462Z",
+   "metricsUpdatedAt": "2026-12-12T21:12:36.379Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -305,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:54:48.462Z",
+   "metricsUpdatedAt": "2026-12-12T21:12:36.379Z",
    "metricsNote": ""
   },
   {
@@ -723,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T21:12:21.478Z",
+   "metricsUpdatedAt": "2026-12-12T21:15:59.807Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -737,13 +737,18 @@
    "role": "팀원",
    "desc": "11편 · 찬성 169·반대 4·기권 3·무효 4 · 직무정지·천대엽 권한대행 · 헌재 180일",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "working",
-   "task": "14편 풀무원 57만명 유출 제작",
+   "status": "done",
+   "task": "14편 풀무원 57만명 유출 공개 발행",
    "since": "2026-12-12T20:49:06.280Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "풀무원 57만 명 개인정보 유출…공동현관 비밀번호까지 털렸다 #Shorts",
+     "url": "https://youtube.com/shorts/cO2gPn4v75I",
+     "at": "2026-12-12T21:15:59.078Z"
+    },
     {
      "title": "한준호 청문회 15시간…경찰 계급도 빼먹고 보고서 채택도 불발 #Shorts",
      "url": "https://youtube.com/shorts/YDoKzZBxE6k",
@@ -778,19 +783,14 @@
      "title": "해킹 한 번에 전 세계 15개 공장 멈춰…LG엔솔 32시간 만에 10곳 재가동",
      "url": "https://youtube.com/shorts/9A6UKyFedGU",
      "at": "2026-12-07T22:58:27.582Z"
-    },
-    {
-     "title": "조희대 대법원장 탄핵 — 9일 의총·이르면 15일 표결",
-     "url": "https://youtube.com/shorts/uPWAVOGnqsE",
-     "at": "2026-12-05T22:55:07.256Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-11T21:07:51.033Z",
-     "task": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
-     "title": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
-     "url": ""
+     "time": "2026-12-12T21:15:59.079Z",
+     "task": "14편 풀무원 57만명 유출 공개 발행",
+     "title": "풀무원 57만 명 개인정보 유출…공동현관 비밀번호까지 털렸다 #Shorts",
+     "url": "https://youtube.com/shorts/cO2gPn4v75I"
     }
    ],
    "metrics": [],
