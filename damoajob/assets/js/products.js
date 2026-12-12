@@ -362,8 +362,114 @@ window.DAMOAJOB_PRODUCTS = [
   },
 
   {
-    id: "qr-card",
+    id: "sign-studio",
     no: "004",
+    category: "business",
+    status: "live",
+    title: "사인스튜디오 30 — 매장 간판 · 입간판 · 유리시트 30종 시안 웹앱",
+    price: "29,000원~",
+    summary:
+      "아트홀·카페·한식·클리닉·입간판까지 5개 컨셉 30종의 실사 아트워크 위에 상호와 문구만 입력하면 서체·질감·자간이 자동 정렬돼 고해상도 PNG와 A4 시안서 PDF로 즉시 뽑힙니다.",
+    keywords: "간판 입간판 유리시트 POP 시안 사인물 외벽합성 시공시안서 웹앱",
+    featured: {
+      shots: [
+        "assets/img/sign-01-thumb.png",
+        "assets/img/sign-02-detail1.png",
+        "assets/img/sign-03-detail2.png"
+      ]
+    },
+    features: [
+      {
+        t: "5개 컨셉 · 실사 아트워크 30종",
+        d: "아트홀·갤러리(6), 카페·베이커리(6), 한식·주점(6), 편집샵·클리닉(6), 입간판·돌출·유리시트(6)까지 30종 배경에 상호를 바로 얹습니다."
+      },
+      {
+        t: "글자 질감 9종 · 구분선 · 자동 리사이징",
+        d: "브라스 골드·실버·네온 발광·각인·양각·에칭 등 9가지 질감과 구분선, 2~14자 자동 크기·자간 조정이 한 번에 적용됩니다."
+      },
+      {
+        t: "외벽 사진 가상 합성",
+        d: "내 매장 외벽 사진을 올리고 간판 크기·기울기·그림자를 맞춰 실제 시공 느낌을 미리 확인하고 합성 이미지로 저장합니다."
+      },
+      {
+        t: "3000px PNG · 시공업체 전달용 A4 시안서 PDF",
+        d: "긴 변 3000px 고해상도 이미지와 규격·소재·서체·색상·체크리스트가 담긴 A4 2쪽 시안서 PDF를 바로 내려받습니다."
+      }
+    ],
+    screens: [
+      {
+        src: "assets/img/sign-01-thumb.png",
+        alt: "사인스튜디오 30 대표 썸네일",
+        title: "01 매장 간판 30종 시안",
+        desc: "소재·조명이 다른 30종 위에 상호만 바꿔 바로 시안 생성"
+      },
+      {
+        src: "assets/img/sign-02-detail1.png",
+        alt: "사인스튜디오 30 핵심 소개 및 3종 시안",
+        title: "02 핵심 구성과 출력",
+        desc: "3000px PNG · A4 시안서 PDF · 외벽 가상 합성 지원"
+      },
+      {
+        src: "assets/img/sign-03-detail2.png",
+        alt: "사인스튜디오 30 전체 30종 카탈로그",
+        title: "03 5개 컨셉 30종",
+        desc: "아트홀·카페·한식·클리닉·입간판 30종 실사 아트워크"
+      },
+      {
+        src: "assets/img/sign-04-detail3.png",
+        alt: "사인스튜디오 30 사용 흐름과 외벽 합성",
+        title: "04 외벽 합성 · PDF 시안서",
+        desc: "설치 없이 브라우저에서 실행, 외벽 사진 합성까지 한 번에"
+      }
+    ],
+    packages: [
+      {
+        name: "STANDARD",
+        price: "29,000원",
+        scope:
+          "30종 웹앱 원본 + 9쪽 사용설명서 PDF · 3000px PNG 및 A4 시안서 출력 포함"
+      },
+      {
+        name: "DELUXE",
+        price: "59,000원",
+        scope:
+          "STANDARD 포함 + 외벽 합성·시공 시안서 맞춤 세팅 + 상업용 맞춤 폰트 1종 추가"
+      },
+      {
+        name: "PREMIUM",
+        price: "99,000원",
+        scope:
+          "DELUXE 포함 + 브랜드 전용 맞춤 간판 템플릿 3종 추가 제작 + 단독 웹 호스팅"
+      }
+    ],
+    packageNote:
+      "모든 패키지에 납품 후 14일 무상 A/S가 포함됩니다. 생성된 시안 이미지는 상업적 이용 가능하며 앱 원본의 무단 재배포·재판매는 금지됩니다.",
+    storage: [
+      {
+        t: "서버·설치 비용 0원",
+        d: "내 시안 보관함은 브라우저(localStorage)에 저장되며 별도 서버나 월 유지비가 들지 않습니다.",
+        accent: true
+      }
+    ],
+    aftersales: {
+      title: "14일 무상 A/S",
+      d: "납품 후 14일 이내 기본 기능 오류를 무상으로 수정해 드립니다.",
+      bullets: [
+        "납품물: 웹앱 패키지 전체, 30종 실사 아트워크, 9쪽 사용설명서 PDF",
+        "지원 환경: PC(크롬·엣지·사파리) 및 모바일 브라우저 지원"
+      ]
+    },
+    links: {
+      demo: "https://mememt77-afk.github.io/sign-studio/",
+      video: "assets/사인스튜디오30_시연영상.mp4",
+      pdf: "assets/사인스튜디오30_사용설명서.pdf",
+      kmong: null
+    }
+  },
+
+  {
+    id: "qr-card",
+    no: "005",
     category: "life",
     status: "soon",
     title: "상호·주소 원클릭 QR · 모바일 명함 생성기",
