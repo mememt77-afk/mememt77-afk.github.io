@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F6F4EF" />
+<title>다모아잡 · 글씨스튜디오 — 상업용 무료 폰트 로고·도장·썸네일 제작기</title>
+<meta name="description" content="상업용 무료 폰트로 로고·원형 도장·썸네일 문구를 만들고 투명 PNG로 저장하는 웹툴." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <a class="brand-name" href="./">다모아잡</a>
+    <span class="brand-sep">·</span>
+    <span class="brand-prod">글씨스튜디오</span>
+    <span class="brand-note">상업용 무료 폰트 로고 · 도장 · 썸네일 제작기</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-ghost" id="btnLicense" type="button">폰트 라이선스</button>
+    <button class="btn btn-ghost" id="btnStoreList" type="button">보관함 <span class="count" id="storeCount">0</span></button>
+    <button class="btn btn-primary" id="btnSave" type="button">
+      <span class="btn-ico" aria-hidden="true">↓</span> PNG 저장
+    </button>
+  </div>
+</header>
+
+<nav class="modebar" role="tablist" aria-label="제작 모드">
+  <button class="tab is-on" role="tab" aria-selected="true" data-mode="logo" type="button">로고 · 투명 PNG</button>
+  <button class="tab" role="tab" aria-selected="false" data-mode="stamp" type="button">원형 도장 · 스탬프</button>
+  <button class="tab" role="tab" aria-selected="false" data-mode="banner" type="button">배너 · 썸네일 문구</button>
+  <span class="modebar-hint" id="modeHint">투명 배경 · 2배 고해상도 PNG</span>
+</nav>
+
+<main class="layout">
+
+  <!-- ─────────── 컨트롤 ─────────── -->
+  <section class="card controls" aria-label="설정">
+
+    <!-- 로고 -->
+    <div class="panel is-on" id="panelLogo" role="tabpanel">
+      <div class="field">
+        <label class="lab" for="logoText">메인 문구 <span class="lab-hint">Enter 로 줄바꿈</span></label>
+        <textarea id="logoText" rows="2" spellcheck="false">카페 밤순이</textarea>
+      </div>
+      <div class="field">
+        <label class="lab" for="logoSub">보조 문구 <span class="lab-hint">선택</span></label>
+        <input id="logoSub" type="text" value="ROASTERY &amp; BAKERY" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <label class="lab" for="logoFont">서체 <span class="lab-hint">상업용 무료 <b id="fontCount">33</b>종</span></label>
+        <div class="row">
+          <select id="logoFont" class="grow"></select>
+          <select id="logoWeight" class="weight" aria-label="굵기"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="lab-row"><label class="lab" for="logoSize">글자 크기</label><output class="out" data-out="logoSize"></output></div>
+        <input id="logoSize" type="range" min="28" max="190" step="1" value="96" />
+      </div>
+      <div class="field two">
+        <div>
+          <div class="lab-row"><label class="lab" for="logoTrack">자간</label><output class="out" data-out="logoTrack"></output></div>
+          <input id="logoTrack" type="range" min="-8" max="30" step="0.5" value="0" />
+        </div>
+        <div>
+          <div class="lab-row"><label class="lab" for="logoLead">행간</label><output class="out" data-out="logoLead"></output></div>
+          <input id="logoLead" type="range" min="0.85" max="2" step="0.01" value="1.12" />
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab">글자색</span>
+        <div class="swatches" data-target="logoColor">
+          <button class="sw is-on" type="button" data-color="#14533E" style="--c:#14533E" aria-label="딥그린"></button>
+          <button class="sw" type="button" data-color="#1A1D1F" style="--c:#1A1D1F" aria-label="차콜"></button>
+          <button class="sw" type="button" data-color="#B43E30" style="--c:#B43E30" aria-label="인주"></button>
+          <button class="sw" type="button" data-color="#1F3A5F" style="--c:#1F3A5F" aria-label="네이비"></button>
+          <button class="sw" type="button" data-color="#8A6A3B" style="--c:#8A6A3B" aria-label="브론즈"></button>
+          <button class="sw is-light" type="button" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="화이트"></button>
+          <label class="sw sw-pick" title="직접 선택"><input id="logoColor" type="color" value="#14533E" /></label>
+        </div>
+      </div>
+
+      <details class="adv" id="logoAdv">
+        <summary>외곽선 · 그림자</summary>
+        <div class="adv-body">
+          <div class="field two">
+            <div>
+              <div class="lab-row"><label class="lab" for="logoStrokeW">외곽선</label><output class="out" data-out="logoStrokeW"></output></div>
+              <input id="logoStrokeW" type="range" min="0" max="14" step="0.5" value="0" />
+            </div>
+            <div>
+              <span class="lab">외곽선 색</span>
+              <label class="color-line"><input id="logoStrokeColor" type="color" value="#1A1D1F" /></label>
+            </div>
+          </div>
+          <div class="field two">
+            <div>
+              <div class="lab-row"><label class="lab" for="logoShadow">그림자</label><output class="out" data-out="logoShadow"></output></div>
+              <input id="logoShadow" type="range" min="0" max="100" step="1" value="0" />
+            </div>
+            <div>
+              <span class="lab">그림자 색</span>
+              <label class="color-line"><input id="logoShadowColor" type="color" value="#000000" /></label>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 도장 -->
+    <div class="panel" id="panelStamp" role="tabpanel" hidden>
+      <div class="field two">
+        <div>
+          <span class="lab">모양</span>
+          <div class="seg" id="stampShape">
+            <button class="seg-btn is-on" type="button" data-shape="circle">원형</button>
+            <button class="seg-btn" type="button" data-shape="square">사각 낙관</button>
+          </div>
+        </div>
+        <div>
+          <span class="lab">테두리</span>
+          <div class="seg" id="stampRing">
+            <button class="seg-btn is-on" type="button" data-ring="double">이중선</button>
+            <button class="seg-btn" type="button" data-ring="single">단선</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lab" for="stampTop">상단 아치 문구</label>
+        <input id="stampTop" type="text" value="다모아잡 · 수제과일청" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="lab" for="stampCenter">중앙 문구 <span class="lab-hint">2~4자 권장</span></label>
+        <input id="stampCenter" type="text" value="인증" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="lab" for="stampBottom">하단 연도 · 날짜</label>
+        <input id="stampBottom" type="text" value="2026" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <label class="lab" for="stampFont">서체</label>
+        <div class="row">
+          <select id="stampFont" class="grow"></select>
+          <select id="stampWeight" class="weight" aria-label="굵기"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="lab-row"><label class="lab" for="stampSize">크기</label><output class="out" data-out="stampSize"></output></div>
+        <input id="stampSize" type="range" min="60" max="150" step="1" value="100" />
+      </div>
+
+      <div class="field">
+        <span class="lab">도장 색</span>
+        <div class="swatches" data-target="stampColor">
+          <button class="sw is-on" type="button" data-color="#B43E30" style="--c:#B43E30" aria-label="인주 빨강"></button>
+          <button class="sw" type="button" data-color="#14533E" style="--c:#14533E" aria-label="딥그린"></button>
+          <button class="sw" type="button" data-color="#1F3A5F" style="--c:#1F3A5F" aria-label="네이비"></button>
+          <button class="sw" type="button" data-color="#1A1D1F" style="--c:#1A1D1F" aria-label="블랙"></button>
+          <label class="sw sw-pick" title="직접 선택"><input id="stampColor" type="color" value="#B43E30" /></label>
+        </div>
+      </div>
+
+      <label class="check-line" for="stampVintage">
+        <span class="switch"><input id="stampVintage" type="checkbox" checked /><i></i></span>
+        <span>빈티지 스탬프 질감 <em>잉크가 살짝 번진 질감</em></span>
+      </label>
+    </div>
+
+    <!-- 배너 -->
+    <div class="panel" id="panelBanner" role="tabpanel" hidden>
+      <div class="field">
+        <span class="lab">출력 비율 · 실제 저장 크기</span>
+        <div class="ratio-grid" id="ratioGrid">
+          <button class="ratio is-on" type="button" data-ratio="16:9"><b>16:9</b><span>유튜브 1280 × 720</span></button>
+          <button class="ratio" type="button" data-ratio="9:16"><b>9:16</b><span>쇼츠 1080 × 1920</span></button>
+          <button class="ratio" type="button" data-ratio="1:1"><b>1:1</b><span>스토어 1000 × 1000</span></button>
+          <button class="ratio" type="button" data-ratio="3:1"><b>3:1</b><span>배너 1200 × 400</span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab">배경</span>
+        <div class="swatches" data-target="bannerBg">
+          <button class="sw is-on" type="button" data-color="#F6F4EF" style="--c:#F6F4EF" aria-label="오프화이트"></button>
+          <button class="sw" type="button" data-color="#1A1D1F" style="--c:#1A1D1F" aria-label="차콜"></button>
+          <button class="sw" type="button" data-color="#14533E" style="--c:#14533E" aria-label="딥그린"></button>
+          <button class="sw" type="button" data-color="#B43E30" style="--c:#B43E30" aria-label="인주"></button>
+          <button class="sw" type="button" data-color="#1F3A5F" style="--c:#1F3A5F" aria-label="네이비"></button>
+          <button class="sw" type="button" data-color="#EDE4D3" style="--c:#EDE4D3" aria-label="베이지"></button>
+          <button class="sw sw-alpha" type="button" data-color="transparent" aria-label="투명 배경"></button>
+          <label class="sw sw-pick" title="직접 선택"><input id="bannerBg" type="color" value="#F6F4EF" /></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check-line" for="badgeOn">
+          <span class="switch"><input id="badgeOn" type="checkbox" checked /><i></i></span>
+          <span>강조 배지</span>
+        </label>
+        <input id="badgeText" type="text" value="글씨스튜디오" spellcheck="false" class="mt6" />
+      </div>
+
+      <div class="field">
+        <label class="lab" for="banLine1">메인 첫 줄</label>
+        <input id="banLine1" type="text" value="로고부터" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="lab" for="banLine2">메인 둘째 줄</label>
+        <input id="banLine2" type="text" value="썸네일까지" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="lab" for="banSub">부제</label>
+        <input id="banSub" type="text" value="상업용 무료 폰트 24종 내장" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <label class="lab" for="banFont">서체</label>
+        <div class="row">
+          <select id="banFont" class="grow"></select>
+          <select id="banWeight" class="weight" aria-label="굵기"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="lab-row"><label class="lab" for="banScale">글자 크기</label><output class="out" data-out="banScale"></output></div>
+        <input id="banScale" type="range" min="70" max="130" step="1" value="100" />
+      </div>
+
+      <div class="field">
+        <span class="lab">글자색</span>
+        <div class="swatches" data-target="bannerFg">
+          <button class="sw is-on" type="button" data-color="#1A1D1F" style="--c:#1A1D1F" aria-label="차콜"></button>
+          <button class="sw is-light" type="button" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="화이트"></button>
+          <button class="sw" type="button" data-color="#14533E" style="--c:#14533E" aria-label="딥그린"></button>
+          <button class="sw" type="button" data-color="#B43E30" style="--c:#B43E30" aria-label="인주"></button>
+          <label class="sw sw-pick" title="직접 선택"><input id="bannerFg" type="color" value="#1A1D1F" /></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 보관함 -->
+    <div class="store" id="storeSection">
+      <div class="store-head">
+        <span class="lab">내 작업 보관함 <span class="lab-hint">이 브라우저에 저장</span></span>
+        <button class="btn btn-mini" id="btnStoreSave" type="button">현재 작업 저장</button>
+      </div>
+      <ul class="store-list" id="storeList"></ul>
+      <p class="store-empty" id="storeEmpty">저장한 작업이 없습니다. 마음에 드는 세팅을 저장해 두면 다음에 한 번에 불러옵니다.</p>
+    </div>
+  </section>
+
+  <!-- ─────────── 미리보기 ─────────── -->
+  <section class="card stage" aria-label="미리보기">
+    <div class="stage-head">
+      <div class="stage-title-wrap">
+        <span class="stage-eyebrow">실시간 미리보기</span>
+        <span class="stage-title" id="stageTitle">투명 배경 격자</span>
+      </div>
+      <span class="stage-meta" id="stageMeta">1800 × 1120 · 2배</span>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="cv" width="960" height="600" aria-label="제작 결과 미리보기"></canvas>
+      <div class="canvas-badge" id="canvasBadge">PNG</div>
+    </div>
+
+    <div class="preset-row">
+      <span class="preset-lab">빠른 전환 예시</span>
+      <div class="preset-list">
+        <button class="preset" type="button" data-preset="logo"><b>모던 매장 로고</b><span>카페 밤순이 · 딥그린</span></button>
+        <button class="preset" type="button" data-preset="stamp"><b>원형 도장 스탬프</b><span>인증 · 2026 · 빈티지</span></button>
+        <button class="preset" type="button" data-preset="thumb"><b>쇼츠 3줄 썸네일</b><span>노란 칸만 채우면 끝</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 라이선스 안내 -->
+<dialog class="dlg" id="dlgLicense">
+  <div class="dlg-head">
+    <h2>내장 폰트 라이선스</h2>
+    <button class="dlg-x" type="button" data-close aria-label="닫기">×</button>
+  </div>
+  <div class="dlg-body">
+    <p class="dlg-lead">이 앱에 연결된 서체 <b id="licCount">33</b>종은 모두 <b>상업용 무료 배포</b> 서체입니다. 로고·도장·썸네일 같은 결과물을 상업적으로 사용하실 수 있습니다.</p>
+    <div class="lic-note">
+      <p><b>결과물 사용</b> — 매장 간판, 명함, 상세페이지, 유튜브 썸네일, 포장 스티커 등 상업적 결과물에 자유롭게 사용하실 수 있습니다.</p>
+      <p><b>서체 파일 재배포</b> — 서체 파일 자체를 따로 판매하거나 재배포하는 것은 각 서체 라이선스(OFL 등) 조건을 따릅니다. 결과물 이미지(PNG)는 제한이 없습니다.</p>
+      <p><b>불러오는 곳</b> — Google Fonts와 무료 배포 CDN을 사용합니다. 인터넷이 막힌 사내망에서는 시스템 서체로 대체되어 표시될 수 있습니다.</p>
+    </div>
+    <table class="lic-table" id="licTable"></table>
+  </div>
+</dialog>
+
+<!-- 보관함 -->
+<dialog class="dlg" id="dlgStore">
+  <div class="dlg-head">
+    <h2>내 작업 보관함</h2>
+    <button class="dlg-x" type="button" data-close aria-label="닫기">×</button>
+  </div>
+  <div class="dlg-body">
+    <ul class="store-list big" id="storeListDlg"></ul>
+    <p class="store-empty" id="storeEmptyDlg">저장한 작업이 없습니다.</p>
+  </div>
+</dialog>
+
+<!-- 저장 이름 -->
+<dialog class="dlg narrow" id="dlgSave">
+  <div class="dlg-head">
+    <h2>작업 저장</h2>
+    <button class="dlg-x" type="button" data-close aria-label="닫기">×</button>
+  </div>
+  <div class="dlg-body">
+    <label class="lab" for="saveName">작업 이름</label>
+    <input id="saveName" type="text" maxlength="40" placeholder="예: 밤순이 카페 로고" />
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close>취소</button>
+      <button class="btn btn-primary" id="btnStoreConfirm" type="button">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 확인 -->
+<dialog class="dlg narrow" id="dlgConfirm">
+  <div class="dlg-head">
+    <h2 id="confirmTitle">삭제할까요?</h2>
+    <button class="dlg-x" type="button" data-close aria-label="닫기">×</button>
+  </div>
+  <div class="dlg-body">
+    <p class="dlg-lead" id="confirmText">이 작업을 보관함에서 삭제합니다.</p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close>취소</button>
+      <button class="btn btn-danger" id="btnConfirmYes" type="button">삭제</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="fonts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
