@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-12T20:18:30.961Z",
+ "updatedAt": "2026-12-12T20:55:16.854Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:18:12.945Z",
+   "metricsUpdatedAt": "2026-12-12T20:54:48.462Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP24 「면봉으로 귀 파면 안 되는 이유」 공개 발행 완료",
+   "task": "EP26 비알코올 지방간 롱폼 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
+     "url": "https://youtu.be/xryHjv6KQys",
+     "at": "2026-12-12T20:55:15.531Z"
+    },
     {
      "title": "EP25 「밤새 굶었는데 아침 공복 혈당이 더 높은 이유」 공개 발행",
      "url": "https://youtu.be/wFY51xSPtGY",
@@ -158,21 +163,16 @@
      "title": "술 마시고 잔 날 개운하지 않은 이유 | 두 잔에도 렘수면이 밀립니다 #Shorts",
      "url": "https://youtu.be/g-1PSmiZnLs",
      "at": "2026-12-08T21:18:04.193Z"
-    },
-    {
-     "title": "잠들 때 몸이 움찔하는 이유 | 떨어지는 느낌, 심장이 아니었습니다 #Shorts",
-     "url": "https://youtu.be/T3aRYnd8EVU",
-     "at": "2026-12-08T07:27:47.474Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-11T21:17:01.215Z",
-     "task": "EP24 「면봉으로 귀 파면 안 되는 이유」 공개 발행 완료",
-     "title": "EP25 「밤새 굶었는데 아침 공복 혈당이 더 높은 이유」 공개 발행",
-     "url": "https://youtu.be/wFY51xSPtGY"
+     "time": "2026-12-12T20:55:15.531Z",
+     "task": "EP26 비알코올 지방간 롱폼 공개 발행",
+     "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
+     "url": "https://youtu.be/xryHjv6KQys"
     }
    ],
    "metrics": [
@@ -190,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 23,
+     "value": 24,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:18:12.945Z",
+   "metricsUpdatedAt": "2026-12-12T20:54:48.462Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:18:12.945Z",
+   "metricsUpdatedAt": "2026-12-12T20:54:48.462Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:18:06Z",
+   "metricsUpdatedAt": "2026-12-12T20:49:08Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:18:30.123Z",
+   "metricsUpdatedAt": "2026-12-12T20:55:16.141Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -731,9 +731,9 @@
    "role": "팀원",
    "desc": "11편 · 찬성 169·반대 4·기권 3·무효 4 · 직무정지·천대엽 권한대행 · 헌재 180일",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "done",
-   "task": "11편 조희대 대법원장 탄핵 가결 공개 발행 완료",
-   "since": "2026-12-10T20:44:08.770Z",
+   "status": "working",
+   "task": "14편 풀무원 57만명 유출 제작",
+   "since": "2026-12-12T20:49:06.280Z",
    "schedule": [
     "07:30"
    ],
@@ -791,7 +791,7 @@
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-10T20:44:08.770Z"
+   "startedAt": "2026-12-12T20:49:06.280Z"
   }
  ],
  "retired": [
