@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다모아잡 · 사인스튜디오 30</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-mark">
+    <span class="brand">다모아잡</span>
+    <span class="sep">/</span>
+    <span class="brand-sub">사인스튜디오 30</span>
+  </div>
+  <div class="top-meta">
+    <span class="dot"></span>
+    <span>간판 · 입간판 · 유리시트 · POP 30종</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-ghost" id="btnArchive" type="button">내 시안 <span class="cnt" id="archCount">0</span></button>
+    <button class="btn btn-line" id="btnPdf" type="button">PDF 시안서</button>
+    <button class="btn btn-solid" id="btnPng" type="button">PNG 저장</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- ── 입력 패널 ─────────────────────────────── -->
+  <aside class="panel" id="panel">
+    <div class="sec">
+      <div class="sec-head"><span class="num">01</span><h2>매장 정보</h2></div>
+      <label class="field">
+        <span class="lbl">상호명 <em id="nameCount">0</em>/14</span>
+        <input id="nameInput" type="text" maxlength="14" autocomplete="off" spellcheck="false" value="아틀리에 누아">
+      </label>
+      <label class="field">
+        <span class="lbl">서브 문구</span>
+        <input id="subInput" type="text" maxlength="42" autocomplete="off" spellcheck="false" value="WINE &amp; VINYL BAR">
+      </label>
+      <label class="field">
+        <span class="lbl">전화 · 인스타</span>
+        <input id="contactInput" type="text" maxlength="34" autocomplete="off" spellcheck="false" value="02-794-1128 · @atelier_noir">
+      </label>
+      <label class="field">
+        <span class="lbl">영업 시간</span>
+        <input id="hoursInput" type="text" maxlength="34" autocomplete="off" spellcheck="false" value="18:00 – 02:00">
+      </label>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span class="num">02</span><h2>글자</h2></div>
+      <label class="field">
+        <span class="lbl">서체 <em>상업용 OK</em></span>
+        <select id="fontSelect"></select>
+      </label>
+      <label class="field">
+        <span class="lbl">글자 질감 <em>업종별 자동</em></span>
+        <select id="finishSelect">
+          <option value="">자동 (템플릿 기본)</option>
+          <option value="print">인쇄 · 무광</option>
+          <option value="gloss">광택 · 에나멜</option>
+          <option value="metal">메탈 하이라이트</option>
+          <option value="brass">브라스 골드</option>
+          <option value="chrome">실버 메탈</option>
+          <option value="engrave">각인 · 음각</option>
+          <option value="emboss">양각 · 입체</option>
+          <option value="neon">조명 · 네온</option>
+          <option value="etch">에칭 · 프로스트</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="lbl">구분선 <em>상호 · 서브 사이</em></span>
+        <select id="dividerSelect">
+          <option value="">자동</option>
+          <option value="none">없음</option>
+          <option value="hair">헤어라인</option>
+          <option value="star">스타 ✦</option>
+          <option value="dot">도트 ·</option>
+        </select>
+      </label>
+      <div class="field">
+        <span class="lbl">굵기</span>
+        <div class="seg" id="weightSeg">
+          <button type="button" data-w="300">가늘게</button>
+          <button type="button" data-w="500" class="on">보통</button>
+          <button type="button" data-w="700">굵게</button>
+          <button type="button" data-w="900">아주 굵게</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl">자간 <em id="trackVal">+4</em></span>
+        <input id="trackSlider" type="range" min="-6" max="20" step="1" value="4">
+      </div>
+      <div class="field">
+        <span class="lbl">글자색 <em id="colorVal">자동</em></span>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="field row">
+        <label class="check"><input id="shadowToggle" type="checkbox" checked><span>입체 그림자</span></label>
+        <label class="check"><input id="glowToggle" type="checkbox"><span>조명 발광</span></label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span class="num">03</span><h2>출력</h2></div>
+      <div class="out-row">
+        <button class="btn btn-solid wide" id="btnPng2" type="button">고해상도 PNG</button>
+        <button class="btn btn-line wide" id="btnPdf2" type="button">A4 시안서 PDF</button>
+      </div>
+      <div class="out-row">
+        <button class="btn btn-line wide" id="btnMockup" type="button">외벽 가상 합성</button>
+        <button class="btn btn-line wide" id="btnSave" type="button">시안 보관</button>
+      </div>
+      <p class="hint">PNG는 긴 변 3000px, PDF는 시공업체 전달용 A4 시안서 2장으로 저장됩니다.</p>
+    </div>
+  </aside>
+
+  <!-- ── 무대 ─────────────────────────────────── -->
+  <section class="stage">
+    <div class="stage-head">
+      <div class="stage-title">
+        <span class="no" id="tplNo">01</span>
+        <h1 id="tplName">아치 라이트</h1>
+        <span class="tag" id="tplConcept">아트홀 · 갤러리</span>
+      </div>
+      <div class="stage-spec">
+        <span id="tplSize">1400 × 2200 mm</span>
+        <span class="bar"></span>
+        <span id="tplMat">무광 블랙 패널 · 아치 간접조명</span>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="stage" width="1536" height="1024"></canvas>
+      <div class="canvas-loading" id="canvasLoading">렌더링 중…</div>
+    </div>
+    <div class="stage-foot">
+      <span id="fitNote">상호명 2–14자 · 자간 자동 조정</span>
+      <span class="spacer"></span>
+      <button class="link" id="btnPrev" type="button">← 이전</button>
+      <button class="link" id="btnNext" type="button">다음 →</button>
+    </div>
+  </section>
+
+  <!-- ── 템플릿 라이브러리 ─────────────────────── -->
+  <section class="library">
+    <div class="lib-head">
+      <h2>사인물 30종</h2>
+      <span class="lib-note" id="libNote">전체 30</span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="tplGrid"></div>
+  </section>
+</main>
+
+<!-- ── 외벽 합성 모달 ──────────────────────────── -->
+<div class="modal" id="mockupModal" aria-hidden="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>외벽 가상 합성</h2>
+      <button class="x" id="mockClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body mockup-body">
+      <div class="mock-canvas-wrap">
+        <canvas id="mockCanvas" width="1200" height="800"></canvas>
+        <div class="mock-empty" id="mockEmpty">
+          <p>가게 외벽 사진을 올리면<br>완성된 간판을 얹어 볼 수 있습니다.</p>
+          <label class="btn btn-solid" for="mockFile">사진 선택</label>
+          <input id="mockFile" type="file" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="mock-controls">
+        <label class="field">
+          <span class="lbl">간판 크기 <em id="mockScaleVal">60</em>%</span>
+          <input id="mockScale" type="range" min="15" max="140" value="60">
+        </label>
+        <label class="field">
+          <span class="lbl">기울기 <em id="mockRotVal">0</em>°</span>
+          <input id="mockRot" type="range" min="-14" max="14" value="0">
+        </label>
+        <label class="check"><input id="mockShadow" type="checkbox" checked><span>그림자</span></label>
+        <p class="hint">간판을 마우스로 끌어 위치를 옮길 수 있습니다.</p>
+        <div class="mock-actions">
+          <button class="btn btn-line" id="mockChange" type="button">사진 바꾸기</button>
+          <button class="btn btn-solid" id="mockSave" type="button">합성 이미지 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 보관함 모달 ────────────────────────────── -->
+<div class="modal" id="archModal" aria-hidden="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>내 시안 보관함</h2>
+      <button class="x" id="archClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="arch-list" id="archList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="fonts.js"></script>
+<script src="templates.js"></script>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
