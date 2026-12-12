@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-12T21:16:00.402Z",
+ "updatedAt": "2026-12-12T23:28:41.289Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T21:12:36.379Z",
+   "metricsUpdatedAt": "2026-12-12T21:16:19.450Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -207,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T21:12:36.379Z",
+   "metricsUpdatedAt": "2026-12-12T21:16:19.450Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -219,7 +219,7 @@
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
    "status": "done",
-   "task": "12-12 아침 건강 쇼츠(기도폐쇄 대처) 발행",
+   "task": "오십견·어깨 스트레칭 3가지 공개 발행",
    "since": "2026-12-06T23:22:19.820Z",
    "schedule": [
     "08:00",
@@ -227,6 +227,16 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/HKJZh9a6u50",
+     "at": "2026-12-12T23:28:39.186Z"
+    },
+    {
+     "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/HKJZh9a6u50",
+     "at": "2026-12-12T23:28:29.217Z"
+    },
     {
      "title": "목에 음식 걸렸을 때, 물 마시면 더 깊이 박힙니다 | 기도폐쇄 대처 3가지",
      "url": "https://youtube.com/shorts/vB-n2naSy14",
@@ -256,16 +266,6 @@
      "title": "밥 5분 만에 끝내면, 배부르기 전에 다 먹습니다 | 20분 식사 #Shorts",
      "url": "https://youtube.com/shorts/qg1v-Bvko9k",
      "at": "2026-12-06T23:28:51.056Z"
-    },
-    {
-     "title": "속 쓰릴 때 눕기·과식·탄산음료, 오히려 더 나빠집니다 | 3가지",
-     "url": "https://youtube.com/shorts/67rHIgaAaA4",
-     "at": "2026-12-03T11:50:25.982Z"
-    },
-    {
-     "title": "주방 기름 불, 물 부으면 불기둥 됩니다 | 식용유 화재 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/I9BBY3qEnqo",
-     "at": "2026-12-03T06:36:46.625Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -273,10 +273,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-11T21:23:29.206Z",
-     "task": "12-12 아침 건강 쇼츠(기도폐쇄 대처) 발행",
-     "title": "목에 음식 걸렸을 때, 물 마시면 더 깊이 박힙니다 | 기도폐쇄 대처 3가지",
-     "url": "https://youtube.com/shorts/vB-n2naSy14"
+     "time": "2026-12-12T23:28:29.217Z",
+     "task": "오십견·어깨 스트레칭 3가지 공개 발행",
+     "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
+     "url": "https://youtube.com/shorts/HKJZh9a6u50"
     }
    ],
    "metrics": [
@@ -305,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T21:12:36.379Z",
+   "metricsUpdatedAt": "2026-12-12T21:16:19.450Z",
    "metricsNote": ""
   },
   {
@@ -555,7 +555,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T20:49:08Z",
+   "metricsUpdatedAt": "2026-12-12T23:28:31Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -723,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-12T21:15:59.807Z",
+   "metricsUpdatedAt": "2026-12-12T23:28:40.397Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
