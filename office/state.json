@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-13T21:06:26.990Z",
+ "updatedAt": "2026-12-13T23:26:14.575Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T21:05:18.751Z",
+   "metricsUpdatedAt": "2026-12-13T23:25:53.216Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T21:05:18.751Z",
+   "metricsUpdatedAt": "2026-12-13T23:25:53.216Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
+     "url": "https://youtube.com/shorts/Y-Rckeyow24",
+     "at": "2026-12-13T23:26:12.986Z"
+    },
     {
      "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
      "url": "https://youtube.com/shorts/HKJZh9a6u50",
@@ -255,11 +260,6 @@
      "title": "잠 설친 날 보충하면, 밤잠을 또 잃습니다 | 15분",
      "url": "https://youtube.com/shorts/El7izihZWgg",
      "at": "2026-12-07T23:29:56.670Z"
-    },
-    {
-     "title": "밥 5분 만에 끝내면, 배부르기 전에 다 먹습니다 | 20분 식사 #Shorts",
-     "url": "https://youtube.com/shorts/qg1v-Bvko9k",
-     "at": "2026-12-06T23:28:51.056Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-12T23:28:29.217Z",
+     "time": "2026-12-13T23:26:12.987Z",
      "task": "오십견·어깨 스트레칭 3가지 공개 발행",
-     "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/HKJZh9a6u50"
+     "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
+     "url": "https://youtube.com/shorts/Y-Rckeyow24"
     }
    ],
    "metrics": [
@@ -282,13 +282,13 @@
     },
     {
      "label": "구독자",
-     "value": 66,
+     "value": 67,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 32,
+     "value": 33,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T21:05:18.751Z",
+   "metricsUpdatedAt": "2026-12-13T23:25:53.216Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T21:04:52Z",
+   "metricsUpdatedAt": "2026-12-13T23:25:59Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T21:06:26.341Z",
+   "metricsUpdatedAt": "2026-12-13T23:26:13.807Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
