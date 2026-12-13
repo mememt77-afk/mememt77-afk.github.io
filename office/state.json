@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-13T20:16:55.876Z",
+ "updatedAt": "2026-12-13T20:33:53.403Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T20:16:50.711Z",
+   "metricsUpdatedAt": "2026-12-13T20:33:47.422Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP26 비알코올 지방간 롱폼 공개 발행(정정본)",
+   "task": "EP27 무릎 연골·운동 쇼츠 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "무릎 아픈데 움직이면 연골 닳을까? | 40대부터 꼭 알아야 할 무릎 운동의 진실 #Shorts",
+     "url": "https://youtu.be/rTinFnCXVsU",
+     "at": "2026-12-13T20:33:51.513Z"
+    },
     {
      "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
      "url": "https://youtu.be/yxBKv9KIyMs",
@@ -158,27 +163,16 @@
      "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
      "url": "https://youtu.be/61wBkgyEEXE",
      "at": "2026-12-09T07:19:23.394Z"
-    },
-    {
-     "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
-     "url": "https://youtu.be/61wBkgyEEXE",
-     "at": "2026-12-09T07:18:47.894Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-12T21:12:20.102Z",
-     "task": "EP26 비알코올 지방간 롱폼 공개 발행(정정본)",
-     "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
-     "url": "https://youtu.be/yxBKv9KIyMs"
-    },
-    {
-     "time": "2026-12-12T20:55:15.531Z",
-     "task": "EP26 비알코올 지방간 롱폼 공개 발행",
-     "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
-     "url": "https://youtu.be/xryHjv6KQys"
+     "time": "2026-12-13T20:33:51.513Z",
+     "task": "EP27 무릎 연골·운동 쇼츠 공개 발행",
+     "title": "무릎 아픈데 움직이면 연골 닳을까? | 40대부터 꼭 알아야 할 무릎 운동의 진실 #Shorts",
+     "url": "https://youtu.be/rTinFnCXVsU"
     }
    ],
    "metrics": [
@@ -196,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 25,
+     "value": 26,
      "unit": "개",
      "note": ""
     },
@@ -207,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T20:16:50.711Z",
+   "metricsUpdatedAt": "2026-12-13T20:33:47.422Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -305,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T20:16:50.711Z",
+   "metricsUpdatedAt": "2026-12-13T20:33:47.422Z",
    "metricsNote": ""
   },
   {
@@ -723,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T20:16:55.226Z",
+   "metricsUpdatedAt": "2026-12-13T20:33:52.758Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
