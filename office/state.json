@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-13T23:26:14.575Z",
+ "updatedAt": "2026-12-13T23:26:45.255Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -213,7 +213,7 @@
    "desc": "매일 08:00 · 15:00 · 20:00",
    "avatar": "/img/team/creamworld.jpg?v=3",
    "status": "done",
-   "task": "오십견·어깨 스트레칭 3가지 공개 발행",
+   "task": "단백질 세 끼·끼니당 20g 건강 쇼츠 공개 발행",
    "since": "2026-12-06T23:22:19.820Z",
    "schedule": [
     "08:00",
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
+     "url": "https://youtube.com/shorts/Y-Rckeyow24",
+     "at": "2026-12-13T23:26:43.939Z"
+    },
     {
      "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
      "url": "https://youtube.com/shorts/Y-Rckeyow24",
@@ -255,11 +260,6 @@
      "title": "구부정하게 앉으면, 허리 디스크 빨라져요 | 의자 자세 3가지 #Shorts",
      "url": "https://youtube.com/shorts/hUa0r6dtu50",
      "at": "2026-12-08T23:26:05.747Z"
-    },
-    {
-     "title": "잠 설친 날 보충하면, 밤잠을 또 잃습니다 | 15분",
-     "url": "https://youtube.com/shorts/El7izihZWgg",
-     "at": "2026-12-07T23:29:56.670Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-13T23:26:13.807Z",
+   "metricsUpdatedAt": "2026-12-13T23:26:44.607Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
