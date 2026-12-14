@@ -109,8 +109,7 @@
 
   function dismissBanner() {
     try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch (e) { /* 사생활 보호 모드 등 */ }
-    var b = q("#pwaBanner");
-    if (b) b.hidden = true;
+    paint();
   }
 
   function sizeBanner() {
