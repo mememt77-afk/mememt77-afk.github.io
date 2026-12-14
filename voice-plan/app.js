@@ -1847,6 +1847,153 @@
     if (c) c.addEventListener('change', function () { togglePush(); this.checked = pushOn(); });
   });
 
+  /* ── 📲 바탕화면 앱 설치 (PWA) ────────────────────────── */
+  var deferredPrompt = null;
+  var installedFlag = false;
+
+  function isStandalone() {
+    try {
+      if (window.matchMedia) {
+        if (window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+        if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+      }
+    } catch (e) {}
+    return navigator.standalone === true; // 아이폰 사파리 홈 화면 앱
+  }
+  function isIOS() {
+    if (/iPhone|iPad|iPod/i.test(UA)) return true;
+    return /Macintosh/.test(UA) && navigator.maxTouchPoints > 1; // iPadOS 13+
+  }
+  function isAndroid() { return /Android/i.test(UA); }
+
+  function syncInstallUi() {
+    var done = isStandalone() || installedFlag;
+    var card = $('#homeInstall');
+    if (card) card.hidden = done;
+    var badge = $('#installBadge');
+    if (!badge) return;
+    var desc = $('#installDesc'), row = $('#installRow'), note = $('#installState');
+    if (done) {
+      badge.textContent = '실행 중';
+      badge.classList.add('on');
+      if (desc) desc.textContent = '바탕화면에 설치된 앱으로 열려 있습니다. 주소창 없이 전체 화면으로 동작하고, 저장된 일정은 이 기기에 그대로 남습니다.';
+      if (row) row.hidden = true;
+      if (note) { note.hidden = false; note.textContent = '✅ 바탕화면 앱으로 실행 중'; }
+    } else {
+      badge.textContent = '설치 가능';
+      badge.classList.remove('on');
+      if (desc) desc.textContent = '홈 화면에 아이콘을 만들면 주소창 없이 앱처럼 열리고, 인터넷이 잠깐 끊겨도 일정이 그대로 열립니다.';
+      if (row) row.hidden = false;
+      if (note) { note.hidden = false; note.textContent = '설치 파일이 따로 필요 없습니다 · 지금 이 주소가 그대로 앱이 됩니다.'; }
+    }
+  }
+
+  var INSTALL_GUIDE = {
+    ios: {
+      lead: '아이폰·아이패드는 설치 팝업이 없습니다. 사파리에서 두 번만 누르면 홈 화면에 앱처럼 추가됩니다.',
+      steps: ['사파리 <b>아래(또는 위) 공유 버튼 □↑</b>을 누릅니다.',
+              '목록에서 <b>‘홈 화면에 추가’</b>를 고르고 오른쪽 위 <b>‘추가’</b>를 누릅니다.'],
+      tip: '아이폰은 사파리에서만 홈 화면 추가가 됩니다. 카톡·인스타 안에서 열렸다면 먼저 사파리로 열어 주세요.'
+    },
+    android: {
+      lead: '크롬·삼성 인터넷에서는 주소창 옆 메뉴로 바로 설치합니다.',
+      steps: ['오른쪽 위 <b>⋮</b> (삼성 인터넷은 아래 <b>≡</b>) 메뉴를 엽니다.',
+              '<b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b>를 누릅니다.'],
+      tip: '‘앱 설치’가 보이지 않으면 이 화면을 한 번 새로고침한 뒤 다시 눌러 주세요.'
+    },
+    desktop: {
+      lead: 'PC 크롬·엣지는 주소창 오른쪽 설치 아이콘으로 설치합니다.',
+      steps: ['주소창 오른쪽 <b>설치 아이콘</b>(모니터에 ↓) 또는 ⋮ 메뉴의 <b>‘앱 설치’</b>를 누릅니다.',
+              '<b>‘설치’</b>를 누르면 프로그램처럼 창이 열리고 바탕화면·시작 메뉴에 아이콘이 생깁니다.'],
+      tip: 'PC에서는 설치한 앱을 크롬 앱 목록에서도 열 수 있습니다.'
+    },
+    inapp: {
+      lead: '지금은 카톡·인스타 같은 앱 안 브라우저입니다. 여기서는 바탕화면에 추가되지 않습니다.',
+      steps: ['오른쪽 위 <b>⋮</b> → <b>‘다른 브라우저로 열기’</b>를 눌러 크롬·사파리로 엽니다.',
+              '브라우저에서 <b>📲 바탕화면에 앱 설치하기</b>를 다시 누릅니다.'],
+      tip: '주소를 복사해 두면 브라우저 주소창에 붙여넣기만 하면 됩니다.',
+      copy: true
+    }
+  };
+
+  function showInstallGuide(kind) {
+    var g = INSTALL_GUIDE[kind] || INSTALL_GUIDE.desktop;
+    $('#instLead').textContent = g.lead;
+    $('#instSteps').innerHTML = g.steps.map(function (s, i) {
+      return '<li><span>' + (i + 1) + '</span><div>' + s + '</div></li>';
+    }).join('');
+    $('#instTip').textContent = g.tip || '';
+    $('#instTip').hidden = !g.tip;
+    $('#btnInstCopy').hidden = !g.copy;
+    openModal('#mInstall');
+  }
+
+  function installApp() {
+    if (isStandalone()) { toast('이미 바탕화면 앱으로 실행 중입니다'); return; }
+    if (installedFlag) { toast('이미 설치했습니다 · 바탕화면의 보이스플랜 아이콘으로 열어 주세요'); return; }
+    if (isInAppBrowser()) { showInstallGuide('inapp'); return; }
+    if (deferredPrompt) {
+      var p = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        p.prompt();
+        var choice = p.userChoice;
+        if (choice && typeof choice.then === 'function') {
+          choice.then(function (res) {
+            if (res && res.outcome === 'dismissed') {
+              toast('설치를 취소했습니다 · 설정에서 다시 할 수 있습니다');
+            } else {
+              installedFlag = true;
+              syncInstallUi();
+              toast('바탕화면에 설치했습니다 · 아이콘을 눌러 여세요');
+            }
+          }, function () { syncInstallUi(); });
+        }
+      } catch (e) {
+        showInstallGuide(isIOS() ? 'ios' : (isAndroid() ? 'android' : 'desktop'));
+      }
+      syncInstallUi();
+      return;
+    }
+    showInstallGuide(isIOS() ? 'ios' : (isAndroid() ? 'android' : 'desktop'));
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    syncInstallUi();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    installedFlag = true;
+    syncInstallUi();
+    toast('바탕화면에 설치했습니다 · 아이콘을 눌러 여세요');
+  });
+  ['#btnInstallHome', '#btnInstallSet'].forEach(function (sel) {
+    var b = $(sel);
+    if (b) b.addEventListener('click', installApp);
+  });
+  var btnInstCopy = $('#btnInstCopy');
+  if (btnInstCopy) btnInstCopy.addEventListener('click', function () {
+    copyText(String(location.href).split('#')[0], '주소를 복사했습니다 · 브라우저 주소창에 붙여넣어 주세요');
+  });
+  try {
+    var mqStandalone = window.matchMedia('(display-mode: standalone)');
+    if (mqStandalone && mqStandalone.addEventListener) {
+      mqStandalone.addEventListener('change', syncInstallUi);
+    }
+  } catch (e) {}
+
+  // 서비스 워커 — 설치 요건(등록 + fetch 처리)을 채우고, 인터넷이 끊겨도 앱이 열리게 한다
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      try {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).then(null, function () {});
+      } catch (e) {}
+    });
+  }
+
   /* ── 렌더 ─────────────────────────────────────────────── */
   function renderUpcoming() {
     var t = todayYmd();
@@ -1899,6 +2046,7 @@
     renderMeta();
     syncSettingsUi();
     renderToday();
+    syncInstallUi();
   }
   function persist() { write(LS_EV, state.events); }
 
@@ -1938,6 +2086,13 @@
     parseText: parseText,
     /* 모바일 공유·외부 열기 (검수용) */
     platform: { isInAppBrowser: isInAppBrowser, isMobile: isMobile },
+    install: {
+      state: function () { return isStandalone() ? 'standalone' : (installedFlag ? 'installed' : 'browser'); },
+      guide: showInstallGuide,
+      prompt: installApp,
+      sync: syncInstallUi,
+      hasPrompt: function () { return !!deferredPrompt; }
+    },
     download: download,
     openExternal: openExternal
   };

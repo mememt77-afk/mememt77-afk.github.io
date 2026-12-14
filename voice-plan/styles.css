@@ -749,3 +749,34 @@ body:not([data-view="home"]) .top-bell{top:12px}
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important;transition:none !important}
 }
+
+/* ── 📲 바탕화면 앱 설치 ─────────────────────────────────── */
+.install-card{
+  margin-top:14px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:15px 16px 14px;box-shadow:var(--shadow-card);
+}
+.inst-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:13px}
+.inst-ico{
+  flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:var(--blue-soft);border:1px solid #DBE6FF;color:var(--blue);
+}
+.inst-txt{flex:1 1 auto;min-width:0}
+.inst-eyebrow{font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+.inst-h{font-size:15.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3;margin-top:2px}
+.inst-desc{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:4px}
+.inst-steps{margin:2px 0 0;display:grid;gap:11px}
+.inst-steps li{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--text);line-height:1.6}
+.inst-steps li span{
+  flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;
+  font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:1px;
+}
+.inst-steps b{color:var(--ink);font-weight:800}
+.inst-tip{
+  margin-top:13px;font-size:11px;color:var(--muted);line-height:1.6;
+  background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 11px;
+}
+.modal-foot #btnInstCopy{margin-right:auto}
+@media (max-width:380px){
+  .inst-h{font-size:14.5px}
+  .inst-desc{font-size:11px}
+}

@@ -6,10 +6,18 @@
 <title>보이스플랜 VoicePlan — 말로 정리하는 음성 스케줄</title>
 <meta name="description" content="통화·회의·카톡에 흩어진 일정을 말하거나 붙여넣으면 날짜와 시간을 계산해 카드로 나눕니다. 달력에 담고 .ics·CSV·구글 캘린더로 보내는 웹앱." />
 <meta name="theme-color" content="#0F172A" />
+<meta name="application-name" content="보이스플랜" />
+<link rel="manifest" href="manifest.webmanifest?v=20261214p" />
+<!-- 아이폰 사파리 · 홈 화면에 추가(iOS) -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="보이스플랜" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261214p" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261214p" />
 <meta property="og:title" content="보이스플랜 VoicePlan — 말로 정리하는 음성 스케줄" />
 <meta property="og:description" content="한 문장에 섞인 일정을 날짜·시간까지 계산해 각각 나눠 줍니다. 서버 없는 웹앱." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 7v9M11.5 10v6M20.5 10v6M11.5 20.5h9' stroke='%23E2E8F0' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261214k" />
+<link rel="stylesheet" href="styles.css?v=20261214p" />
 </head>
 <body data-view="home">
 
@@ -121,6 +129,21 @@
           <button type="button" class="up-all" data-go="calendar">달력에서 보기 →</button>
         </div>
         <ul class="up-list" id="homeUpList"></ul>
+      </section>
+
+      <!-- 📲 바탕화면 앱 설치 -->
+      <section class="install-card" id="homeInstall" hidden aria-label="바탕화면 앱 설치">
+        <div class="inst-top">
+          <span class="inst-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 5.5h3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 10.6v5.6M9.7 13.9 12 16.2l2.3-2.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="inst-txt">
+            <p class="inst-eyebrow">앱처럼 쓰기</p>
+            <h2 class="inst-h">바탕화면에 앱으로 설치</h2>
+            <p class="inst-desc">주소창 없이 전체 화면으로 열리고, 인터넷이 잠깐 끊겨도 일정이 그대로 열립니다.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block btn-lg" id="btnInstallHome">📲 바탕화면에 앱 설치하기</button>
       </section>
 
       <div class="home-note">
@@ -401,6 +424,18 @@
         <p class="set-desc" style="margin:10px 0 0">켜 두면 오늘 일정을 하루 한 번, 일정마다 정한 알림 시각(예: 30분 전)에 브라우저 알림으로 알려 드립니다. 끄면 앱 안의 🔔 오늘 스케줄만 보입니다.</p>
       </section>
 
+      <section class="set-card" id="setInstall">
+        <div class="set-h-row">
+          <h2 class="set-h">바탕화면 앱</h2>
+          <span class="set-badge" id="installBadge">설치 가능</span>
+        </div>
+        <p class="set-desc" id="installDesc">홈 화면에 아이콘을 만들면 주소창 없이 앱처럼 열리고, 인터넷이 잠깐 끊겨도 일정이 그대로 열립니다.</p>
+        <div class="set-row" id="installRow">
+          <button type="button" class="btn btn-primary btn-sm" id="btnInstallSet">📲 바탕화면에 앱 설치하기</button>
+        </div>
+        <p class="set-note" id="installState">설치 파일이 따로 필요 없습니다 · 지금 이 주소가 그대로 앱이 됩니다.</p>
+      </section>
+
       <section class="set-card">
         <h2 class="set-h">데이터</h2>
         <p class="set-desc">저장된 일정과 설정은 이 브라우저에만 있습니다. 브라우저 정리·기기 변경 시 사라지므로 중요한 일정은 ‘보내기’에서 폰 캘린더나 엑셀로 내려받아 두세요.</p>
@@ -550,10 +585,30 @@
   </div>
 </div>
 
+<!-- ── 바탕화면 앱 설치 안내 ───────────────────────────── -->
+<div class="modal" id="mInstall" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <header class="modal-head">
+      <h2 class="modal-title" id="instTitle">📲 바탕화면에 앱 설치</h2>
+      <button type="button" class="modal-close" data-close aria-label="닫기">닫기 ✕</button>
+    </header>
+    <div class="modal-body">
+      <p class="set-desc" id="instLead"></p>
+      <ol class="inst-steps" id="instSteps"></ol>
+      <p class="inst-tip" id="instTip" hidden></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-line btn-sm" id="btnInstCopy" hidden>주소 복사</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close>알겠어요</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="parser.js?v=20261214k"></script>
-<script src="exporter.js?v=20261214k"></script>
-<script src="app.js?v=20261214k"></script>
+<script src="parser.js?v=20261214p"></script>
+<script src="exporter.js?v=20261214p"></script>
+<script src="app.js?v=20261214p"></script>
 </body>
 </html>
