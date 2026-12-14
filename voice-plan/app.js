@@ -174,7 +174,7 @@
     toastEl.classList.remove('show');
     toastEl.innerHTML = '';
   }
-  function toast(msg, actionLabel, onAction) {
+  function toast(msg, actionLabel, onAction, ms) {
     toastEl.innerHTML = '';
     var span = document.createElement('span');
     span.textContent = msg;
@@ -192,7 +192,7 @@
     }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, actionLabel ? 4200 : 2600);
+    toastTimer = setTimeout(hideToast, ms || (actionLabel ? 4200 : 2600));
   }
   function openModal(id) {
     var m = $(id);
@@ -219,17 +219,98 @@
     if (e.key === 'Escape') $$('.modal.open').forEach(function (m) { closeModal(m); });
   });
 
-  function download(name, text, mime) {
-    var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+  /* ── 환경 판별 (모바일 · 앱 안 브라우저) ───────────────── */
+  var UA = navigator.userAgent || '';
+  function isInAppBrowser(ua) {
+    ua = ua == null ? UA : ua;
+    if (!ua) return false;
+    // 카톡·인스타·네이버·페이스북·라인·다음·에브리타임·스냅·틱톡 등 앱 안 브라우저
+    if (/KAKAOTALK|KAKAO|NAVER\(|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok|musical_ly|Twitter/i.test(ua)) return true;
+    // 안드로이드 앱 WebView (…; wv) …) — 일반 크롬·삼성 인터넷·사파리 UA에는 이 표시가 없다
+    if (/;\s*wv\)/i.test(ua)) return true;
+    return false;
+  }
+  function isMobile() {
+    if (/Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini|SamsungBrowser|Mobile/i.test(UA)) return true;
+    return /Macintosh/.test(UA) && navigator.maxTouchPoints > 1; // iPadOS 13+
+  }
+  var IN_APP_FILE_NOTE = '파일이 안 열리면 우측 상단 ⋮ 메뉴 → 다른 브라우저(크롬·사파리)로 열어 주세요';
+
+  function fallbackDownload(blob, name) {
+    // a.click() 직후 노드를 지우면 다운로드를 취소하는 브라우저가 있어 15초 뒤에 정리한다
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = name;
     a.rel = 'noopener';
+    a.style.display = 'none';
     document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    try { a.click(); } catch (e) {}
+    setTimeout(function () {
+      try { a.remove(); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 15000);
+    return 'saved';
+  }
+
+  /* .ics·.csv — 모바일에서는 공유 시트(삼성 캘린더·구글 캘린더·아이폰 캘린더)를 먼저 띄운다.
+     공유 시트를 그냥 닫으면 조용히 넘어가고, 공유를 못 쓰는 환경이면 파일 내려받기로 폴백한다. */
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+    var file = null;
+    try { file = new File([blob], name, { type: mime }); } catch (e) { file = null; }
+    var data = file ? { files: [file], title: name } : null;
+    var canShare = false;
+    try {
+      canShare = !!(data && isMobile() && navigator.canShare && navigator.share && navigator.canShare(data));
+    } catch (e) { canShare = false; }
+    if (!canShare) return Promise.resolve(fallbackDownload(blob, name));
+    return navigator.share(data).then(
+      function () { return 'shared'; },
+      function (err) {
+        if (err && err.name === 'AbortError') return 'canceled';
+        return fallbackDownload(blob, name);
+      }
+    );
+  }
+
+  /* 파일을 보내고 결과에 맞는 안내를 띄운다 */
+  function sendFile(name, text, mime, savedMsg, sharedMsg) {
+    return download(name, text, mime).then(function (res) {
+      if (res === 'shared') toast(sharedMsg || '공유 시트에서 캘린더 앱을 고르면 한 번에 저장됩니다', null, null, 3800);
+      else if (res === 'saved') {
+        if (isInAppBrowser()) toast(savedMsg + ' · ' + IN_APP_FILE_NOTE, null, null, 8000);
+        else toast(savedMsg);
+      }
+      return res;
+    }, function () {
+      toast('파일을 만들지 못했습니다 · 브라우저를 새로고침한 뒤 다시 시도해 주세요', null, null, 5000);
+      return 'error';
+    });
+  }
+
+  /* 구글 캘린더 — 모바일 팝업 차단·WebView에서도 열리도록 단계별 폴백 */
+  function openExternal(url) {
+    // 앱 안 브라우저는 _blank 창이 씹히는 경우가 많아 같은 창으로 바로 넘긴다
+    if (isInAppBrowser()) {
+      try { window.location.href = url; return true; } catch (e) {}
+    }
+    var w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (w) {
+      try { w.opener = null; } catch (e) {}
+      return true;
+    }
+    // 팝업이 막혔다 — 같은 제스처 안에서 링크 클릭으로 한 번 더 시도
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) {}
+    setTimeout(function () { try { a.remove(); } catch (e) {} }, 0);
+    return true;
   }
   function copyText(text, okMsg) {
     function done() { toast(okMsg || '복사했습니다'); }
@@ -601,10 +682,8 @@
 
   /* ── 인앱 브라우저 안내 ───────────────────────────────── */
   (function inAppBanner() {
-    var ua = navigator.userAgent || '';
-    var inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok/i.test(ua);
     var banner = $('#inappBanner');
-    if (!inApp) return;
+    if (!isInAppBrowser()) return;
     var hidden = false;
     try { hidden = sessionStorage.getItem(LS_BANNER) === '1'; } catch (e) {}
     if (!hidden) banner.hidden = false;
@@ -786,8 +865,9 @@
     } else if (act === 'ics') {
       var ev = draftToEvent(d);
       if (!ev) { toast('날짜를 먼저 확인해 주세요 (예: 2026-12-18)'); return; }
-      download(X.icsName([ev]), X.buildICS([ev]), 'text/calendar');
-      toast('폰 캘린더 파일을 내려받았습니다 · 파일을 눌러 추가하세요');
+      sendFile(X.icsName([ev]), X.buildICS([ev]), 'text/calendar',
+        '폰 캘린더 파일을 내려받았습니다 · 파일을 눌러 추가하세요',
+        '공유 시트에서 캘린더 앱을 고르면 바로 저장됩니다');
     } else if (act === 'edit') {
       var open = state.openUid === d.uid;
       state.openUid = open ? null : d.uid;
@@ -1122,10 +1202,10 @@
         '<div class="ev-sub">' + sub.join('') + '</div>' +
       '</div>' +
       '<div class="ev-acts">' +
-        '<button type="button" data-act="ics">폰 캘린더</button>' +
-        '<button type="button" data-act="gcal">구글</button>' +
+        '<button type="button" class="a-ics" data-act="ics">폰 캘린더</button>' +
+        '<button type="button" data-act="gcal">구글 캘린더</button>' +
         '<button type="button" data-act="edit">수정</button>' +
-        '<button type="button" data-act="del" class="a-del">삭제</button>' +
+        '<button type="button" class="a-del" data-act="del">삭제</button>' +
       '</div>' +
     '</div>';
   }
@@ -1161,10 +1241,12 @@
       persist();
       renderAll();
     } else if (act === 'ics') {
-      download(X.icsName([ev]), X.buildICS([ev]), 'text/calendar');
-      toast('이 일정을 폰 캘린더 파일로 내려받았습니다');
+      sendFile(X.icsName([ev]), X.buildICS([ev]), 'text/calendar',
+        '이 일정을 폰 캘린더 파일로 내려받았습니다',
+        '공유 시트에서 캘린더 앱을 고르면 바로 저장됩니다');
     } else if (act === 'gcal') {
-      window.open(X.gcalUrl(ev), '_blank', 'noopener');
+      openExternal(X.gcalUrl(ev));
+      toast('구글 캘린더에 ‘' + ev.title + '’ 작성 화면을 열었습니다', null, null, 3800);
     } else if (act === 'edit') {
       openEdit(ev);
     } else if (act === 'del') {
@@ -1318,14 +1400,16 @@
   $('#btnIcsAll').addEventListener('click', function () {
     var list = ensureEvents();
     if (!list) return;
-    download(X.icsName(list), X.buildICS(list), 'text/calendar');
-    toast(list.length + '건을 폰 캘린더 파일로 내려받았습니다 · 파일을 눌러 추가하세요');
+    sendFile(X.icsName(list), X.buildICS(list), 'text/calendar',
+      list.length + '건을 폰 캘린더 파일로 내려받았습니다 · 파일을 눌러 추가하세요',
+      list.length + '건을 공유 시트로 보냈습니다 · 캘린더 앱을 고르세요');
   });
   $('#btnCsv').addEventListener('click', function () {
     var list = ensureEvents();
     if (!list) return;
-    download(X.csvName(list), X.buildCSV(list), 'text/csv');
-    toast('엑셀 파일을 내려받았습니다 · 엑셀에서 바로 열립니다');
+    sendFile(X.csvName(list), X.buildCSV(list), 'text/csv',
+      '엑셀 파일을 내려받았습니다 · 엑셀에서 바로 열립니다',
+      '공유 시트에서 엑셀·시트 앱을 고르면 바로 저장됩니다');
   });
   $('#btnCopyBrief').addEventListener('click', function () {
     var list = ensureEvents();
@@ -1337,8 +1421,8 @@
     if (!list) return;
     var t = todayYmd();
     var pick = list.filter(function (e) { return !e.done && e.date >= t; })[0] || list[0];
-    window.open(X.gcalUrl(pick), '_blank', 'noopener');
-    toast('구글 캘린더에 ‘' + pick.title + '’ 작성 화면을 열었습니다');
+    openExternal(X.gcalUrl(pick));
+    toast('구글 캘린더에 ‘' + pick.title + '’ 작성 화면을 열었습니다', null, null, 3800);
   });
 
   function renderSelect() {
@@ -1374,9 +1458,10 @@
     var ids = selectedIds();
     var list = sortEvents(state.events.filter(function (e) { return ids.indexOf(e.id) >= 0; }));
     if (!list.length) return;
-    download(X.icsName(list), X.buildICS(list), 'text/calendar');
+    sendFile(X.icsName(list), X.buildICS(list), 'text/calendar',
+      '고른 ' + list.length + '건을 폰 캘린더 파일로 내려받았습니다',
+      '고른 ' + list.length + '건을 공유 시트로 보냈습니다 · 캘린더 앱을 고르세요');
     closeModal('#mSelect');
-    toast('고른 ' + list.length + '건을 폰 캘린더 파일로 내려받았습니다');
   });
 
   /* ── 설정 ─────────────────────────────────────────────── */
@@ -1850,6 +1935,10 @@
       toggle: togglePush
     },
     setDefaultDate: function (d) { state.defaultDate = d; renderBaseDay(); },
-    parseText: parseText
+    parseText: parseText,
+    /* 모바일 공유·외부 열기 (검수용) */
+    platform: { isInAppBrowser: isInAppBrowser, isMobile: isMobile },
+    download: download,
+    openExternal: openExternal
   };
 })();
