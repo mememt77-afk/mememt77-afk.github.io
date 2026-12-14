@@ -68,7 +68,7 @@
     var canPrompt = !!deferred && !isInApp() && !stand;
     var promptBtn = q("[data-pwa-prompt]");
     if (promptBtn) promptBtn.hidden = !canPrompt;
-    if (list) list.hidden = canPrompt;
+    if (list) list.hidden = canPrompt || stand;
     var done = q("[data-pwa-done]");
     if (done) done.hidden = !stand;
     var lead = q("[data-pwa-lead]");
