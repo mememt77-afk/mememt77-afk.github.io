@@ -129,7 +129,7 @@ window.DAMOAJOB_PRODUCTS = [
       demo: "https://damoajob.replit.app",
       video: "assets/영수증톡톡_시연영상.mp4",
       pdf: "assets/영수증톡톡_1분_사용설명서.pdf",
-      kmong: null
+      kmong: "https://kmong.com/gig/908757"
     }
   },
 
@@ -243,7 +243,7 @@ window.DAMOAJOB_PRODUCTS = [
       demo: null,
       video: null,
       pdf: "assets/실무엑셀5종_사용설명서.pdf",
-      kmong: null
+      kmong: "https://kmong.com/gig/910277"
     }
   },
 
@@ -357,7 +357,7 @@ window.DAMOAJOB_PRODUCTS = [
       demo: "https://mememt77-afk.github.io/damoajob/font-studio/",
       video: "assets/글씨스튜디오_시연영상.mp4",
       pdf: "assets/글씨스튜디오_사용설명서.pdf",
-      kmong: null
+      kmong: "https://kmong.com/gig/910393"
     }
   },
 

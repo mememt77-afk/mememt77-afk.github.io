@@ -18,6 +18,8 @@
   var detailModal = document.getElementById("detailModal");
   var detailContent = document.getElementById("detailContent");
   var kmongModal = document.getElementById("kmongModal");
+  var kmongTitle = document.getElementById("kmongTitle");
+  var kmongBody = document.getElementById("kmongBody");
 
   /* ---------- helpers ---------- */
   function esc(s) {
@@ -75,7 +77,7 @@
         : "";
       actions =
         '<div class="card-actions">' + demo + pdf +
-        '<button class="btn btn-primary btn-sm btn-wide" type="button" data-kmong>크몽에서 안전결제 · 의뢰</button>' +
+        '<button class="btn btn-primary btn-sm btn-wide" type="button" data-kmong="' + esc(p.id) + '">크몽에서 안전결제 · 의뢰</button>' +
         "</div>";
     } else {
       actions =
@@ -162,7 +164,7 @@
       if (links.pdf) {
         actions += '<a class="btn btn-sm" href="' + esc(links.pdf) + '" target="_blank" rel="noopener">1분 PDF 설명서</a>';
       }
-      actions += '<button class="btn btn-primary btn-sm" type="button" data-kmong>크몽에서 안전결제</button>';
+      actions += '<button class="btn btn-primary btn-sm" type="button" data-kmong="' + esc(p.id) + '">크몽에서 안전결제</button>';
     }
     return (
       '<div class="modal-head">' +
@@ -270,7 +272,7 @@
     if (links.pdf) {
       out += '<a class="btn" href="' + esc(links.pdf) + '" target="_blank" rel="noopener">1분 PDF 설명서</a>';
     }
-    out += '<button class="btn btn-primary" type="button" data-kmong>크몽에서 안전결제 · 의뢰</button>';
+    out += '<button class="btn btn-primary" type="button" data-kmong="' + esc(p.id) + '">크몽에서 안전결제 · 의뢰</button>';
     out += "</div></div>";
     return out;
   }
@@ -315,11 +317,50 @@
     openModal(detailModal);
   }
 
-  function openKmong() {
-    var p = productById("receipt-talk");
+  function kmongNoticeHTML(p) {
+    var links = (p && p.links) || {};
+    var out = "";
+
+    if (p) {
+      var shortTitle = String(p.title).split(" — ")[0];
+      out +=
+        '<p class="modal-p"><strong>' +
+        esc("NO." + p.no + " " + shortTitle) +
+        "</strong><br />아직 크몽 심사 중입니다. 승인이 끝나면 이 버튼이 크몽 안전결제(에스크로) 페이지로 바로 연결됩니다.</p>";
+      out +=
+        '<p class="modal-p">그동안 <strong>라이브 시연</strong>과 <strong>PDF 설명서</strong>로 실제 동작과 설치 방식을 먼저 확인하실 수 있습니다.</p>';
+      out += '<div class="modal-actions">';
+      out +=
+        '<button class="btn btn-primary" type="button" data-open="' + esc(p.id) + '">' +
+        esc("NO." + p.no + " 상세 보기") +
+        "</button>";
+      if (links.demo) {
+        out += '<a class="btn" href="' + esc(links.demo) + '" target="_blank" rel="noopener">라이브 시연 열기</a>';
+      }
+      out += "</div>";
+      return out;
+    }
+
+    out +=
+      '<p class="modal-p">크몽에서 <strong>판매 중</strong>인 상품은 쇼룸 카드의 <strong>크몽에서 안전결제</strong> 버튼으로 바로 결제할 수 있고, 새로 만드는 웹앱은 크몽 메시지로 의뢰하실 수 있습니다.</p>';
+    out += '<div class="modal-actions">';
+    out +=
+      '<a class="btn btn-primary" href="https://kmong.com/@%EB%8B%A4%EB%AA%A8%EC%95%84%EC%9E%A1" target="_blank" rel="noopener">크몽 다모아잡 열기</a>';
+    out += "</div>";
+    return out;
+  }
+
+  function openKmong(id) {
+    var p = id ? productById(id) : null;
     if (p && p.links && p.links.kmong) {
       window.open(p.links.kmong, "_blank", "noopener");
       return;
+    }
+    if (kmongTitle) {
+      kmongTitle.textContent = p ? "크몽 심사 중인 상품입니다" : "크몽에서 의뢰·결제하기";
+    }
+    if (kmongBody) {
+      kmongBody.innerHTML = kmongNoticeHTML(p);
     }
     openModal(kmongModal);
   }
@@ -329,7 +370,7 @@
     var kmongBtn = e.target.closest("[data-kmong]");
     if (kmongBtn) {
       e.preventDefault();
-      openKmong();
+      openKmong(kmongBtn.getAttribute("data-kmong"));
       return;
     }
 
