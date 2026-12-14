@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>다모아잡 · 사인스튜디오 30</title>
-<link rel="stylesheet" href="styles.css">
+<meta name="description" content="매장 간판·입간판·유리시트·POP 아트웍 30종에 상호를 얹어 PNG·PDF 시안서로 저장하는 웹앱.">
+<meta name="theme-color" content="#F6F4EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="사인스튜디오 30">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css?v=20261214a">
 </head>
 <body>
 <header class="top">
@@ -18,6 +26,10 @@
     <span>간판 · 입간판 · 유리시트 · POP 30종</span>
   </div>
   <div class="top-actions">
+    <button class="btn btn-ghost btn-install" id="btnInstall" type="button" data-pwa-install hidden title="바탕화면에 앱 설치">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.2" y="2.6" width="11.6" height="18.8" rx="2.4"/><path d="M12 7.6v5.8M9.5 10.9l2.5 2.5 2.5-2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 18.3h3.2" stroke-linecap="round"/></svg>
+      <span class="bi-txt">앱 설치</span>
+    </button>
     <button class="btn btn-ghost" id="btnArchive" type="button">내 시안 <span class="cnt" id="archCount">0</span></button>
     <button class="btn btn-line" id="btnPdf" type="button">PDF 시안서</button>
     <button class="btn btn-solid" id="btnPng" type="button">PNG 저장</button>
@@ -205,8 +217,38 @@
 
 <script src="fonts.js"></script>
 <script src="templates.js"></script>
-
+<script src="images_data.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261214a"></script>
+
+<!-- 📲 바탕화면 앱 설치 -->
+<div class="pwa-modal" id="pwaModal" hidden>
+  <div class="pwa-scrim" data-pwa-close></div>
+  <div class="pwa-card" role="dialog" aria-modal="true" aria-labelledby="pwaTitle">
+    <div class="pwa-head">
+      <div>
+        <p class="pwa-eyebrow">Home screen app</p>
+        <h2 class="pwa-title" id="pwaTitle">📲 바탕화면에 앱 설치</h2>
+      </div>
+      <button class="pwa-close" type="button" data-pwa-close>닫기 ✕</button>
+    </div>
+    <div class="pwa-body">
+      <div class="pwa-brand">
+        <img class="pwa-appicon" src="icon-192.png" alt="" width="52" height="52" />
+        <div>
+          <p class="pwa-appname">사인스튜디오 30</p>
+          <p class="pwa-note">주소창 없이 전체 화면으로 열립니다. 간판 아트웍 30종이 한 번에 뜹니다.</p>
+        </div>
+      </div>
+      <p class="pwa-inapp" data-pwa-inapp hidden>지금은 카톡·인스타 안 브라우저입니다. <b>크롬·사파리</b>에서 주소를 열어 설치하세요.</p>
+      <button class="pwa-prompt" type="button" data-pwa-prompt hidden>설치 창 열기</button>
+      <p class="pwa-lead" data-pwa-lead>아래 순서대로 하면 홈 화면에 아이콘이 생깁니다.</p>
+      <ol class="pwa-steps" data-pwa-steps></ol>
+      <p class="pwa-done" data-pwa-done hidden>이미 앱으로 설치되어 있습니다. 바탕화면 아이콘으로 열어 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<script src="pwa.js" defer></script>
 </body>
 </html>

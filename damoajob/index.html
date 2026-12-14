@@ -9,8 +9,14 @@
 <meta property="og:title" content="다모아잡 DAMOAJOB — 업무용 웹앱 스튜디오" />
 <meta property="og:description" content="당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다." />
 <meta name="theme-color" content="#F5F5F2" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="다모아잡" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261214o" />
+<link rel="icon" href="icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261214p" />
 </head>
 <body>
 
@@ -26,6 +32,10 @@
       <a href="#process"><span class="nav-idx">02</span> 제작·납품 방식</a>
       <a href="#support"><span class="nav-idx">03</span> 도입·A/S 안내</a>
     </nav>
+    <button class="header-install" type="button" data-pwa-install hidden title="바탕화면에 앱 설치" aria-label="바탕화면에 앱 설치">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.2" y="2.6" width="11.6" height="18.8" rx="2.4"/><path d="M12 7.6v5.8M9.5 10.9l2.5 2.5 2.5-2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 18.3h3.2" stroke-linecap="round"/></svg>
+      <span class="hi-txt">앱 설치</span>
+    </button>
     <a class="btn btn-dark header-cta" href="https://kmong.com/@%EB%8B%A4%EB%AA%A8%EC%95%84%EC%9E%A1" target="_blank" rel="noopener">크몽 의뢰하기</a>
   </div>
 </header>
@@ -227,7 +237,36 @@
   </div>
 </div>
 
-<script src="assets/js/products.js?v=20261214o"></script>
-<script src="assets/js/app.js?v=20261214o"></script>
+<!-- 📲 바탕화면 앱 설치 -->
+<div class="pwa-modal" id="pwaModal" hidden>
+  <div class="pwa-scrim" data-pwa-close></div>
+  <div class="pwa-card" role="dialog" aria-modal="true" aria-labelledby="pwaTitle">
+    <div class="pwa-head">
+      <div>
+        <p class="pwa-eyebrow">Home screen app</p>
+        <h2 class="pwa-title" id="pwaTitle">📲 바탕화면에 앱 설치</h2>
+      </div>
+      <button class="pwa-close" type="button" data-pwa-close>닫기 ✕</button>
+    </div>
+    <div class="pwa-body">
+      <div class="pwa-brand">
+        <img class="pwa-appicon" src="icon-192.png" alt="" width="52" height="52" />
+        <div>
+          <p class="pwa-appname">다모아잡 DAMOAJOB</p>
+          <p class="pwa-note">라이브 데모·가격·납품 안내를 주소창 없이 한 화면에서 봅니다.</p>
+        </div>
+      </div>
+      <p class="pwa-inapp" data-pwa-inapp hidden>지금은 카톡·인스타 안 브라우저입니다. <b>크롬·사파리</b>에서 주소를 열어 설치하세요.</p>
+      <button class="pwa-prompt" type="button" data-pwa-prompt hidden>설치 창 열기</button>
+      <p class="pwa-lead" data-pwa-lead>아래 순서대로 하면 홈 화면에 아이콘이 생깁니다.</p>
+      <ol class="pwa-steps" data-pwa-steps></ol>
+      <p class="pwa-done" data-pwa-done hidden>이미 앱으로 설치되어 있습니다. 바탕화면 아이콘으로 열어 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/products.js?v=20261214p"></script>
+<script src="assets/js/app.js?v=20261214p"></script>
+<script src="pwa.js" defer></script>
 </body>
 </html>

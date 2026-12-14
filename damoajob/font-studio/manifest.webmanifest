@@ -1,0 +1,19 @@
+{
+  "name": "글씨스튜디오 — 상업용 폰트 로고·도장 20종",
+  "short_name": "글씨스튜디오",
+  "description": "상업용 무료 폰트로 로고·도장 스탬프 20종·썸네일 문구를 만들고 투명 PNG로 저장합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#F6F4EF",
+  "theme_color": "#F6F4EF",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
