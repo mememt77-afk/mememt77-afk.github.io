@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-14T20:35:11.312Z",
+ "updatedAt": "2026-12-14T21:16:59.319Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:34:32.061Z",
+   "metricsUpdatedAt": "2026-12-14T21:15:14.679Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:34:32.061Z",
+   "metricsUpdatedAt": "2026-12-14T21:15:14.679Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:34:32.061Z",
+   "metricsUpdatedAt": "2026-12-14T21:15:14.679Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:18:44Z",
+   "metricsUpdatedAt": "2026-12-14T21:15:22Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:35:10.748Z",
+   "metricsUpdatedAt": "2026-12-14T21:16:58.601Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -729,15 +729,20 @@
    "short": "핫이슈 쇼츠",
    "emoji": "📰",
    "role": "팀원",
-   "desc": "15편 · 재산 세수 비중 11.5% 3년 연속 1위 · 거래세 5배·상속세 6배 · 보유세 12위",
+   "desc": "12·3 내란 혐의 첫 대법원 유죄 확정(741일) · 1080x1920 51.23초 · 공개 발행·썸네일 1 지정 완료",
    "avatar": "/img/team/hotissue.jpg?v=3",
    "status": "done",
-   "task": "15편 한국 재산세 OECD 1위 발행",
+   "task": "오늘의 이슈 1분 16편 · 이상민 징역 9년 확정",
    "since": "2026-12-12T20:49:06.280Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "이상민 징역 9년 확정…실행 안 됐어도 '12·3 내란' 첫 유죄",
+     "url": "https://youtube.com/shorts/c9crEYawTVM",
+     "at": "2026-12-14T21:16:57.458Z"
+    },
     {
      "title": "15편 한국 재산세 OECD 1위 발행",
      "url": "https://youtube.com/shorts/kqwoOHdgLpI",
@@ -772,25 +777,14 @@
      "title": "철도 총파업 9시간 전 극적 합의…오늘 전 열차 정상 운행 #Shorts",
      "url": "https://youtube.com/shorts/JfRgpKE5C2I",
      "at": "2026-12-09T22:55:04.230Z"
-    },
-    {
-     "title": "철도 총파업 9시간 전 극적 합의…오늘 전 열차 정상 운행 #Shorts",
-     "url": "https://youtube.com/shorts/JfRgpKE5C2I",
-     "at": "2026-12-09T22:54:52.141Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-13T21:06:25.190Z",
-     "task": "15편 한국 재산세 OECD 1위 발행",
-     "title": "15편 한국 재산세 OECD 1위 발행",
-     "url": ""
-    },
-    {
-     "time": "2026-12-13T21:04:50.996Z",
-     "task": "15편 한국 재산세 OECD 1위 발행",
-     "title": "15편 한국 재산세 OECD 1위 발행",
-     "url": "https://youtube.com/shorts/kqwoOHdgLpI"
+     "time": "2026-12-14T21:16:57.459Z",
+     "task": "오늘의 이슈 1분 16편 · 이상민 징역 9년 확정",
+     "title": "이상민 징역 9년 확정…실행 안 됐어도 '12·3 내란' 첫 유죄",
+     "url": "https://youtube.com/shorts/c9crEYawTVM"
     }
    ],
    "metrics": [],
