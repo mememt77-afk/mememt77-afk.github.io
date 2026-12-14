@@ -185,9 +185,9 @@
     if (p.links && p.links.video) {
       out +=
         '<section class="m-block">' +
-        '<h3 class="m-block-title"><span>00</span> 실사용 시연 영상 (52초)</h3>' +
+        '<h3 class="m-block-title" id="vidTitle"><span>00</span> 실사용 시연 영상</h3>' +
         '<div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0b1120;">' +
-        '<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:460px;">' +
+        '<video id="detailVideo" controls playsinline preload="metadata" style="display:block;width:100%;max-height:460px;">' +
         '<source src="' + esc(p.links.video) + '" type="video/mp4" />' +
         "</video></div></section>";
     }
@@ -311,6 +311,18 @@
     if (p.status === "live") {
       detailContent.innerHTML =
         headHTML(p, p.price + " · 패키지 3종") + liveBodyHTML(p);
+      (function () {
+        var v = document.getElementById("detailVideo");
+        var ttl = document.getElementById("vidTitle");
+        if (!v || !ttl) return;
+        var setDur = function () {
+          if (isFinite(v.duration) && v.duration > 0) {
+            ttl.innerHTML = '<span>00</span> 실사용 시연 영상 (' + Math.round(v.duration) + '초)';
+          }
+        };
+        v.addEventListener("loadedmetadata", setDur);
+        setDur();
+      })();
     } else {
       detailContent.innerHTML = headHTML(p, "준비 중 · 가격은 오픈 시 공개") + soonBodyHTML(p);
     }

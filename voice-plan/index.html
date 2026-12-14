@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>보이스플랜 VoicePlan — 말로 정리하는 음성 스케줄</title>
+<meta name="description" content="통화·회의·카톡에 흩어진 일정을 말하거나 붙여넣으면 날짜와 시간을 계산해 카드로 나눕니다. 달력에 담고 .ics·CSV·구글 캘린더로 내보내는 웹앱." />
+<meta name="theme-color" content="#F4F2EC" />
+<meta property="og:title" content="보이스플랜 VoicePlan — 말로 정리하는 음성 스케줄" />
+<meta property="og:description" content="한 문장에 섞인 일정을 날짜·시간까지 계산해 각각 나눠 줍니다. 서버 없는 웹앱." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317191A'/%3E%3Cpath d='M16 7v9M11.5 10v6M20.5 10v6M11.5 20.5h9' stroke='%23F4F2EC' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- 인앱 브라우저 안내 -->
+<div class="inapp" id="inappBanner" hidden>
+  <div class="inapp-in">
+    <p><b>지금은 카톡·인스타 안 브라우저입니다.</b> 마이크는 크롬·사파리에서 열면 켜집니다. 주소를 복사해 브라우저에 붙여넣어 주세요.</p>
+    <div class="inapp-act">
+      <button type="button" class="btn btn-line btn-sm" id="btnCopyUrl">주소 복사</button>
+      <button type="button" class="btn btn-line btn-sm" id="btnCloseBanner">닫기</button>
+    </div>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="보이스플랜 처음으로">
+      <span class="brand-name">다모아잡</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-prod">VOICEPLAN<em>보이스플랜</em></span>
+    </a>
+    <nav class="head-nav" aria-label="화면 이동">
+      <a href="#input"><span>01</span> 입력</a>
+      <a href="#review"><span>02</span> 확인</a>
+      <a href="#calendar"><span>03</span> 달력</a>
+    </nav>
+    <div class="head-act">
+      <span class="head-count" id="headCount">저장 0건</span>
+      <button type="button" class="btn btn-line btn-sm" id="btnHelp">사용법</button>
+      <button type="button" class="btn btn-line btn-sm" id="btnSettings">설정</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">NO.005 — VOICE SCHEDULE ORGANIZER</p>
+      <h1>말로 정리하는<br />스케줄.</h1>
+      <p class="lead">
+        통화·회의·카톡에 흩어진 일정을 말하거나 붙여넣으면,
+        날짜와 시간을 계산해 카드로 나눕니다. 달력에 담고 캘린더 파일로 내보내세요.
+      </p>
+      <dl class="hero-specs">
+        <div><dt>한 문장 → 여러 일정</dt><dd>쉼표나 ‘랑’으로 이어 말해도 각각 나눕니다</dd></div>
+        <div><dt>.ics · CSV · 구글</dt><dd>아이폰·삼성·구글 캘린더에 그대로 등록</dd></div>
+        <div><dt>서버 유지비 0원</dt><dd>브라우저 안에서만 동작, 설치 없음</dd></div>
+      </dl>
+    </div>
+    <aside class="hero-today" aria-label="오늘">
+      <p class="eyebrow">TODAY</p>
+      <p class="today-num" id="todayNum">14</p>
+      <p class="today-sub" id="todaySub">2026년 12월 · 월요일</p>
+      <p class="today-line" id="todayLine">오늘 일정 0건</p>
+    </aside>
+  </section>
+
+  <div class="wrap layout">
+    <!-- ── 01 입력 ─────────────────────────────────────── -->
+    <section class="col-left" id="input">
+      <header class="sec-head">
+        <span class="sec-no">01</span>
+        <div class="sec-txt">
+          <h2 class="sec-title">입력</h2>
+          <p class="sec-desc">마이크로 말하거나, 카톡 대화를 그대로 붙여넣으세요.</p>
+        </div>
+      </header>
+
+      <div class="panel input-panel">
+        <div class="mic-row">
+          <button type="button" class="mic" id="btnMic" aria-pressed="false" aria-label="음성 입력 시작">
+            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+              <path d="M16 5.5a4.2 4.2 0 0 1 4.2 4.2v7.1a4.2 4.2 0 0 1-8.4 0v-7.1A4.2 4.2 0 0 1 16 5.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M9.4 15.6v1.2a6.6 6.6 0 0 0 13.2 0v-1.2M16 23.4V27M12.6 27h6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="mic-label" id="micLabel">시작</span>
+          </button>
+          <div class="mic-info">
+            <p class="mic-status" id="micStatus">마이크를 누르고 말하세요</p>
+            <p class="mic-timer" id="micTimer">00:00</p>
+            <p class="mic-interim" id="micInterim" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="mic-tools">
+          <button type="button" class="btn btn-line btn-sm" id="btnResume" disabled>이어 말하기</button>
+          <button type="button" class="btn btn-line btn-sm" id="btnClear">초기화</button>
+        </div>
+
+        <div class="or"><span>또는 붙여넣기</span></div>
+
+        <label class="sr-only" for="inputText">일정 문장</label>
+        <textarea id="inputText" rows="5" spellcheck="false"
+          placeholder="예) 내일 오후 2시 신도림 현장 미팅이랑 금요일 오전 10시 30분 자재 발주, 다음 주 월요일 6시 거래처 식사"></textarea>
+
+        <div class="examples">
+          <p class="ex-label">예시로 바로 써 보기</p>
+          <div class="ex-grid">
+            <button type="button" class="ex" data-ex="0"><b>현장 일정</b><span>현장 미팅 · 자재 발주 · 거래처 식사</span></button>
+            <button type="button" class="ex" data-ex="1"><b>영업 미팅</b><span>거래처 방문 · 견적 제출 · 팀 회식</span></button>
+            <button type="button" class="ex" data-ex="2"><b>1인 매장</b><span>오픈 준비 · 발주 전화 · 마감 정산</span></button>
+          </div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" class="btn btn-ink btn-lg" id="btnParse">일정 정리하기</button>
+          <button type="button" class="btn btn-line" id="btnAiParse" disabled>AI 정리</button>
+        </div>
+        <p class="fine" id="aiNote">설정에서 OpenAI 키를 넣으면 긴 회의록을 AI로 정리합니다. 키가 없으면 내장 엔진이 서버 없이 동작합니다.</p>
+        <p class="fine fine-warn" id="micNote" hidden></p>
+      </div>
+    </section>
+
+    <!-- ── 02 확인 / 03 달력 ───────────────────────────── -->
+    <div class="col-right">
+      <section id="review">
+        <header class="sec-head">
+          <span class="sec-no">02</span>
+          <div class="sec-txt">
+            <h2 class="sec-title">확인</h2>
+            <p class="sec-desc">칸을 눌러 바로 고치고, 한 번에 저장하세요.</p>
+          </div>
+          <div class="sec-act">
+            <button type="button" class="btn btn-line btn-sm" id="btnAddManual">+ 직접 추가</button>
+            <button type="button" class="btn btn-ink btn-sm" id="btnSaveAll" hidden>모두 저장</button>
+          </div>
+        </header>
+
+        <div class="drafts" id="draftList"></div>
+        <div class="empty-box" id="draftEmpty">
+          <p class="empty-ttl">아직 정리한 일정이 없습니다.</p>
+          <p class="empty-sub">위에서 말하거나 예시를 누르면, 이 자리에 카드로 나뉩니다.<br />카드에서 날짜·시간·장소를 바로 고칠 수 있습니다.</p>
+        </div>
+      </section>
+
+      <section id="calendar">
+        <header class="sec-head">
+          <span class="sec-no">03</span>
+          <div class="sec-txt">
+            <h2 class="sec-title">달력과 보관함</h2>
+            <p class="sec-desc">저장한 일정은 이 브라우저에 남습니다. 날짜를 누르면 그날만 봅니다.</p>
+          </div>
+        </header>
+
+        <div class="cal-card">
+          <div class="cal-head">
+            <div class="cal-nav">
+              <button type="button" class="icon-btn" id="btnPrevMonth" aria-label="이전 달">‹</button>
+              <h3 class="cal-label" id="calLabel">2026년 12월</h3>
+              <button type="button" class="icon-btn" id="btnNextMonth" aria-label="다음 달">›</button>
+              <button type="button" class="btn btn-line btn-xs" id="btnToday">오늘</button>
+            </div>
+            <div class="view-tabs" role="tablist" aria-label="보기 방식">
+              <button type="button" role="tab" data-view="month" aria-selected="true" class="on">월간</button>
+              <button type="button" role="tab" data-view="list" aria-selected="false">목록</button>
+            </div>
+          </div>
+
+          <div class="month-wrap" id="monthWrap">
+            <div class="cal-week" aria-hidden="true">
+              <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="wk-sat">토</span><span class="wk-sun">일</span>
+            </div>
+            <div class="cal-grid" id="calGrid" role="grid" aria-label="월간 달력"></div>
+          </div>
+
+          <div class="filters" id="filterRow" hidden>
+            <button type="button" class="chip on" data-filter="all">전체</button>
+            <button type="button" class="chip" data-filter="upcoming">예정</button>
+            <button type="button" class="chip" data-filter="done">완료</button>
+          </div>
+
+          <div class="list-block">
+            <div class="list-head">
+              <h3 class="list-title" id="listTitle">오늘</h3>
+              <span class="list-count" id="listCount">0건</span>
+              <div class="list-tools">
+                <button type="button" class="btn btn-line btn-xs" id="btnIcsAll">.ics 전체</button>
+                <button type="button" class="btn btn-line btn-xs" id="btnCsv">CSV</button>
+                <button type="button" class="btn btn-line btn-xs" id="btnCopyBrief">브리핑 복사</button>
+                <button type="button" class="btn btn-line btn-xs" id="btnIcsSelect">선택 내보내기</button>
+              </div>
+            </div>
+            <div class="events" id="eventList"></div>
+            <div class="empty-box empty-sm" id="eventEmpty">
+              <p class="empty-ttl">이 날은 비어 있습니다.</p>
+              <p class="empty-sub">다른 날짜를 누르거나, 위에서 일정을 정리해 저장하세요.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-brand">다모아잡 <span>·</span> VOICEPLAN 보이스플랜 <span class="foot-no">NO.005</span></p>
+      <p class="foot-sub">말로 정리하는 음성 스케줄 — 서버 없는 개인용 웹앱</p>
+    </div>
+    <div class="foot-meta">
+      <p>일정은 이 브라우저(localStorage)에만 저장됩니다.</p>
+      <p>문의는 구매하신 크몽 메시지로 주세요.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ── 설정 ─────────────────────────────────────────────── -->
+<div class="modal" id="mSettings" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">SETTINGS</p>
+        <h2 class="modal-title" id="setTitle">설정</h2>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">닫기 ✕</button>
+    </header>
+    <div class="modal-body">
+      <section class="set-sec">
+        <h3 class="set-h">AI 정리 <span class="set-badge" id="aiBadge">꺼짐</span></h3>
+        <p class="set-desc">OpenAI API 키를 넣으면 긴 회의록·통화 메모를 AI가 일정으로 나눕니다. 키는 이 브라우저에만 저장되고 OpenAI로 바로 전송됩니다(서버 없음).</p>
+        <label class="field"><span>OpenAI API 키</span>
+          <input type="password" id="setKey" autocomplete="off" placeholder="sk-..." />
+        </label>
+        <label class="field"><span>모델</span>
+          <input type="text" id="setModel" autocomplete="off" placeholder="gpt-4o-mini" />
+        </label>
+        <div class="set-row">
+          <button type="button" class="btn btn-ink btn-sm" id="btnSaveKey">키 저장</button>
+          <button type="button" class="btn btn-line btn-sm" id="btnDelKey">키 삭제</button>
+          <span class="set-note" id="keyState">저장된 키 없음</span>
+        </div>
+      </section>
+
+      <section class="set-sec">
+        <h3 class="set-h">기본값</h3>
+        <div class="set-grid">
+          <label class="field"><span>기본 소요 시간</span>
+            <select id="setDuration">
+              <option value="30">30분</option>
+              <option value="60" selected>1시간</option>
+              <option value="90">1시간 30분</option>
+              <option value="120">2시간</option>
+            </select>
+          </label>
+          <label class="field"><span>기본 알림</span>
+            <select id="setRemind">
+              <option value="0">없음</option>
+              <option value="10">10분 전</option>
+              <option value="30">30분 전</option>
+              <option value="60">1시간 전</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="set-sec">
+        <h3 class="set-h">데이터</h3>
+        <p class="set-desc">저장된 일정과 설정은 이 브라우저에만 있습니다. 브라우저 정리·기기 변경 시 사라지므로 중요한 일정은 .ics로 내보내 두세요.</p>
+        <button type="button" class="btn btn-line btn-sm" id="btnResetAll">저장된 일정 모두 삭제</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ── 일정 수정 ─────────────────────────────────────────── -->
+<div class="modal" id="mEdit" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">EDIT</p>
+        <h2 class="modal-title" id="editTitle">일정 수정</h2>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">닫기 ✕</button>
+    </header>
+    <div class="modal-body">
+      <input type="hidden" id="eId" />
+      <label class="field"><span>제목</span><input type="text" id="eTitle" /></label>
+      <div class="set-grid three">
+        <label class="field"><span>날짜</span><span class="dt"><input type="text" class="dt-text" id="eDate" inputmode="numeric" autocomplete="off" placeholder="2026-12-14" /><span class="dt-btn" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><rect x="2.2" y="3.2" width="11.6" height="10.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 6.4h11.6M5.4 1.9v2.6M10.6 1.9v2.6" stroke="currentColor" stroke-width="1.2"/></svg></span><input type="date" class="dt-native" tabindex="-1" aria-hidden="true" /></span></label>
+        <label class="field"><span>시작</span><span class="dt"><input type="text" class="dt-text" id="eStart" inputmode="numeric" autocomplete="off" placeholder="14:00" /><span class="dt-btn" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.4V8l2.6 1.7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><input type="time" class="dt-native" tabindex="-1" aria-hidden="true" /></span></label>
+        <label class="field"><span>종료</span><span class="dt"><input type="text" class="dt-text" id="eEnd" inputmode="numeric" autocomplete="off" placeholder="15:00" /><span class="dt-btn" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.4V8l2.6 1.7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><input type="time" class="dt-native" tabindex="-1" aria-hidden="true" /></span></label>
+      </div>
+      <div class="set-grid three">
+        <label class="field"><span>장소</span><input type="text" id="ePlace" placeholder="예) 신도림 현장" /></label>
+        <label class="field"><span>태그</span>
+          <select id="eTag"><option>미팅</option><option>현장</option><option>발주</option><option>업무</option><option>개인</option><option>기타</option></select>
+        </label>
+        <label class="field"><span>알림</span>
+          <select id="eRemind"><option value="0">없음</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option></select>
+        </label>
+      </div>
+      <label class="field"><span>메모</span><textarea id="eMemo" rows="2"></textarea></label>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-line btn-sm modal-del" id="btnEditDel">삭제</button>
+        <button type="button" class="btn btn-line btn-sm" data-close>취소</button>
+        <button type="button" class="btn btn-ink btn-sm" id="btnEditSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 선택 내보내기 ─────────────────────────────────────── -->
+<div class="modal" id="mSelect" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="selTitle">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">EXPORT</p>
+        <h2 class="modal-title" id="selTitle">내보낼 일정 선택</h2>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">닫기 ✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="sel-all">
+        <label class="ck"><input type="checkbox" id="selAll" checked /><span>전체 선택</span></label>
+        <span class="set-note" id="selCount">0건 선택</span>
+      </div>
+      <div class="sel-list" id="selList"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-line btn-sm" data-close>취소</button>
+        <button type="button" class="btn btn-ink btn-sm" id="btnSelIcs">선택한 일정 .ics</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 사용법 ───────────────────────────────────────────── -->
+<div class="modal" id="mHelp" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">HOW TO</p>
+        <h2 class="modal-title" id="helpTitle">이렇게 쓰세요</h2>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">닫기 ✕</button>
+    </header>
+    <div class="modal-body">
+      <ol class="help-list">
+        <li><b>말하기</b><span>마이크를 누르고 “내일 오후 두 시 신도림 현장 미팅”처럼 말합니다. 말이 끝나면 글이 되고, ‘이어 말하기’로 계속할 수 있습니다.</span></li>
+        <li><b>붙여넣기</b><span>카톡·문자·회의 메모를 그대로 붙여넣어도 됩니다. 쉼표, ‘랑’, 줄바꿈으로 여러 일정을 한 번에 정리합니다.</span></li>
+        <li><b>확인</b><span>카드에서 제목·날짜·시간·장소·태그·알림·메모를 눌러 고칩니다. 날짜는 ‘내일·모레·다음 주 월요일’을 계산해 채웁니다.</span></li>
+        <li><b>저장</b><span>카드의 저장을 누르면 이 브라우저에 남고 달력에 표시됩니다. 완료 체크로 지난 일정을 정리하세요.</span></li>
+        <li><b>내보내기</b><span>.ics는 아이폰·삼성·구글 캘린더에 등록되고, 구글 캘린더 버튼은 일정 작성 화면을 바로 엽니다. CSV는 엑셀 장부용, 브리핑 복사는 단톡방 공유용입니다.</span></li>
+      </ol>
+      <p class="set-desc">마이크는 https 주소(또는 localhost)에서만 동작합니다. 카톡·인스타 안 브라우저에서는 크롬·사파리로 열어 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="parser.js"></script>
+<script src="exporter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
