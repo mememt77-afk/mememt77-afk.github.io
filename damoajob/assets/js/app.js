@@ -188,7 +188,7 @@
         '<h3 class="m-block-title" id="vidTitle"><span>00</span> 실사용 시연 영상</h3>' +
         '<div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0b1120;">' +
         '<video id="detailVideo" controls playsinline preload="metadata" poster="' +
-        esc((p.featured && p.featured.shots && p.featured.shots[0]) || (p.screens && p.screens[0] && p.screens[0].src) || '') +
+        esc((p.links && p.links.poster) || (p.featured && p.featured.shots && p.featured.shots[0]) || (p.screens && p.screens[0] && p.screens[0].src) || '') +
         '" style="display:block;width:100%;max-height:460px;background:#0b1120;">' +
         '<source src="' + esc(p.links.video) + '" type="video/mp4" />' +
         "</video></div></section>";
