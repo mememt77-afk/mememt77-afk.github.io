@@ -463,7 +463,7 @@ window.DAMOAJOB_PRODUCTS = [
       demo: "https://mememt77-afk.github.io/sign-studio/",
       video: "assets/사인스튜디오30_시연영상.mp4",
       pdf: "assets/사인스튜디오30_사용설명서.pdf",
-      kmong: null
+      kmong: "https://kmong.com/gig/911470"
     }
   },
 
@@ -475,7 +475,7 @@ window.DAMOAJOB_PRODUCTS = [
     title: "보이스플랜 — 말로 정리하는 음성 스케줄 웹앱",
     price: "19,000원~",
     summary:
-      "통화·회의·카톡에 흩어진 일정을 말하거나 붙여넣으면 날짜와 시간을 계산해 각각의 카드로 나눕니다. 카드에서 바로 고치고 달력·.ics·CSV·구글 캘린더로 저장합니다.",
+      "홈·말하기·달력·보내기·설정 다섯 화면을 하단 탭으로 한 번에 오갑니다. 말하거나 카톡을 붙여넣으면 날짜와 시간을 계산해 각각의 카드로 나누고, 카드에서 바로 고쳐 폰 캘린더·구글·엑셀·카톡으로 보냅니다.",
     keywords: "음성 일정 스케줄 캘린더 ics 카톡 회의록 정리 웹앱 음성인식 업무자동화",
     featured: {
       shots: [
@@ -485,6 +485,10 @@ window.DAMOAJOB_PRODUCTS = [
       ]
     },
     features: [
+      {
+        t: "메뉴 5개, 한눈에",
+        d: "홈·말하기·달력·보내기·설정을 아래 탭에 고정했습니다. 어느 화면에서든 탭 한 번으로 이동하고, 달력 탭에는 저장 건수 배지가 붙습니다."
+      },
       {
         t: "한 문장 → 여러 일정",
         d: "“내일 오후 2시 현장 미팅이랑 금요일 10시 30분 자재 발주, 다음 주 월요일 6시 거래처 식사”처럼 이어 말해도 각각 다른 카드로 나눕니다."
@@ -521,21 +525,21 @@ window.DAMOAJOB_PRODUCTS = [
     screens: [
       {
         src: "assets/img/voice-01-thumb.png",
-        alt: "보이스플랜 대표 화면 — 한 문장이 일정 카드로",
-        title: "01 한 문장 → 일정 카드",
-        desc: "말하거나 붙여넣으면 날짜·시간을 계산해 카드로 나눔"
+        alt: "보이스플랜 대표 화면 — 말하면 일정이 됩니다",
+        title: "01 메뉴가 한눈에 — 홈",
+        desc: "딥네이비 메뉴 4개 + 하단 탭 5개, 오늘·다가오는 일정"
       },
       {
         src: "assets/img/voice-03-detail2.png",
-        alt: "보이스플랜 확인 카드와 즉시 수정",
-        title: "02 확인 · 즉시 수정",
-        desc: "태그·제목·시간·장소·알림·메모를 그 자리에서 수정"
+        alt: "보이스플랜 홈과 말하기 화면",
+        title: "02 말하기 → 카드",
+        desc: "마이크·붙여넣기·예시 3종 → 요약 카드, [수정]으로 편집"
       },
       {
         src: "assets/img/voice-04-detail3.png",
         alt: "보이스플랜 달력과 내보내기",
-        title: "03 달력 · 내보내기",
-        desc: "월간 달력에 저장하고 .ics·CSV·브리핑으로 내보냄"
+        title: "03 달력 · 보내기",
+        desc: "날짜별 컬러 점 달력 → 폰 캘린더·구글·엑셀·카톡"
       },
       {
         src: "assets/img/voice-05-detail4.png",
