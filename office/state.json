@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-14T20:19:03.510Z",
+ "updatedAt": "2026-12-14T20:35:11.312Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:18:53.281Z",
+   "metricsUpdatedAt": "2026-12-14T20:34:32.061Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP27 무릎 연골·운동 쇼츠 공개 발행",
+   "task": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
+     "url": "https://youtu.be/DK88baB_Sqs",
+     "at": "2026-12-14T20:35:09.523Z"
+    },
     {
      "title": "무릎 아픈데 움직이면 연골 닳을까? | 40대부터 꼭 알아야 할 무릎 운동의 진실 #Shorts",
      "url": "https://youtu.be/rTinFnCXVsU",
@@ -158,21 +163,16 @@
      "title": "EP22 「겨울만 되면 코피가 나는 이유」 공개 발행",
      "url": "https://youtu.be/hOc8ShvqsYk",
      "at": "2026-12-09T21:23:57.001Z"
-    },
-    {
-     "title": "겨울만 되면 손끝이 하얗게 변하는 이유 | 혈액순환 탓이 아니었습니다 #Shorts",
-     "url": "https://youtu.be/61wBkgyEEXE",
-     "at": "2026-12-09T07:19:23.394Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-13T20:33:51.513Z",
-     "task": "EP27 무릎 연골·운동 쇼츠 공개 발행",
-     "title": "무릎 아픈데 움직이면 연골 닳을까? | 40대부터 꼭 알아야 할 무릎 운동의 진실 #Shorts",
-     "url": "https://youtu.be/rTinFnCXVsU"
+     "time": "2026-12-14T20:35:09.523Z",
+     "task": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
+     "title": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
+     "url": "https://youtu.be/DK88baB_Sqs"
     }
    ],
    "metrics": [
@@ -190,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 26,
+     "value": 27,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:18:53.281Z",
+   "metricsUpdatedAt": "2026-12-14T20:34:32.061Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:18:53.281Z",
+   "metricsUpdatedAt": "2026-12-14T20:34:32.061Z",
    "metricsNote": ""
   },
   {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T20:19:02.860Z",
+   "metricsUpdatedAt": "2026-12-14T20:35:10.748Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
