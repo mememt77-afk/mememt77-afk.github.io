@@ -479,7 +479,7 @@ window.DAMOAJOB_PRODUCTS = [
     keywords: "음성 일정 스케줄 캘린더 ics 카톡 회의록 정리 웹앱 음성인식 업무자동화",
     featured: {
       shots: [
-        "assets/img/voice-01-thumb.png",
+        "assets/img/voice-01-thumb.png?v=20261214o",
         "assets/img/voice-02-detail1.png",
         "assets/img/voice-03-detail2.png"
       ]
@@ -540,8 +540,8 @@ window.DAMOAJOB_PRODUCTS = [
     ],
     screens: [
       {
-        src: "assets/img/voice-01-thumb.png",
-        alt: "보이스플랜 대표 화면 — 말하면 달력에 저장됩니다",
+        src: "assets/img/voice-01-thumb.png?v=20261214o",
+        alt: "보이스플랜 대표 화면 — 음성 인식으로 바로 캘린더 저장",
         title: "01 메뉴가 한눈에 — 홈",
         desc: "딥네이비 메뉴 4개 + 하단 탭 5개, 오늘·다가오는 일정"
       },
