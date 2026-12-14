@@ -609,7 +609,7 @@ window.DAMOAJOB_PRODUCTS = [
       video: "assets/보이스플랜_시연영상.mp4",
       poster: "assets/img/voice-00-poster.png",
       pdf: "assets/보이스플랜_사용설명서.pdf",
-      kmong: null
+      kmong: "https://kmong.com/gig/917784"
     }
   },
 
