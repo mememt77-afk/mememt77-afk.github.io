@@ -9,7 +9,7 @@
 <meta property="og:title" content="보이스플랜 VoicePlan — 말로 정리하는 음성 스케줄" />
 <meta property="og:description" content="한 문장에 섞인 일정을 날짜·시간까지 계산해 각각 나눠 줍니다. 서버 없는 웹앱." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 7v9M11.5 10v6M20.5 10v6M11.5 20.5h9' stroke='%23E2E8F0' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="styles.css?v=20261214i" />
+<link rel="stylesheet" href="styles.css?v=20261214j" />
 </head>
 <body data-view="home">
 
@@ -35,6 +35,10 @@
       <p class="brand">VOICEPLAN</p>
       <p class="brand-sub"><span class="dot-live" aria-hidden="true"></span>음성 스케줄 정리기</p>
     </div>
+    <button type="button" class="top-bell" id="btnBell" aria-label="오늘 스케줄 알림 보기">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.5 9.7a5.5 5.5 0 0 1 11 0c0 4 1.5 5.4 1.5 5.4H5s1.5-1.4 1.5-5.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.3 18.1a1.9 1.9 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="bell-badge" id="bellBadge" hidden>0</span>
+    </button>
     <button type="button" class="top-help" id="btnHelpTop" aria-label="사용법 열기">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.8-1.1 1.6v.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.6" r=".95" fill="currentColor"/></svg>
     </button>
@@ -54,6 +58,16 @@
           <p class="ts-cap">오늘 일정</p>
         </div>
       </div>
+
+      <!-- 🔔 오늘의 스케줄 알림 -->
+      <section class="bell-card" id="homeToday" hidden aria-label="오늘의 스케줄 알림">
+        <div class="bell-head">
+          <h2 class="bell-h"><span aria-hidden="true">🔔</span> 오늘의 스케줄 알림 <span class="bell-n" id="homeTodayN">0건</span></h2>
+          <button type="button" class="bell-more" id="btnBellAll">전체 보기 →</button>
+        </div>
+        <ul class="bell-list" id="homeTodayList"></ul>
+        <button type="button" class="bell-more-all" id="homeTodayMore" hidden>더 보기</button>
+      </section>
 
       <nav class="menu-grid" aria-label="주요 메뉴">
         <button type="button" class="menu-card" data-go="input">
@@ -112,8 +126,8 @@
       <div class="home-note">
         <p class="hn-ttl">이렇게 쓰세요</p>
         <ol class="hn-steps">
-          <li><span>1</span><div><b>말하기</b> 마이크에 대고 말하거나 카톡을 붙여넣기</div></li>
-          <li><span>2</span><div><b>확인</b> 카드에서 날짜·시간·장소를 바로 고치기</div></li>
+          <li><span>1</span><div><b>말하기</b> 마이크를 누르고 말하면 끝 — 자동으로 달력에 저장됩니다</div></li>
+          <li><span>2</span><div><b>확인</b> 저장된 카드에서 필요할 때만 수정 · 실행취소</div></li>
           <li><span>3</span><div><b>보내기</b> 폰 캘린더·구글·엑셀·카톡으로 내보내기</div></li>
         </ol>
       </div>
@@ -126,6 +140,19 @@
         <h1 class="scr-title">말로 일정 추가</h1>
         <p class="scr-desc">마이크에 대고 말하거나, 카톡 대화를 그대로 붙여넣으세요.</p>
       </header>
+
+      <div class="as-row">
+        <label class="as-switch">
+          <input type="checkbox" id="autoSaveToggle" checked />
+          <span class="as-track" aria-hidden="true"><i class="as-knob"></i></span>
+          <span class="as-txt"><b>⚡ 말하면 바로 달력에 저장</b><em>끄면 카드로 확인한 뒤 저장합니다</em></span>
+        </label>
+      </div>
+
+      <div class="baseday" id="baseDayBar" hidden>
+        <span class="bd-txt">📅 <b id="baseDayLabel">12월 18일 (금)</b> 기준으로 추가합니다</span>
+        <button type="button" class="bd-btn" id="btnBaseReset">오늘로</button>
+      </div>
 
       <div class="mic-card">
         <button type="button" class="mic-big" id="btnMic" aria-pressed="false" aria-label="음성 입력 시작">
@@ -163,6 +190,15 @@
       </div>
       <p class="fine" id="aiNote">설정에서 OpenAI 키를 넣으면 긴 회의록을 AI로 정리합니다. 키가 없으면 내장 엔진이 서버 없이 동작합니다.</p>
       <p class="fine fine-warn" id="micNote" hidden></p>
+
+      <!-- ⚡ 자동 저장 완료 카드 -->
+      <section class="saved-sec" id="savedSection" hidden aria-label="달력에 자동 저장됨">
+        <div class="saved-head">
+          <h2 class="saved-h">달력에 저장됨 <span id="savedCount">0</span></h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSavedClose">닫기</button>
+        </div>
+        <div class="saved-list" id="savedList"></div>
+      </section>
 
       <section class="draft-sec" id="draftsSection">
         <div class="draft-head">
@@ -232,7 +268,7 @@
         <p class="empty-ttl">이 날은 비어 있습니다.</p>
         <p class="empty-sub">다른 날짜를 누르거나, ‘말하기’에서 일정을 정리해 저장하세요.</p>
       </div>
-      <button type="button" class="btn btn-line btn-block" data-go="input">+ 일정 추가하기</button>
+      <button type="button" class="btn btn-line btn-block" id="btnAddFromCal">+ 일정 추가하기</button>
     </section>
 
     <!-- ══ 보내기 ══════════════════════════════════════════ -->
@@ -349,6 +385,23 @@
       </section>
 
       <section class="set-card">
+        <h2 class="set-h">자동 저장 · 알림</h2>
+        <label class="set-switch">
+          <input type="checkbox" id="setAutoSave" checked />
+          <span class="ss-track" aria-hidden="true"><i></i></span>
+          <span class="ss-txt"><b>⚡ 말하면 바로 달력에 저장</b><em>끄면 카드로 확인한 뒤 저장합니다.</em></span>
+        </label>
+        <div class="set-sep"></div>
+        <label class="set-switch">
+          <input type="checkbox" id="setPush" />
+          <span class="ss-track" aria-hidden="true"><i></i></span>
+          <span class="ss-txt"><b>🔔 당일 스케줄 및 일정 알림</b><em>켜면 브라우저가 알림 권한을 묻습니다. 원하는 사람만 켜 두세요.</em></span>
+        </label>
+        <p class="set-note" id="setPushState">꺼짐</p>
+        <p class="set-desc" style="margin:10px 0 0">켜 두면 오늘 일정을 하루 한 번, 일정마다 정한 알림 시각(예: 30분 전)에 브라우저 알림으로 알려 드립니다. 끄면 앱 안의 🔔 오늘 스케줄만 보입니다.</p>
+      </section>
+
+      <section class="set-card">
         <h2 class="set-h">데이터</h2>
         <p class="set-desc">저장된 일정과 설정은 이 브라우저에만 있습니다. 브라우저 정리·기기 변경 시 사라지므로 중요한 일정은 ‘보내기’에서 폰 캘린더나 엑셀로 내려받아 두세요.</p>
         <div class="set-row">
@@ -462,10 +515,11 @@
     </header>
     <div class="modal-body">
       <ol class="help-list">
-        <li><b>말하기</b><span>아래 <b>말하기</b> 탭에서 마이크를 누르고 “내일 오후 두 시 신도림 현장 미팅”처럼 말합니다. 말이 끝나면 글이 되고, ‘이어 말하기’로 계속할 수 있습니다.</span></li>
-        <li><b>붙여넣기</b><span>카톡·문자·회의 메모를 그대로 붙여넣어도 됩니다. 쉼표, ‘랑’, 줄바꿈으로 여러 일정을 한 번에 정리합니다.</span></li>
-        <li><b>확인 · 수정</b><span>카드에서 <b>수정</b>을 누르면 날짜·시간·장소·알림·메모가 열립니다. 요약 카드만 보고 바로 저장해도 됩니다.</span></li>
-        <li><b>달력에 저장</b><span><b>달력에 저장</b>을 누르면 이 브라우저에 남고 달력에 표시됩니다. 아래 <b>달력</b> 탭에서 날짜별로 확인하세요.</span></li>
+        <li><b>말하면 바로 저장</b><span><b>말하기</b> 탭에서 마이크를 누르고 “내일 오후 두 시 신도림 현장 미팅”처럼 말합니다. 말이 끝나면(또는 마이크를 다시 누르면) 바로 분석해서 <b>말한 날짜의 달력에 자동 저장</b>됩니다. 붙여넣은 글은 <b>Enter</b>로 바로 저장합니다.</span></li>
+        <li><b>확인하고 싶을 때만</b><span>[⚡ 말하면 바로 달력에 저장]을 끄면 예전처럼 카드로 먼저 보여 줍니다. 카드에서 날짜·시간·장소를 고치고 <b>달력에 저장</b>을 누르세요.</span></li>
+        <li><b>날짜</b><span>“내일”, “금요일”, “12월 25일”, “18일”처럼 말한 날짜를 그대로 계산해 그 날짜에 담습니다. 달력에서 <b>+ 일정 추가하기</b>를 누르면 그 날짜가 기준이 되어, 날짜를 말하지 않은 일정도 그 날에 담습니다.</span></li>
+        <li><b>수정 · 실행취소</b><span>저장된 카드에서 <b>수정</b>을 누르면 날짜·시간·장소·알림·메모를 고칠 수 있고, 고친 날짜 그대로 저장됩니다. <b>실행취소</b>를 누르면 달력에서 빠지고 다시 카드로 돌아옵니다.</span></li>
+        <li><b>오늘 스케줄 알림</b><span>홈의 🔔 카드와 상단 종 모양에서 오늘 일정과 남은 시간을 언제든 확인합니다. 브라우저 알림은 <b>설정 → 🔔 당일 스케줄 및 일정 알림</b>을 직접 켠 사람만 받습니다.</span></li>
         <li><b>보내기</b><span><b>보내기</b> 탭에서 폰 캘린더에 넣을 파일(.ics)을 받거나, 구글 캘린더를 열고, 엑셀 장부와 카톡 공유 문구를 만듭니다.</span></li>
       </ol>
       <p class="set-desc">마이크는 https 주소(또는 localhost)에서만 동작합니다. 카톡·인스타 안 브라우저에서는 크롬·사파리로 열어 주세요.</p>
@@ -473,10 +527,33 @@
   </div>
 </div>
 
+<div class="modal" id="mToday" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="todayTitle">
+    <header class="modal-head">
+      <h2 class="modal-title" id="todayTitle">🔔 오늘의 스케줄</h2>
+      <button type="button" class="modal-close" data-close aria-label="닫기">닫기 ✕</button>
+    </header>
+    <div class="modal-body">
+      <p class="set-desc" id="todayModalDesc"></p>
+      <ul class="bell-list" id="todayModalList"></ul>
+      <div class="notify-row">
+        <span class="nr-txt">🔔 알림 <b id="pushStateTxt">꺼짐</b></span>
+        <button type="button" class="btn btn-line btn-xs" id="btnTodayToSet">설정에서 켜기</button>
+      </div>
+      <p class="fine" id="pushNote"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-line btn-sm" data-close>닫기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnTodayToCal">달력에서 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="parser.js?v=20261214i"></script>
-<script src="exporter.js?v=20261214i"></script>
-<script src="app.js?v=20261214i"></script>
+<script src="parser.js?v=20261214j"></script>
+<script src="exporter.js?v=20261214j"></script>
+<script src="app.js?v=20261214j"></script>
 </body>
 </html>

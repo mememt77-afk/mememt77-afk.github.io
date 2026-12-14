@@ -7,6 +7,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LS_EV = 'voiceplan.events.v1';
   var LS_SET = 'voiceplan.settings.v1';
+  var LS_NOTIFY = 'voiceplan.notify.v1';
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var LS_BANNER = 'voiceplan.bannerHidden';
   var VIEWS = { home: 1, input: 1, calendar: 1, export: 1, settings: 1 };
@@ -46,7 +47,18 @@
       key: typeof s.key === 'string' ? s.key : '',
       model: s.model || d.model,
       duration: [30, 60, 90, 120].indexOf(+s.duration) >= 0 ? +s.duration : d.duration,
-      remind: [0, 10, 30, 60].indexOf(+s.remind) >= 0 ? +s.remind : d.remind
+      remind: [0, 10, 30, 60].indexOf(+s.remind) >= 0 ? +s.remind : d.remind,
+      // 말하면 바로 달력에 저장 — 기본 켜짐. 끄면 카드로 확인한 뒤 저장한다.
+      autoSave: s.autoSave === false ? false : true,
+      // 브라우저 알림 — 설정에서 직접 켠 사람만 받는다(기본 꺼짐, 권한 팝업 없음)
+      push: s.push === true
+    };
+  }
+  function loadNotify() {
+    var v = read(LS_NOTIFY, {}) || {};
+    return {
+      summary: typeof v.summary === 'string' ? v.summary : '',
+      sent: (v.sent && typeof v.sent === 'object') ? v.sent : {}
     };
   }
 
@@ -148,8 +160,13 @@
     filter: 'all',
     scope: 'all',
     editId: null,
-    openUid: null
+    openUid: null,
+    // 달력에서 ‘+ 일정 추가하기’로 들어올 때의 기준 날짜 (말한 날짜가 없을 때 쓰인다)
+    defaultDate: null,
+    // 방금 자동 저장한 일정 id — 완료 카드(수정/실행취소)에 쓴다
+    justSaved: []
   };
+  var NOTIFY = loadNotify();
 
   /* ── 공통 UI ──────────────────────────────────────────── */
   var toastEl = $('#toast'), toastTimer = null;
@@ -242,7 +259,9 @@
     $$('.screen').forEach(function (s) { s.classList.toggle('is-active', s.id === 'view-' + view); });
     $$('.tab').forEach(function (t) { t.classList.toggle('is-active', t.dataset.go === view); });
     $('#btnBack').hidden = view === 'home';
+    if (view !== 'input' && state.defaultDate) state.defaultDate = null;
     if (view === 'calendar') { renderCalendar(); renderList(); }
+    if (view === 'input') renderBaseDay();
     if (view === 'export') renderScope();
     if (view === 'settings') syncSettingsUi();
     if (!changed || view === 'home') window.scrollTo(0, 0);
@@ -280,13 +299,17 @@
     b.addEventListener('click', function () {
       inputText.value = EXAMPLES[+b.dataset.ex] || EXAMPLES[0];
       inputText.focus();
-      runParse();
+      // 예시는 저장하지 않고 카드로만 보여 준다(둘러보기용)
+      runParse(false, true);
     });
   });
 
   var GENERIC_TITLE = /^(미팅|회의|발주|정산|납품|방문|점검|통화|식사|마감|작업|계약|상담|보고)$/;
   function titlesWith(place, title) {
     return !!place && !!title && title.indexOf(place) === 0;
+  }
+  function findEvent(id) {
+    return state.events.filter(function (x) { return x.id === id; })[0] || null;
   }
   function toDraft(e) {
     var title = String(e.title || '').trim();
@@ -301,24 +324,50 @@
     };
   }
 
-  function runParse(silent) {
-    var text = inputText.value.trim();
-    if (!text) {
-      toast('먼저 말하거나 붙여넣어 주세요');
-      inputText.focus();
-      return;
-    }
+  /* 날짜를 말하지 않은 일정은 ‘달력에서 + 일정 추가하기’로 들어온 기준 날짜에 담는다.
+     (내일·금요일·12월 25일처럼 말한 날짜는 언제나 말한 그 날짜로 계산한다) */
+  function applyBaseDate(list) {
+    var base = state.defaultDate;
+    if (!base) return list;
+    return list.map(function (e) {
+      if (e.dateSource && e.dateSource !== 'default') return e;
+      var c = {};
+      for (var k in e) c[k] = e[k];
+      c.date = base;
+      return c;
+    });
+  }
+
+  function parseText(text) {
     var res = VP.parse(text, new Date(), {
       defaultMinutes: state.settings.duration,
       defaultRemind: state.settings.remind
     });
+    return applyBaseDate(res);
+  }
+
+  var lastParsedText = '';
+
+  function runParse(silent, review) {
+    var text = inputText.value.trim();
+    if (!text) {
+      if (!silent) { toast('먼저 말하거나 붙여넣어 주세요'); inputText.focus(); }
+      return false;
+    }
+    lastParsedText = text;
+    var res = parseText(text);
     if (!res.length) {
       toast('일정을 찾지 못했습니다. 날짜나 시간을 넣어 다시 말해 주세요');
-      return;
+      return false;
+    }
+    if (autoSaveOn() && !review) {
+      autoSaveParsed(res);
+      return true;
     }
     state.drafts = res.map(toDraft);
+    state.justSaved = [];
     state.openUid = null;
-    renderDrafts();
+    renderAll();
     if (!silent) toast(res.length + '건으로 나눴습니다 · 확인하고 저장하세요');
     setTimeout(function () {
       var sec = $('#draftsSection');
@@ -326,15 +375,71 @@
         sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }, 40);
+    return true;
   }
+
+  function autoSaveOn() { return state.settings.autoSave !== false; }
+
+  /* ⚡ 원스톱 저장 — 말한 즉시(또는 Enter) 카드 없이 바로 내 달력에 담는다 */
+  function autoSaveParsed(res) {
+    var saved = [];
+    res.map(toDraft).forEach(function (d) {
+      var ev = draftToEvent(d);
+      if (!ev) return;
+      state.events.push(ev);
+      saved.push(ev);
+    });
+    if (!saved.length) return;
+    persist();
+    state.drafts = [];
+    state.openUid = null;
+    state.justSaved = saved.map(function (e) { return e.id; });
+    var first = sortEvents(saved)[0];
+    state.selected = first.date;
+    state.cursor = parseYmd(first.date);
+    // 저장한 문장은 비워 둔다 — 같은 말을 다시 저장(중복)하지 않도록
+    inputText.value = '';
+    lastParsedText = '';
+    micInterim.textContent = '';
+    micTimerEl.textContent = '00:00';
+    micStart = 0;
+    paused = false;
+    renderAll();
+    if (state.view === 'input') micUi('idle', '✓ 내 달력에 자동 저장했습니다 · 이어서 말하려면 마이크를 누르세요');
+    btnResume.disabled = true;
+    if (saved.length === 1) {
+      var s1 = saved[0];
+      toast('✅ ' + X.dateLabel(s1.date) + ' ' + (s1.start ? s1.start + ' ' : '') + s1.title + ' 자동 저장됨', '달력에서 보기', showSavedInCalendar);
+    } else {
+      toast('✅ ' + saved.length + '건 · ' + X.dateLabel(first.date) + '부터 자동 저장됨', '달력에서 보기', showSavedInCalendar);
+    }
+    setTimeout(function () {
+      var sec = $('#savedSection');
+      if (sec && !sec.hidden && sec.getBoundingClientRect().top > window.innerHeight * 0.55) {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 60);
+  }
+
+  function showSavedInCalendar() {
+    var ev = state.events.filter(function (e) { return state.justSaved.indexOf(e.id) >= 0; })[0];
+    if (ev) { state.selected = ev.date; state.cursor = parseYmd(ev.date); }
+    go('calendar');
+    renderCalendar();
+    renderList();
+  }
+
   btnParse.addEventListener('click', function () { runParse(); });
   inputText.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runParse();
+    if (e.key !== 'Enter' || e.isComposing) return;
+    if (e.shiftKey) return; // Shift+Enter 는 줄바꿈
+    e.preventDefault();
+    runParse();
   });
 
   /* ── 음성 인식 ────────────────────────────────────────── */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var rec = null, want = false, listening = false, micTimer = null, micStart = 0, paused = false;
+  var rec = null, want = false, listening = false, micTimer = null, micStart = 0, paused = false, parseGuard = false;
   var btnMic = $('#btnMic'), micLabel = $('#micLabel'), micStatus = $('#micStatus'),
     micTimerEl = $('#micTimer'), micInterim = $('#micInterim'), btnResume = $('#btnResume'), btnClear = $('#btnClear');
 
@@ -418,9 +523,23 @@
           ? '일시정지했습니다 · 이어 말하기를 누르면 계속합니다'
           : '마이크를 누르고 말하세요');
         btnResume.disabled = !(SR && paused);
+        maybeAutoParse();
       }
     };
     return rec;
+  }
+
+  /* 말이 끝나면(또는 정지 버튼) 자동으로 분석 — 자동 저장이 켜져 있으면 곷바로 달력에 담는다 */
+  function maybeAutoParse() {
+    if (parseGuard) return;
+    var t = inputText.value.trim();
+    if (!t || t === lastParsedText) return;
+    if (state.view !== 'input') return;
+    setTimeout(function () {
+      if (parseGuard) return;
+      if (inputText.value.trim() !== t) return;
+      runParse(true);
+    }, 240);
   }
 
   function startMic() {
@@ -455,6 +574,8 @@
     startMic();
   });
   btnClear.addEventListener('click', function () {
+    parseGuard = true;
+    setTimeout(function () { parseGuard = false; }, 500);
     want = false;
     if (rec) { try { rec.abort(); } catch (e) {} }
     listening = false; paused = false;
@@ -521,7 +642,16 @@
 
   function renderDrafts() {
     var has = state.drafts.length > 0;
-    draftEmpty.hidden = has;
+    // 방금 저장한 카드가 있으면 빈 카드 안내는 겹치므로 숨긴다
+    draftEmpty.hidden = has || state.justSaved.length > 0;
+    if (!has) {
+      var ico = draftEmpty.querySelector('.empty-ico');
+      var ttl = draftEmpty.querySelector('.empty-ttl');
+      var sub = draftEmpty.querySelector('.empty-sub');
+      if (ico) ico.textContent = '📝';
+      if (ttl) ttl.textContent = '아직 정리한 일정이 없습니다.';
+      if (sub) sub.textContent = '위에서 말하거나 예시를 누르면 이 자리에 카드로 나뉩니다.';
+    }
     saveAllBtn.hidden = !has;
     draftCount.textContent = state.drafts.length;
     draftList.innerHTML = state.drafts.map(function (d, i) {
@@ -600,6 +730,9 @@
     } else if (tx.value.trim() !== '') {
       tx.value = tx.dataset.last || '';
       tx.classList.add('bad');
+      toast(kind === 'date'
+        ? '날짜 형식을 알아보지 못했습니다 · 예) 2026-12-18'
+        : '시간 형식을 알아보지 못했습니다 · 예) 14:00');
       setTimeout(function () { tx.classList.remove('bad'); }, 1200);
     }
     tx.dispatchEvent(new Event('input', { bubbles: true }));
@@ -652,6 +785,7 @@
       saveDraft(i);
     } else if (act === 'ics') {
       var ev = draftToEvent(d);
+      if (!ev) { toast('날짜를 먼저 확인해 주세요 (예: 2026-12-18)'); return; }
       download(X.icsName([ev]), X.buildICS([ev]), 'text/calendar');
       toast('폰 캘린더 파일을 내려받았습니다 · 파일을 눌러 추가하세요');
     } else if (act === 'edit') {
@@ -670,7 +804,8 @@
   });
 
   function draftToEvent(d) {
-    var date = normDate(d.date) || todayYmd();
+    var date = normDate(d.date);
+    if (!date) return null; // 날짜가 이상하면 오늘로 덮지 않고 사용자에게 되묻는다
     var start = d.start ? normTime(d.start) : '';
     var end = d.end ? normTime(d.end) : '';
     if (start && !end) end = addMinutes(start, state.settings.duration);
@@ -692,6 +827,7 @@
     var d = state.drafts[i];
     if (!d) return false;
     var ev = draftToEvent(d);
+    if (!ev) { badDateToast(d); return false; }
     state.events.push(ev);
     persist();
     state.drafts.splice(i, 1);
@@ -707,15 +843,29 @@
     return true;
   }
 
+  function badDateToast(d) {
+    state.openUid = d.uid;
+    renderDrafts();
+    var card = draftList.querySelector('.dcard[data-uid="' + d.uid + '"]');
+    if (card) {
+      var inp = card.querySelector('[data-f="date"]');
+      if (inp) { try { inp.focus({ preventScroll: false }); } catch (e) {} }
+    }
+    toast('날짜를 확인해 주세요 · ‘' + (d.title || '일정') + '’ (예: 2026-12-18)');
+  }
+
   saveAllBtn.addEventListener('click', function () {
     var n = state.drafts.length;
     if (!n) return;
+    var bad = state.drafts.filter(function (d) { return !normDate(d.date); })[0];
+    if (bad) { badDateToast(bad); return; }
     var first = state.drafts[0];
-    var firstDate = normDate(first.date) || todayYmd();
+    var firstDate = normDate(first.date);
     for (var i = state.drafts.length - 1; i >= 0; i--) {
       var d = state.drafts[i];
       if (!d) continue;
-      state.events.push(draftToEvent(d));
+      var ev = draftToEvent(d);
+      if (ev) state.events.push(ev);
     }
     state.drafts = [];
     state.openUid = null;
@@ -732,7 +882,7 @@
 
   $('#btnAddManual').addEventListener('click', function () {
     var d = toDraft({
-      title: '', date: state.selected || todayYmd(), start: '', end: '',
+      title: '', date: state.defaultDate || todayYmd(), start: '', end: '',
       place: '', tag: '업무', remind: state.settings.remind, memo: ''
     });
     state.drafts.unshift(d);
@@ -741,6 +891,109 @@
     var first = draftList.querySelector('.dcard input[data-f="title"]');
     if (first) first.focus();
   });
+
+  /* ── ⚡ 자동 저장 토글 · 기준 날짜 · 저장 완료 카드 ──────────── */
+  var autoSaveToggle = $('#autoSaveToggle');
+  function syncAutoSaveUi() {
+    var on = autoSaveOn();
+    if (autoSaveToggle) autoSaveToggle.checked = on;
+    var set = $('#setAutoSave');
+    if (set) set.checked = on;
+    body.classList.toggle('is-autosave', on);
+    var btn = $('#btnSaveAll');
+    if (btn) btn.textContent = '모두 달력에 저장';
+  }
+  function setAutoSave(on) {
+    state.settings.autoSave = !!on;
+    write(LS_SET, state.settings);
+    syncAutoSaveUi();
+    toast(state.settings.autoSave
+      ? '⚡ 말하면 바로 달력에 저장합니다'
+      : '확인 후 저장합니다 · 정리한 뒤 [달력에 저장]을 누르세요');
+  }
+  if (autoSaveToggle) {
+    autoSaveToggle.addEventListener('change', function () { setAutoSave(this.checked); });
+  }
+  var setAutoSaveEl = $('#setAutoSave');
+  if (setAutoSaveEl) setAutoSaveEl.addEventListener('change', function () { setAutoSave(this.checked); });
+
+  function renderBaseDay() {
+    var bar = $('#baseDayBar');
+    if (!bar) return;
+    var base = state.defaultDate;
+    bar.hidden = !base;
+    if (base) $('#baseDayLabel').textContent = X.dateLabel(base);
+  }
+  $('#btnAddFromCal').addEventListener('click', function () {
+    state.defaultDate = state.selected || todayYmd();
+    go('input');
+    renderBaseDay();
+    setTimeout(function () { try { inputText.focus(); } catch (e) {} }, 120);
+  });
+  var btnBaseReset = $('#btnBaseReset');
+  if (btnBaseReset) btnBaseReset.addEventListener('click', function () {
+    state.defaultDate = null;
+    renderBaseDay();
+    toast('오늘 날짜로 정리합니다');
+  });
+
+  var savedSection = $('#savedSection'), savedList = $('#savedList');
+  function renderSaved() {
+    if (!savedSection) return;
+    var list = state.justSaved.map(findEvent).filter(Boolean);
+    state.justSaved = list.map(function (e) { return e.id; });
+    savedSection.hidden = !list.length;
+    if (!list.length) { savedList.innerHTML = ''; return; }
+    $('#savedCount').textContent = list.length;
+    savedList.innerHTML = list.map(function (e) {
+      var when = X.dateLabel(e.date) + ' · ' + (e.start ? (e.start + (e.end ? '–' + e.end : '')) : '시간 미정');
+      var sub = [];
+      if (e.place && !titlesWith(e.place, e.title)) sub.push(e.place);
+      if (+e.remind) sub.push('알림 ' + (X.REMIND_LABEL[e.remind] || e.remind + '분 전'));
+      return '<article class="scard" data-id="' + esc(e.id) + '">' +
+        '<div class="sc-top">' +
+          '<span class="sc-ok" aria-hidden="true">✓</span>' +
+          '<span class="tag tag-' + esc(e.tag) + '">' + esc(e.tag) + '</span>' +
+          '<span class="sc-when">' + esc(when) + '</span>' +
+        '</div>' +
+        '<h3 class="sc-title">' + esc(e.title) + '</h3>' +
+        (sub.length ? '<p class="sc-sub">' + esc(sub.join(' · ')) + '</p>' : '') +
+        '<div class="sc-acts">' +
+          '<button type="button" data-act="view">달력에서 보기</button>' +
+          '<button type="button" data-act="edit">수정</button>' +
+          '<button type="button" data-act="undo" class="a-undo">실행취소</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  if (savedList) {
+    savedList.addEventListener('click', function (e) {
+      var card = e.target.closest('.scard');
+      if (!card) return;
+      var ev = findEvent(card.dataset.id);
+      if (!ev) return;
+      var act = e.target.dataset.act;
+      if (act === 'edit') openEdit(ev);
+      else if (act === 'view') { state.selected = ev.date; state.cursor = parseYmd(ev.date); go('calendar'); renderCalendar(); renderList(); }
+      else if (act === 'undo') undoSaved(ev);
+    });
+  }
+  var btnSavedClose = $('#btnSavedClose');
+  if (btnSavedClose) btnSavedClose.addEventListener('click', function () {
+    state.justSaved = [];
+    renderSaved();
+  });
+
+  function undoSaved(ev) {
+    state.events = state.events.filter(function (x) { return x.id !== ev.id; });
+    state.justSaved = state.justSaved.filter(function (id) { return id !== ev.id; });
+    var d = toDraft(ev);
+    state.drafts.unshift(d);
+    state.openUid = d.uid;
+    persist();
+    renderAll();
+    toast('자동 저장을 취소했습니다 · 카드로 돌려놓았으니 고쳐서 다시 저장하세요');
+  }
 
   /* ── 달력 ─────────────────────────────────────────────── */
   var calGrid = $('#calGrid'), calLabel = $('#calLabel');
@@ -984,7 +1237,15 @@
     if (start && !end) end = addMinutes(start, state.settings.duration);
     if (start && end && VP.toMins(end) <= VP.toMins(start)) end = addMinutes(start, state.settings.duration);
     ev.title = ($('#eTitle').value || '').trim() || '일정';
-    ev.date = normDate($('#eDate').value) || ev.date;
+    var nd = normDate($('#eDate').value);
+    if (!nd) {
+      var df = $('#eDate');
+      df.classList.add('bad');
+      try { df.focus(); } catch (e) {}
+      toast('날짜를 확인해 주세요 · 예) 2026-12-22');
+      return;
+    }
+    ev.date = nd;
     ev.start = start;
     ev.end = end;
     ev.place = $('#ePlace').value.trim();
@@ -1139,6 +1400,8 @@
       : '설정에서 OpenAI 키를 넣으면 긴 회의록을 AI로 정리합니다. 키가 없으면 내장 엔진이 서버 없이 동작합니다.';
     $('#homeAiBadge').textContent = on ? 'AI 켜짐' : 'AI 꺼짐';
     $('#homeAiBadge').classList.toggle('mc-badge-soft', !on);
+    syncAutoSaveUi();
+    syncPushUi();
   }
   $('#btnSaveKey').addEventListener('click', function () {
     var k = $('#setKey').value.trim();
@@ -1249,6 +1512,256 @@
   }
   btnAi.addEventListener('click', aiParse);
 
+  /* ── 🔔 오늘의 스케줄 · 브라우저 알림 ───────────────────── */
+  function nowMins(d) { d = d || new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function todayList() {
+    var t = todayYmd();
+    return sortEvents(state.events.filter(function (e) { return e.date === t; }));
+  }
+  function pendingToday() { return todayList().filter(function (e) { return !e.done; }); }
+
+  function relLabel(ev, now) {
+    now = now || new Date();
+    if (ev.done) return '완료';
+    if (!ev.start) return '시간 미정';
+    var s = VP.toMins(ev.start);
+    var e = ev.end ? VP.toMins(ev.end) : s + 60;
+    var cur = nowMins(now);
+    var rem = +ev.remind || 0;
+    if (cur >= s && cur < e) return '진행 중';
+    if (cur >= e) return '지나간 일정';
+    var left = s - cur;
+    var tail = left < 60
+      ? left + '분 뒤'
+      : Math.floor(left / 60) + '시간' + (left % 60 ? ' ' + (left % 60) + '분' : '') + ' 뒤';
+    if (rem > 0) tail += (cur >= s - rem ? ' · 알림 시간' : ' · 알림 ' + rem + '분 전');
+    return tail;
+  }
+
+  function todayRowHtml(e, withRel) {
+    var time = e.start ? e.start : '종일';
+    var sub = [];
+    if (withRel) sub.push(relLabel(e));
+    if (e.place && !titlesWith(e.place, e.title)) sub.push(e.place);
+    return '<li class="trow" data-id="' + esc(e.id) + '" data-date="' + esc(e.date) + '">' +
+      '<span class="tr-time">' + esc(time) + '</span>' +
+      '<span class="tr-main"><b>' + esc(e.title) + '</b>' +
+        (sub.length ? '<em>' + esc(sub.join(' · ')) + '</em>' : '') + '</span>' +
+      '<i class="tr-dot" data-tag="' + esc(e.tag) + '" aria-hidden="true"></i>' +
+    '</li>';
+  }
+
+  function renderToday() {
+    var list = pendingToday();
+    var badge = $('#bellBadge');
+    if (badge) {
+      badge.textContent = list.length > 9 ? '9+' : String(list.length);
+      badge.hidden = !list.length;
+    }
+    var card = $('#homeToday');
+    if (card) {
+      card.hidden = !list.length;
+      if (list.length) {
+        $('#homeTodayN').textContent = list.length + '건';
+        $('#homeTodayList').innerHTML = list.slice(0, 4).map(function (e) { return todayRowHtml(e, true); }).join('');
+        var more = $('#homeTodayMore');
+        if (more) {
+          more.hidden = list.length <= 4;
+          more.textContent = '나머지 ' + (list.length - 4) + '건 더 보기';
+        }
+      }
+    }
+    var ml = $('#todayModalList');
+    if (ml) {
+      var all = todayList();
+      $('#todayModalDesc').textContent = X.dateLabel(todayYmd()) + ' · ' + (list.length ? '예정 ' + list.length + '건' : '예정된 일정 없음') +
+        (all.length !== list.length ? ' (완료 ' + (all.length - list.length) + '건)' : '');
+      ml.innerHTML = all.length
+        ? all.map(function (e) { return todayRowHtml(e, true); }).join('')
+        : '<p class="fine">오늘은 등록된 일정이 없습니다. 말하기에서 일정을 추가해 보세요.</p>';
+    }
+    syncPushUi();
+  }
+
+  function openToday(ev) {
+    state.selected = ev.date;
+    state.cursor = parseYmd(ev.date);
+    $$('.modal.open').forEach(function (m) { closeModal(m); });
+    go('calendar');
+    renderCalendar();
+    renderList();
+  }
+  ['#homeTodayList', '#todayModalList'].forEach(function (sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener('click', function (e) {
+      var li = e.target.closest('.trow');
+      if (!li) return;
+      var ev = findEvent(li.dataset.id);
+      if (ev) openToday(ev);
+    });
+  });
+  $('#btnBell').addEventListener('click', function () {
+    renderToday();
+    openModal('#mToday');
+  });
+  $('#btnBellAll').addEventListener('click', function () {
+    renderToday();
+    openModal('#mToday');
+  });
+  var moreBtn = $('#homeTodayMore');
+  if (moreBtn) moreBtn.addEventListener('click', function () { renderToday(); openModal('#mToday'); });
+  var goCalBtn = $('#btnTodayToCal');
+  if (goCalBtn) goCalBtn.addEventListener('click', function () {
+    closeModal('#mToday');
+    state.selected = todayYmd();
+    state.cursor = parseYmd(todayYmd());
+    go('calendar');
+    renderCalendar();
+    renderList();
+  });
+  var goSetBtn = $('#btnTodayToSet');
+  if (goSetBtn) goSetBtn.addEventListener('click', function () { closeModal('#mToday'); go('settings'); });
+
+  function pushSupported() { return typeof window.Notification === 'function'; }
+  function pushPermission() {
+    try { return pushSupported() ? window.Notification.permission : 'unsupported'; }
+    catch (e) { return 'unsupported'; }
+  }
+  function pushOn() { return !!state.settings.push && pushPermission() === 'granted'; }
+
+  function saveNotify() { write(LS_NOTIFY, NOTIFY); }
+
+  function fireNote(title, body, tag) {
+    var shown = false;
+    if (pushOn()) {
+      try {
+        var n = new window.Notification(title, { body: body || '', tag: tag || '', lang: 'ko-KR', silent: false });
+        n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+        shown = true;
+      } catch (e) { shown = false; }
+    }
+    toast('🔔 ' + title + (body ? ' · ' + body : ''));
+    return shown;
+  }
+
+  /* 하루 1번 — 오늘 일정 요약 알림 */
+  function dailySummary(now) {
+    now = now || new Date();
+    var t = ymd(now);
+    if (NOTIFY.summary === t) return false;
+    var list = state.events.filter(function (e) { return e.date === t && !e.done; });
+    NOTIFY.summary = t;
+    saveNotify();
+    if (!list.length) return false;
+    var s = sortEvents(list);
+    var body = s.slice(0, 3).map(function (e) {
+      return (e.start || '시간 미정') + ' ' + e.title;
+    }).join(' · ') + (s.length > 3 ? ' 외 ' + (s.length - 3) + '건' : '');
+    fireNote('오늘 일정 ' + s.length + '건', body, 'summary-' + t);
+    return true;
+  }
+
+  /* 30초마다 — 설정한 알림 시각(remind)에 맞춰 일정별 1회 알림 */
+  function notifyTick(now) {
+    now = now || new Date();
+    var t = ymd(now), cur = nowMins(now), fired = [];
+    Object.keys(NOTIFY.sent).forEach(function (k) {
+      if (k.indexOf(t) < 0) delete NOTIFY.sent[k];
+    });
+    state.events.forEach(function (e) {
+      if (e.date !== t || e.done || !e.start) return;
+      var s = VP.toMins(e.start);
+      if (s == null) return;
+      var fireAt = s - (+e.remind || 0);
+      if (!(cur >= fireAt && cur - fireAt <= 3)) return;
+      var key = 'ev-' + e.id + '-' + t;
+      if (NOTIFY.sent[key]) return;
+      NOTIFY.sent[key] = Date.now();
+      var left = s - cur;
+      var when = left > 0 ? left + '분 뒤' : '지금';
+      var body = [e.start + (e.end ? '–' + e.end : ''), e.place].filter(Boolean).join(' · ');
+      fireNote(when + ' · ' + e.title, body, key);
+      fired.push(e.id);
+    });
+    if (fired.length) saveNotify();
+    return fired;
+  }
+
+  function togglePush() {
+    if (!pushSupported()) { toast('이 브라우저는 알림을 지원하지 않습니다'); return false; }
+    if (pushOn()) {
+      state.settings.push = false;
+      write(LS_SET, state.settings);
+      syncPushUi();
+      toast('🔔 알림을 껐습니다 · 설정에서 언제든 다시 켤 수 있습니다');
+      return false;
+    }
+    var perm = pushPermission();
+    if (perm === 'denied') {
+      toast('브라우저에서 알림이 차단되어 있습니다 · 주소창 자물쇠 → 알림 허용');
+      syncPushUi();
+      return false;
+    }
+    function grant() {
+      state.settings.push = true;
+      write(LS_SET, state.settings);
+      syncPushUi();
+      fireNote('알림을 켰습니다', '오늘 일정 ' + pendingToday().length + '건 · 설정한 시각에 알려 드립니다', 'on-' + Date.now());
+      toast('🔔 당일 스케줄 알림을 켰습니다');
+      dailySummary();
+    }
+    if (perm === 'granted') { grant(); return true; }
+    try {
+      var r = window.Notification.requestPermission(function (res) {
+        if (res === 'granted') grant(); else { syncPushUi(); toast('알림이 허용되지 않았습니다'); }
+      });
+      if (r && typeof r.then === 'function') {
+        r.then(function (res) {
+          if (res === 'granted') grant(); else { syncPushUi(); }
+        });
+      }
+    } catch (e) {
+      toast('알림 권한을 요청하지 못했습니다');
+    }
+    return false;
+  }
+
+  function syncPushUi() {
+    var on = pushOn();
+    var perm = pushPermission();
+    var label = on ? '🔔 알림 끄기' : '🔔 알림 켜기';
+    ['#btnPushToggle', '#btnPushSet'].forEach(function (sel) {
+      var b = $(sel);
+      if (b) { b.textContent = label; b.classList.toggle('is-on', on); }
+    });
+    ['#setPush', '#pushToggle'].forEach(function (sel) {
+      var c = $(sel);
+      if (c) c.checked = on;
+    });
+    var txt = on ? '켜짐 · 오늘 일정 N건을 알려 드립니다' : (perm === 'denied' ? '차단됨 · 주소창 자물쇠에서 알림을 허용해 주세요' : '꺼짐');
+    if (on) txt = '켜짐 · 오늘 일정 ' + pendingToday().length + '건 · 정한 시각에 알려 드립니다';
+    var setState = $('#setPushState');
+    if (setState) setState.textContent = txt;
+    var shortTxt = on ? '켜짐' : (perm === 'denied' ? '차단됨' : '꺼짐');
+    var quick = $('#pushStateTxt');
+    if (quick) quick.textContent = shortTxt;
+    var note = $('#pushNote');
+    if (note) {
+      note.textContent = perm === 'unsupported'
+        ? '이 브라우저는 알림을 지원하지 않습니다. 앱 안의 오늘 스케줄 카드는 그대로 쓸 수 있습니다.'
+        : '설정에서 직접 켠 경우에만 브라우저 알림을 보냅니다. 끄면 앱 안 알림만 남습니다.';
+    }
+  }
+  ['#btnPushToggle', '#btnPushSet'].forEach(function (sel) {
+    var b = $(sel);
+    if (b) b.addEventListener('click', togglePush);
+  });
+  ['#setPush', '#pushToggle'].forEach(function (sel) {
+    var c = $(sel);
+    if (c) c.addEventListener('change', function () { togglePush(); this.checked = pushOn(); });
+  });
+
   /* ── 렌더 ─────────────────────────────────────────────── */
   function renderUpcoming() {
     var t = todayYmd();
@@ -1289,13 +1802,18 @@
     $('#calTotal').textContent = state.events.length;
     renderUpcoming();
     renderScope();
+    renderToday();
   }
   function renderAll() {
     renderDrafts();
+    renderSaved();
+    renderBaseDay();
+    syncAutoSaveUi();
     renderCalendar();
     renderList();
     renderMeta();
     syncSettingsUi();
+    renderToday();
   }
   function persist() { write(LS_EV, state.events); }
 
@@ -1305,6 +1823,13 @@
   setCalView('month');
   renderAll();
 
+  // 알림 — 설정에서 직접 켠 사람에게만. 30초마다 알림 시각을 확인하고, 하루 1번 오늘 요약
+  try {
+    notifyTick();
+    if (pushOn()) dailySummary();
+    setInterval(function () { try { notifyTick(); } catch (e) {} }, 30000);
+  } catch (e) {}
+
   // 테스트·디버그용 (비밀값 없음)
   window.VPApp = {
     state: state,
@@ -1313,6 +1838,18 @@
     renderAll: renderAll,
     events: function () { return state.events.slice(); },
     drafts: function () { return state.drafts.slice(); },
-    scopeEvents: scopeEvents
+    scopeEvents: scopeEvents,
+    renderToday: renderToday,
+    relLabel: relLabel,
+    notify: {
+      tick: notifyTick,
+      summary: dailySummary,
+      sent: function () { return NOTIFY; },
+      permission: pushPermission,
+      on: pushOn,
+      toggle: togglePush
+    },
+    setDefaultDate: function (d) { state.defaultDate = d; renderBaseDay(); },
+    parseText: parseText
   };
 })();

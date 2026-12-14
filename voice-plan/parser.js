@@ -63,7 +63,7 @@
     var out = [];
     for (var i = 0; i < s.length; i++) {
       var c = restoreParens(s[i], pp.store).replace(/\s+/g, ' ').trim();
-      c = c.replace(/^(?:그리고|그러고|그다음|자|음+|어+|아)\s*/g, '').trim();
+      c = c.replace(/^(?:그리고|그러고|그다음|자|음+|어+|아)(?=\s|$)\s*/g, '').trim();
       c = c.replace(/^[.\-–—:·]+|[.\-–—:·]+$/g, '').trim();
       if (c.length >= 2) out.push(c);
     }
@@ -163,6 +163,21 @@
     if (m) {
       cutMatch(state, m);
       return addDays(ref, +m[1] * 7);
+    }
+    // "18일"처럼 달을 말하지 않은 날짜 — 이번 달 18일(이미 지난 날이면 다음 달)
+    m = /(?:^|[\s,])(\d{1,2})\s*일(?:에|까지|날|부터)?(?=\s|,|$)/.exec(s);
+    if (m) {
+      var day = +m[1];
+      if (day >= 1 && day <= 31) {
+        var cand = new Date(ref.getFullYear(), ref.getMonth(), day);
+        if (cand.getDate() === day) {
+          if ((cand - startOfDay(ref)) / 86400000 < -7) cand = new Date(ref.getFullYear(), ref.getMonth() + 1, day);
+          if (cand.getDate() === day) {
+            cutMatch(state, m, true);
+            return cand;
+          }
+        }
+      }
     }
     return null;
   }
@@ -372,6 +387,7 @@
     return {
       title: title.slice(0, 80),
       date: fmtDate(d),
+      dateSource: date ? 'explicit' : (inherited ? 'inherited' : 'default'),
       start: time ? time.start : '',
       end: time ? time.end : '',
       place: placeName,
@@ -397,7 +413,7 @@
       var ev = parseOne(chunks[i], ref, lastDate, opts);
       var prev = out.length ? out[out.length - 1] : null;
       if (ev._fallback && prev) {
-        if (ev._dateSet && !prev._dateSet) { prev.date = ev.date; prev._dateSet = true; }
+        if (ev._dateSet && !prev._dateSet) { prev.date = ev.date; prev._dateSet = true; prev.dateSource = 'explicit'; }
         if (ev._timeSet && !prev.start) { prev.start = ev.start; prev.end = ev.end; prev._timeSet = true; }
         if (ev._remindSet) prev.remind = ev.remind;
         if (ev.memo && !prev.memo) prev.memo = ev.memo;
@@ -414,7 +430,8 @@
     return out.map(function (e) {
       return {
         title: e.title, date: e.date, start: e.start, end: e.end,
-        place: e.place, tag: e.tag, remind: e.remind, memo: e.memo, needsTime: e.needsTime
+        place: e.place, tag: e.tag, remind: e.remind, memo: e.memo, needsTime: e.needsTime,
+        dateSource: e.dateSource || 'default'
       };
     });
   }
