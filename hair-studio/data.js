@@ -1,7 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v1.2',
+  ver: 'hair-studio v1.3',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   shopDefault: '무드 헤어',
 
@@ -69,11 +69,10 @@ window.APP = {
   ],
 
   prompt:
-    'You are retouching a salon try-on preview. Image 1 is the customer\'s portrait photo and must stay the base. Image 2 is only a reference for the hairstyle.\n' +
-    'Apply a clearly visible, complete hairstyle transformation matching Image 2 (never return Image 1\'s original hair unchanged). The output hair must be obviously different from Image 1\'s hair at a glance: change the overall hair silhouette and outline (length, bangs, volume, curl pattern, parting) to the reference, as if the customer had just been styled.\n' +
-    'Keep the face in image 1 100% identical: same identity, eyes, eyebrows, nose, mouth, expression, skin tone and texture, makeup, clothing, pose, background, framing and lighting.\n' +
-    'Change only the HAIR on the head to match the reference in image 2: length, cut lines, bangs, volume, curl pattern, parting and hair color, rendered naturally from the existing hairline with realistic individual strands, matching image 1\'s light direction and shadows. Keep head size and body proportions unchanged.\n' +
-    'Match image 1\'s exact camera framing, subject scale and crop (the head must appear the same size and in the same position, keep the shoulders and clothing crop). Do not zoom in, rotate or re-crop the photo.\n' +
-    'Do not add text, logos, watermarks, hats, accessories or extra objects. Output one photorealistic portrait with the same framing as image 1.',
+    'STRICT FACE & IDENTITY LOCK: You are editing ONLY the hair on Image 1 (the customer\'s photo). Image 2 is ONLY a hairstyle reference.\n' +
+    'COMPLETELY IGNORE the face, identity, age, gender, eyes, eyebrows, nose, mouth, jawline, cheeks, skin tone, and expression of the person in Image 2. NEVER blend, morph, or copy any facial feature from Image 2.\n' +
+    'Preserve Image 1\'s exact face and body pixel-for-pixel: keep the EXACT same person, eyes, eyebrows, nose, mouth, jawline, facial proportions, skin texture, wrinkles, glasses (if worn), facial hair (if any), ears, neck, clothing, pose, background, and lighting.\n' +
+    'Change ONLY the hair on the head in Image 1 to match the hairstyle in Image 2 (length, cut, bangs, volume, curl pattern, parting, and hair color), blending naturally at the hairline with realistic strands and matching Image 1\'s lighting.\n' +
+    'Keep the exact camera framing, head size, position, and crop of Image 1. No text, logos, watermarks, or added accessories.',
   promptName: 'hair try-on'
 };
