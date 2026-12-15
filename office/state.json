@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-15T20:23:07.040Z",
+ "updatedAt": "2026-12-15T20:43:12.717Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 56,
+     "value": 57,
      "unit": "명",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T20:22:41.847Z",
+   "metricsUpdatedAt": "2026-12-15T20:42:22.771Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
+   "task": "EP29 겨울 눈물·안구건조 쇼츠 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "찬 바람에 눈물 줄줄, 사실은 눈이 마른 신호 | 40대부터 겨울마다 흐르는 눈물의 정체 #Shorts",
+     "url": "https://youtu.be/ldgXJenlirA",
+     "at": "2026-12-15T20:43:10.403Z"
+    },
     {
      "title": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
      "url": "https://youtu.be/DK88baB_Sqs",
@@ -158,21 +163,16 @@
      "title": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행",
      "url": "https://youtu.be/xbFTgi7g7b4",
      "at": "2026-12-10T07:18:53.937Z"
-    },
-    {
-     "title": "EP22 「겨울만 되면 코피가 나는 이유」 공개 발행",
-     "url": "https://youtu.be/hOc8ShvqsYk",
-     "at": "2026-12-09T21:23:57.001Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-14T20:35:09.523Z",
-     "task": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
-     "title": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
-     "url": "https://youtu.be/DK88baB_Sqs"
+     "time": "2026-12-15T20:43:10.403Z",
+     "task": "EP29 겨울 눈물·안구건조 쇼츠 공개 발행",
+     "title": "찬 바람에 눈물 줄줄, 사실은 눈이 마른 신호 | 40대부터 겨울마다 흐르는 눈물의 정체 #Shorts",
+     "url": "https://youtu.be/ldgXJenlirA"
     }
    ],
    "metrics": [
@@ -190,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 27,
+     "value": 28,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T20:22:41.847Z",
+   "metricsUpdatedAt": "2026-12-15T20:42:22.771Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T20:22:41.847Z",
+   "metricsUpdatedAt": "2026-12-15T20:42:22.771Z",
    "metricsNote": ""
   },
   {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T20:23:06.278Z",
+   "metricsUpdatedAt": "2026-12-15T20:43:11.839Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
