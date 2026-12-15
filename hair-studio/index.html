@@ -59,7 +59,7 @@
         <div class="chips" id="chips"></div>
         <div class="grid" id="grid"></div>
 
-        <button class="ref-card" id="btn-ref">
+        <label class="ref-card" id="btn-ref" for="file-ref">
           <div class="ref-ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
           </div>
@@ -68,7 +68,7 @@
             <span id="ref-sub">저장해 둔 원하는 디자인 사진으로 합성</span>
           </div>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
+        </label>
         <div class="ref-on" id="ref-on" hidden>
           <img id="ref-thumb" alt="내 참고 사진">
           <div class="ref-on-tx"><b>내 참고 사진 사용 중</b><span>선택한 템플릿 대신 이 사진으로 합성합니다</span></div>
@@ -97,26 +97,26 @@
       </div>
 
       <div class="shot-area" id="shot-area">
-        <button class="shot" id="btn-camera">
+        <label class="shot" id="btn-camera" for="file-camera">
           <div class="shot-ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.4-2.2h7.2L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg>
           </div>
           <b>카메라로 촬영</b>
           <span>지금 바로 찍습니다</span>
-        </button>
-        <button class="shot" id="btn-gallery">
+        </label>
+        <label class="shot" id="btn-gallery" for="file-gallery">
           <div class="shot-ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.6-4.3 3.4 3.1 2.6-2.4 4.4 3.6"/></svg>
           </div>
           <b>갤러리에서 선택</b>
           <span>찍어 둔 사진을 고릅니다</span>
-        </button>
+        </label>
       </div>
 
       <div class="photo-picked" id="photo-picked" hidden>
         <img id="photo-thumb" alt="내 사진">
         <div class="pp-tx"><b>사진이 준비됐어요</b><span>다시 찍으려면 아래에서 바꿀 수 있어요</span></div>
-        <button class="mini-btn" id="photo-change">바꾸기</button>
+        <label class="mini-btn" id="photo-change" for="file-gallery">바꾸기</label>
       </div>
 
       <div class="tips" id="tips"></div>
@@ -148,6 +148,10 @@
 
       <div class="cmp big" id="res-cmp"></div>
       <div class="res-note" id="res-note"></div>
+      <div class="res-alert" id="res-alert" hidden>
+        <span id="res-alert-t"></span>
+        <button class="mini-btn pink" id="res-alert-key" type="button">⚙️ 키 입력하기</button>
+      </div>
 
       <div class="res-actions">
         <button class="pill solid" id="btn-save">PNG로 저장</button>
@@ -232,9 +236,9 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
-<input type="file" id="file-gallery" accept="image/*" hidden>
-<input type="file" id="file-ref" accept="image/*" hidden>
+<input type="file" id="file-camera" class="sr-file" accept="image/*" capture="user">
+<input type="file" id="file-gallery" class="sr-file" accept="image/*">
+<input type="file" id="file-ref" class="sr-file" accept="image/*">
 
 <script src="data.js"></script>
 <script src="app.js"></script>

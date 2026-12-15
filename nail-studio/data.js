@@ -1,7 +1,7 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v1.0',
+  ver: 'nail-studio v1.1',
   shopDefault: '무드 네일',
 
   eyebrow: 'NAIL STUDIO · AI 미리보기',

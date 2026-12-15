@@ -207,24 +207,79 @@
   }
 
   /* ---------- image helpers ---------- */
+  var IMG_MAX = 1024, IMG_Q = 0.92;
+  var PHOTO_ERR = '사진을 읽지 못했어요. JPG/PNG 사진으로 다시 시도해 주세요';
+
+  /* File -> resized dataURL.
+     Big phone photos are decoded through a blob URL (fast, no base64 round-trip);
+     FileReader is only the fallback when that path fails. */
   function readFile(file, cb) {
-    var fr = new FileReader();
-    fr.onload = function () { resizeDataURL(fr.result, 1024, 0.92, cb); };
-    fr.readAsDataURL(file);
+    var finished = false;
+    function done(d) { if (finished) return; finished = true; cb(d || null); }
+    var url = null;
+    if (window.URL && URL.createObjectURL) {
+      try { url = URL.createObjectURL(file); } catch (e) { url = null; }
+    }
+    if (url) {
+      resizeDataURL(url, IMG_MAX, IMG_Q, function (d) {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        if (d) { done(d); return; }
+        readFileFallback(file, done);
+      });
+      return;
+    }
+    readFileFallback(file, done);
+  }
+  function readFileFallback(file, cb) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () { resizeDataURL(fr.result, IMG_MAX, IMG_Q, function (d) { cb(d || null); }); };
+      fr.onerror = function () { cb(null); };
+      fr.onabort = function () { cb(null); };
+      fr.readAsDataURL(file);
+    } catch (e) { cb(null); }
   }
   function resizeDataURL(src, maxpx, q, cb) {
     var img = new Image();
     img.onload = function () {
-      var w = img.width, h = img.height, s = Math.min(1, maxpx / Math.max(w, h));
-      var cw = Math.round(w * s), ch = Math.round(h * s);
+      var d = drawScaled(img, maxpx, q);
+      if (!d) d = drawScaled(img, 640, 0.85); /* very large shots can fail at full canvas on some phones */
+      cb(d || null);
+    };
+    img.onerror = function () { cb(null); };
+    try { img.src = src; } catch (e) { cb(null); }
+  }
+  function drawScaled(img, maxpx, q) {
+    try {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) return null;
+      var s = Math.min(1, maxpx / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
       var c = document.createElement('canvas'); c.width = cw; c.height = ch;
       var ctx = c.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
       ctx.drawImage(img, 0, 0, cw, ch);
-      cb(c.toDataURL('image/jpeg', q));
-    };
-    img.onerror = function () { cb(null); };
-    img.src = src;
+      var out = c.toDataURL('image/jpeg', q);
+      return (out && out.length > 64) ? out : null;
+    } catch (e) { return null; }
+  }
+
+  /* one place for every picked photo: busy overlay, clear failure, success toast */
+  function pickPhoto(file, onOk, okMsg) {
+    if (!file) return;
+    showBusy('사진을 불러오고 있어요', '잠시만 기다려 주세요');
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true; hideBusy(); toast(PHOTO_ERR);
+    }, 30000);
+    readFile(file, function (d) {
+      if (settled) return;
+      settled = true; clearTimeout(timer); hideBusy();
+      if (!d) { toast(PHOTO_ERR); return; }
+      onOk(d);
+      if (okMsg) toast(okMsg);
+    });
   }
   function fetchDataURL(url) {
     if (refCache[url]) return Promise.resolve(refCache[url]);
@@ -371,10 +426,24 @@
   }
 
   /* ---------- flow ---------- */
+  function sampleStyle() {
+    var gh = A.genderHero ? (A.genderHero[S.gender] || A.heroDemoStyle) : A.heroDemoStyle;
+    return styleById(gh) || stylesList()[0] || null;
+  }
+
+  /* sample demo without a shop key: always sample photo vs a real style image,
+     so before/after can never come out as the same picture */
   function demoResult() {
     var st = curStyle();
+    var alt = st || sampleStyle();
+    var before = baseImg();
+    var after = alt ? alt.img : before;
+    if (after === before) {
+      var other = stylesList().filter(function (s) { return s.img !== before; })[0];
+      if (other) after = other.img;
+    }
     S.demo = true;
-    S.result = { before: S.photoData || baseImg(), after: st ? st.img : baseImg(), name: st ? st.name : '샘플' };
+    S.result = { before: before, after: after, name: alt ? alt.name : '샘플' };
     S.mode = 'slide';
     showResult();
   }
@@ -415,6 +484,13 @@
     $('#res-note').textContent = S.demo
       ? '샘플 이미지입니다 · 매장 API 키를 연결하면 내 사진으로 합성됩니다'
       : 'AI로 만든 이미지입니다 · 실제 시술 결과와 다를 수 있습니다';
+    var notice = '';
+    if (S.demo && !settings.key) {
+      if (S.photoData) notice = '매장 API 키가 아직 없어 내 사진 합성을 못 해요. ⚙️에서 Gemini 유료 키를 넣으면 내 사진에 바로 합성됩니다. 지금은 샘플 사진으로 전 · 후를 보여드려요.';
+      else if (S.refData) notice = '매장 API 키가 아직 없어 내 참고 사진 합성을 못 해요. ⚙️에서 Gemini 유료 키를 넣으면 내 참고 사진으로 합성됩니다. 지금은 기본 스타일로 보여드려요.';
+    }
+    $('#res-alert').hidden = !notice;
+    if (notice) $('#res-alert-t').textContent = notice;
     renderResultCompare();
     go('result');
   }
@@ -561,38 +637,33 @@
       renderGrid(); renderHeroDemo(); updateBar();
     });
 
-    $('#btn-ref').addEventListener('click', function () { $('#file-ref').click(); });
+    /* 내 참고 사진: <label for="file-ref"> 가 OS 피커를 직접 연다 */
     $('#ref-clear').addEventListener('click', function () {
       S.refData = null; $('#ref-on').hidden = true; renderGrid(); updateBar();
     });
     $('#file-ref').addEventListener('change', function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      var self = this;
-      readFile(f, function (d) {
-        if (!d) { toast('사진을 읽지 못했어요'); return; }
+      var f = this.files && this.files[0];
+      try { this.value = ''; } catch (e) {}
+      if (!f) return;
+      pickPhoto(f, function (d) {
         S.refData = d; S.styleId = null;
         $('#ref-thumb').src = d; $('#ref-on').hidden = false;
         renderGrid(); updateBar();
-        toast('참고 사진을 선택했어요');
-        self.value = '';
-      });
+      }, '참고 사진을 선택했어요');
     });
 
-    $('#btn-camera').addEventListener('click', function () { $('#file-camera').click(); });
-    $('#btn-gallery').addEventListener('click', function () { $('#file-gallery').click(); });
-    $('#photo-change').addEventListener('click', function () { $('#file-gallery').click(); });
+    /* 카메라 · 갤러리 · 바꾸기: 모두 <label for=...> 이라 .click() 을 쓰지 않는다 */
     function onPhoto(input) {
       input.addEventListener('change', function () {
-        var f = this.files && this.files[0]; if (!f) return;
-        var self = this;
-        readFile(f, function (d) {
-          if (!d) { toast('사진을 읽지 못했어요'); return; }
+        var f = this.files && this.files[0];
+        try { this.value = ''; } catch (e) {}
+        if (!f) return;
+        pickPhoto(f, function (d) {
           S.photoData = d;
           $('#photo-thumb').src = d;
           $('#photo-picked').hidden = false;
           $('#err').hidden = true;
-          self.value = '';
-        });
+        }, '사진이 준비됐어요');
       });
     }
     onPhoto($('#file-camera')); onPhoto($('#file-gallery'));
@@ -606,6 +677,7 @@
     $('#btn-again').addEventListener('click', function () { renderPrepare(); go('prepare'); });
     $('#btn-other').addEventListener('click', function () { go('home'); });
     $('#btn-save').addEventListener('click', savePng);
+    $('#res-alert-key').addEventListener('click', function () { openSheet(); });
     $$('.sm').forEach(function (b) {
       b.addEventListener('click', function () { S.mode = b.dataset.mode; renderResultCompare(); });
     });
