@@ -1,8 +1,10 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v1.3',
+  ver: 'nail-studio v2.0',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
+  api: 'https://damoajob.replit.app/api/salon',
+  shopId: 'nail-bamsoon',
   shopDefault: '밤순이 샵',
 
   eyebrow: 'NAIL STUDIO · AI 미리보기',

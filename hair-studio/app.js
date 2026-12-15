@@ -56,10 +56,21 @@
     var a = i > 0 ? name.slice(0, i) : name;
     var b = i > 0 ? name.slice(i + 1) : '';
     var wm = $('#wm');
-    wm.innerHTML = '<span class="wm-a"></span>' + (b ? ' <span class="wm-b"></span>' : '');
-    $('.wm-a', wm).textContent = a;
-    if (b) $('.wm-b', wm).textContent = b;
+    if (wm) {
+      wm.innerHTML = '<span class="wm-a"></span>' + (b ? ' <span class="wm-b"></span>' : '');
+      $('.wm-a', wm).textContent = a;
+      if (b) $('.wm-b', wm).textContent = b;
+    }
     $('#foot-name').textContent = name;
+    var hw = $('#hdr-wm');
+    if (hw) {
+      var j = name.lastIndexOf(' ');
+      hw.textContent = '';
+      var a2 = document.createElement('span');
+      a2.textContent = j > 0 ? name.slice(0, j) + ' ' : name;
+      hw.appendChild(a2);
+      if (j > 0) { var b2 = document.createElement('b'); b2.textContent = name.slice(j + 1); hw.appendChild(b2); }
+    }
     var bk = $('#foot-book');
     if (settings.book && /^https?:\/\//i.test(settings.book)) {
       bk.href = settings.book; bk.hidden = false; bk.textContent = '예약하기';
@@ -194,6 +205,8 @@
       $('#view-' + v).classList.toggle('on', v === view);
     });
     $('#bottombar').style.display = view === 'home' ? '' : 'none';
+    $$('.view.xview').forEach(function (v) { v.classList.remove('on'); });
+    try { document.dispatchEvent(new CustomEvent('tryon:view', { detail: { view: view } })); } catch (e) {}
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
 
@@ -606,6 +619,11 @@
     if (notice) $('#res-alert-t').textContent = notice;
     renderResultCompare();
     go('result');
+    try {
+      document.dispatchEvent(new CustomEvent('tryon:result', {
+        detail: { styleId: S.styleId, name: r.name, before: r.before, after: r.after, demo: S.demo, ref: !!S.refData }
+      }));
+    } catch (e) {}
   }
 
   function renderResultCompare() {
@@ -836,6 +854,43 @@
       toast('설정을 초기화했어요');
     });
   }
+
+  /* ---------- v2.0 · 밤순이 샵 연동용 공개 API ---------- */
+  window.TRYON = {
+    /* 손님 화면: 서버에서 받은 원장님 추천 스타일로 목록을 갈아끼운다 */
+    setStyles: function (list, cats) {
+      var prev = S.styleId;
+      A.genders = null;
+      A.styles = (list || []).slice();
+      A.categories = (cats && cats.length) ? cats : ['전체'];
+      S.styleId = (prev && A.styles.some(function (s) { return s.id === prev; })) ? prev : null;
+      if (!S.styleId) { S.refData = null; $('#ref-on').hidden = true; }
+      $('#seg-gender').hidden = true;
+      S.cat = (A.categories.indexOf(S.cat) > -1) ? S.cat : A.categories[0];
+      renderChips(); renderGrid(); renderHeroDemo(); updateBar();
+    },
+    refresh: function () { renderChips(); renderGrid(); renderHeroDemo(); updateBar(); },
+    selectStyle: function (id) { S.styleId = id; S.refData = null; $('#ref-on').hidden = true; renderGrid(); renderHeroDemo(); updateBar(); },
+    currentStyle: function () {
+      var st = curStyle();
+      return st ? { id: st.id, name: st.name, cat: st.cat, img: st.img, price: st.price || 0, minutes: st.minutes || 0, keys: (st.keyKeys || null) } : null;
+    },
+    result: function () { return S.result; },
+    photo: function () { return S.photoData; },
+    brand: function (name) {
+      if (!name) return;
+      settings.shop = name; save(); applyBrand();
+    },
+    home: function () { go('home'); },
+    openPrepare: function () { renderPrepare(); go('prepare'); },
+    hasKey: function () { return !!settings.key; },
+    setBottomBar: function (show, label) {
+      var bb = $('#bottombar');
+      bb.style.display = show ? '' : 'none';
+      if (label) $('#bb-btn').textContent = label;
+      if (show && S.view !== 'home') bb.style.display = 'none';
+    }
+  };
 
   /* ---------- boot ---------- */
   function boot() {
