@@ -816,7 +816,7 @@
     $('#key-del').addEventListener('click', function () {
       settings.key = ''; save(); renderKeyStatus();
       $('#f-key').value = ''; $('#f-key').dataset.filled = '';
-      toast('키를 삭제했어요 · 샘플 시연으로 동작합니다');
+      toast('키를 삭제했어요 · 무료 체험(하루 5회)으로 동작합니다');
     });
     $('#key-test').addEventListener('click', testKey);
     $('#shop-save').addEventListener('click', function () {
