@@ -72,13 +72,17 @@
       var demo = p.links && p.links.demo
         ? '<a class="btn btn-sm btn-open" href="' + esc(p.links.demo) + '" target="_blank" rel="noopener">앱 바로 열기 <span aria-hidden="true">↗</span></a>'
         : "";
+      var sample = !demo && p.links && p.links.sample
+        ? '<a class="btn btn-sm btn-open" href="' + esc(p.links.sample) + '" target="_blank" rel="noopener">' +
+          esc(p.links.sampleLabel || "시트·샘플 바로 열기") + ' <span aria-hidden="true">↗</span></a>'
+        : "";
       var pdf = p.links && p.links.pdf
         ? '<a class="btn btn-sm" href="' + esc(p.links.pdf) + '" target="_blank" rel="noopener">설명서 PDF</a>'
         : "";
       var kmongBuy = p.links && p.links.kmong
         ? '<a class="btn btn-primary btn-sm btn-wide" href="' + esc(p.links.kmong) + '" target="_blank" rel="noopener">크몽 페이지에서 결제 · 의뢰 ↗</a>'
         : '<button class="btn btn-primary btn-sm btn-wide" type="button" data-kmong="' + esc(p.id) + '">크몽에서 안전결제 · 의뢰</button>';
-      actions = '<div class="card-actions">' + demo + pdf + kmongBuy + "</div>";
+      actions = '<div class="card-actions">' + demo + sample + pdf + kmongBuy + "</div>";
     } else {
       actions =
         '<div class="card-soon-note"><span>상세 설명 · 라이브 시연 · 1분 PDF 설명서 순차 오픈 예정</span>' +
@@ -160,6 +164,9 @@
     if (p.status === "live") {
       if (links.demo) {
         actions += '<a class="btn btn-sm btn-open" href="' + esc(links.demo) + '" target="_blank" rel="noopener">앱 바로 열기 ↗</a>';
+      } else if (links.sample) {
+        actions += '<a class="btn btn-sm btn-open" href="' + esc(links.sample) + '" target="_blank" rel="noopener">' +
+          esc(links.sampleLabel || "시트·샘플 바로 열기") + ' ↗</a>';
       }
       if (links.pdf) {
         actions += '<a class="btn btn-sm" href="' + esc(links.pdf) + '" target="_blank" rel="noopener">1분 PDF 설명서</a>';
@@ -272,6 +279,9 @@
     out += '<div class="modal-cta">';
     if (links.demo) {
       out += '<a class="btn btn-open" href="' + esc(links.demo) + '" target="_blank" rel="noopener">앱 바로 열기 ↗</a>';
+    } else if (links.sample) {
+      out += '<a class="btn btn-open" href="' + esc(links.sample) + '" target="_blank" rel="noopener">' +
+        esc(links.sampleLabel || "시트·샘플 바로 열기") + ' ↗</a>';
     }
     if (links.pdf) {
       out += '<a class="btn" href="' + esc(links.pdf) + '" target="_blank" rel="noopener">1분 PDF 설명서</a>';
@@ -426,6 +436,12 @@
     var demo = s.demo
       ? '<a class="btn btn-open" href="' + esc(s.demo) + '" target="_blank" rel="noopener">앱 바로 열기 ↗</a>'
       : "";
+    var samples = (s.samples || []).map(function (sp) {
+      return (
+        '<a class="btn' + (sp.open ? " btn-open" : "") + '" href="' + esc(sp.url) +
+        '" target="_blank" rel="noopener">' + esc(sp.label) + ' <span aria-hidden="true">↗</span></a>'
+      );
+    }).join("");
     var free = s.free
       ? '<a class="btn" href="' + esc(s.free.url) + '" target="_blank" rel="noopener">' + esc(s.free.label) + ' ↗</a>'
       : "";
@@ -436,7 +452,7 @@
       '<h3 class="sh-card-title">' + esc(s.title) + "</h3>" +
       '<p class="sh-card-desc">' + esc(s.desc) + "</p>" +
       (status || chips ? '<div class="sh-chips">' + status + chips + "</div>" : "") +
-      '<div class="sh-card-foot">' + buy + demo + free + "</div>" +
+      '<div class="sh-card-foot">' + buy + demo + samples + free + "</div>" +
       "</article>"
     );
   }

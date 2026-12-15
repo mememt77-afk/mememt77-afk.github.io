@@ -2,7 +2,9 @@
    새 상품은 이 배열에 객체 하나만 추가하면 카드·카테고리·검색·상세 모달이 자동 반영됩니다.
    status: "live" | "soon"
    category: "office" | "business" | "life"
-   links.kmong: 크몽 상품 URL (등록 전에는 null → 안내 모달) */
+   links.kmong: 크몽 상품 URL (등록 전에는 null → 안내 모달)
+   links.sample / links.sampleLabel: 라이브 앱이 없는 파일 상품의 「바로 열기」 대상(시트·샘플 PDF 등)
+   store samples: [{ label, url }] — 스토어 카드에서 결과물을 바로 열어 보는 버튼 */
 
 window.DAMOAJOB_PRODUCTS = [
   {
@@ -247,6 +249,8 @@ window.DAMOAJOB_PRODUCTS = [
       demo: null,
       video: null,
       pdf: "assets/실무엑셀5종_사용설명서.pdf",
+      sample: "assets/실무엑셀5종_시트미리보기.pdf",
+      sampleLabel: "시트·샘플 바로 열기",
       kmong: "https://kmong.com/gig/910277"
     }
   },
@@ -655,6 +659,10 @@ window.DAMOAJOB_STORE = [
       "사주 입력 시트에 태어난 시각 7가지를 적으면, 2027 정미년 세운과 월별 흐름·재물·직업·건강을 A4 6쪽 리포트로 정리합니다.",
     items: ["A4 6쪽 PDF 샘플", "사주 입력 시트(엑셀)", "AI 프롬프트 3종"],
     status: "승인대기 · 심사 후 오픈",
+    samples: [
+      { label: "샘플 리포트 6쪽 바로 열기", url: "assets/다모아스튜디오_2027사주키트_샘플리포트.pdf", open: true },
+      { label: "AI 프롬프트 가이드 PDF", url: "assets/다모아스튜디오_2027사주키트_AI프롬프트가이드.pdf" }
+    ],
     free: { label: "무료 사주 툴 보기", url: "https://mememt77-afk.github.io/saju/" },
     url: "https://smartstore.naver.com/damoastudio/products/13951665932"
   },
@@ -667,6 +675,9 @@ window.DAMOAJOB_STORE = [
       "취득세·양도세·청약가점·DSR 한도를 노란 칸에 숫자만 넣으면 자동 계산합니다. 2027년 요율 칸은 직접 고칠 수 있습니다.",
     items: ["계산기 엑셀 5시트", "A4 4쪽 설명서", "검산 예시표"],
     status: "승인대기 · 심사 후 오픈",
+    samples: [
+      { label: "설명서·샘플 바로 열기", url: "assets/다모아스튜디오_2027부동산세무청약키트_사용설명서.pdf", open: true }
+    ],
     url: "https://smartstore.naver.com/damoastudio/products/13951672505"
   },
   {
