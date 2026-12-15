@@ -37,3 +37,18 @@ img/           샘플 이미지 (before.jpg = 기준 손, 나머지 = 스타일 
 - 매장명·예약 링크: 앱에서 저장(브라우저별) 또는 `data.js`의 `shopDefault`
 - 스타일 추가: `img/`에 시안 이미지를 넣고 `data.js`의 `styles`에 `{ id, name, cat, img }` 추가
 - 생성 톤 조정: `data.js`의 `prompt`
+
+## v2.0 · 밤순이 샵 예약관리 (실시간)
+같은 페이지가 접속 방식에 따라 완전히 갈립니다.
+
+| 접속 | 화면 |
+|---|---|
+| `https://mememt77-afk.github.io/nail-studio/` | **원장님** · AI 시연 / 오늘 예약 / 추천20 & QR / 고객이력 (하단 4탭) |
+| `https://mememt77-afk.github.io/nail-studio/?owner=<매장코드>` | 원장님 · 자기 매장으로 바로 열림(북마크용) |
+| `https://mememt77-afk.github.io/nail-studio/?shop=<매장코드>` | **손님** · 간편 회원가입 → 원장님 추천 스타일 → AI 미리보기 → 예약 확정 (관리 탭 없음) |
+
+- 예약 API: `https://damoajob.replit.app/api/salon/<매장코드>/...` (Replit Postgres 저장, 매장별 격리)
+- 매장코드가 없으면 `nail-bamsoon`(데모 기본). `추천20` 탭에서 [새 코드 발급]/직접 입력으로 내 매장만의 코드·QR을 만들 수 있습니다. 코드를 바꾸면 예약·고객·스타일이 새 코드로 따라옵니다.
+- IP + 앱종류(hair/nail)마다 새 매장 코드는 1개만 발급됩니다(`POST /api/salon/claim`).
+- 기존 기능 유지: `STRICT FACE & IDENTITY LOCK` 프롬프트(v1.3), `밤순이 샵` 기본 상호명(v1.4), IP당 하루 5회 무료체험 프록시(`/api/beauty-tryon`), ⚙️ 매장 키 입력 시 무제한 직접 호출.
+- 데모 초기화(예약·고객만 비움): `curl -X POST https://damoajob.replit.app/api/salon/nail-bamsoon/reset -H "X-Salon-Demo: 1"`
