@@ -870,6 +870,8 @@
     $('#sheet-form').innerHTML = html;
     $('#ovl').hidden = false;
     $('#sheet').hidden = false;
+    $('#sheet').classList.add('form-mode');
+    $('#sheet-title').textContent = title;
     $('#sheet-submit').addEventListener('click', function () {
       var v = {};
       $$('#sheet-form [data-f]').forEach(function (el) { v[el.dataset.f] = el.value; });
@@ -881,13 +883,17 @@
   function closeSheet() {
     $('#ovl').hidden = true;
     $('#sheet').hidden = true;
+    $('#sheet').classList.remove('form-mode');
     $('#sheet-form').innerHTML = '';
+    $('#sheet-title').textContent = '매장 설정';
   }
   function wireSheetBase() {
     var ovl = $('#ovl'), sheet = $('#sheet');
     if (!ovl) return;
     ovl.addEventListener('click', closeSheet);
     $('#sheet-close').addEventListener('click', closeSheet);
+    var gear = $('#btn-settings');
+    if (gear) gear.addEventListener('click', function () { $('#sheet').classList.remove('form-mode'); $('#sheet-title').textContent = '매장 설정'; });
     /* 설정 시트는 AI 그룹(키·매장명)이 기본 내용이므로, 폼이 없으면 그대로 둔다 */
   }
 
