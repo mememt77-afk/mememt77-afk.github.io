@@ -654,6 +654,7 @@ window.DAMOAJOB_STORE = [
     desc:
       "사주 입력 시트에 태어난 시각 7가지를 적으면, 2027 정미년 세운과 월별 흐름·재물·직업·건강을 A4 6쪽 리포트로 정리합니다.",
     items: ["A4 6쪽 PDF 샘플", "사주 입력 시트(엑셀)", "AI 프롬프트 3종"],
+    free: { label: "무료 사주 툴 보기", url: "https://mememt77-afk.github.io/saju/" },
     url: null
   },
   {

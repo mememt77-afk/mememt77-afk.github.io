@@ -1,7 +1,7 @@
 {
   "name": "다모아잡 — 업무용 웹앱 스튜디오",
   "short_name": "다모아잡",
-  "description": "당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다. 업무용 웹앱 라인업과 실물 데모를 확인하세요.",
+  "description": "당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다. 맞춤 웹앱은 크몽, 디지털 키트는 스마트스토어, 운영 채널은 유튜브에서 확인하세요.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -11,8 +11,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#F3F1EC",
-  "theme_color": "#F3F1EC",
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
   "categories": [
     "business",
     "productivity",

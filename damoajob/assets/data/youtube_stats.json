@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "source": "youtube-data-api-v3",
+  "updatedAt": "2026-12-15T04:30:00Z",
+  "updatedAtKst": "2026-12-15 13:30",
+  "totals": {
+    "subscribers": 184,
+    "views": 66591,
+    "videos": 103,
+    "channels": 4
+  },
+  "channels": [
+    {
+      "id": "yt3",
+      "channelId": "UCLczf15gFx8ciM8iS2BdsjA",
+      "name": "고철 할아버지",
+      "badge": "1일 1편",
+      "handle": "@gocheol_grandpa",
+      "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
+      "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
+      "subscribers": 56,
+      "views": 15871,
+      "videos": 26
+    },
+    {
+      "id": "yt2",
+      "channelId": "UC1r339NrYUE6bkoYbiu3A-Q",
+      "name": "메디컬 아카이브",
+      "badge": "주말 롱폼",
+      "handle": "@medicalarchives_kr",
+      "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
+      "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
+      "subscribers": 18,
+      "views": 10279,
+      "videos": 27
+    },
+    {
+      "id": "yt4",
+      "channelId": "UC5sX4jeo09lFO_c4K9gEFRw",
+      "name": "오늘의 이슈 1분",
+      "badge": "1일 1편",
+      "handle": "@dailyissue_1min",
+      "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
+      "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
+      "subscribers": 43,
+      "views": 17123,
+      "videos": 16
+    },
+    {
+      "id": "yt1",
+      "channelId": "UCpCSdsBVsYgCDeK2xvdfOPA",
+      "name": "크림월드",
+      "badge": "1일 1편",
+      "handle": "@크림월드1",
+      "desc": "매일 08:00 · 건강·생활 쇼츠",
+      "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
+      "subscribers": 67,
+      "views": 23318,
+      "videos": 34
+    }
+  ]
+}
