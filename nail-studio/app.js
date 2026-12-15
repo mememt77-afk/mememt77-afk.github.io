@@ -129,7 +129,8 @@
 
   /* ---------- render home ---------- */
   function renderHeroDemo() {
-    var st = S.styleId ? styleById(S.styleId) : styleById(A.genders ? (S.gender === 'm' ? 'ivy' : A.heroDemoStyle) : A.heroDemoStyle) || stylesList()[0];
+    var gh = A.genderHero ? (A.genderHero[S.gender] || A.heroDemoStyle) : A.heroDemoStyle;
+    var st = S.styleId ? styleById(S.styleId) : (styleById(gh) || stylesList()[0]);
     var name = st ? st.name : '';
     $('#hero-demo-name').textContent = name ? name + ' 샘플' : '샘플';
     buildCompare($('#hero-cmp'), baseImg(), st ? st.img : baseImg(), false);

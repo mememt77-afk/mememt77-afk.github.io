@@ -11,6 +11,7 @@ window.APP = {
   titles: { f: 'AI 여성 헤어', m: 'AI 남성 헤어' },
 
   heroDemoStyle: 'hime',
+  genderHero: { f: 'hime', m: 'az' },
   compareRatio: 1.25,
   gridClass: 'ar45',
 
