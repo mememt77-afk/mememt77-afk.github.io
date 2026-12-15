@@ -194,7 +194,7 @@
     $('#btn-generate').textContent = hasKey ? A.genCta : '샘플로 체험하기';
     $('#btn-demo').hidden = true;
     $('#prep-note').textContent = hasKey
-      ? '내 사진은 저장되지 않고 이 브라우저에서만 쓰입니다'
+      ? '내 사진은 저장되지 않습니다 · 합성할 때만 구글 Gemini API로 전송됩니다'
       : '아직 매장 API 키가 없어 샘플 이미지로 시연합니다 · ⚙️ 설정에서 키를 넣으면 내 사진으로 합성됩니다';
     $('#err').hidden = true;
   }
