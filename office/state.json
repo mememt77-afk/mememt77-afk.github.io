@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-15T21:12:36.683Z",
+ "updatedAt": "2026-12-15T23:23:57.607Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 57,
+     "value": 60,
      "unit": "명",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T21:11:59.205Z",
+   "metricsUpdatedAt": "2026-12-15T23:23:29.688Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T21:11:59.205Z",
+   "metricsUpdatedAt": "2026-12-15T23:23:29.688Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "밤마다 손 저려 깨신다면, 손목터널증후군입니다 | 새끼손가락은 멀쩡해요 #Shorts",
+     "url": "https://youtube.com/shorts/wwJgN6F0tq4",
+     "at": "2026-12-15T23:23:56.019Z"
+    },
     {
      "title": "단순 코골이인 줄 알았는데, 뇌졸중 위험 50% 높아져요 | 옆으로 자기 #Shorts",
      "url": "https://youtube.com/shorts/jZe21FtmV1Y",
@@ -255,11 +260,6 @@
      "title": "과일 갈아 마시면 건강한 줄 알았죠? 혈당은 더 빨리 뜁니다 | 3가지",
      "url": "https://youtube.com/shorts/BDznAlcGU3g",
      "at": "2026-12-10T21:38:00.667Z"
-    },
-    {
-     "title": "입술 트면 침 바르세요? 그게 더 마릅니다 | 겨울 입술 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/Tvglc1DT0h0",
-     "at": "2026-12-09T23:30:27.199Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-14T23:58:17.151Z",
+     "time": "2026-12-15T23:23:56.019Z",
      "task": "12/15 수면(코골이·수면무호흡) 쇼츠 제작·발행",
-     "title": "단순 코골이인 줄 알았는데, 뇌졸중 위험 50% 높아져요 | 옆으로 자기 #Shorts",
-     "url": "https://youtube.com/shorts/jZe21FtmV1Y"
+     "title": "밤마다 손 저려 깨신다면, 손목터널증후군입니다 | 새끼손가락은 멀쩡해요 #Shorts",
+     "url": "https://youtube.com/shorts/wwJgN6F0tq4"
     }
    ],
    "metrics": [
@@ -288,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 34,
+     "value": 35,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T21:11:59.205Z",
+   "metricsUpdatedAt": "2026-12-15T23:23:29.688Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T21:12:04Z",
+   "metricsUpdatedAt": "2026-12-15T23:23:38Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T21:12:35.868Z",
+   "metricsUpdatedAt": "2026-12-15T23:23:56.774Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
