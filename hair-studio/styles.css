@@ -607,5 +607,5 @@ label.mini-btn{display:inline-flex; align-items:center; justify-content:center}
 
 /* 손님 고객이력: AI 시안 썸네일은 항상 4열 고정 */
 .thumbs{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
-#sheet.form-mode #sheet-body > .grp{display:none}
-#sheet.form-mode #sheet-form .grp{display:block}
+.sheet.form-mode .sheet-body > .grp{display:none}
+.sheet.form-mode #sheet-form .grp{display:block}
