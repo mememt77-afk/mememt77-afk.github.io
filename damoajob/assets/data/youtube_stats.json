@@ -1,12 +1,12 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-15T20:42:20Z",
-  "updatedAtKst": "2026-12-16 05:42",
+  "updatedAt": "2026-12-15T21:11:57Z",
+  "updatedAtKst": "2026-12-16 06:11",
   "totals": {
     "subscribers": 186,
     "views": 69894,
-    "videos": 105,
+    "videos": 106,
     "channels": 4
   },
   "channels": [
@@ -44,7 +44,7 @@
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
       "subscribers": 43,
       "views": 18447,
-      "videos": 16
+      "videos": 17
     },
     {
       "id": "yt1",
