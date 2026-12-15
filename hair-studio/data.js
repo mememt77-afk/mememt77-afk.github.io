@@ -1,9 +1,9 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v1.3',
+  ver: 'hair-studio v1.4',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
-  shopDefault: '무드 헤어',
+  shopDefault: '밤순이 샵',
 
   eyebrow: 'HAIR STUDIO · AI 미리보기',
   title: 'AI 헤어',
