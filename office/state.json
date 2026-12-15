@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-14T23:58:18.564Z",
+ "updatedAt": "2026-12-15T20:23:07.040Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,7 +23,7 @@
    "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "25편 서희 외교 담판 공개 발행",
+   "task": "26편 한산도 대첩 공개 발행",
    "since": "2026-12-07T20:13:58.494Z",
    "schedule": [
     "05:00"
@@ -74,16 +74,16 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-14T20:19:02.149Z",
-     "task": "25편 서희 외교 담판 공개 발행",
-     "title": "25편 서희 외교 담판 공개 발행",
+     "time": "2026-12-15T20:23:05.308Z",
+     "task": "26편 한산도 대첩 공개 발행",
+     "title": "26편 한산도 대첩 공개 발행",
      "url": ""
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 15871,
+     "value": 16014,
      "unit": "회",
      "note": ""
     },
@@ -95,7 +95,7 @@
     },
     {
      "label": "영상",
-     "value": 26,
+     "value": 27,
      "unit": "개",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T23:43:28.842Z",
+   "metricsUpdatedAt": "2026-12-15T20:22:41.847Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -178,7 +178,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 10279,
+     "value": 11525,
      "unit": "회",
      "note": ""
     },
@@ -196,12 +196,12 @@
     },
     {
      "label": "댓글",
-     "value": 3,
+     "value": 4,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T23:43:28.842Z",
+   "metricsUpdatedAt": "2026-12-15T20:22:41.847Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -276,19 +276,19 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 23318,
+     "value": 23908,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 67,
+     "value": 68,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 33,
+     "value": 34,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T23:43:28.842Z",
+   "metricsUpdatedAt": "2026-12-15T20:22:41.847Z",
    "metricsNote": ""
   },
   {
@@ -544,12 +544,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 26,
+     "value": 27,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T23:43:40Z",
+   "metricsUpdatedAt": "2026-12-15T20:22:53Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-14T23:58:17.894Z",
+   "metricsUpdatedAt": "2026-12-15T20:23:06.278Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
