@@ -644,7 +644,7 @@ window.DAMOAJOB_PRODUCTS = [
 
 /* 스마트스토어 「다모아 스튜디오」 진열 상품
    https://smartstore.naver.com/damoastudio — 2026-12-15 사업자 심사·상품 등록 중.
-   상품 URL이 나오면 url에 넣으면 카드 버튼이 바로 구매 링크로 바뀍다. */
+   2026-12-15 14:05 S1·S2 실제 등록 상품 URL 연결(상태: 승인대기 · 심사 후 오픈). */
 window.DAMOAJOB_STORE = [
   {
     no: "S1",
@@ -654,8 +654,9 @@ window.DAMOAJOB_STORE = [
     desc:
       "사주 입력 시트에 태어난 시각 7가지를 적으면, 2027 정미년 세운과 월별 흐름·재물·직업·건강을 A4 6쪽 리포트로 정리합니다.",
     items: ["A4 6쪽 PDF 샘플", "사주 입력 시트(엑셀)", "AI 프롬프트 3종"],
+    status: "승인대기 · 심사 후 오픈",
     free: { label: "무료 사주 툴 보기", url: "https://mememt77-afk.github.io/saju/" },
-    url: null
+    url: "https://smartstore.naver.com/damoastudio/products/13951665932"
   },
   {
     no: "S2",
@@ -665,7 +666,8 @@ window.DAMOAJOB_STORE = [
     desc:
       "취득세·양도세·청약가점·DSR 한도를 노란 칸에 숫자만 넣으면 자동 계산합니다. 2027년 요율 칸은 직접 고칠 수 있습니다.",
     items: ["계산기 엑셀 5시트", "A4 4쪽 설명서", "검산 예시표"],
-    url: null
+    status: "승인대기 · 심사 후 오픈",
+    url: "https://smartstore.naver.com/damoastudio/products/13951672505"
   },
   {
     no: "S3",

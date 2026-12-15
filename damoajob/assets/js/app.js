@@ -417,6 +417,9 @@
     var chips = (s.items || []).map(function (t) {
       return '<span class="sh-chip">' + esc(t) + "</span>";
     }).join("");
+    var status = s.status
+      ? '<span class="sh-chip sh-chip-wait">' + esc(s.status) + "</span>"
+      : "";
     var buy = s.url
       ? '<a class="btn btn-primary" href="' + esc(s.url) + '" target="_blank" rel="noopener">스마트스토어에서 구매 ↗</a>'
       : '<a class="btn btn-primary" href="' + esc(STORE_URL) + '" target="_blank" rel="noopener">다모아 스토어에서 보기 ↗</a>';
@@ -432,7 +435,7 @@
       '<span class="sh-card-price">' + esc(s.price) + "</span></div>" +
       '<h3 class="sh-card-title">' + esc(s.title) + "</h3>" +
       '<p class="sh-card-desc">' + esc(s.desc) + "</p>" +
-      (chips ? '<div class="sh-chips">' + chips + "</div>" : "") +
+      (status || chips ? '<div class="sh-chips">' + status + chips + "</div>" : "") +
       '<div class="sh-card-foot">' + buy + demo + free + "</div>" +
       "</article>"
     );
