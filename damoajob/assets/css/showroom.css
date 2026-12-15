@@ -565,51 +565,10 @@ body.sh-body {
 }
 
 /* --------------------------------------------------------------------------
-   유튜브 채널 현황
+   유튜브 채널 현황 (합산 없이 채널별 수치만)
    -------------------------------------------------------------------------- */
-.yt-sum {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 2px;
-  border-radius: var(--sh-radius);
-  background: #fff;
-  box-shadow: var(--sh-shadow);
-  overflow: hidden;
-}
-.yt-sum-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px 14px;
-  border-left: 1px solid var(--line);
-}
-.yt-sum-cell:first-child { border-left: 0; }
-.yt-sum-k {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--sh-muted);
-  word-break: keep-all;
-}
-.yt-sum-v {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  font-size: clamp(18px, 5.4vw, 24px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.yt-sum-u {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--sh-muted);
-}
 .yt-stamp {
-  margin: 10px 2px 0;
+  margin: 0 2px;
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -621,7 +580,7 @@ body.sh-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 .yt-loading {
   padding: 30px 0;
@@ -945,8 +904,6 @@ body.sh-body {
   .sh-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sh-grid-demo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .yt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .yt-sum-cell { padding: 22px 20px; }
-  .yt-sum-v { font-size: 26px; }
   .sh-footer { padding: 0 24px 30px; }
   .sh-tabbar-inner { max-width: 760px; }
 }
@@ -957,8 +914,6 @@ body.sh-body {
   .sh-big { padding: 20px 18px 21px; min-height: 168px; }
   .sh-big-head { margin-bottom: 16px; }
   .sh-big-ico { width: 42px; height: 42px; border-radius: 13px; }
-  .yt-sum-cell { padding: 16px 11px; }
-  .yt-sum-k { font-size: 10.5px; }
   .sh-header .brand-sub { display: none; }
   .sh-tab { font-size: 10.5px; }
   .sh-tab .sh-ico { width: 34px; height: 25px; }
