@@ -397,7 +397,12 @@
     }).catch(function (e) {
       var info = (e && e.info) || { title: '생성이 되지 않았습니다', detail: String(e && e.message || e) };
       showErr(info.title, info.detail);
-      if (info.key) openSheet();
+      if (info.key) {
+        openSheet();
+        var st2 = $('#key-status');
+        st2.className = 'key-status bad';
+        st2.textContent = info.title + ' · ' + info.detail;
+      }
     }).then(function () { hideBusy(); });
   }
 
