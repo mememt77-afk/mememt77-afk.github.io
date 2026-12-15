@@ -379,8 +379,98 @@
     openModal(kmongModal);
   }
 
+  /* ---------- 화면(탭) 전환 — 홈 / 크몽 / 스토어 / 데모 ---------- */
+  var VIEWS = ["home", "kmong", "store", "demo"];
+  var panels = {};
+  VIEWS.forEach(function (v) { panels[v] = document.getElementById("view-" + v); });
+
+  function viewFromHash() {
+    var h = String(location.hash || "").replace(/^#/, "");
+    return VIEWS.indexOf(h) !== -1 ? h : "home";
+  }
+
+  function showView(name, keepHash) {
+    if (VIEWS.indexOf(name) === -1) name = "home";
+    VIEWS.forEach(function (v) {
+      if (panels[v]) panels[v].hidden = v !== name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".sh-tab"), function (t) {
+      if (t.getAttribute("data-go") === name) t.setAttribute("aria-current", "page");
+      else t.removeAttribute("aria-current");
+    });
+    document.body.setAttribute("data-view", name);
+    if (name !== "home") window.scrollTo(0, 0);
+    if (!keepHash) {
+      try { history.replaceState(null, "", "#" + name); } catch (e) { /* 사생활 보호 모드 */ }
+    }
+  }
+
+  /* ---------- 스토어 진열 ---------- */
+  var STORE = window.DAMOAJOB_STORE || [];
+
+  function storeCardHTML(s) {
+    var chips = (s.items || []).map(function (t) {
+      return '<span class="sh-chip">' + esc(t) + "</span>";
+    }).join("");
+    var actions = s.url
+      ? '<a class="btn btn-primary" href="' + esc(s.url) + '" target="_blank" rel="noopener">스마트스토어에서 구매</a>'
+      : '<span class="sh-soon">심사·등록 중 · 오픈 후 구매</span>';
+    var demo = s.demo
+      ? '<a class="btn" href="' + esc(s.demo) + '" target="_blank" rel="noopener">라이브 데모</a>'
+      : "";
+    return (
+      '<article class="sh-card">' +
+      '<div class="sh-card-top"><span class="sh-card-no">' + esc(s.kind || "디지털 파일") + "</span>" +
+      '<span class="sh-card-price">' + esc(s.price) + "</span></div>" +
+      '<h3 class="sh-card-title">' + esc(s.title) + "</h3>" +
+      '<p class="sh-card-desc">' + esc(s.desc) + "</p>" +
+      (chips ? '<div class="sh-chips">' + chips + "</div>" : "") +
+      '<div class="sh-card-foot">' + actions + demo + "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderStore() {
+    var el = document.getElementById("storeGrid");
+    if (el) el.innerHTML = STORE.map(storeCardHTML).join("");
+  }
+
+  /* ---------- 데모 목록 (라이브 링크가 있는 상품만) ---------- */
+  var DEMO_ORDER = ["receipt-talk", "font-studio", "sign-studio", "voice-plan"];
+
+  function demoCardHTML(p) {
+    var name = String(p.title).split(" — ")[0];
+    return (
+      '<a class="sh-demo" href="' + esc(p.links.demo) + '" target="_blank" rel="noopener">' +
+      '<span class="sh-demo-ico" aria-hidden="true">' + esc(p.demoIcon || "▶") + "</span>" +
+      '<span class="sh-demo-body">' +
+      '<span class="sh-demo-no">NO.' + esc(p.no) + "</span>" +
+      '<span class="sh-demo-name">' + esc(name) + "</span>" +
+      (p.demoNote ? '<span class="sh-demo-desc">' + esc(p.demoNote) + "</span>" : "") +
+      "</span>" +
+      '<span class="sh-demo-go">바로 열기 ↗</span>' +
+      "</a>"
+    );
+  }
+
+  function renderDemos() {
+    var el = document.getElementById("demoGrid");
+    if (!el) return;
+    var list = DEMO_ORDER.map(productById).filter(function (p) {
+      return p && p.status === "live" && p.links && p.links.demo;
+    });
+    el.innerHTML = list.map(demoCardHTML).join("");
+  }
+
   /* ---------- 전역 클릭 ---------- */
   document.addEventListener("click", function (e) {
+    var goBtn = e.target.closest("[data-go]");
+    if (goBtn) {
+      e.preventDefault();
+      showView(goBtn.getAttribute("data-go"));
+      return;
+    }
+
     var kmongBtn = e.target.closest("[data-kmong]");
     if (kmongBtn) {
       e.preventDefault();
@@ -423,5 +513,12 @@
     }
   });
 
+  window.addEventListener("hashchange", function () {
+    showView(viewFromHash(), true);
+  });
+
   render();
+  renderStore();
+  renderDemos();
+  showView(viewFromHash(), true);
 })();

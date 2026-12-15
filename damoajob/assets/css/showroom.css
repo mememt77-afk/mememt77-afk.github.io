@@ -1,0 +1,542 @@
+/* ==========================================================================
+   다모아잡 쇼룸 — 상하 버튼형 셸 (은민식: 스톤 · 딥네이비 · 1px 헤어라인)
+   승인 시안: work/damoajob/_ui_preview/vertical.html
+   기존 style.css의 카드·상세 모달·PWA 모달은 그대로 쓰고, 여기서는
+   색 토큰과 새 셸(헤더·큰 버튼·탭 바·스토어·데모)만 정의한다.
+   ========================================================================== */
+
+:root {
+  --stone: #f3f1ec;
+  --line: #e3dfd6;
+  --line-strong: #d6d0c2;
+  --green: #0d5c46;
+  --green-dark: #0a4a38;
+  --green-tint: #ebf2ee;
+  --navy: #0e1a2c;
+  --sh-muted: #6b7280;
+  --sh-body: #525252;
+  --sh-radius: 18px;
+  --sh-tabbar: 64px;
+  --sh-col: 720px;
+  --sh-wide: 960px;
+}
+
+body.sh-body {
+  padding-bottom: calc(var(--sh-tabbar) + env(safe-area-inset-bottom, 0px));
+  background: var(--stone);
+}
+
+/* --------------------------------------------------------------------------
+   헤더
+   -------------------------------------------------------------------------- */
+.sh-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--stone);
+  border-bottom: 1px solid var(--line);
+}
+.sh-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--sh-col);
+  margin: 0 auto;
+  padding: 14px 18px;
+}
+.sh-header .brand { gap: 10px; min-width: 0; }
+.sh-header .brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  background: var(--navy);
+  font-size: 16px;
+  font-weight: 800;
+}
+.brand-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sh-header .brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.sh-header .brand-sub {
+  display: block;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: var(--sh-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sh-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.sh-header .header-install {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: #fff;
+  border-color: var(--line);
+  font-weight: 700;
+}
+.sh-header .header-install:hover { border-color: var(--navy); }
+.sh-help {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.sh-help:hover { border-color: var(--navy); color: var(--navy); }
+.sh-help:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   본문 · 화면 전환
+   -------------------------------------------------------------------------- */
+.sh-main {
+  max-width: var(--sh-col);
+  margin: 0 auto;
+  padding: 20px 18px 30px;
+}
+.sh-view[hidden] { display: none; }
+
+/* 홈 */
+.sh-lead {
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.sh-lead span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sh-muted);
+}
+
+.sh-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+.sh-big {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 150px;
+  padding: 22px 20px;
+  border: 0;
+  border-radius: var(--sh-radius);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.sh-big:active { transform: translateY(1px); }
+.sh-big:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.sh-big-kmong { background: var(--navy); color: #fff; }
+.sh-big-kmong:hover { box-shadow: 0 10px 26px rgba(14, 26, 44, 0.22); }
+.sh-big-store { background: var(--green); color: #fff; }
+.sh-big-store:hover { background: var(--green-dark); }
+.sh-big-demo {
+  justify-content: center;
+  min-height: 92px;
+  padding: 18px 20px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.sh-big-demo:hover { border-color: var(--navy); }
+
+.sh-big-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  opacity: 0.82;
+}
+.sh-big-demo .sh-big-top {
+  margin-bottom: 6px;
+  color: var(--sh-muted);
+  opacity: 1;
+}
+.sh-arrow { font-size: 15px; line-height: 1; }
+.sh-big-body { display: flex; flex-direction: column; gap: 6px; }
+.sh-big-title {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.sh-big-demo .sh-big-title { font-size: 18px; }
+.sh-big-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  opacity: 0.82;
+  word-break: keep-all;
+}
+
+/* 화면 제목 */
+.sh-view-head { margin-bottom: 18px; }
+.sh-view-title {
+  margin-top: 7px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+}
+.sh-view-lead {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--sh-body);
+  word-break: keep-all;
+}
+
+/* --------------------------------------------------------------------------
+   크몽 탭 — 기존 카탈로그를 그대로 쓰되 테두리만 정리
+   -------------------------------------------------------------------------- */
+.sh-main .catalog-head {
+  padding-top: 0;
+  border-top: 0;
+  gap: 10px;
+}
+.sh-main .grid { margin-top: 18px; }
+.sh-main .empty { padding: 40px 0; }
+
+.sh-notes {
+  margin-top: 34px;
+  border-top: 1px solid var(--line-strong);
+}
+.sh-note {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sh-note b {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sh-note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--sh-body);
+  word-break: keep-all;
+}
+
+/* --------------------------------------------------------------------------
+   스토어 탭
+   -------------------------------------------------------------------------- */
+.sh-notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sh-body);
+  word-break: keep-all;
+}
+.sh-notice b { color: var(--ink); font-weight: 700; }
+
+.sh-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+.sh-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.sh-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sh-card-no {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--green);
+}
+.sh-card-price {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.sh-card-title {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.sh-card-desc {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.68;
+  color: var(--sh-body);
+  word-break: keep-all;
+}
+.sh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.sh-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--stone);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sh-body);
+  white-space: nowrap;
+}
+.sh-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.sh-soon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  background: var(--stone);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sh-muted);
+  white-space: nowrap;
+}
+.sh-card .btn { height: 40px; padding: 0 14px; font-size: 13.5px; }
+
+/* --------------------------------------------------------------------------
+   데모 탭
+   -------------------------------------------------------------------------- */
+.sh-demo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.sh-demo:hover {
+  border-color: var(--navy);
+  box-shadow: 0 6px 18px rgba(14, 26, 44, 0.08);
+}
+.sh-demo:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.sh-demo-ico {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+.sh-demo-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sh-demo-no, .sh-demo-name, .sh-demo-desc { display: block; }
+.sh-demo-no {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--green);
+}
+.sh-demo-name {
+  margin-top: 2px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.sh-demo-desc {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--sh-body);
+  word-break: keep-all;
+}
+.sh-demo-go {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   푸터
+   -------------------------------------------------------------------------- */
+.sh-footer {
+  max-width: var(--sh-col);
+  margin: 0 auto;
+  padding: 0 18px 26px;
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--sh-muted);
+}
+.sh-footer a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   하단 4단 고정 탭
+   -------------------------------------------------------------------------- */
+.sh-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.sh-tabbar-inner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: var(--sh-col);
+  height: var(--sh-tabbar);
+  margin: 0 auto;
+}
+.sh-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sh-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sh-tab .sh-ico { font-size: 17px; line-height: 1; }
+.sh-tab[aria-current="page"] { color: var(--navy); }
+.sh-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: var(--navy);
+}
+.sh-tab:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
+
+/* --------------------------------------------------------------------------
+   PC
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  :root { --sh-col: 960px; }
+  .sh-header-inner { padding: 16px 24px; }
+  .sh-main { padding: 28px 24px 40px; }
+  .sh-lead { font-size: 15px; }
+  .sh-lead span { font-size: 12.5px; }
+  .sh-stack { max-width: 720px; }
+  .sh-big { min-height: 164px; padding: 24px 24px; }
+  .sh-big-title { font-size: 25px; }
+  .sh-big-desc { font-size: 13.5px; }
+  .sh-big-demo { min-height: 96px; }
+  .sh-big-demo .sh-big-title { font-size: 19px; }
+  .sh-view-title { font-size: 26px; }
+  .sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .sh-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sh-grid-demo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-footer { padding: 0 24px 28px; }
+  .sh-tabbar-inner { max-width: 720px; }
+}
+
+@media (max-width: 560px) {
+  .sh-note { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sh-note b { font-size: 12.5px; }
+}
+
+@media (max-width: 380px) {
+  .sh-header-inner { padding: 12px 14px; }
+  .sh-main { padding: 16px 14px 24px; }
+  .sh-big { padding: 20px 17px; }
+  .sh-big-title { font-size: 20px; }
+  .sh-big-demo .sh-big-title { font-size: 17px; }
+  .sh-header .brand-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-big, .sh-demo { transition: none; }
+}

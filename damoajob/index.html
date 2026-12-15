@@ -7,8 +7,8 @@
 <meta name="description" content="당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다. 영수증 정리, 견적서, 예약 관리처럼 매일 반복되는 업무를 모바일 웹앱 하나로 바꿉니다. 결제 전에 실물 데모와 1분 설명서로 먼저 확인하세요." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="다모아잡 DAMOAJOB — 업무용 웹앱 스튜디오" />
-<meta property="og:description" content="당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다." />
-<meta name="theme-color" content="#F5F5F2" />
+<meta property="og:description" content="당신의 시간을 낭비하지 마세요. 다모아잡이 만들어 드립니다. 맞춤 웹앱은 크몽, 디지털 키트는 스마트스토어 다모아 스튜디오." />
+<meta name="theme-color" content="#F3F1EC" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="다모아잡" />
@@ -16,203 +16,178 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261214p" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261215a" />
+<link rel="stylesheet" href="assets/css/showroom.css?v=20261215a" />
 </head>
-<body>
+<body class="sh-body">
 
-<header class="site-header" data-pwa-banner>
-  <div class="wrap header-inner">
-    <a class="brand" href="#top" aria-label="다모아잡 홈">
+<header class="site-header sh-header">
+  <div class="sh-header-inner">
+    <a class="brand" href="#home" data-go="home" aria-label="다모아잡 홈">
       <span class="brand-mark" aria-hidden="true">D</span>
-      <span class="brand-name">DAMOAJOB</span>
-      <span class="brand-sub">다모아잡 소프트웨어 스튜디오</span>
+      <span class="brand-txt">
+        <span class="brand-name">다모아잡</span>
+        <span class="brand-sub">DAMOAJOB · 다모아 스튜디오</span>
+      </span>
     </a>
-    <nav class="nav" aria-label="주요 섹션">
-      <a href="#solutions"><span class="nav-idx">01</span> 솔루션</a>
-      <a href="#process"><span class="nav-idx">02</span> 제작·납품 방식</a>
-      <a href="#support"><span class="nav-idx">03</span> 도입·A/S 안내</a>
-    </nav>
-    <button class="header-install" type="button" data-pwa-install hidden title="바탕화면에 앱 설치" aria-label="바탕화면에 앱 설치">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.2" y="2.6" width="11.6" height="18.8" rx="2.4"/><path d="M12 7.6v5.8M9.5 10.9l2.5 2.5 2.5-2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 18.3h3.2" stroke-linecap="round"/></svg>
-      <span class="hi-txt">앱 설치</span>
-    </button>
-    <a class="btn btn-dark header-cta" href="https://kmong.com/@%EB%8B%A4%EB%AA%A8%EC%95%84%EC%9E%A1" target="_blank" rel="noopener">크몽 의뢰하기</a>
+    <div class="sh-header-actions">
+      <button class="header-install" type="button" data-pwa-install hidden title="바탕화면에 앱 설치" aria-label="바탕화면에 앱 설치">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.2" y="2.6" width="11.6" height="18.8" rx="2.4"/><path d="M12 7.6v5.8M9.5 10.9l2.5 2.5 2.5-2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 18.3h3.2" stroke-linecap="round"/></svg>
+        <span class="hi-txt">앱 설치</span>
+      </button>
+      <a class="sh-help" href="https://kmong.com/@%EB%8B%A4%EB%AA%A8%EC%95%84%EC%9E%A1" target="_blank" rel="noopener">의뢰 문의</a>
+    </div>
   </div>
 </header>
 
-<main id="top">
+<main id="top" class="sh-main">
+  <h1 class="sr-only">다모아잡 DAMOAJOB 쇼룸 — 맞춤 웹앱과 디지털 키트</h1>
 
-  <!-- ============ 대문 ============ -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">DAMOAJOB STUDIO · CUSTOM WEB APPLICATIONS</p>
-        <h1>당신의 시간을 낭비하지 마세요.<br />다모아잡이 만들어 드립니다.</h1>
-        <p class="lead">
-          매일 반복되는 번거로운 업무를 깔끔한 웹 하나로 바꿉니다.
-          결제 전에 실제로 동작하는 데모와 1분 설명서를 먼저 확인하세요.
-        </p>
+  <!-- ==================== 홈 ==================== -->
+  <section class="sh-view" id="view-home" aria-label="채널 선택">
+    <p class="sh-lead">
+      원하는 채널을 바로 선택하세요.
+      <span>맞춤 웹앱 설치는 크몽, 파일 즉시 다운로드는 스마트스토어입니다.</span>
+    </p>
 
-        <dl class="specs">
-          <div class="spec">
-            <dt>0원</dt>
-            <dd>설치 후 월 서버 유지비</dd>
-          </div>
-          <div class="spec">
-            <dt>100%</dt>
-            <dd>실물 데모 · PDF 사전 공개</dd>
-          </div>
-          <div class="spec">
-            <dt>14일</dt>
-            <dd>납품 후 기본 오류 무상 A/S</dd>
-          </div>
-        </dl>
-      </div>
+    <div class="sh-stack">
+      <button class="sh-big sh-big-kmong" type="button" data-go="kmong">
+        <span class="sh-big-top"><span>맞춤 웹앱 · 설치·세팅 포함</span><span class="sh-arrow" aria-hidden="true">→</span></span>
+        <span class="sh-big-body">
+          <span class="sh-big-title">크몽 · 다모아잡</span>
+          <span class="sh-big-desc">영수증톡톡 · 실무 엑셀 · 글씨 · 사인 · 보이스플랜</span>
+        </span>
+      </button>
 
-      <aside class="featured" aria-label="대표 솔루션 미리보기">
-        <p class="eyebrow eyebrow-sm">FEATURED · NO.001</p>
-        <h2>영수증톡톡 라이브 화면</h2>
-        <div class="featured-shots">
-          <img src="assets/img/app-01-upload.png" alt="영수증톡톡 촬영·업로드 화면" loading="lazy" />
-          <img src="assets/img/app-02-review.png" alt="영수증톡톡 원본 대조·검수 화면" loading="lazy" />
-          <img src="assets/img/app-03-ledger.png" alt="영수증톡톡 보관함·장부 화면" loading="lazy" />
-        </div>
-        <button class="featured-link" type="button" data-open="receipt-talk">
-          실제 화면 4종 · 가격 · 데이터 저장 안내 보기 <span aria-hidden="true">→</span>
-        </button>
-      </aside>
+      <button class="sh-big sh-big-store" type="button" data-go="store">
+        <span class="sh-big-top"><span>디지털 파일 · 즉시 다운로드</span><span class="sh-arrow" aria-hidden="true">→</span></span>
+        <span class="sh-big-body">
+          <span class="sh-big-title">스마트스토어 · 다모아 스튜디오</span>
+          <span class="sh-big-desc">2027 사주 키트 · 부동산/세무/청약 계산기 · 영수증톡톡</span>
+        </span>
+      </button>
+
+      <button class="sh-big sh-big-demo" type="button" data-go="demo">
+        <span class="sh-big-top"><span>구매 전 직접 써보기</span><span class="sh-arrow" aria-hidden="true">→</span></span>
+        <span class="sh-big-body">
+          <span class="sh-big-title">실물 라이브 데모 모음</span>
+        </span>
+      </button>
     </div>
   </section>
 
-  <!-- ============ 01 솔루션 ============ -->
-  <section class="catalog" id="solutions">
-    <div class="wrap">
-      <div class="catalog-head">
-        <div class="tabs" role="tablist" aria-label="카테고리">
-          <button class="tab" type="button" role="tab" data-cat="all" aria-selected="true">전체</button>
-          <button class="tab" type="button" role="tab" data-cat="office" aria-selected="false">오피스 웹<span class="tab-sub">경리·엑셀·견적</span></button>
-          <button class="tab" type="button" role="tab" data-cat="business" aria-selected="false">비즈니스 웹<span class="tab-sub">매장·예약·관리</span></button>
-          <button class="tab" type="button" role="tab" data-cat="life" aria-selected="false">생활 웹<span class="tab-sub">QR·유틸</span></button>
-        </div>
-        <div class="search">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          <label class="sr-only" for="q">상품 검색</label>
-          <input id="q" type="search" placeholder="번호(001) 또는 키워드 검색" autocomplete="off" />
-        </div>
-      </div>
-
-      <div class="grid" id="productGrid" aria-live="polite"></div>
-      <p class="empty" id="emptyState" hidden>조건에 맞는 솔루션이 없습니다. 번호나 다른 키워드로 검색해 보세요.</p>
+  <!-- ==================== 크몽 ==================== -->
+  <section class="sh-view" id="view-kmong" hidden aria-label="크몽 다모아잡">
+    <div class="sh-view-head">
+      <p class="eyebrow eyebrow-sm">KMONG · 다모아잡</p>
+      <h2 class="sh-view-title">맞춤 웹앱 · 설치·세팅 포함</h2>
+      <p class="sh-view-lead">
+        회사명·항목을 업무에 맞게 세팅해 설치까지 마쳐 드립니다. 결제 전에 실제로 동작하는
+        라이브 데모와 1분 PDF 설명서를 먼저 확인하세요.
+      </p>
     </div>
-  </section>
 
-  <!-- ============ 02 제작·납품 방식 ============ -->
-  <section class="section" id="process">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="section-no">02</p>
-        <div>
-          <h2 class="section-title">제작·납품 방식</h2>
-          <p class="section-lead">
-            상담부터 A/S까지 다섯 단계입니다. 결제 전에 실물 데모를 먼저 확인하고,
-            납품 후에는 소스와 설명서를 함께 받습니다.
-          </p>
-        </div>
+    <div class="catalog-head">
+      <div class="tabs" role="tablist" aria-label="카테고리">
+        <button class="tab" type="button" role="tab" data-cat="all" aria-selected="true">전체</button>
+        <button class="tab" type="button" role="tab" data-cat="office" aria-selected="false">오피스 웹<span class="tab-sub">경리·엑셀·견적</span></button>
+        <button class="tab" type="button" role="tab" data-cat="business" aria-selected="false">비즈니스 웹<span class="tab-sub">매장·예약·관리</span></button>
+        <button class="tab" type="button" role="tab" data-cat="life" aria-selected="false">생활 웹<span class="tab-sub">QR·유틸</span></button>
       </div>
-
-      <ol class="steps">
-        <li class="step">
-          <span class="step-no">01</span>
-          <span class="step-name">상담 · 범위 확정</span>
-          <span class="step-desc">지금 쓰는 업무 흐름과 꼭 필요한 화면만 추려 범위·일정·금액을 확정합니다.</span>
-        </li>
-        <li class="step">
-          <span class="step-no">02</span>
-          <span class="step-name">실물 데모 확인</span>
-          <span class="step-desc">결제 전에 실제로 동작하는 라이브 데모와 1분 PDF 설명서를 먼저 보여드립니다.</span>
-        </li>
-        <li class="step">
-          <span class="step-no">03</span>
-          <span class="step-name">제작 · 커스텀</span>
-          <span class="step-desc">회사명·로고·계정과목·항목 이름을 업무에 맞게 조정하고, 필요한 기능만 붙입니다.</span>
-        </li>
-        <li class="step">
-          <span class="step-no">04</span>
-          <span class="step-name">설치 · 납품</span>
-          <span class="step-desc">사내 PC·VPS에 설치해 드리고, 사용 설명서와 엑셀 양식을 함께 전달합니다.</span>
-        </li>
-        <li class="step">
-          <span class="step-no">05</span>
-          <span class="step-name">14일 무상 A/S</span>
-          <span class="step-desc">납품 후 14일 동안 기본 기능 오류를 무상으로 수정합니다.</span>
-        </li>
-      </ol>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <label class="sr-only" for="q">상품 검색</label>
+        <input id="q" type="search" placeholder="번호(001) 또는 키워드 검색" autocomplete="off" />
+      </div>
     </div>
-  </section>
 
-  <!-- ============ 03 도입·A/S 안내 ============ -->
-  <section class="section" id="support">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="section-no">03</p>
-        <div>
-          <h2 class="section-title">도입·A/S 안내</h2>
-          <p class="section-lead">
-            월 구독료 없이 한 번 세팅으로 쓰는 구조입니다. 비용과 데이터가 어디에 남는지 먼저 확인하세요.
-          </p>
-        </div>
+    <div class="grid" id="productGrid" aria-live="polite"></div>
+    <p class="empty" id="emptyState" hidden>조건에 맞는 솔루션이 없습니다. 번호나 다른 키워드로 검색해 보세요.</p>
+
+    <div class="sh-notes">
+      <div class="sh-note">
+        <b>월 유지비 0원</b>
+        <p>서버 구독료 없이 사내 PC나 개인 서버에 설치합니다. 영수증 인식은 구매자 계정의 무료 Gemini API 키로 동작합니다.</p>
       </div>
-
-      <div class="notes">
-        <article class="note">
-          <h3>월 유지비 0원 구조</h3>
-          <p>
-            서버 구독료 없이 사내 PC나 개인 서버(VPS)에 설치합니다. AI 판독은 구매자가 발급받은
-            무료 Gemini API 키를 연결해 쓰기 때문에 월 API 비용도 들지 않습니다.
-          </p>
-        </article>
-        <article class="note">
-          <h3>결제 전 실물 데모</h3>
-          <p>
-            상품마다 라이브 데모 주소와 실제 화면 캡처, 1분 PDF 설명서를 공개합니다.
-            설명만 보고 고르는 대신, 직접 눌러 보고 결정하세요.
-          </p>
-        </article>
-        <article class="note">
-          <h3>데이터는 내 기기에</h3>
-          <p>
-            영수증 원본과 장부는 설치한 기기(서버)에 저장됩니다. 언제든 세무사 전달용 엑셀로
-            내려받아 백업할 수 있고, 무료 호스팅은 체험용으로만 권장합니다.
-          </p>
-        </article>
-        <article class="note">
-          <h3>납품 후 14일 A/S</h3>
-          <p>
-            구매 확정 후 14일 이내 기본 기능 오류는 무상 수정합니다. 신규 기능 추가나
-            업무 범위 변경은 별도로 상담해 진행합니다.
-          </p>
-        </article>
+      <div class="sh-note">
+        <b>결제 전 실물 데모</b>
+        <p>상품마다 라이브 데모와 실제 화면, 1분 PDF 설명서를 공개합니다. 설명만 보고 고르지 마세요.</p>
+      </div>
+      <div class="sh-note">
+        <b>데이터는 내 기기에</b>
+        <p>영수증 원본과 장부는 설치한 기기에 저장되고, 언제든 세무사 전달용 엑셀로 내려받아 백업할 수 있습니다.</p>
+      </div>
+      <div class="sh-note">
+        <b>14일 무상 A/S</b>
+        <p>구매 확정 후 14일 이내 기본 기능 오류는 무상으로 수정합니다. 신규 기능 추가는 별도 상담입니다.</p>
       </div>
     </div>
   </section>
 
+  <!-- ==================== 스토어 ==================== -->
+  <section class="sh-view" id="view-store" hidden aria-label="스마트스토어 다모아 스튜디오">
+    <div class="sh-view-head">
+      <p class="eyebrow eyebrow-sm">SMARTSTORE · 다모아 스튜디오</p>
+      <h2 class="sh-view-title">디지털 파일 · 결제 후 즉시 다운로드</h2>
+      <p class="sh-view-lead">
+        설치 없이 바로 쓰는 PDF·엑셀 키트와 파일로 받는 웹앱입니다. 결제 후 바로 내려받아 채워 쓰고 인쇄합니다.
+      </p>
+    </div>
+
+    <div class="sh-notice">
+      <span aria-hidden="true">🛍️</span>
+      <p><b>스마트스토어 다모아 스튜디오는 지금 심사·상품 등록 중입니다.</b> 승인되면 이 화면의 상품을 바로 구매할 수 있습니다. 그동안 웹앱은 <b>크몽</b>에서, 실제 화면은 <b>라이브 데모</b>에서 확인하세요.</p>
+    </div>
+
+    <div class="sh-grid sh-grid-3" id="storeGrid"></div>
+
+    <div class="sh-notes">
+      <div class="sh-note">
+        <b>결제 후 즉시</b>
+        <p>디지털 콘텐츠라 배송 없이 결제 후 파일로 받습니다. 파일 다운로드가 시작되면 청약철회가 제한될 수 있습니다.</p>
+      </div>
+      <div class="sh-note">
+        <b>쓰는 사람 마음대로</b>
+        <p>사업장 이름·항목·금액을 직접 고쳐 쓸 수 있게 만들었습니다. 2027년 세법이 바뀌면 요율 칸만 고치면 됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 데모 ==================== -->
+  <section class="sh-view" id="view-demo" hidden aria-label="라이브 데모">
+    <div class="sh-view-head">
+      <p class="eyebrow eyebrow-sm">LIVE DEMO</p>
+      <h2 class="sh-view-title">실물 라이브 데모</h2>
+      <p class="sh-view-lead">
+        결제 전에 직접 눌러 보세요. 설치 없이 브라우저에서 바로 열립니다. 폰에서는 크롬·사파리로 열면 가장 잘 동작합니다.
+      </p>
+    </div>
+
+    <div class="sh-grid sh-grid-demo" id="demoGrid"></div>
+  </section>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-brand">
-      <span class="brand-mark" aria-hidden="true">D</span>
-      <div>
-        <p class="footer-name">DAMOAJOB</p>
-        <p class="footer-sub">다모아잡 소프트웨어 스튜디오 · 업무용 웹앱 제작</p>
-      </div>
-    </div>
-    <div class="footer-meta">
-      <p>문의·의뢰는 크몽 메시지로 받습니다.</p>
-      <p>© 2026 DAMOAJOB. All rights reserved.</p>
-    </div>
-  </div>
+<footer class="sh-footer">
+  <p>다모아잡 DAMOAJOB · 다모아 스튜디오 — 업무용 웹앱과 디지털 키트</p>
+  <p>문의·의뢰는 <a href="https://kmong.com/@%EB%8B%A4%EB%AA%A8%EC%95%84%EC%9E%A1" target="_blank" rel="noopener">크몽 다모아잡</a> 메시지로 받습니다. · © 2026 DAMOAJOB</p>
 </footer>
+
+<nav class="sh-tabbar" aria-label="주요 화면">
+  <div class="sh-tabbar-inner">
+    <button class="sh-tab" type="button" data-go="home" aria-current="page">
+      <span class="sh-ico" aria-hidden="true">🏠</span><span>홈</span>
+    </button>
+    <button class="sh-tab" type="button" data-go="kmong">
+      <span class="sh-ico" aria-hidden="true">💼</span><span>크몽</span>
+    </button>
+    <button class="sh-tab" type="button" data-go="store">
+      <span class="sh-ico" aria-hidden="true">🛍️</span><span>스토어</span>
+    </button>
+    <button class="sh-tab" type="button" data-go="demo">
+      <span class="sh-ico" aria-hidden="true">📱</span><span>데모</span>
+    </button>
+  </div>
+</nav>
 
 <!-- ============ 상품 상세 모달 ============ -->
 <div class="modal" id="detailModal" aria-hidden="true">
@@ -253,7 +228,7 @@
         <img class="pwa-appicon" src="icon-192.png" alt="" width="52" height="52" />
         <div>
           <p class="pwa-appname">다모아잡 DAMOAJOB</p>
-          <p class="pwa-note">라이브 데모·가격·납품 안내를 주소창 없이 한 화면에서 봅니다.</p>
+          <p class="pwa-note">크몽·스마트스토어·라이브 데모를 주소창 없이 한 화면에서 봅니다.</p>
         </div>
       </div>
       <p class="pwa-inapp" data-pwa-inapp hidden>지금은 카톡·인스타 안 브라우저입니다. <b>크롬·사파리</b>에서 주소를 열어 설치하세요.</p>
@@ -265,8 +240,8 @@
   </div>
 </div>
 
-<script src="assets/js/products.js?v=20261214p"></script>
-<script src="assets/js/app.js?v=20261214p"></script>
-<script src="pwa.js?v=20261214b" defer></script>
+<script src="assets/js/products.js?v=20261215a"></script>
+<script src="assets/js/app.js?v=20261215a"></script>
+<script src="pwa.js?v=20261215a" defer></script>
 </body>
 </html>

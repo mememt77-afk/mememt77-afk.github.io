@@ -12,9 +12,13 @@ window.DAMOAJOB_PRODUCTS = [
     status: "live",
     title: "영수증톡톡 — 팀 영수증 → 세무사용 엑셀",
     price: "99,000원~",
+    /* 2026-12-15 13:05 크몽 #908757 실제 등록가 99,000/250,000/350,000원을 확인하고 표기.
+       (오빠가 정한 2.9만/5.9만/9.9만 인하는 크몽 상품 수정 후 이 값과 패키지 가격을 함께 바꾼다) */
     summary:
       "팀원이 폰으로 영수증을 올리면 AI가 자동 분류하고, 원본 대조·팀원별 필터 후 세무사 전달용 3시트 엑셀(.xlsx)로 즉시 내려받습니다.",
     keywords: "영수증 엑셀 장부 경리 세무사 부가세 팀원 경비 OCR 자동분류",
+    demoNote: "팀 영수증 촬영 → AI 정리 → 세무사용 엑셀",
+    demoIcon: "🧾",
     featured: {
       shots: [
         "assets/img/app-01-upload.png",
@@ -257,6 +261,8 @@ window.DAMOAJOB_PRODUCTS = [
     summary:
       "상업용 무료 폰트 33종과 도장·스탬프 20종을 내장한 브라우저 글씨 제작 웹앱. 매장 로고·실전 도장 20종·썸네일 문구를 설치 없이 고해상도 투명 PNG로 저장합니다.",
     keywords: "로고 만들기 무료폰트 도장 스탬프 썸네일 배너 투명PNG 웹앱",
+    demoNote: "폰트 33종으로 로고·도장·썸네일 만들기",
+    demoIcon: "✒️",
     featured: {
       shots: [
         "assets/img/font-01-thumb.png",
@@ -371,6 +377,8 @@ window.DAMOAJOB_PRODUCTS = [
     summary:
       "아트홀·카페·한식·클리닉·입간판까지 5개 컨셉 30종의 실사 아트워크 위에 상호와 문구만 입력하면 서체·질감·자간이 자동 정렬돼 고해상도 PNG와 A4 시안서 PDF로 즉시 뽑힙니다.",
     keywords: "간판 입간판 유리시트 POP 시안 사인물 외벽합성 시공시안서 웹앱",
+    demoNote: "간판·입간판 30종 시안 + 외벽 합성",
+    demoIcon: "🪧",
     featured: {
       shots: [
         "assets/img/sign-01-thumb.png",
@@ -477,6 +485,8 @@ window.DAMOAJOB_PRODUCTS = [
     summary:
       "말하거나 카톡을 붙여넣고 Enter만 누르면 날짜·시간을 계산해 말한 날짜의 달력에 바로 저장합니다. 일정마다 큰 버튼 네 개(폰 캘린더·구글 캘린더·수정·삭제)가 있고, 폰에서는 공유 시트로 쓰는 캘린더에 바로 등록합니다.",
     keywords: "음성 일정 스케줄 캘린더 ics 카톡 회의록 정리 웹앱 음성인식 업무자동화",
+    demoNote: "말하면 달력에 저장되는 음성 스케줄",
+    demoIcon: "🎙️",
     featured: {
       shots: [
         "assets/img/voice-01-thumb.png?v=20261214o",
@@ -629,5 +639,42 @@ window.DAMOAJOB_PRODUCTS = [
       "메뉴·와이파이·리뷰 링크를 한 페이지에 정리"
     ],
     links: { demo: null, pdf: null, kmong: null }
+  }
+];
+
+/* 스마트스토어 「다모아 스튜디오」 진열 상품
+   https://smartstore.naver.com/damoastudio — 2026-12-15 사업자 심사·상품 등록 중.
+   상품 URL이 나오면 url에 넣으면 카드 버튼이 바로 구매 링크로 바뀍다. */
+window.DAMOAJOB_STORE = [
+  {
+    no: "S1",
+    title: "2027 정미년 맞춤 사주·신년운세 리포트 키트",
+    price: "1,900원",
+    kind: "PDF · 엑셀",
+    desc:
+      "사주 입력 시트에 태어난 시각 7가지를 적으면, 2027 정미년 세운과 월별 흐름·재물·직업·건강을 A4 6쪽 리포트로 정리합니다.",
+    items: ["A4 6쪽 PDF 샘플", "사주 입력 시트(엑셀)", "AI 프롬프트 3종"],
+    url: null
+  },
+  {
+    no: "S2",
+    title: "2027 부동산·세무·청약 실전 계산 키트",
+    price: "3,900원",
+    kind: "엑셀 5종",
+    desc:
+      "취득세·양도세·청약가점·DSR 한도를 노란 칸에 숫자만 넣으면 자동 계산합니다. 2027년 요율 칸은 직접 고칠 수 있습니다.",
+    items: ["계산기 엑셀 5시트", "A4 4쪽 설명서", "검산 예시표"],
+    url: null
+  },
+  {
+    no: "S3",
+    title: "영수증톡톡 — 팀 영수증 → 세무사용 엑셀",
+    price: "4,900원",
+    kind: "웹앱 파일",
+    desc:
+      "팀원이 폰으로 올린 영수증을 AI가 정리해 세무사 전달용 엑셀로 내려받는 웹앱입니다. 아래 데모로 먼저 확인하세요.",
+    items: ["웹앱 파일", "사용설명서 PDF"],
+    demo: "https://damoajob.replit.app",
+    url: null
   }
 ];
