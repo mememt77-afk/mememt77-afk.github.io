@@ -639,6 +639,9 @@
     if (b) b.addEventListener('click', function () {
       try { localStorage.removeItem(LSC); } catch (e) {}
       S.me = null;
+      $('#join-name').value = '';
+      $('#join-phone').value = '';
+      $('#join-consent').checked = false;
       renderJoin();
       showX('view-join');
     });
