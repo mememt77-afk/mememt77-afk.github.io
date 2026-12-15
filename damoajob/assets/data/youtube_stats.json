@@ -1,12 +1,12 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-15T21:11:57Z",
-  "updatedAtKst": "2026-12-16 06:11",
+  "updatedAt": "2026-12-15T23:23:27Z",
+  "updatedAtKst": "2026-12-16 08:23",
   "totals": {
-    "subscribers": 186,
+    "subscribers": 189,
     "views": 69894,
-    "videos": 106,
+    "videos": 107,
     "channels": 4
   },
   "channels": [
@@ -18,7 +18,7 @@
       "badge": "1일 1편",
       "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
-      "subscribers": 57,
+      "subscribers": 60,
       "views": 16014,
       "videos": 27
     },
@@ -56,7 +56,7 @@
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 68,
       "views": 23908,
-      "videos": 34
+      "videos": 35
     }
   ]
 }
