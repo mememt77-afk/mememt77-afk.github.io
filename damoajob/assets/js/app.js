@@ -385,7 +385,7 @@
   VIEWS.forEach(function (v) { panels[v] = document.getElementById("view-" + v); });
 
   function viewFromHash() {
-    var h = String(location.hash || "").replace(/^#/, "");
+    var h = String(location.hash || "").replace(/^#/, "").split(/[?&]/)[0];
     return VIEWS.indexOf(h) !== -1 ? h : "home";
   }
 
