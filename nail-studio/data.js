@@ -55,6 +55,7 @@ window.APP = {
     'You are retouching a salon try-on preview. Image 1 is the customer\'s hand photo and must stay the base. Image 2 is only a reference for the nail design.\n' +
     'Keep everything in image 1 identical: the hand, finger positions and shapes, knuckles, skin tone and texture, veins, wrist, sleeve, background, framing, lighting and shadows.\n' +
     'Only repaint the nail plates to match the design in image 2: same colors, finish (glossy or matte), art elements and nail shape, applied naturally to each visible nail following its curve, cuticle line and free edge, with realistic highlights and the same light direction as image 1.\n' +
+    'Match image 1\'s exact camera framing, hand scale, angle and crop (the hand must appear the same size and in the same position). Do not zoom in, rotate or re-crop the photo.\n' +
     'Do not add text, logos, watermarks, jewelry or extra objects. Output one photorealistic image with the same framing as image 1.',
   promptName: 'nail try-on'
 };

@@ -70,6 +70,7 @@ window.APP = {
     'You are retouching a salon try-on preview. Image 1 is the customer\'s portrait photo and must stay the base. Image 2 is only a reference for the hairstyle.\n' +
     'Keep the face in image 1 100% identical: same identity, eyes, eyebrows, nose, mouth, expression, skin tone and texture, makeup, clothing, pose, background, framing and lighting.\n' +
     'Change only the HAIR on the head to match the reference in image 2: length, cut lines, bangs, volume, curl pattern, parting and hair color, rendered naturally from the existing hairline with realistic individual strands, matching image 1\'s light direction and shadows. Keep head size and body proportions unchanged.\n' +
+    'Match image 1\'s exact camera framing, subject scale and crop (the head must appear the same size and in the same position, keep the shoulders and clothing crop). Do not zoom in, rotate or re-crop the photo.\n' +
     'Do not add text, logos, watermarks, hats, accessories or extra objects. Output one photorealistic portrait with the same framing as image 1.',
   promptName: 'hair try-on'
 };

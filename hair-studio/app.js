@@ -240,6 +240,28 @@
     var m = /^data:([^;]+);/.exec(dataURL || '');
     return m ? m[1] : 'image/jpeg';
   }
+  /* match the result to the customer photo's framing so the before/after slider lines up */
+  function fitTo(photoData, outData) {
+    return new Promise(function (res) {
+      var a = new Image(), b = new Image(), n = 0;
+      function ready() {
+        if (++n < 2) return;
+        var ar = a.width / a.height;
+        var long = Math.min(1024, Math.max(a.width, a.height));
+        var w = Math.round(ar >= 1 ? long : long * ar);
+        var h = Math.round(ar >= 1 ? long / ar : long);
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        var s = Math.max(w / b.width, h / b.height);
+        var dw = b.width * s, dh = b.height * s;
+        ctx.drawImage(b, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        res(c.toDataURL('image/jpeg', 0.95));
+      }
+      a.onload = ready; a.onerror = function () { res(outData); };
+      b.onload = ready; b.onerror = function () { res(outData); };
+      a.src = photoData; b.src = outData;
+    });
+  }
 
   /* ---------- busy ---------- */
   var busyEl = null;
@@ -367,8 +389,10 @@
     ref.then(function (refData) {
       return callGemini(S.photoData, refData);
     }).then(function (out) {
+      return fitTo(S.photoData, out);
+    }).then(function (fitted) {
       S.demo = false;
-      S.result = { before: S.photoData, after: out, name: S.refData ? '내 참고 사진' : st.name };
+      S.result = { before: S.photoData, after: fitted, name: S.refData ? '내 참고 사진' : st.name };
       showResult();
     }).catch(function (e) {
       var info = (e && e.info) || { title: '생성이 되지 않았습니다', detail: String(e && e.message || e) };
