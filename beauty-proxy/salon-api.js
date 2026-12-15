@@ -463,7 +463,7 @@ async function handle(req, res) {
   /* --------- owner-only from here --------- */
   const ownerNeeded = (action === 'admin') ||
     (action === 'bookings' && seg.length === 3) ||
-    (action === 'styles') || (action === 'settings') || (action === 'rename');
+    (action === 'styles') || (action === 'settings') || (action === 'rename') || (action === 'reset');
   if (ownerNeeded && !isOwner(req, doc.shop)) {
     return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
   }
@@ -595,6 +595,16 @@ async function handle(req, res) {
     else { const db = loadFile(); delete db[shopId]; saveFile(); }
     if (mode === 'pg') await pool.query('UPDATE salon_owner SET shop=$1 WHERE shop=$2', [to, shopId]);
     return send(res, 200, { ok: true, shopId: to, shop: src.shop });
+  }
+
+  /* ---------------- reset (데모 초기화: 스타일은 두고 예약·고객만 비움) ---------------- */
+  if (action === 'reset' && req.method === 'POST') {
+    const out = await withShop(shopId, kindHint, (d) => {
+      const n = { bookings: d.bookings.length, customers: d.customers.length, previews: d.previews.length };
+      d.bookings = []; d.customers = []; d.previews = [];
+      return { ok: true, cleared: n };
+    });
+    return send(res, 200, out);
   }
 
   return send(res, 404, { ok: false, error: 'NOT_FOUND', path: p });
