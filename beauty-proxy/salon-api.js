@@ -1,0 +1,635 @@
+'use strict';
+/* ============================================================================
+   밤순이 샵 · 살롱 예약 API  (/api/salon/*)
+   - damoajob Replit 서버(영수증톡톡)에 독립 모듈로 붙는다. 기존 화면/라우트는 건드리지 않는다.
+   - 저장소: Replit Postgres(DATABASE_URL + pg) 우선, 실패하면 워크스페이스 JSON 파일.
+   - 매장(shopId)별로 데이터가 완전히 격리되고, 처음 요청이 오면 기본 스타일을 자동 시드한다.
+   ========================================================================== */
+
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+
+const MOUNT = '/api/salon';
+const ORIGINS = [
+  'https://mememt77-afk.github.io',
+  'http://localhost:8080',
+  'http://127.0.0.1:8080',
+  'http://localhost:8000',
+  'http://127.0.0.1:8000'
+];
+const MAX_BODY = 4 * 1024 * 1024;
+const MAX_STYLES = 20;
+const IMG_BASE = 'https://mememt77-afk.github.io/';
+
+/* ------------------------------------------------------------------ seed */
+function seedStyles(kind) {
+  if (kind === 'nail') {
+    return [
+      { name: '누드 시럽', cat: '시럽', minutes: 60, price: 45000, img: IMG_BASE + 'nail-studio/img/syrup.jpg' },
+      { name: '누드 프렌치', cat: '프렌치', minutes: 70, price: 55000, img: IMG_BASE + 'nail-studio/img/french.jpg' },
+      { name: '실버 마그네틱', cat: '자석젤', minutes: 80, price: 65000, img: IMG_BASE + 'nail-studio/img/magnetic.jpg' },
+      { name: '글리터 프렌치', cat: '글리터', minutes: 75, price: 60000, img: IMG_BASE + 'nail-studio/img/glitter.jpg' },
+      { name: '딥 네이비', cat: '글리터', minutes: 70, price: 55000, img: IMG_BASE + 'nail-studio/img/navy.jpg' },
+      { name: '크리스탈 아트', cat: '아트', minutes: 100, price: 85000, img: IMG_BASE + 'nail-studio/img/crystal.jpg' },
+      { name: '웨딩 펄', cat: '웨딩', minutes: 90, price: 80000, img: IMG_BASE + 'nail-studio/img/wedding.jpg' }
+    ];
+  }
+  return [
+    { name: '히메컷', cat: '커트', minutes: 150, price: 180000, img: IMG_BASE + 'hair-studio/img/f-hime.jpg' },
+    { name: '레이어드컷', cat: '커트', minutes: 60, price: 45000, img: IMG_BASE + 'hair-studio/img/f-layer.jpg' },
+    { name: '젤리펌', cat: '펌', minutes: 120, price: 150000, img: IMG_BASE + 'hair-studio/img/f-jelly.jpg' },
+    { name: '단발 C컬', cat: '단발', minutes: 70, price: 55000, img: IMG_BASE + 'hair-studio/img/f-bobc.jpg' },
+    { name: '빌드펌', cat: '펌', minutes: 110, price: 130000, img: IMG_BASE + 'hair-studio/img/f-build.jpg' },
+    { name: '애쉬브라운', cat: '컬러', minutes: 100, price: 120000, img: IMG_BASE + 'hair-studio/img/f-ash.jpg' }
+  ];
+}
+
+function newShop(id, kind) {
+  const now = new Date().toISOString();
+  return {
+    shop: {
+      id: id,
+      name: '밤순이 샵',
+      kind: kind || 'hair',
+      pin: '0000',
+      demoOpen: true,
+      open: '10:00',
+      close: '20:00',
+      step: 30,
+      createdAt: now
+    },
+    styles: seedStyles(kind).map((s, i) => Object.assign({ id: 'st' + (i + 1), hidden: false, sort: i + 1, createdAt: now }, s)),
+    bookings: [],
+    customers: [],
+    previews: [],
+    seq: seedStyles(kind).length
+  };
+}
+
+/* ------------------------------------------------------------- utilities */
+function uid(prefix) { return prefix + '_' + crypto.randomBytes(6).toString('hex'); }
+function nowISO() { return new Date().toISOString(); }
+function validDate(d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); }
+function validTime(t) { return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+function cleanPhone(p) { return String(p || '').replace(/[^0-9]/g, '').slice(0, 11); }
+function cleanName(n) { return String(n || '').replace(/[<>\r\n\t]/g, ' ').trim().slice(0, 24); }
+function str(v, max) { return String(v == null ? '' : v).slice(0, max || 200); }
+function num(v, def) { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : def; }
+function validShopId(s) { return typeof s === 'string' && /^[a-z0-9][a-z0-9-]{2,30}$/.test(s); }
+function validPin(p) { return typeof p === 'string' && /^\d{4,8}$/.test(p); }
+
+function toMin(hhmm) { const p = String(hhmm || '10:00').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function fromMin(m) { const h = Math.floor(m / 60), mi = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi; }
+function slotsOf(shop, date) {
+  const step = shop.step || 30, out = [];
+  for (let m = toMin(shop.open); m + 0 < toMin(shop.close); m += step) out.push(fromMin(m));
+  return out;
+}
+
+/* ------------------------------------------------------------- storage */
+let pg = null;
+let pool = null;
+let mode = 'file';
+const FILE_DIR = process.env.SALON_DATA_DIR || path.join(__dirname, 'data');
+const FILE = path.join(FILE_DIR, 'salon.json');
+let memFile = null;
+
+function loadFile() {
+  if (memFile) return memFile;
+  try {
+    memFile = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  } catch (e) { memFile = {}; }
+  return memFile;
+}
+function saveFile() {
+  try {
+    fs.mkdirSync(FILE_DIR, { recursive: true });
+    const tmp = FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(memFile));
+    fs.renameSync(tmp, FILE);
+  } catch (e) { /* disk full / read-only: keep memory only */ }
+}
+
+async function connectPG() {
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url) return false;
+  try { pg = require('pg'); } catch (e) { return false; }
+  try {
+    pool = new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10000, connectionTimeoutMillis: 8000, ssl: /sslmode=require/.test(url) ? { rejectUnauthorized: false } : undefined });
+    await pool.query('SELECT 1');
+    await pool.query('CREATE TABLE IF NOT EXISTS salon_state (shop text PRIMARY KEY, kind text, doc jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())');
+    await pool.query('CREATE TABLE IF NOT EXISTS salon_owner (ip text NOT NULL, kind text NOT NULL, shop text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (ip, kind))');
+    return true;
+  } catch (e) {
+    pool = null;
+    return false;
+  }
+}
+
+async function readShop(id) {
+  if (mode === 'pg') {
+    const r = await pool.query('SELECT doc FROM salon_state WHERE shop=$1', [id]);
+    return r.rows.length ? r.rows[0].doc : null;
+  }
+  const db = loadFile();
+  return db[id] || null;
+}
+async function writeShop(id, doc) {
+  doc.shop.id = id;
+  if (mode === 'pg') {
+    await pool.query(
+      'INSERT INTO salon_state (shop, kind, doc, updated_at) VALUES ($1,$2,$3,now()) ' +
+      'ON CONFLICT (shop) DO UPDATE SET doc=$3, kind=$2, updated_at=now()',
+      [id, doc.shop.kind || 'hair', JSON.stringify(doc)]
+    );
+    return;
+  }
+  const db = loadFile();
+  db[id] = doc;
+  saveFile();
+}
+
+/* read-modify-write with a row lock in PG so two bookings at once cannot both pass the conflict check */
+async function withShop(id, kind, fn) {
+  if (mode === 'pg') {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const r = await client.query('SELECT doc FROM salon_state WHERE shop=$1 FOR UPDATE', [id]);
+      let doc = r.rows.length ? r.rows[0].doc : null;
+      const created = !doc;
+      if (!doc) doc = newShop(id, kind);
+      const out = await fn(doc, created);
+      doc.shop.id = id;
+      await client.query(
+        'INSERT INTO salon_state (shop, kind, doc, updated_at) VALUES ($1,$2,$3,now()) ' +
+        'ON CONFLICT (shop) DO UPDATE SET doc=$3, kind=$2, updated_at=now()',
+        [id, doc.shop.kind || kind || 'hair', JSON.stringify(doc)]
+      );
+      await client.query('COMMIT');
+      return out;
+    } catch (e) {
+      try { await client.query('ROLLBACK'); } catch (x) {}
+      throw e;
+    } finally { client.release(); }
+  }
+  const db = loadFile();
+  let doc = db[id];
+  if (!doc) doc = newShop(id, kind);
+  const out = await fn(doc, !db[id]);
+  doc.shop.id = id;
+  db[id] = doc;
+  saveFile();
+  return out;
+}
+
+async function getShop(id, kind) {
+  let doc = await readShop(id);
+  if (doc) return doc;
+  return withShop(id, kind, (d) => d);
+}
+
+/* --------------------------------------------------------- shape helpers */
+function publicDoc(doc, date) {
+  const shop = doc.shop;
+  const taken = doc.bookings
+    .filter((b) => b.date === date && (b.status === 'confirmed' || b.status === 'completed'))
+    .map((b) => b.time);
+  const slots = slotsOf(shop, date);
+  return {
+    ok: true,
+    shop: { id: shop.id, name: shop.name, kind: shop.kind, open: shop.open, close: shop.close, step: shop.step },
+    date: date,
+    styles: doc.styles.filter((s) => !s.hidden).slice(0, MAX_STYLES),
+    bookedTimes: taken,
+    freeSlots: slots.filter((t) => taken.indexOf(t) === -1),
+    updatedAt: nowISO()
+  };
+}
+
+function customerStats(doc, phone) {
+  const mine = doc.bookings.filter((b) => b.phone === phone);
+  const done = mine.filter((b) => b.status === 'completed');
+  const total = done.reduce((n, b) => n + (b.price || 0), 0);
+  const last = mine.filter((b) => b.status !== 'canceled').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).pop();
+  return { visits: done.length, totalSpent: total, lastVisit: last ? last.date : '' };
+}
+
+function adminDoc(doc, date) {
+  const shop = doc.shop;
+  const day = doc.bookings.filter((b) => b.date === date).sort((a, b) => a.time.localeCompare(b.time));
+  const slots = slotsOf(shop, date);
+  const taken = day.filter((b) => b.status === 'confirmed' || b.status === 'completed').map((b) => b.time);
+  const customers = doc.customers.map((c) => {
+    const st = customerStats(doc, c.phone);
+    const prevs = doc.previews.filter((p) => p.phone === c.phone).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8);
+    const hist = doc.bookings.filter((b) => b.phone === c.phone).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 12);
+    return Object.assign({}, c, st, { previews: prevs, history: hist });
+  }).sort((a, b) => (b.lastVisit || '').localeCompare(a.lastVisit || ''));
+  return {
+    ok: true,
+    shop: shop,
+    date: date,
+    bookings: day,
+    summary: {
+      total: day.filter((b) => b.status !== 'canceled').length,
+      completed: day.filter((b) => b.status === 'completed').length,
+      upcoming: day.filter((b) => b.status === 'confirmed').length,
+      noshow: day.filter((b) => b.status === 'noshow').length,
+      freeSlots: slots.filter((t) => taken.indexOf(t) === -1).length,
+      revenue: day.filter((b) => b.status === 'completed').reduce((n, b) => n + (b.price || 0), 0)
+    },
+    styles: doc.styles.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0)).slice(0, MAX_STYLES),
+    styleCount: doc.styles.length,
+    customers: customers,
+    serverTime: nowISO()
+  };
+}
+
+/* ------------------------------------------------------------- http glue */
+function cors(req, res) {
+  const origin = req.headers.origin || '';
+  const allow = ORIGINS.indexOf(origin) > -1 || /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin);
+  if (allow) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Salon-Pin, X-Salon-Demo');
+  res.setHeader('Access-Control-Max-Age', '86400');
+  return allow;
+}
+function send(res, code, obj) {
+  const body = JSON.stringify(obj);
+  res.statusCode = code;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return resolve(req.body);
+    let size = 0; const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > MAX_BODY) { reject(Object.assign(new Error('PAYLOAD_TOO_LARGE'), { code: 413 })); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      if (!chunks.length) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch (e) { reject(Object.assign(new Error('BAD_JSON'), { code: 400 })); }
+    });
+    req.on('error', reject);
+  });
+}
+function clientIp(req) {
+  const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const ip = xf || (req.socket && (req.socket.remoteAddress || '')) || '';
+  return crypto.createHash('sha256').update(ip + '|bamsoon').digest('hex').slice(0, 24);
+}
+function isOwner(req, shop) {
+  const pin = String(req.headers['x-salon-pin'] || '');
+  if (pin && pin === shop.pin) return true;
+  const demo = String(req.headers['x-salon-demo'] || '');
+  return shop.demoOpen !== false && (demo === '1' || demo === 'true');
+}
+
+/* ------------------------------------------------------------- handlers */
+async function handle(req, res) {
+  const allowed = cors(req, res);
+  if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+  const u = new URL(req.url, 'http://x');
+  let p = u.pathname;
+  if (p.indexOf(MOUNT) === 0) p = p.slice(MOUNT.length);
+  const seg = p.split('/').filter(Boolean);
+  const qs = u.searchParams;
+
+  if (!seg.length) return send(res, 200, { ok: true, service: 'salon-api', version: '2.0', storage: mode });
+
+  /* POST /api/salon/claim  { kind:'hair'|'nail' }  — IP + kind 당 1개 */
+  if (seg[0] === 'claim') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'METHOD' });
+    const body = await readBody(req);
+    const kind = body.kind === 'nail' ? 'nail' : 'hair';
+    const ip = clientIp(req);
+    if (mode === 'pg') {
+      const ex = await pool.query('SELECT shop FROM salon_owner WHERE ip=$1 AND kind=$2', [ip, kind]);
+      if (ex.rows.length) {
+        const doc = await getShop(ex.rows[0].shop, kind);
+        return send(res, 200, { ok: true, created: false, shopId: ex.rows[0].shop, shop: doc.shop, message: '이 기기에는 이미 발급된 매장 코드가 있어요' });
+      }
+      let id = kind + '-' + crypto.randomBytes(3).toString('hex');
+      while (await readShop(id)) id = kind + '-' + crypto.randomBytes(3).toString('hex');
+      await getShop(id, kind);
+      await pool.query('INSERT INTO salon_owner (ip, kind, shop) VALUES ($1,$2,$3) ON CONFLICT (ip, kind) DO NOTHING', [ip, kind, id]);
+      const chk = await pool.query('SELECT shop FROM salon_owner WHERE ip=$1 AND kind=$2', [ip, kind]);
+      const finalId = chk.rows[0].shop;
+      const doc = await getShop(finalId, kind);
+      return send(res, 200, { ok: true, created: finalId === id, shopId: finalId, shop: doc.shop, message: finalId === id ? '새 매장 코드를 만들었어요' : '이 기기에는 이미 발급된 매장 코드가 있어요' });
+    }
+    const db = loadFile();
+    db.__owner = db.__owner || {};
+    const key = ip + '|' + kind;
+    if (db.__owner[key]) {
+      const doc = await getShop(db.__owner[key], kind);
+      return send(res, 200, { ok: true, created: false, shopId: db.__owner[key], shop: doc.shop, message: '이 기기에는 이미 발급된 매장 코드가 있어요' });
+    }
+    let id = kind + '-' + crypto.randomBytes(3).toString('hex');
+    while (await readShop(id)) id = kind + '-' + crypto.randomBytes(3).toString('hex');
+    await getShop(id, kind);
+    db.__owner[key] = id;
+    saveFile();
+    const doc = await getShop(id, kind);
+    return send(res, 200, { ok: true, created: true, shopId: id, shop: doc.shop, message: '새 매장 코드를 만들었어요' });
+  }
+
+  const shopId = String(seg[0] || '').toLowerCase();
+  if (!validShopId(shopId)) return send(res, 400, { ok: false, error: 'BAD_SHOP_ID', message: '매장 코드는 영문 소문자·숫자·- 로 3~31자여야 해요' });
+  const kindHint = shopId.indexOf('nail') === 0 ? 'nail' : 'hair';
+  const action = seg[1] || '';
+
+  /* ---------------- public ---------------- */
+  if (action === 'public' && req.method === 'GET') {
+    const date = validDate(qs.get('date')) ? qs.get('date') : kstToday();
+    const doc = await getShop(shopId, kindHint);
+    return send(res, 200, publicDoc(doc, date));
+  }
+
+  /* ---------------- customer signup ---------------- */
+  if (action === 'customers' && seg.length === 2 && req.method === 'POST') {
+    const body = await readBody(req);
+    const name = cleanName(body.name);
+    const phone = cleanPhone(body.phone);
+    if (name.length < 1) return send(res, 400, { ok: false, error: 'NEED_NAME', message: '이름을 입력해 주세요' });
+    if (phone.length < 9) return send(res, 400, { ok: false, error: 'NEED_PHONE', message: '휴대폰 번호를 정확히 입력해 주세요' });
+    if (body.consent === false) return send(res, 400, { ok: false, error: 'NEED_CONSENT', message: '연락처 수집에 동의해 주세요' });
+    const out = await withShop(shopId, kindHint, (doc) => {
+      let c = doc.customers.filter((x) => x.phone === phone)[0];
+      if (c) {
+        if (name) c.name = name;
+        c.updatedAt = nowISO();
+      } else {
+        c = { id: uid('cu'), name: name, phone: phone, joinedAt: nowISO(), memo: '', updatedAt: nowISO() };
+        doc.customers.push(c);
+      }
+      return { ok: true, customer: c, returning: doc.bookings.some((b) => b.phone === phone) };
+    });
+    return send(res, 200, out);
+  }
+
+  /* ---------------- customer AI preview record ---------------- */
+  if (action === 'customers' && seg[2] === 'previews' && req.method === 'POST') {
+    const body = await readBody(req);
+    const phone = cleanPhone(body.phone);
+    if (phone.length < 9) return send(res, 400, { ok: false, error: 'NEED_PHONE' });
+    const img = typeof body.img === 'string' && body.img.indexOf('data:image/') === 0 ? body.img.slice(0, 300000) : '';
+    const out = await withShop(shopId, kindHint, (doc) => {
+      let c = doc.customers.filter((x) => x.phone === phone)[0];
+      if (!c) {
+        c = { id: uid('cu'), name: cleanName(body.name) || '손님', phone: phone, joinedAt: nowISO(), memo: '', updatedAt: nowISO() };
+        doc.customers.push(c);
+      }
+      const pv = {
+        id: uid('pv'), phone: phone, name: c.name,
+        styleId: str(body.styleId, 40), styleName: str(body.styleName, 40),
+        img: img, createdAt: nowISO()
+      };
+      doc.previews.push(pv);
+      doc.previews = doc.previews.slice(-400);
+      return { ok: true, preview: { id: pv.id, styleName: pv.styleName, createdAt: pv.createdAt } };
+    });
+    return send(res, 200, out);
+  }
+
+  /* ---------------- customer's own bookings ---------------- */
+  if (action === 'my' && req.method === 'GET') {
+    const phone = cleanPhone(qs.get('phone'));
+    if (phone.length < 9) return send(res, 400, { ok: false, error: 'NEED_PHONE' });
+    const doc = await getShop(shopId, kindHint);
+    const c = doc.customers.filter((x) => x.phone === phone)[0] || null;
+    const bookings = doc.bookings.filter((b) => b.phone === phone && b.status !== 'canceled')
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const previews = doc.previews.filter((p) => p.phone === phone)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8);
+    return send(res, 200, { ok: true, shop: doc.shop, customer: c, bookings: bookings, previews: previews });
+  }
+
+  /* ---------------- create booking ---------------- */
+  if (action === 'bookings' && seg.length === 2 && req.method === 'POST') {
+    const body = await readBody(req);
+    const date = str(body.date, 10), time = str(body.time, 5);
+    const name = cleanName(body.name), phone = cleanPhone(body.phone);
+    if (!validDate(date)) return send(res, 400, { ok: false, error: 'BAD_DATE', message: '날짜를 확인해 주세요' });
+    if (!validTime(time)) return send(res, 400, { ok: false, error: 'BAD_TIME', message: '시간을 확인해 주세요' });
+    if (!name) return send(res, 400, { ok: false, error: 'NEED_NAME', message: '예약자 이름을 입력해 주세요' });
+    if (phone.length < 9) return send(res, 400, { ok: false, error: 'NEED_PHONE', message: '연락처를 정확히 입력해 주세요' });
+    let out;
+    try {
+      out = await withShop(shopId, kindHint, (doc) => {
+        const clash = doc.bookings.filter((b) => b.date === date && b.time === time && (b.status === 'confirmed' || b.status === 'completed'))[0];
+        if (clash) return { conflict: true };
+        const style = doc.styles.filter((s) => s.id === str(body.styleId, 40))[0] || null;
+        const img = typeof body.aiPreviewImg === 'string' && body.aiPreviewImg.indexOf('data:image/') === 0 ? body.aiPreviewImg.slice(0, 300000) : '';
+        const bk = {
+          id: uid('bk'), date: date, time: time,
+          name: name, phone: phone, memo: str(body.memo, 120),
+          styleId: style ? style.id : str(body.styleId, 40),
+          styleName: style ? style.name : str(body.styleName, 40),
+          price: style ? style.price : num(body.price, 0),
+          minutes: style ? style.minutes : num(body.minutes, 0),
+          status: 'confirmed', aiPreviewImg: img,
+          source: body.source === 'owner' ? 'owner' : 'customer',
+          createdAt: nowISO(), updatedAt: nowISO()
+        };
+        doc.bookings.push(bk);
+        let c = doc.customers.filter((x) => x.phone === phone)[0];
+        if (!c) {
+          c = { id: uid('cu'), name: name, phone: phone, joinedAt: nowISO(), memo: '', updatedAt: nowISO() };
+          doc.customers.push(c);
+        } else { c.name = name; c.updatedAt = nowISO(); }
+        return { ok: true, booking: bk };
+      });
+    } catch (e) {
+      return send(res, 500, { ok: false, error: 'SERVER', message: '저장하지 못했어요. 잠시 후 다시 시도해 주세요' });
+    }
+    if (out.conflict) return send(res, 409, { ok: false, error: 'SLOT_TAKEN', message: '이미 예약된 시간이에요. 다른 시간을 골라 주세요' });
+    return send(res, 200, out);
+  }
+
+  const doc = await getShop(shopId, kindHint);
+
+  /* --------- owner-only from here --------- */
+  const ownerNeeded = (action === 'admin') ||
+    (action === 'bookings' && seg.length === 3) ||
+    (action === 'styles') || (action === 'settings') || (action === 'rename');
+  if (ownerNeeded && !isOwner(req, doc.shop)) {
+    return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
+  }
+
+  if (action === 'admin' && req.method === 'GET') {
+    const date = validDate(qs.get('date')) ? qs.get('date') : kstToday();
+    return send(res, 200, adminDoc(doc, date));
+  }
+
+  /* ---------------- booking status / move ---------------- */
+  if (action === 'bookings' && seg.length === 3) {
+    const id = seg[2];
+    if (req.method === 'PATCH') {
+      const body = await readBody(req);
+      const out = await withShop(shopId, kindHint, (d) => {
+        const b = d.bookings.filter((x) => x.id === id)[0];
+        if (!b) return { missing: true };
+        if (body.date || body.time) {
+          const nd = validDate(body.date) ? body.date : b.date;
+          const nt = validTime(body.time) ? body.time : b.time;
+          const clash = d.bookings.filter((x) => x.id !== id && x.date === nd && x.time === nt && (x.status === 'confirmed' || x.status === 'completed'))[0];
+          if (clash) return { conflict: true };
+          b.date = nd; b.time = nt;
+        }
+        if (body.status) {
+          const st = ['confirmed', 'completed', 'noshow', 'canceled'].indexOf(body.status) > -1 ? body.status : null;
+          if (st) b.status = st;
+        }
+        if (typeof body.memo === 'string') b.memo = str(body.memo, 120);
+        b.updatedAt = nowISO();
+        return { ok: true, booking: b };
+      });
+      if (out.missing) return send(res, 404, { ok: false, error: 'NOT_FOUND' });
+      if (out.conflict) return send(res, 409, { ok: false, error: 'SLOT_TAKEN', message: '그 시간에 이미 예약이 있어요' });
+      return send(res, 200, out);
+    }
+    if (req.method === 'DELETE') {
+      const out = await withShop(shopId, kindHint, (d) => {
+        const i = d.bookings.findIndex((x) => x.id === id);
+        if (i < 0) return { missing: true };
+        d.bookings.splice(i, 1);
+        return { ok: true };
+      });
+      if (out.missing) return send(res, 404, { ok: false, error: 'NOT_FOUND' });
+      return send(res, 200, out);
+    }
+  }
+
+  /* ---------------- styles ---------------- */
+  if (action === 'styles' && seg.length === 2 && req.method === 'POST') {
+    const body = await readBody(req);
+    const out = await withShop(shopId, kindHint, (d) => {
+      if (d.styles.length >= MAX_STYLES) return { full: true };
+      const st = {
+        id: 'st' + (++d.seq), name: cleanName(body.name) || '새 스타일',
+        cat: cleanName(body.cat) || '기타',
+        minutes: num(body.minutes, 60), price: num(body.price, 0),
+        img: /^https?:\/\//.test(String(body.img || '')) ? str(body.img, 300) : '',
+        hidden: false, sort: d.styles.length + 1, createdAt: nowISO()
+      };
+      d.styles.push(st);
+      return { ok: true, style: st, count: d.styles.length };
+    });
+    if (out.full) return send(res, 400, { ok: false, error: 'STYLE_LIMIT', message: '추천 스타일은 20개까지 등록할 수 있어요' });
+    return send(res, 200, out);
+  }
+  if (action === 'styles' && seg.length === 3) {
+    const id = seg[2];
+    if (req.method === 'PATCH') {
+      const body = await readBody(req);
+      const out = await withShop(shopId, kindHint, (d) => {
+        const st = d.styles.filter((s) => s.id === id)[0];
+        if (!st) return { missing: true };
+        if (typeof body.name === 'string' && cleanName(body.name)) st.name = cleanName(body.name);
+        if (typeof body.cat === 'string') st.cat = cleanName(body.cat) || st.cat;
+        if (body.minutes != null) st.minutes = num(body.minutes, st.minutes);
+        if (body.price != null) st.price = num(body.price, st.price);
+        if (typeof body.img === 'string' && /^https?:\/\//.test(body.img)) st.img = str(body.img, 300);
+        if (typeof body.hidden === 'boolean') st.hidden = body.hidden;
+        st.updatedAt = nowISO();
+        return { ok: true, style: st };
+      });
+      if (out.missing) return send(res, 404, { ok: false, error: 'NOT_FOUND' });
+      return send(res, 200, out);
+    }
+    if (req.method === 'DELETE') {
+      const out = await withShop(shopId, kindHint, (d) => {
+        const i = d.styles.findIndex((s) => s.id === id);
+        if (i < 0) return { missing: true };
+        d.styles.splice(i, 1);
+        return { ok: true, count: d.styles.length };
+      });
+      if (out.missing) return send(res, 404, { ok: false, error: 'NOT_FOUND' });
+      return send(res, 200, out);
+    }
+  }
+
+  /* ---------------- settings ---------------- */
+  if (action === 'settings' && req.method === 'PATCH') {
+    const body = await readBody(req);
+    const out = await withShop(shopId, kindHint, (d) => {
+      const s = d.shop;
+      if (typeof body.name === 'string' && cleanName(body.name)) s.name = cleanName(body.name);
+      if (validTime(body.open)) s.open = body.open;
+      if (validTime(body.close)) s.close = body.close;
+      if (body.step != null) s.step = [15, 30, 45, 60].indexOf(+body.step) > -1 ? +body.step : s.step;
+      if (validPin(String(body.pin || ''))) s.pin = String(body.pin);
+      if (typeof body.demoOpen === 'boolean') s.demoOpen = body.demoOpen;
+      s.updatedAt = nowISO();
+      return { ok: true, shop: s };
+    });
+    return send(res, 200, out);
+  }
+
+  /* ---------------- rename (고유 코드 변경) ---------------- */
+  if (action === 'rename' && req.method === 'POST') {
+    const body = await readBody(req);
+    const to = String(body.to || '').toLowerCase();
+    if (!validShopId(to)) return send(res, 400, { ok: false, error: 'BAD_SHOP_ID', message: '영문 소문자·숫자·- 로 3~31자까지 쓸 수 있어요' });
+    if (to === shopId) return send(res, 200, { ok: true, shopId: to, unchanged: true });
+    const existing = await readShop(to);
+    const pristine = existing && !existing.bookings.length && !existing.customers.length && !existing.previews.length;
+    if (existing && !pristine) return send(res, 409, { ok: false, error: 'SHOP_EXISTS', message: '이미 쓰고 있는 코드예요. 다른 코드를 골라 주세요' });
+    const src = await getShop(shopId, kindHint);
+    src.shop.id = to;
+    src.shop.renamedFrom = shopId;
+    await writeShop(to, src);
+    if (mode === 'pg') await pool.query('DELETE FROM salon_state WHERE shop=$1', [shopId]);
+    else { const db = loadFile(); delete db[shopId]; saveFile(); }
+    if (mode === 'pg') await pool.query('UPDATE salon_owner SET shop=$1 WHERE shop=$2', [to, shopId]);
+    return send(res, 200, { ok: true, shopId: to, shop: src.shop });
+  }
+
+  return send(res, 404, { ok: false, error: 'NOT_FOUND', path: p });
+}
+
+function kstToday() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+
+module.exports = async function salonApi(req, res) {
+  if (mode === 'file' && !salonApi._booted) {
+    salonApi._booted = true;
+    const ok = await connectPG();
+    mode = ok ? 'pg' : 'file';
+    salonApi.storage = mode;
+  } else if (!salonApi._booted) {
+    salonApi._booted = true;
+  }
+  try {
+    await handle(req, res);
+  } catch (e) {
+    const code = (e && e.code) === 413 ? 413 : (e && e.code) === 400 ? 400 : 500;
+    if (!res.headersSent) send(res, code, { ok: false, error: (e && e.message) || 'SERVER_ERROR' });
+    else try { res.end(); } catch (x) {}
+  }
+};
+
+module.exports.boot = async function () {
+  if (!module.exports._booted) {
+    module.exports._booted = true;
+    mode = (await connectPG()) ? 'pg' : 'file';
+    module.exports.storage = mode;
+  }
+  return mode;
+};
+module.exports.kstToday = kstToday;
+module.exports.newShop = newShop;
