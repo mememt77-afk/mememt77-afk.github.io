@@ -552,6 +552,10 @@ body.sh-body {
   font-size: 13.5px;
   border-radius: 12px;
 }
+/* 스토어 카드는 확인·구매 버튼이 여러 개라 한 줄에 하나씩 같은 폭으로 쌓는다 */
+.sh-card-foot .btn {
+  flex: 1 1 100%;
+}
 .sh-soon {
   display: inline-flex;
   align-items: center;
