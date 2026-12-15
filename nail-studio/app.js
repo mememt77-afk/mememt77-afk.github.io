@@ -11,6 +11,31 @@
   var settings = load();
   var refCache = {};
 
+  /* ---------- 무료 체험 (키 없이 하루 5회 · 프록시 경유) ---------- */
+  var PROXY = (A.proxy || 'https://damoajob.replit.app/api/beauty-tryon');
+  var trial = { remaining: null, limit: 5, used: 0, loading: false, at: 0 };
+
+  function trialLeft() {
+    return trial.remaining === null ? '' : ' (오늘 ' + trial.remaining + '/5회 남음)';
+  }
+  function refreshTrial(force) {
+    if (settings.key || trial.loading) return;
+    if (!force && trial.at && Date.now() - trial.at < 20000) return;
+    trial.loading = true;
+    fetch(PROXY + '/status?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      return r.json();
+    }).then(function (d) {
+      trial.loading = false;
+      trial.at = Date.now();
+      if (d && typeof d.remaining === 'number') {
+        trial.remaining = d.remaining;
+        trial.used = (typeof d.used === 'number') ? d.used : Math.max(0, (d.limit || 5) - d.remaining);
+        trial.limit = d.limit || 5;
+      }
+      if (S.view === 'prepare') renderPrepare();
+    }).catch(function () { trial.loading = false; });
+  }
+
   /* ---------- storage ---------- */
   function load() {
     try {
@@ -191,11 +216,19 @@
     else pp.hidden = true;
 
     var hasKey = !!settings.key;
-    $('#btn-generate').textContent = hasKey ? A.genCta : '샘플로 체험하기';
-    $('#btn-demo').hidden = true;
-    $('#prep-note').textContent = hasKey
-      ? '내 사진은 저장되지 않습니다 · 합성할 때만 구글 Gemini API로 전송됩니다'
-      : '아직 매장 API 키가 없어 샘플 이미지로 시연합니다 · ⚙️ 설정에서 키를 넣으면 내 사진으로 합성됩니다';
+    if (hasKey) {
+      $('#btn-generate').textContent = A.genCta;
+      $('#btn-demo').hidden = true;
+      $('#prep-note').textContent = '내 사진은 저장되지 않습니다 · 합성할 때만 구글 Gemini API로 전송됩니다';
+    } else {
+      $('#btn-generate').textContent = '무료로 AI 체험하기' + trialLeft();
+      $('#btn-demo').hidden = false;
+      $('#btn-demo').textContent = '사진 없이 샘플 전/후만 보기';
+      $('#prep-note').textContent = trial.remaining === 0
+        ? '오늘 무료 체험 5회를 모두 사용했어요 · 내일 다시 채워지고, ⚙️에 매장 키를 넣으면 지금 바로 무제한으로 쓸 수 있어요'
+        : '키 없이 하루 5회까지 내 사진으로 무료 체험할 수 있어요 · ⚙️에 매장 키를 넣으면 무제한';
+      refreshTrial(false);
+    }
     $('#err').hidden = true;
   }
 
@@ -448,10 +481,87 @@
     showResult();
   }
 
+  /* 프록시(무료 체험 서버)에 내 사진 + 참고 이미지를 보내 실제 AI 합성을 돌린다 */
+  function callProxy(photo, ref) {
+    var body = {
+      prompt: A.prompt,
+      photoBase64: b64(photo), photoMime: mime(photo),
+      refBase64: b64(ref), refMime: mime(ref)
+    };
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 180000) : null;
+    return fetch(PROXY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var d = null;
+        try { d = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (typeof (d && d.remaining) === 'number') {
+          trial.remaining = d.remaining;
+          trial.used = (typeof d.used === 'number') ? d.used : Math.max(0, (d.limit || 5) - d.remaining);
+        }
+        if (!res.ok) {
+          if (res.status === 429) {
+            var ex = new Error('LIMIT');
+            ex.info = {
+              title: '오늘 무료 체험 5회를 모두 사용했어요',
+              detail: (d && d.message) || '내일 다시 이용하거나 ⚙️ 설정에서 매장 API 키를 넣으면 무제한으로 쓸 수 있어요.',
+              limit: true
+            };
+            throw ex;
+          }
+          throw { info: { title: '무료 체험이 되지 않았습니다', detail: (d && (d.message || d.error)) || ('HTTP ' + res.status) } };
+        }
+        if (!d || !d.image) throw { info: { title: '응답을 읽지 못했습니다', detail: '다시 시도해 주세요.' } };
+        return d.image;
+      });
+    }).catch(function (e) {
+      if (e && e.info) throw e;
+      if (e && e.name === 'AbortError') throw { info: { title: '시간이 너무 오래 걸려 멈췄습니다', detail: '잠시 후 다시 시도해 주세요.' } };
+      throw { info: { title: '무료 체험 서버에 닿지 못했습니다', detail: '인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.' } };
+    }).then(function (v) { if (timer) clearTimeout(timer); return v; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  function freeTrial(st) {
+    var ref = S.refData ? Promise.resolve(S.refData) : fetchDataURL(st.img);
+    showBusy('무료 AI 체험이 합성하고 있어요', '처음에는 20초쯤 걸릴 수 있습니다');
+    ref.then(function (refData) {
+      return callProxy(S.photoData, refData);
+    }).then(function (out) {
+      return fitTo(S.photoData, out);
+    }).then(function (fitted) {
+      S.demo = false;
+      S.result = { before: S.photoData, after: fitted, name: S.refData ? '내 참고 사진' : st.name };
+      showResult();
+    }).catch(function (e) {
+      var info = (e && e.info) || { title: '무료 체험이 되지 않았습니다', detail: String((e && e.message) || e) };
+      showErr(info.title, info.detail);
+      if (info.limit) { trial.remaining = 0; openSheet(); }
+    }).then(function () {
+      hideBusy();
+      if (S.view === 'prepare') renderPrepare();
+    });
+  }
+
   function generate() {
     var st = curStyle();
     if (!st && !S.refData) { toast('디자인을 먼저 골라 주세요'); return; }
-    if (!settings.key) { demoResult(); return; }
+    if (!settings.key) {
+      if (!S.photoData) {
+        showErr('내 사진을 먼저 올려 주세요', '무료 체험은 내 사진으로 합성됩니다. 카메라로 찍거나 갤러리에서 골라 주세요. 사진 없이 샘플만 보려면 아래 "사진 없이 샘플 전/후만 보기"를 누르세요.');
+        return;
+      }
+      if (trial.remaining === 0) {
+        showErr('오늘 무료 체험 5회를 모두 사용했어요', '내일 자정에 다시 5회가 채워집니다. ⚙️에서 매장 API 키를 넣으면 지금 바로 무제한으로 쓸 수 있어요.');
+        openSheet();
+        return;
+      }
+      freeTrial(st);
+      return;
+    }
     if (!S.photoData) { showErr('사진이 필요합니다', '카메라로 촬영하거나 갤러리에서 사진을 골라 주세요.'); return; }
 
     var ref = S.refData ? Promise.resolve(S.refData) : fetchDataURL(st.img);
@@ -483,7 +593,10 @@
       '<span class="rm-name">' + (r.name || '') + '</span>';
     $('#res-note').textContent = S.demo
       ? '샘플 이미지입니다 · 매장 API 키를 연결하면 내 사진으로 합성됩니다'
-      : 'AI로 만든 이미지입니다 · 실제 시술 결과와 다를 수 있습니다';
+      : (settings.key
+        ? 'AI로 만든 이미지입니다 · 실제 시술 결과와 다를 수 있습니다'
+        : '무료 체험으로 만든 이미지입니다 · 오늘 ' + (trial.used || 1) + '/5회 사용' +
+          (trial.remaining === null ? '' : ' · ' + trial.remaining + '회 남음'));
     var notice = '';
     if (S.demo && !settings.key) {
       if (S.photoData) notice = '매장 API 키가 아직 없어 내 사진 합성을 못 해요. ⚙️에서 Gemini 유료 키를 넣으면 내 사진에 바로 합성됩니다. 지금은 샘플 사진으로 전 · 후를 보여드려요.';
@@ -558,7 +671,7 @@
     el.className = 'key-status' + (settings.key ? ' ok' : '');
     el.innerHTML = settings.key
       ? '키가 저장되어 있습니다 · 이 브라우저에만 보관되고 서버로 보내지 않습니다'
-      : '키 없음 · 지금은 샘플 시연만 됩니다';
+      : '키 없음 · 무료 체험으로 하루 5회까지 내 사진 합성이 됩니다';
   }
 
   function testKey() {
@@ -669,6 +782,7 @@
     onPhoto($('#file-camera')); onPhoto($('#file-gallery'));
 
     $('#btn-generate').addEventListener('click', generate);
+    $('#btn-demo').addEventListener('click', demoResult);
     $('#btn-back-home').addEventListener('click', function () { go('home'); });
     $('#picked-change').addEventListener('click', function () { go('home'); });
     $('#err-close').addEventListener('click', function () { $('#err').hidden = true; });
@@ -729,6 +843,7 @@
     applyBrand();
     wire();
     renderChips(); renderGrid(); renderHeroDemo(); updateBar();
+    refreshTrial(true);
     if (A.titles) $('#h1').textContent = A.titles[S.gender];
     go('home');
   }
