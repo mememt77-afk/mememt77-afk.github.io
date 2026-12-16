@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-16T20:53:48.182Z",
+ "updatedAt": "2026-12-16T21:03:42.403Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:53:17.212Z",
+   "metricsUpdatedAt": "2026-12-16T21:03:24.793Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:53:17.212Z",
+   "metricsUpdatedAt": "2026-12-16T21:03:24.793Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:53:17.212Z",
+   "metricsUpdatedAt": "2026-12-16T21:03:24.793Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:27:33Z",
+   "metricsUpdatedAt": "2026-12-16T21:03:30Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:53:47.451Z",
+   "metricsUpdatedAt": "2026-12-16T21:03:41.656Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -731,13 +731,18 @@
    "role": "팀원",
    "desc": "12·3 내란 혐의 첫 대법원 유죄 확정(741일) · 1080x1920 51.23초 · 공개 발행·썸네일 1 지정 완료",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "working",
+   "status": "done",
    "task": "오늘의 이슈 1분 18편 아시아나 통합 제작·발행",
    "since": "2026-12-16T20:45:41.002Z",
    "schedule": [
     "07:30"
    ],
    "results": [
+    {
+     "title": "아시아나 38년 마지막 비행…오늘 통합 대한항공 출범 #Shorts",
+     "url": "https://youtube.com/shorts/l9FSWHVwx7M",
+     "at": "2026-12-16T21:03:39.814Z"
+    },
     {
      "title": "납품대금 60일→30일 단축…51년 만에 절반, 건설업도 예외 없다 #Shorts",
      "url": "https://youtube.com/shorts/fJNBfMEBmH0",
@@ -772,19 +777,14 @@
      "title": "조희대 대법원장 탄핵 가결…찬성 169표, 헌정사 첫 직무정지 #Shorts",
      "url": "https://youtube.com/shorts/AXGdUfEXX0w",
      "at": "2026-12-10T10:03:15.047Z"
-    },
-    {
-     "title": "조희대 대법원장 탄핵 가결…찬성 169표, 헌정사 첫 직무정지 #Shorts",
-     "url": "https://youtube.com/shorts/AXGdUfEXX0w",
-     "at": "2026-12-10T09:56:37.625Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-15T21:12:34.680Z",
-     "task": "오늘의 이슈 1분 17편 · 납품대금 60일→30일 단축",
-     "title": "납품대금 60일→30일 단축…51년 만에 절반, 건설업도 예외 없다 #Shorts",
-     "url": "https://youtube.com/shorts/fJNBfMEBmH0"
+     "time": "2026-12-16T21:03:39.814Z",
+     "task": "오늘의 이슈 1분 18편 아시아나 통합 제작·발행",
+     "title": "아시아나 38년 마지막 비행…오늘 통합 대한항공 출범 #Shorts",
+     "url": "https://youtube.com/shorts/l9FSWHVwx7M"
     }
    ],
    "metrics": [],
