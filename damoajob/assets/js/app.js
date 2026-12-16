@@ -428,7 +428,7 @@
       return '<span class="sh-chip">' + esc(t) + "</span>";
     }).join("");
     var status = s.status
-      ? '<span class="sh-chip sh-chip-wait">' + esc(s.status) + "</span>"
+      ? '<span class="sh-chip ' + (/심사|대기|준비/.test(s.status) ? "sh-chip-wait" : "sh-chip-live") + '">' + esc(s.status) + "</span>"
       : "";
     var buy = s.url
       ? '<a class="btn btn-primary" href="' + esc(s.url) + '" target="_blank" rel="noopener">스마트스토어에서 구매 ↗</a>'

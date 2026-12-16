@@ -538,6 +538,10 @@ body.sh-body {
   background: #f7efe1;
   color: #8a5a1e;
 }
+.sh-chip-live {
+  background: var(--green-tint);
+  color: var(--green);
+}
 .sh-card-foot {
   display: flex;
   flex-wrap: wrap;
