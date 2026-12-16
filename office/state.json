@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-16T20:45:42.940Z",
+ "updatedAt": "2026-12-16T20:53:48.182Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:27:48.849Z",
+   "metricsUpdatedAt": "2026-12-16T20:53:17.212Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
+   "task": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/_U-yYcHhEWQ",
+     "at": "2026-12-16T20:53:46.224Z"
+    },
     {
      "title": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
      "url": "https://youtu.be/4V5TfIKBTAI",
@@ -158,27 +163,16 @@
      "title": "EP25 「밤새 굶었는데 아침 공복 혈당이 더 높은 이유」 공개 발행",
      "url": "https://youtu.be/wFY51xSPtGY",
      "at": "2026-12-11T21:17:01.215Z"
-    },
-    {
-     "title": "면봉으로 귀 파면 안 되는 이유 | 귀지는 1년에 2.5cm씩 스스로 나옵니다 #Shorts",
-     "url": "https://youtu.be/t6klyjctJcI",
-     "at": "2026-12-10T20:42:15.807Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-16T07:38:35.546Z",
-     "task": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
-     "title": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
-     "url": "https://youtu.be/4V5TfIKBTAI"
-    },
-    {
-     "time": "2026-12-15T20:43:10.403Z",
-     "task": "EP29 겨울 눈물·안구건조 쇼츠 공개 발행",
-     "title": "찬 바람에 눈물 줄줄, 사실은 눈이 마른 신호 | 40대부터 겨울마다 흐르는 눈물의 정체 #Shorts",
-     "url": "https://youtu.be/ldgXJenlirA"
+     "time": "2026-12-16T20:53:46.224Z",
+     "task": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
+     "title": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/_U-yYcHhEWQ"
     }
    ],
    "metrics": [
@@ -196,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 29,
+     "value": 30,
      "unit": "개",
      "note": ""
     },
@@ -207,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:27:48.849Z",
+   "metricsUpdatedAt": "2026-12-16T20:53:17.212Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -305,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:27:48.849Z",
+   "metricsUpdatedAt": "2026-12-16T20:53:17.212Z",
    "metricsNote": ""
   },
   {
@@ -723,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T20:45:42.199Z",
+   "metricsUpdatedAt": "2026-12-16T20:53:47.451Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
