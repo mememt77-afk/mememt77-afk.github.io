@@ -1,13 +1,21 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-16T07:38:22Z",
-  "updatedAtKst": "2026-12-16 16:38",
+  "updatedAt": "2026-12-16T09:05:55Z",
+  "updatedAtKst": "2026-12-16 18:05",
+  "baselineDate": "2026-12-15",
   "totals": {
     "subscribers": 189,
     "views": 70042,
+    "comments": 44,
     "videos": 108,
-    "channels": 4
+    "channels": 4,
+    "delta": {
+      "subscribers": 5,
+      "views": 3451,
+      "comments": null,
+      "videos": 5
+    }
   },
   "channels": [
     {
@@ -20,7 +28,14 @@
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
       "subscribers": 60,
       "views": 16025,
-      "videos": 27
+      "comments": 20,
+      "videos": 27,
+      "delta": {
+        "subscribers": 4,
+        "views": 154,
+        "comments": null,
+        "videos": 1
+      }
     },
     {
       "id": "yt2",
@@ -32,7 +47,14 @@
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
       "subscribers": 18,
       "views": 11563,
-      "videos": 29
+      "comments": 4,
+      "videos": 29,
+      "delta": {
+        "subscribers": 0,
+        "views": 1284,
+        "comments": null,
+        "videos": 2
+      }
     },
     {
       "id": "yt4",
@@ -44,7 +66,14 @@
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
       "subscribers": 43,
       "views": 18452,
-      "videos": 17
+      "comments": 17,
+      "videos": 17,
+      "delta": {
+        "subscribers": 0,
+        "views": 1329,
+        "comments": null,
+        "videos": 1
+      }
     },
     {
       "id": "yt1",
@@ -56,7 +85,14 @@
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 68,
       "views": 24002,
-      "videos": 35
+      "comments": 3,
+      "videos": 35,
+      "delta": {
+        "subscribers": 1,
+        "views": 684,
+        "comments": null,
+        "videos": 1
+      }
     }
   ]
 }
