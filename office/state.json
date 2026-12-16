@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-15T23:23:57.607Z",
+ "updatedAt": "2026-12-16T07:38:37.129Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -83,7 +83,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 16014,
+     "value": 16025,
      "unit": "회",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T23:23:29.688Z",
+   "metricsUpdatedAt": "2026-12-16T07:38:27.890Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP29 겨울 눈물·안구건조 쇼츠 공개 발행",
+   "task": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
+     "url": "https://youtu.be/4V5TfIKBTAI",
+     "at": "2026-12-16T07:38:35.546Z"
+    },
     {
      "title": "찬 바람에 눈물 줄줄, 사실은 눈이 마른 신호 | 40대부터 겨울마다 흐르는 눈물의 정체 #Shorts",
      "url": "https://youtu.be/ldgXJenlirA",
@@ -158,16 +163,17 @@
      "title": "면봉으로 귀 파면 안 되는 이유 | 귀지는 1년에 2.5cm씩 스스로 나옵니다 #Shorts",
      "url": "https://youtu.be/t6klyjctJcI",
      "at": "2026-12-10T20:42:15.807Z"
-    },
-    {
-     "title": "EP23 「따뜻한 전기장판이 화상을 만듭니다」 공개 발행",
-     "url": "https://youtu.be/xbFTgi7g7b4",
-     "at": "2026-12-10T07:18:53.937Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
+    {
+     "time": "2026-12-16T07:38:35.546Z",
+     "task": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
+     "title": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
+     "url": "https://youtu.be/4V5TfIKBTAI"
+    },
     {
      "time": "2026-12-15T20:43:10.403Z",
      "task": "EP29 겨울 눈물·안구건조 쇼츠 공개 발행",
@@ -178,7 +184,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 11525,
+     "value": 11563,
      "unit": "회",
      "note": ""
     },
@@ -190,7 +196,7 @@
     },
     {
      "label": "영상",
-     "value": 28,
+     "value": 29,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +207,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T23:23:29.688Z",
+   "metricsUpdatedAt": "2026-12-16T07:38:27.890Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -276,7 +282,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 23908,
+     "value": 24002,
      "unit": "회",
      "note": ""
     },
@@ -299,7 +305,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T23:23:29.688Z",
+   "metricsUpdatedAt": "2026-12-16T07:38:27.890Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +555,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T23:23:38Z",
+   "metricsUpdatedAt": "2026-12-16T07:38:31Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +723,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-15T23:23:56.774Z",
+   "metricsUpdatedAt": "2026-12-16T07:38:36.286Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
