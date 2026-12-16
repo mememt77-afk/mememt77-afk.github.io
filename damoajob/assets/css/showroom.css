@@ -663,13 +663,13 @@ body.sh-body {
 }
 .yt-card-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-.yt-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.yt-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .yt-stat + .yt-stat { padding-left: 10px; border-left: 1px solid var(--line); }
 .yt-stat-k {
   font-size: 11px;
@@ -684,6 +684,23 @@ body.sh-body {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+.yt-delta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.yt-delta.is-up { background: var(--green-tint); color: var(--green); }
+.yt-delta.is-down { background: var(--red-tint); color: var(--red); }
+.yt-delta.is-flat { background: #f2f4f7; color: var(--sh-muted); }
+.yt-delta.is-na { background: #f5f6f8; color: var(--faint); }
 .yt-card-go {
   display: inline-flex;
   align-items: center;
@@ -914,6 +931,12 @@ body.sh-body {
   .yt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .sh-footer { padding: 0 24px 30px; }
   .sh-tabbar-inner { max-width: 760px; }
+}
+
+@media (max-width: 430px) {
+  .yt-card-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .yt-stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .yt-stat:nth-child(n+3) { padding-top: 12px; border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 380px) {

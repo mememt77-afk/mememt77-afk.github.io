@@ -1,20 +1,22 @@
 /* 다모아잡 쇼룸 — 유튜브 채널 현황
    수치 원본: assets/data/youtube_stats.json (유튜브 공식 Data API 집계,
    work/myhub_sync.py 가 수익허브와 같은 값을 이 파일로도 내려준다).
+   delta 는 전일(KST) 스냅샷 대비 증감.
    파일을 못 읽는 환경(오프라인·file://)에서는 아래 FALLBACK 값을 쓴다. */
 (function () {
   "use strict";
 
   var DATA_URL = "assets/data/youtube_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-15 13:30 기준 */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-16 18:05 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-15 13:30",
+    updatedAtKst: "2026-12-16 18:05",
+    baselineDate: "2026-12-15",
     channels: [
-      { name: "고철 할아버지", handle: "@gocheol_grandpa", badge: "1일 1편", desc: "매일 05:00 · 한국사 정사 팩트 쇼츠", url: "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA", subscribers: 56, views: 15871, videos: 26 },
-      { name: "메디컬 아카이브", handle: "@medicalarchives_kr", badge: "주말 롱폼", desc: "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)", url: "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q", subscribers: 18, views: 10279, videos: 27 },
-      { name: "오늘의 이슈 1분", handle: "@dailyissue_1min", badge: "1일 1편", desc: "매일 05:40 · 시사 핫이슈 1분 정리", url: "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw", subscribers: 43, views: 17123, videos: 16 },
-      { name: "크림월드", handle: "@크림월드1", badge: "1일 1편", desc: "매일 08:00 · 건강·생활 쇼츠", url: "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA", subscribers: 67, views: 23318, videos: 34 }
+      { name: "고철 할아버지", handle: "@gocheol_grandpa", badge: "1일 1편", desc: "매일 05:00 · 한국사 정사 팩트 쇼츠", url: "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA", subscribers: 60, views: 16025, comments: 20, videos: 27, delta: { subscribers: 4, views: 154, comments: null, videos: 1 } },
+      { name: "메디컬 아카이브", handle: "@medicalarchives_kr", badge: "주말 롱폼", desc: "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)", url: "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q", subscribers: 18, views: 11563, comments: 4, videos: 29, delta: { subscribers: 0, views: 1284, comments: null, videos: 2 } },
+      { name: "오늘의 이슈 1분", handle: "@dailyissue_1min", badge: "1일 1편", desc: "매일 05:40 · 시사 핫이슈 1분 정리", url: "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw", subscribers: 43, views: 18452, comments: 17, videos: 17, delta: { subscribers: 0, views: 1329, comments: null, videos: 1 } },
+      { name: "크림월드", handle: "@크림월드1", badge: "1일 1편", desc: "매일 08:00 · 건강·생활 쇼츠", url: "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA", subscribers: 68, views: 24002, comments: 3, videos: 35, delta: { subscribers: 1, views: 684, comments: null, videos: 1 } }
     ]
   };
 
@@ -31,8 +33,34 @@
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
 
+  function deltaHTML(d) {
+    if (d === null || d === undefined || d === "" || isNaN(d)) {
+      return '<span class="yt-delta is-na" title="전일 비교 기준 없음">—</span>';
+    }
+    var n = Math.round(d);
+    if (n > 0) {
+      return '<span class="yt-delta is-up" title="전일 대비 ' + esc(num(n)) + ' 증가">▲ +' + esc(num(n)) + "</span>";
+    }
+    if (n < 0) {
+      return '<span class="yt-delta is-down" title="전일 대비 ' + esc(num(Math.abs(n))) + ' 감소">▼ -' + esc(num(Math.abs(n))) + "</span>";
+    }
+    return '<span class="yt-delta is-flat" title="전일 대비 변동 없음">— 0</span>';
+  }
+
+  function statHTML(label, value, delta) {
+    return (
+      '<span class="yt-stat">' +
+      '<span class="yt-stat-k">' + esc(label) + "</span>" +
+      '<span class="yt-stat-v">' + esc(value) + "</span>" +
+      deltaHTML(delta) +
+      "</span>"
+    );
+  }
+
   function cardHTML(c) {
     var sub = typeof c.subscribers === "number" ? num(c.subscribers) : "비공개";
+    var com = typeof c.comments === "number" ? num(c.comments) : "—";
+    var d = c.delta || {};
     return (
       '<a class="yt-card" href="' + esc(c.url) + '" target="_blank" rel="noopener">' +
       '<span class="yt-card-top">' +
@@ -43,9 +71,10 @@
       (c.handle ? '<span class="yt-handle">' + esc(c.handle) + "</span>" : "") +
       (c.desc ? '<span class="yt-card-desc">' + esc(c.desc) + "</span>" : "") +
       '<span class="yt-card-stats">' +
-      '<span class="yt-stat"><span class="yt-stat-k">구독자</span><span class="yt-stat-v">' + esc(sub) + "</span></span>" +
-      '<span class="yt-stat"><span class="yt-stat-k">누적 조회수</span><span class="yt-stat-v">' + esc(num(c.views)) + "</span></span>" +
-      '<span class="yt-stat"><span class="yt-stat-k">영상 수</span><span class="yt-stat-v">' + esc(num(c.videos)) + "</span></span>" +
+      statHTML("구독자", sub, d.subscribers) +
+      statHTML("누적 조회수", num(c.views), d.views) +
+      statHTML("댓글", com, d.comments) +
+      statHTML("영상 수", num(c.videos), d.videos) +
       "</span>" +
       '<span class="yt-card-go">채널 열기 <span class="yt-go-arrow" aria-hidden="true">→</span></span>' +
       "</a>"
@@ -61,7 +90,8 @@
       listEl.setAttribute("data-ready", "1");
     }
     if (stampEl && d.updatedAtKst) {
-      stampEl.textContent = "기준 " + d.updatedAtKst + " · 유튜브 공식 집계";
+      var base = d.baselineDate ? " · 증감 " + d.baselineDate.slice(5).replace("-", "/") + " 대비" : "";
+      stampEl.textContent = "기준 " + d.updatedAtKst + " · 유튜브 공식 집계" + base;
     }
   }
 
