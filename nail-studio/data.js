@@ -1,7 +1,7 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v3.2 · 히어로 4무드 슬라이드 · 고객 메모 · 뒤로가기',
+  ver: 'nail-studio v3.3 · 잠금 버튼 · 5회 PIN 잠금 · 전화번호 마스킹 · 예약 취소/노쇼',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'nail-bamsoon',
   shopDefault: '밤순이 샵',

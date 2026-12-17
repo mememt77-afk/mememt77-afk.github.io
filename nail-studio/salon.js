@@ -86,6 +86,18 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* v3.3: 목록 카드에는 가운데를 가린 번호만 (전체 번호·전화·문자는 고객 상세에서만) */
+  function phoneMask(p) {
+    var d = String(p || '').replace(/[^0-9]/g, '');
+    if (d.length === 11) return d.slice(0, 3) + '-****-' + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + '-***-' + d.slice(6);
+    return d ? d.slice(0, 3) + '-****' : '—';
+  }
+  /* v3.3: 아직 오지 않은 예약을 실수로 시술완료하지 않게 한 번 물어본다 */
+  function confirmFutureDone(b) {
+    if (!b || !b.date || b.date <= today()) return true;
+    return window.confirm('아직 예약일이 되지 않았습니다 (' + prettyDate(b.date) + ' ' + b.time + ').\n완료 처리할까요?');
+  }
   function toast(msg) {
     var t = $('#toast');
     if (!t) return;
@@ -184,18 +196,34 @@
      그때 PIN 잠금 시트를 띄워 한 번만 확인하면 이 기기에 저장해 자동으로 연다.
      미리보기 체험은 X-Salon-Preview로 읽기 전용(개인정보 가림) 응답을 받는다. */
 
+  /* v3.3: PIN은 탭 세션(sessionStorage)에만 둔다 — 새로고침해도 다시 묻지 않고,
+     앱을 닫거나 [잠금]을 누르면 바로 지워진다. 예전 localStorage 값은 한 번만 옮겨 온다. */
   function pinGet(id) {
+    var key = LSP + (id || S.shopId);
     try {
-      var all = JSON.parse(localStorage.getItem(LSP + (id || S.shopId)) || '') || null;
-      return typeof all === 'string' ? all : '';
-    } catch (e) { return ''; }
+      var s = sessionStorage.getItem(key);
+      if (s) { var a = JSON.parse(s); return typeof a === 'string' ? a : ''; }
+    } catch (e) {}
+    try {
+      var old = localStorage.getItem(key);
+      if (old) {
+        var b = JSON.parse(old);
+        localStorage.removeItem(key);       /* 옛 저장은 지우고 세션으로 옮긴다 */
+        if (typeof b === 'string' && b) { sessionStorage.setItem(key, JSON.stringify(b)); return b; }
+      }
+    } catch (e) {}
+    return '';
   }
   function pinSet(v, id) {
+    var key = LSP + (id || S.shopId);
     try {
-      if (v) localStorage.setItem(LSP + (id || S.shopId), JSON.stringify(v));
-      else localStorage.removeItem(LSP + (id || S.shopId));
+      if (v) sessionStorage.setItem(key, JSON.stringify(v));
+      else sessionStorage.removeItem(key);
     } catch (e) {}
+    try { localStorage.removeItem(key); } catch (e) {}
   }
+  /* 잠금 상태 — 미리보기가 아니고 이 세션에 PIN이 없으면 예약·고객 수는 '확인 중' */
+  function isLocked() { return !S.preview && !pinGet(); }
 
   function headersFor() {
     var h = { 'Content-Type': 'application/json' };
@@ -260,8 +288,33 @@
       wrap.hidden = false;
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
 
+      /* v3.3: 서버가 5회 실패 잠금(429)을 주면 남은 시간을 1초씩 세어 보여 준다 */
+      var cdTimer = null;
+      function cdPaint(sec) {
+        var m = Math.floor(sec / 60), r = sec % 60;
+        err.textContent = 'PIN을 5회 틀려 잠겼습니다 · ' + (m ? m + '분 ' + r + '초' : r + '초') + ' 뒤에 다시 시도할 수 있어요';
+      }
+      function cdStart(sec) {
+        var left = Math.max(1, Number(sec) || 300);
+        clearInterval(cdTimer);
+        ok.disabled = true;
+        cdPaint(left);
+        cdTimer = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(cdTimer); cdTimer = null;
+            ok.disabled = false;
+            err.textContent = '이제 다시 시도할 수 있어요';
+            return;
+          }
+          cdPaint(left);
+        }, 1000);
+      }
+
       function finish(okv) {
         wrap.hidden = true;
+        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+        ok.disabled = false;
         ok.removeEventListener('click', onOk);
         cancel.removeEventListener('click', onCancel);
         inp.removeEventListener('keydown', onKey);
@@ -280,6 +333,10 @@
           finish(true);
         }).catch(function (e) {
           ok.disabled = false;
+          if (e && e.status === 429) {
+            cdStart((e.data && e.data.retryAfter) || 300);
+            return;
+          }
           err.textContent = (e && e.status === 401) ? 'PIN이 맞지 않습니다. 다시 확인해 주세요.' : (e.message || '확인하지 못했어요');
         });
       }
@@ -291,6 +348,34 @@
       inp.addEventListener('keydown', onKey);
     });
     return pinPending;
+  }
+
+  /* ---------------- v3.3: 즉시 잠금 ----------------
+     원장님이 자리를 비울 때 헤더의 자물쇠를 누르면 이 세션의 PIN을 지우고,
+     화면에 있던 예약·고객 데이터도 비운 뒤 PIN 화면으로 돌아간다. */
+  function lockNow() {
+    if (S.preview) { toast('미리보기 체험은 잠그지 않아도 됩니다'); return; }
+    closeSheet();
+    pinSet('');
+    S.data = null;
+    S.homeData = null;
+    S.styles = [];
+    S.lastSig = '';
+    S.askPaused = false;
+    try { history.replaceState(null, '', '?owner=' + S.shopId + '&v=3.3'); } catch (e) {}
+    paintTabs('dash');
+    showX('view-dash');
+    renderDash(); renderToday(); renderCustomers(); renderStyles();
+    var badge = $('#tab-badge');
+    if (badge) badge.hidden = true;
+    askPin('잠갔습니다. 원장님 PIN을 넣으면 예약·고객 정보가 다시 보입니다.').then(function () {
+      loadAdmin();
+      loadHome();
+      toast('잠금을 풀었어요');
+    }).catch(function () {
+      S.askPaused = true;
+      toast('잠금 상태입니다 · PIN을 넣으면 예약·고객 정보가 보입니다');
+    });
   }
 
   /* ------------------------------------------------------------ clipboard */
@@ -404,7 +489,7 @@
     /* 주소의 다른 파라미터(api=, 설치 안내 등)는 지우지 않고 owner/preview 만 맞춘다 */
     try {
       var u = new URLSearchParams(location.search);
-      u.set('v', '3.1');
+      u.set('v', '3.3');
       if (preview) { u.set('preview', '1'); u.delete('owner'); }
       else { u.delete('preview'); u.set('owner', S.shopId); }
       history.replaceState(null, '', '?' + u.toString());
@@ -520,8 +605,8 @@
     if (S.preview) { el.className = 'key-status'; el.textContent = '미리보기 체험 중입니다 · 내 매장을 만들면 PIN을 정할 수 있어요'; return; }
     el.className = 'key-status' + (S.shop && S.shop.pinDefault ? ' bad' : ' ok');
     el.textContent = (S.shop && S.shop.pinDefault)
-      ? '기본 PIN(0000)을 쓰고 있어요 · 아래에서 꼭 바꿔 주세요'
-      : '원장님 PIN이 설정되어 있습니다 · 이 기기에서는 자동으로 열립니다';
+      ? '기본 PIN을 쓰고 있어요 · 아래에서 꼭 바꿔 주세요'
+      : '원장님 PIN이 설정되어 있습니다 · 이 세션에서는 다시 묻지 않습니다';
   }
 
   /* ================================================= 데이터 */
@@ -531,6 +616,7 @@
     clearInterval(S.poll);
     S.poll = setInterval(function () {
       if (document.visibilityState !== 'visible') return;
+      if (isLocked()) return;              /* v3.3: 잠금 중에는 401 조회를 하지 않는다 */
       var sh = $('#sheet');
       if (sh && !sh.hidden) return;
       if (S.tab === 'dash') { loadHome(); return; }
@@ -598,6 +684,7 @@
     var sum = (d && d.summary) || {};
     var bookings = (d && d.bookings) || [];
     var customers = (d && d.customers) || [];
+    var known = !!d && !isLocked();     /* v3.3: 응답 전·잠금 상태에서는 0 대신 확인 중 */
     var nToday = sum.total || 0;
     var next = bookings.filter(function (b) { return b.status === 'confirmed'; })[0] || null;
     var nCust = customers.length;
@@ -605,19 +692,21 @@
     var nSample = sampleCount();
 
     var qToday = $('#q-today');
-    if (qToday) qToday.textContent = '오늘 ' + nToday + '건 · ' + (next ? ('다음 ' + next.time) : '다음 없음');
+    if (qToday) qToday.textContent = known
+      ? ('오늘 ' + nToday + '건 · ' + (next ? ('다음 ' + next.time) : '다음 없음'))
+      : '오늘 확인 중';
     var qCust = $('#q-cust');
-    if (qCust) qCust.textContent = '고객 ' + nCust + '명 · 시술 기록';
+    if (qCust) qCust.textContent = known ? ('고객 ' + nCust + '명 · 시술 기록') : '고객 확인 중';
     var qStyle = $('#q-style');
-    if (qStyle) qStyle.textContent = '메뉴 ' + nStyle + ' / 20 등록';
+    if (qStyle) qStyle.textContent = known ? ('메뉴 ' + nStyle + ' / 20 등록') : '메뉴 확인 중';
     var qAi = $('#q-ai');
     if (qAi) qAi.textContent = '샘플 ' + nSample + '종 준비됨';
 
     var ntA = $('#nt-a'), ntB = $('#nt-b');
-    if (ntA) ntA.textContent = d ? ('오늘 예약 ' + nToday + '건') : '오늘 예약 확인 중';
+    if (ntA) ntA.textContent = known ? ('오늘 예약 ' + nToday + '건') : '오늘 예약 확인 중';
     if (ntB) {
       if (S.preview) ntB.textContent = '미리보기 체험 · 읽기 전용';
-      else if (S.shop && S.shop.pinDefault) ntB.textContent = 'PIN 0000 · 바꿔 주세요';
+      else if (S.shop && S.shop.pinDefault) ntB.textContent = '기본 PIN을 변경해 주세요';
       else ntB.textContent = 'AI 시연 ' + nSample + '종 준비됨';
     }
 
@@ -629,15 +718,15 @@
     /* v3.1: 대문 쇼케이스 슬라이드의 실데이터 요약 */
     var nRegular = customers.filter(function (c) { return (c.visits || 0) >= 2; }).length;
     var hsToday = $('#hs-today');
-    if (hsToday) hsToday.textContent = '오늘 ' + nToday + '건';
+    if (hsToday) hsToday.textContent = known ? ('오늘 ' + nToday + '건') : '오늘 —';
     var hsNext = $('#hs-next');
-    if (hsNext) hsNext.textContent = next ? ('다음 예약 ' + next.time + ' · ' + (next.name || '')) : '다음 예약 없음';
+    if (hsNext) hsNext.textContent = !known ? '다음 예약 —' : (next ? ('다음 예약 ' + next.time + ' · ' + (next.name || '')) : '다음 예약 없음');
     var hsCust = $('#hs-cust');
-    if (hsCust) hsCust.textContent = '고객 ' + nCust + '명';
+    if (hsCust) hsCust.textContent = known ? ('고객 ' + nCust + '명') : '고객 —';
     var hsVisit = $('#hs-visit');
-    if (hsVisit) hsVisit.textContent = '단골 ' + nRegular + '명 · 시술 기록';
+    if (hsVisit) hsVisit.textContent = known ? ('단골 ' + nRegular + '명 · 시술 기록') : '고객 기록 확인 중';
     var hsStyle = $('#hs-style');
-    if (hsStyle) hsStyle.textContent = '메뉴 ' + nStyle + ' / 20';
+    if (hsStyle) hsStyle.textContent = known ? ('메뉴 ' + nStyle + ' / 20') : '메뉴 —';
     var hsSample = $('#hs-sample');
     if (hsSample) hsSample.textContent = '샘플 ' + nSample + '종';
 
@@ -659,7 +748,7 @@
     if (owner) owner.textContent = S.preview ? '미리보기' : '원장님';
     var up = sum.upcoming || 0;
     var badge = $('#tab-badge');
-    if (badge) { badge.textContent = up; badge.hidden = up === 0; }
+    if (badge) { badge.textContent = up; badge.hidden = !known || up === 0; }
   }
 
   /* ================================================= 홈 쇼케이스 슬라이드 (v3.1)
@@ -929,20 +1018,27 @@
 
   /* ------------------------------------------------ 오늘 예약 탭 */
   function renderToday() {
-    var d = S.data || {};
-    var sum = d.summary || {};
+    var d = S.data || null;
+    var known = !!d && !isLocked();   /* v3.3: 불러오기 전·잠금 상태에서는 0건 대신 — */
+    var sum = (d && d.summary) || {};
     var isToday = S.date === today();
     $('#day-label').innerHTML = prettyDate(S.date) + (isToday ? ' <em>오늘</em>' : '');
 
     $('#stats').innerHTML =
-      stat(sum.total, '건', '예약', '') +
-      stat(sum.completed, '건', '시술 완료', 'm') +
-      stat(sum.upcoming, '건', '예정', '') +
-      stat(sum.freeSlots, '타임', '빈 시간', 'g');
+      stat(known ? sum.total : null, '건', '예약', '') +
+      stat(known ? sum.completed : null, '건', '시술 완료', 'm') +
+      stat(known ? sum.upcoming : null, '건', '예정', '') +
+      stat(known ? sum.freeSlots : null, '타임', '빈 시간', 'g');
 
-    var list = d.bookings || [];
-    $('#cnt').textContent = list.length + '건';
-    $('#cnt-sub').textContent = '완료 ' + (sum.completed || 0) + ' · 예정 ' + (sum.upcoming || 0);
+    var list = (d && d.bookings) || [];
+    $('#cnt').textContent = known ? (list.length + '건') : '확인 중';
+    $('#cnt-sub').textContent = known ? ('완료 ' + (sum.completed || 0) + ' · 예정 ' + (sum.upcoming || 0)) : '';
+
+    if (!known) {
+      $('#cards').innerHTML = '<div class="empty">예약을 불러오는 중입니다.<br>' +
+        (isLocked() ? '원장님 PIN을 넣으면 예약·고객 정보가 보입니다.' : '잠시만 기다려 주세요.') + '</div>';
+      return;
+    }
 
     var done = list.filter(function (b) { return b.status === 'completed'; });
     var live = list.filter(function (b) { return b.status !== 'completed' && b.status !== 'canceled'; });
@@ -980,7 +1076,8 @@
     });
   }
   function stat(n, unit, label, dot) {
-    return '<div class="stat"><div class="n">' + (n || 0) + '<i>' + unit + '</i></div>' +
+    var v = (n === null || n === undefined) ? '—' : (n || 0);
+    return '<div class="stat"><div class="n">' + v + '<i>' + unit + '</i></div>' +
       '<div class="l"><u class="' + (dot || '') + '"></u>' + label + '</div></div>';
   }
   function aptCard(b, isNext, isDone, isOff) {
@@ -1029,6 +1126,7 @@
     if (!b) return;
     if (act === 'sms') { copyText(smsText(b), '확정 문자 문구를 복사했어요'); return; }
     if (act === 'done') {
+      if (!confirmFutureDone(b)) return;
       api(S.shopId + '/bookings/' + id, { method: 'PATCH', body: { status: 'completed' } })
         .then(function () { toast('시술 완료로 바꿨어요'); calInvalidate(); loadAdmin(); })
         .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
@@ -1081,7 +1179,8 @@
 
     var custLine = cu
       ? '방문 <b>' + (cu.visits || 0) + '회</b> · 누적 <b>' + won(cu.totalSpent) + '</b>' +
-        (cu.lastVisit ? ' · 최근 ' + esc(shortDate(cu.lastVisit)) : '')
+        (cu.lastVisit ? ' · 최근 ' + esc(shortDate(cu.lastVisit)) : ' · 최근 방문 없음') +
+        (cu.nextVisit ? ' · 다음 예약 ' + esc(shortDate(cu.nextVisit)) : '')
       : '이 매장 첫 예약이에요';
 
     var html =
@@ -1120,10 +1219,18 @@
         '<div class="sheet-row">' +
           (b.status === 'completed'
             ? '<button class="mini-btn" data-bs="confirm">예정으로</button>'
-            : '<button class="mini-btn pink" data-bs="done">시술완료</button>') +
+            : (b.status === 'canceled' || b.status === 'noshow'
+              ? '<button class="mini-btn" data-bs="confirm">예정으로 되돌리기</button>'
+              : '<button class="mini-btn pink" data-bs="done">시술완료</button>')) +
           '<button class="mini-btn" data-bs="move">시간 변경</button>' +
           '<button class="mini-btn" data-bs="close">닫기</button>' +
         '</div>' +
+        (b.status === 'confirmed'
+          ? '<div class="sheet-row bs-off">' +
+              '<button class="mini-btn danger" data-bs="cancel">예약 취소</button>' +
+              '<button class="mini-btn danger" data-bs="noshow">노쇼</button>' +
+            '</div>'
+          : '') +
       '</div>';
 
     $('#sheet-form').innerHTML = html;
@@ -1141,7 +1248,28 @@
         if (act === 'close') { closeSheet(); return; }
         if (act === 'sms') { copyText(smsText(b), '확정 문자 문구를 복사했어요'); return; }
         if (act === 'move') { bookingAction('move', b.id); return; }
+        /* v3.3: 예약 취소·노쇼 — 백엔드 상태(canceled·noshow)로 실제 저장 */
+        if (act === 'cancel' || act === 'noshow') {
+          var st2 = act === 'cancel' ? 'canceled' : 'noshow';
+          var q = act === 'cancel'
+            ? '이 예약을 취소로 바꿀까요?\n손님 이력에는 취소로 남습니다.'
+            : '이 예약을 노쇼로 바꿀까요?\n손님 이력에는 노쇼로 남습니다.';
+          if (!window.confirm(q)) return;
+          btn.disabled = true;
+          api(S.shopId + '/bookings/' + b.id, { method: 'PATCH', body: { status: st2 } })
+            .then(function () {
+              applyLocal(b.id, { status: st2 });
+              b.status = st2;
+              toast(st2 === 'canceled' ? '예약을 취소했어요' : '노쇼로 바꿨어요');
+              openBookingSheet(b.id);
+              calInvalidate();
+              loadAdmin(true);
+            })
+            .catch(function (e) { btn.disabled = false; toast(e.message || '바꾸지 못했어요'); });
+          return;
+        }
         var st = act === 'done' ? 'completed' : 'confirmed';
+        if (act === 'done' && !confirmFutureDone(b)) return;
         api(S.shopId + '/bookings/' + b.id, { method: 'PATCH', body: { status: st } })
           .then(function () {
             applyLocal(b.id, { status: st });
@@ -1178,7 +1306,13 @@
   /* ------------------------------------------------ 추천20 탭 */
   function renderStyles() {
     var list = S.styles || [];
-    $('#style-cnt').textContent = list.length + ' / 20 등록됨';
+    var known = !!S.data && !isLocked();   /* v3.3: 불러오기 전·잠금 상태에서는 0 대신 확인 중 */
+    $('#style-cnt').textContent = known ? (list.length + ' / 20 등록됨') : '확인 중';
+    if (!known) {
+      $('#style-list').innerHTML = '<div class="empty" style="margin:14px 16px">추천 스타일을 불러오는 중입니다.<br>' +
+        (isLocked() ? '원장님 PIN을 넣으면 보입니다.' : '잠시만 기다려 주세요.') + '</div>';
+      return;
+    }
 
     $('#style-list').innerHTML = list.map(function (s) {
       return '<div class="srow' + (s.hidden ? ' hidden' : '') + '">' +
@@ -1237,9 +1371,10 @@
 
   function addStyle() {
     if ((S.styles || []).length >= 20) { toast('추천 스타일은 20개까지예요'); return; }
+    var catHint = KIND === 'nail' ? '예: 젤네일 · 프렌치 · 이달의 아트' : '예: 커트 · 펌 · 염색';
     openSheetForm('스타일 추가', [
       { key: 'name', label: '스타일명', placeholder: '예: 시스루뱅' },
-      { key: 'cat', label: '종류', placeholder: '예: 커트' },
+      { key: 'cat', label: '종류', placeholder: catHint },
       { key: 'minutes', label: '소요시간(분)', type: 'number', value: 60 },
       { key: 'price', label: '가격(원)', type: 'number', value: 50000 },
       { key: 'img', type: 'image', label: '스타일 사진', value: '' },
@@ -1266,7 +1401,7 @@
         S.shopId = d.shopId;
         if (pin) { pinSet(pin, S.shopId); pinSet('', oldId); }
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=3.1');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=3.3');
         toast('매장 코드를 "' + S.shopId + '"로 바꿨어요');
         loadAdmin();
       })
@@ -1281,12 +1416,18 @@
   /* ------------------------------------------------ 고객이력 탭 */
   function renderCustomers() {
     var list = (S.data && S.data.customers) || [];
+    var known = !!S.data && !isLocked();   /* v3.3: 불러오기 전·잠금 상태에서는 0명 대신 확인 중 */
     var q = (($('#cust-search') && $('#cust-search').value) || '').replace(/[^0-9a-zA-Z가-힣]/g, '').toLowerCase();
     var filtered = list.filter(function (c) {
       if (!q) return true;
       return (c.name || '').toLowerCase().indexOf(q) > -1 || String(c.phone || '').indexOf(q) > -1;
     });
-    $('#cust-cnt').textContent = '총 ' + list.length + '명';
+    $('#cust-cnt').textContent = known ? ('총 ' + list.length + '명') : '확인 중';
+    if (!known) {
+      $('#cust-list').innerHTML = '<div class="empty" style="margin:16px">고객 기록을 불러오는 중입니다.<br>' +
+        (isLocked() ? '원장님 PIN을 넣으면 보입니다.' : '잠시만 기다려 주세요.') + '</div>';
+      return;
+    }
     if (!filtered.length) {
       $('#cust-list').innerHTML = '<div class="empty" style="margin:16px">' +
         (list.length ? '검색 결과가 없어요.' : '아직 등록된 고객이 없어요.<br>[직접 예약]으로 예약을 넣으면 고객이 여기에 쌓입니다.') + '</div>';
@@ -1302,16 +1443,14 @@
         '<div class="avatar">' + esc(ini) + '</div>' +
         '<div class="cm">' +
           '<div class="nm">' + esc(c.name) + ' <em>님</em></div>' +
-          '<div class="meta">방문 <b>' + (c.visits || 0) + '회</b>' + (c.lastVisit ? ' · 최근 ' + c.lastVisit.replace(/-/g, '.') : ' · 예약 전') + '</div>' +
+          '<div class="meta">방문 <b>' + (c.visits || 0) + '회</b>' + (c.lastVisit ? ' · 최근 ' + c.lastVisit.replace(/-/g, '.') : ' · 최근 방문 없음') + '</div>' +
+          (c.nextVisit ? '<div class="nx">다음 예약 <b>' + esc(c.nextVisit.replace(/-/g, '.')) + (c.nextTime ? ' ' + esc(c.nextTime) : '') + '</b></div>' : '') +
           '<div class="tags">' +
             (top ? '<span class="p">선호 ' + esc(top.styleName || '') + '</span>' : '') +
             '<span>누적 ' + won(c.totalSpent || 0) + '</span>' +
-            '<span>' + esc(phoneFmt(c.phone)) + '</span>' +
+            '<span>' + esc(phoneMask(c.phone)) + '</span>' +
           '</div>' +
         '</div>' +
-        '<a class="call" href="tel:' + esc(c.phone) + '" aria-label="전화">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 005 5l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16 16 0 014.5 5.7 2 2 0 016.5 3.5z"/></svg>' +
-        '</a>' +
         '<button class="cmemo' + (memo ? '' : ' empty') + '" type="button" data-cust="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 고객 상세와 메모 열기">' +
           '<span class="lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h12v15H6z"/><path d="M9 9.5h6M9 13h6M9 16.5h3.5"/></svg></span>' +
           '<span class="tx">' + (memo ? esc(memo) : '메모 없음 · 눌러서 입력') + '</span>' +
@@ -1388,6 +1527,9 @@
           '<div class="cs-stat"><b>' + won(c.totalSpent || 0) + '</b><span>누적</span></div>' +
           '<div class="cs-stat"><b>' + (c.lastVisit ? c.lastVisit.replace(/-/g, '.') : '—') + '</b><span>최근 방문</span></div>' +
         '</div>' +
+        '<div class="cs-next">' + (c.nextVisit
+          ? '다음 예약 <b>' + esc(c.nextVisit.replace(/-/g, '.')) + (c.nextTime ? ' ' + esc(c.nextTime) : '') + '</b>'
+          : '다음 예약 <b>없음</b>') + '</div>' +
       '</div>' +
       '<div class="grp">' +
         '<div class="grp-t">메모</div>' +
@@ -1578,16 +1720,19 @@
     /* v3.1: 모든 메뉴 상단 ← 뒤로가기 */
     $$('[data-back]').forEach(function (b) { b.addEventListener('click', goBack); });
 
-    /* v3.1: 고객 카드를 누르면 상세·메모 시트 (전화 걸기 링크는 그대로 둔다) */
+    /* v3.1: 고객 카드를 누르면 상세·메모 시트 (v3.3: 전화·문자는 상세 시트에서만) */
     var clist = $('#cust-list');
     if (clist) clist.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest('a.call')) return;
       var card = t.closest('.cust');
       if (!card) return;
       openCustomerSheet(card.getAttribute('data-cust'));
     });
+
+    /* v3.3: 자리 비울 때 바로 잠그기 */
+    var lockBtn = $('#btn-lock');
+    if (lockBtn) lockBtn.addEventListener('click', lockNow);
 
     /* 홈 대문 퀵메뉴 · 쇼케이스 슬라이드 */
     $$('.qcard').forEach(function (b) {

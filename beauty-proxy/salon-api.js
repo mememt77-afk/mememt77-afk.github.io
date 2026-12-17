@@ -1,9 +1,12 @@
 'use strict';
 /* ============================================================================
-   밤순이 샵 · 살롱 예약 API  v3.0  (/api/salon/*)
+   밤순이 샵 · 살롱 예약 API  v3.3  (/api/salon/*)
    - v3.0: 원장님 PIN(X-Salon-Pin) 서버 강제 · 응답에 PIN 절대 미노출 ·
            새 매장 만들기(POST /create) · 미리보기(X-Salon-Preview, 개인정보 가림) ·
            X-Salon-Demo 우회 제거.
+   - v3.3: PIN 5회 연속 실패 → 같은 매장·IP 5분 잠금(429 + 남은 초) · 성공 시 초기화.
+           고객 통계는 실제 완료(completed) 건만 방문·최근 방문으로 집계하고
+           예정(confirmed) 건은 다음 예약(nextVisit)으로 따로 내려 준다.
    - damoajob Replit 서버(영수증톡톡)에 독립 모듈로 붙는다. 기존 화면/라우트는 건드리지 않는다.
    - 저장소: Replit Postgres(DATABASE_URL + pg) 우선, 실패하면 워크스페이스 JSON 파일.
    - 매장(shopId)별로 데이터가 완전히 격리되고, 처음 요청이 오면 기본 스타일을 자동 시드한다.
@@ -254,12 +257,23 @@ function publicDoc(doc, date) {
   };
 }
 
+/* v3.3: 방문·최근 방문은 실제 완료된 시술만. 예정 예약은 다음 예약(nextVisit)으로 분리.
+   (예전에는 취소만 아니면 다 쳐서 '방문 0회 · 최근 2026.12.19' 같은 모순이 났다) */
 function customerStats(doc, phone) {
   const mine = doc.bookings.filter((b) => b.phone === phone);
-  const done = mine.filter((b) => b.status === 'completed');
+  const byWhen = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+  const done = mine.filter((b) => b.status === 'completed').sort(byWhen);
   const total = done.reduce((n, b) => n + (b.price || 0), 0);
-  const last = mine.filter((b) => b.status !== 'canceled').sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).pop();
-  return { visits: done.length, totalSpent: total, lastVisit: last ? last.date : '' };
+  const last = done[done.length - 1] || null;
+  const today = kstToday();
+  const next = mine.filter((b) => b.status === 'confirmed' && b.date >= today).sort(byWhen)[0] || null;
+  return {
+    visits: done.length,
+    totalSpent: total,
+    lastVisit: last ? last.date : '',
+    nextVisit: next ? next.date : '',
+    nextTime: next ? next.time : ''
+  };
 }
 
 function adminDoc(doc, date) {
@@ -272,7 +286,7 @@ function adminDoc(doc, date) {
     const prevs = doc.previews.filter((p) => p.phone === c.phone).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8);
     const hist = doc.bookings.filter((b) => b.phone === c.phone).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 12);
     return Object.assign({}, c, st, { previews: prevs, history: hist });
-  }).sort((a, b) => (b.lastVisit || '').localeCompare(a.lastVisit || ''));
+  }).sort((a, b) => ((b.lastVisit || '') + (b.date || '')).localeCompare((a.lastVisit || '') + (a.date || '')));
   return {
     ok: true,
     shop: shopOut(shop),
@@ -306,6 +320,47 @@ function previewDoc(doc, date) {
   }));
   d.styles = (d.styles || []).map((s) => (s.imgLocal ? Object.assign({}, s, { imgLocal: '' }) : s));
   return d;
+}
+
+/* PIN 5회 연속 실패 → 같은 매장·IP 5분 잠금 (v3.3)
+   무차별 대입을 막는다. 성공하면 카운트를 지운다. 서버 메모리에만 두므로
+   재게시(재시작)하면 잠금도 함께 풀린다. */
+const PIN_LOCK = new Map();
+const PIN_MAX_FAILS = 5;
+const PIN_LOCK_MS = 5 * 60 * 1000;
+function pinKey(req, shopId) { return String(shopId) + '|' + clientIp(req); }
+function pinLockLeft(key) {
+  const rec = PIN_LOCK.get(key);
+  if (!rec || !rec.until) return 0;
+  const left = rec.until - Date.now();
+  if (left <= 0) { PIN_LOCK.delete(key); return 0; }
+  return left;
+}
+/* 실패 1회 기록. 이번 실패로 잠겼으면 남은 시간(ms)을, 아니면 0을 돌려준다. */
+function pinFail(key) {
+  const rec = PIN_LOCK.get(key) || { fails: 0, until: 0 };
+  rec.fails += 1;
+  if (rec.fails >= PIN_MAX_FAILS) {
+    rec.fails = 0;
+    rec.until = Date.now() + PIN_LOCK_MS;
+    PIN_LOCK.set(key, rec);
+    return PIN_LOCK_MS;
+  }
+  PIN_LOCK.set(key, rec);
+  return 0;
+}
+function pinClear(key) { PIN_LOCK.delete(key); }
+function lockMsg(sec) {
+  const s = Math.max(1, Math.ceil(sec));
+  const m = Math.floor(s / 60), r = s % 60;
+  const t = m ? (m + '분' + (r ? ' ' + r + '초' : '')) : (r + '초');
+  return 'PIN을 ' + PIN_MAX_FAILS + '회 틀렸습니다. ' + t + ' 뒤에 다시 시도해 주세요';
+}
+function sendLocked(res, leftMs) {
+  const sec = Math.ceil(leftMs / 1000);
+  return send(res, 429, {
+    ok: false, error: 'PIN_LOCKED', retryAfter: sec, message: lockMsg(sec)
+  });
 }
 
 /* 아주 단순한 메모리 레이트리밋 (매장 만들기·PIN 시도 남용 방지) */
@@ -380,7 +435,7 @@ async function handle(req, res) {
   const seg = p.split('/').filter(Boolean);
   const qs = u.searchParams;
 
-  if (!seg.length) return send(res, 200, { ok: true, service: 'salon-api', version: '3.0', storage: mode, auth: 'pin' , preview: 'masked' });
+  if (!seg.length) return send(res, 200, { ok: true, service: 'salon-api', version: '3.3', storage: mode, auth: 'pin' , preview: 'masked', pinLock: { fails: PIN_MAX_FAILS, seconds: PIN_LOCK_MS / 1000 } });
 
   /* POST /api/salon/create  { kind, shopId, name, pin }
      구매자 첫 실행: 자기 상호와 PIN 4자리로 새 매장을 만든다.
@@ -458,12 +513,18 @@ async function handle(req, res) {
   /* ---------------- PIN 확인 ---------------- */
   if (action === 'auth') {
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'METHOD' });
+    const lockK = pinKey(req, shopId);
+    const left0 = pinLockLeft(lockK);
+    if (left0) return sendLocked(res, left0);
     const body = await readBody(req);
     const docA = await getShop(shopId, kindHint);
     if (!pinMatches(docA.shop, body.pin)) {
       rateBump('pin:' + clientIp(req));
+      const wait = String(body.pin || '') ? pinFail(lockK) : 0;
+      if (wait) return sendLocked(res, wait);
       return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: 'PIN이 맞지 않습니다' });
     }
+    pinClear(lockK);
     /* 예전 평문 PIN 을 처음 통과시키면 해시로 바꿔 저장한다 */
     if (!docA.shop.pinHash && docA.shop.pin) {
       await withShop(shopId, kindHint, (d) => {
@@ -605,8 +666,19 @@ async function handle(req, res) {
   }
 
   if (ownerNeeded && !ownerOk) {
+    /* PIN을 실어 보냈는데 틀린 경우만 실패로 센다. 헤더 없는 단순 조회까지 세면
+       잠금 화면을 열어 둔 사이 스스로 잠기므로 세지 않는다. */
+    const sentPin = String(req.headers['x-salon-pin'] || '');
+    if (sentPin) {
+      const lockK = pinKey(req, shopId);
+      const left0 = pinLockLeft(lockK);
+      if (left0) return sendLocked(res, left0);
+      const wait = pinFail(lockK);
+      if (wait) return sendLocked(res, wait);
+    }
     return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
   }
+  if (ownerNeeded) pinClear(pinKey(req, shopId));
 
   if (action === 'admin' && req.method === 'GET') {
     const date = validDate(qs.get('date')) ? qs.get('date') : kstToday();
