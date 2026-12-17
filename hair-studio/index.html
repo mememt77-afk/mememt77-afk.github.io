@@ -40,7 +40,15 @@
       <p class="onb-note">이 PIN이 예약·고객 정보의 잠금번호가 됩니다. 잊지 않게 적어 두세요.</p>
     </div>
     <div class="onb-foot">
-      <button class="pv" id="onb-preview" type="button">미리보기 체험 — 데모 매장 둘러보기</button>
+      <button class="pv" id="onb-restore" type="button">이미 쓰는 매장 코드로 시작</button>
+      <div class="onb-restore" id="onb-restore-box" hidden>
+        <label class="fld"><span>매장 코드</span>
+          <input id="onb-code" type="text" autocomplete="off" spellcheck="false" placeholder="예: nail-a1b2c3">
+        </label>
+        <button class="mini-btn pink wide" id="onb-code-go" type="button">이 코드로 열기</button>
+        <div class="onb-note">코드를 열면 원장님 PIN을 한 번 물어봅니다. 예약·고객·추천 스타일이 그대로 이어집니다.</div>
+      </div>
+      <button class="pv" id="onb-preview" type="button" style="margin-top:14px">미리보기 체험 — 데모 매장 둘러보기</button>
       <div class="lic">1구매 1매장 한정 · 재판매·재배포 금지</div>
     </div>
   </section>

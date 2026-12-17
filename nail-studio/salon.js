@@ -463,6 +463,25 @@
     });
     var pv = $('#onb-preview');
     if (pv) pv.addEventListener('click', function () { startPreview(); });
+
+    /* 이미 쓰는 매장(다른 기기·재설치): 코드만 넣고 들어가면 PIN을 물어본다 */
+    var rs = $('#onb-restore'), box = $('#onb-restore-box'), codeIn = $('#onb-code'), go = $('#onb-code-go');
+    if (rs && box) rs.addEventListener('click', function () {
+      box.hidden = !box.hidden;
+      if (!box.hidden && codeIn) { try { codeIn.focus(); } catch (e) {} }
+    });
+    if (go) go.addEventListener('click', function () {
+      var v = String((codeIn && codeIn.value) || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (!/^[a-z0-9][a-z0-9-]{2,30}$/.test(v)) {
+        err.textContent = '매장 코드를 확인해 주세요 (예: ' + KIND + '-a1b2c3)';
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      S.preview = false;
+      try { localStorage.setItem(LSO, v); } catch (e) {}
+      enterShop(v, false);
+    });
   }
 
   function newShopCode_(kind) {
