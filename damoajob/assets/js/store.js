@@ -10,9 +10,9 @@
 
   var DATA_URL = "assets/data/store_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-18 01:05 (오늘 보고서 00:17 반영·공개 카운터) 기준 */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-18 04:02 (오늘 보고서 03:17 반영·공개 카운터) 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-18 01:05 (오늘 보고서 00:17 반영·공개 카운터)",
+    updatedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17 반영·공개 카운터)",
     sourceLabel: "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
     store: {
       name: "다모아 스튜디오",
@@ -24,31 +24,31 @@
     },
     sellerCenter: {
       date: "2026-12-18",
-      visits: 1,
+      visits: 0,
       orders: 0,
       revenue: 0,
       range30Visits: 0,
-      note: "오늘(12/18 00:17 집계·00:00 데이터) 상품 상세 방문 1 · 30일(12/16까지) 방문 0·결제 0"
+      note: "오늘(12/18 03:17 집계·03:00 데이터) 상품 상세 방문 0·결제 0·매출 0 / 30일(12/17까지) 방문 0·결제 0"
     },
     history: [
       { date: "2026-12-16", visitors: null, cumulativeVisitors: 1, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:14 (판매자센터 1일·30일 조회)", note: "12/16 누적 방문 1은 12/17 공개 카운터(오늘 2 · 전체 3)에서 역산한 값 — 개점일 방문 1회" },
       { date: "2026-12-17", visitors: 8, cumulativeVisitors: 9, inflow: 1, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 21:17 (오늘 보고서 21:00 반영·공개 카운터)", note: "12/17 공개 카운터 오늘 8·전체 9(스토어 홈 방문), 판매자센터 '오늘 보고서' 방문 1건은 상품 상세 방문(S1)" },
-      { date: "2026-12-18", visitors: 1, cumulativeVisitors: 10, inflow: 1, orders: 0, revenue: 0, capturedAtKst: "2026-12-18 01:05 (오늘 보고서 00:17 반영·공개 카운터)", note: "12/18 공개 카운터 오늘 1·전체 10(스토어 홈 방문), 판매자센터 '오늘 보고서'(00:17·00:00 데이터) 방문 1건은 상품 상세 방문(S1)" }
+      { date: "2026-12-18", visitors: 2, cumulativeVisitors: 11, inflow: 0, orders: 0, revenue: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17·03:00 데이터 반영)", note: "12/18 공개 카운터 오늘 2·전체 11(스토어 홈 방문). 판매자센터 '오늘 보고서'(업데이트 03:17·03:00 데이터까지) 상품 상세 방문 0·상품결제 0·판매금액 0 — 00:17 보고서의 방문 1은 12/17 잔여 집계로 보여 0으로 정정" }
     ],
     products: {
-      S1: { no: "S1", productNo: "13951665932", history: [
+      S1: { no: "S1", productNo: "13951665932", title: "2027 정미년 맞춤 사주·신년운세 리포트 키트", history: [
         { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" },
         { date: "2026-12-17", visits: 1, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 21:17" },
-        { date: "2026-12-18", visits: 1, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 01:05" }
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17)" }
       ] },
-      S2: { no: "S2", productNo: "13951672505", history: [
+      S2: { no: "S2", productNo: "13951672505", title: "2027 부동산·세무·청약 실전 계산 키트", history: [
         { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" },
         { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 21:17" },
-        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 01:05" }
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17)" }
       ] },
-      S3: { no: "S3", productNo: "13956773272", history: [
+      S3: { no: "S3", productNo: "13956773272", title: "영수증 자동 정리 웹앱 영수증톡톡", history: [
         { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 21:17" },
-        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 01:05" }
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17)" }
       ] }
     }
   };
