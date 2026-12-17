@@ -485,7 +485,7 @@
           '<textarea id="bs-memo" maxlength="120" rows="3" placeholder="예: 손톱이 약해서 짧게 · 프렌치 굵기 얇게">' + esc(b.memo || '') + '</textarea></label>' +
         '<div class="sheet-row"><button class="mini-btn pink" id="bs-memo-save">메모 저장</button></div>' +
       '</div>' +
-      '<div class="grp">' +
+      '<div class="grp bs-acts">' +
         '<div class="sheet-row">' +
           (b.status === 'completed'
             ? '<button class="mini-btn" data-bs="confirm">예정으로</button>'
@@ -499,6 +499,7 @@
     $('#ovl').hidden = false;
     $('#sheet').hidden = false;
     $('#sheet').classList.add('form-mode');
+    $('#sheet').setAttribute('aria-label', '예약 상세');
     $('#sheet-title').textContent = '예약 상세';
     var body = $('.sheet-body');
     if (body) body.scrollTop = 0;
@@ -809,6 +810,7 @@
     $('#ovl').hidden = true;
     $('#sheet').hidden = true;
     $('#sheet').classList.remove('form-mode');
+    $('#sheet').setAttribute('aria-label', '매장 설정');
     $('#sheet-form').innerHTML = '';
     $('#sheet-title').textContent = '매장 설정';
   }
