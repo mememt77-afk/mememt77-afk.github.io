@@ -281,6 +281,7 @@
       refreshTrial(false);
     }
     $('#err').hidden = true;
+    if (window.BSTrack) { try { window.BSTrack.warm(A.kind); } catch (e) {} }
   }
 
   function showErr(title, detail) {

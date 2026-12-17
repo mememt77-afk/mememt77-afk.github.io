@@ -90,6 +90,20 @@
     });
   }
 
+  /* WebGL이 진짜 GPU인지 가볍게 확인 — 소프트웨어 렌더(SwiftShader)면 CPU로 바로 간다.
+     GPU 초기화가 아무 응답 없이 메인 스레드를 막는 기기가 있어서 미리 거른다. */
+  function gpuOk() {
+    try {
+      var c = document.createElement('canvas');
+      var gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (!gl) return false;
+      var ex = gl.getExtension('WEBGL_debug_renderer_info');
+      var name = ex ? String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL) || '') : '';
+      if (/swiftshader|software|llvmpipe|basic render|angle \(google, vulkan 1\.0 \(swiftshader/i.test(name)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
   function build(src, kind) {
     return import(src.mod).then(function (lib) {
       var FR = lib.FilesetResolver;
@@ -105,7 +119,8 @@
           for (var k in opt) o[k] = opt[k];
           return LM.createFromOptions(fileset, o);
         }
-        return limit(make('GPU'), 6000, 'GPU').catch(function () { return make('CPU'); });
+        return (gpuOk() ? limit(make('GPU'), 6000, 'GPU') : Promise.reject(new Error('GPU 없음')))
+          .catch(function () { return make('CPU'); });
       });
     });
   }
@@ -113,7 +128,7 @@
   function trySource(i, kind) {
     if (i >= SOURCES.length) return Promise.reject(new Error('추적 모델을 불러오지 못했어요'));
     var src = source(i);
-    return limit(build(src, kind), 30000, src.tag + ' 모델').then(function (lm) {
+    return build(src, kind).then(function (lm) {
       if (window.console) console.info('[BSTrack] ' + kind + ' 실시간 추적 준비 완료 · ' + src.tag + ' 모델');
       return { landmarker: lm, tag: src.tag };
     }).catch(function (e) {
@@ -129,6 +144,11 @@
       cache[kind] = p;
     }
     return cache[kind];
+  }
+
+  /* 카메라를 열기 전에 미리 받아 두기 (사진 준비 화면에서 호출) */
+  function warm(kind) {
+    load(kind === 'hair' ? 'hair' : 'nail').catch(function () {});
   }
 
   /* 상대 경로는 문서 기준 절대 URL로 바꿔 둔다 (wasm 로더가 경로를 잘못 잡는 경우 방지) */
@@ -167,13 +187,19 @@
       w: 0, h: 0, dpr: 1, mx: 0, my: 0, scale: 1, vw: 0, vh: 0, mirror: false
     };
     chip('load');
+    /* 20초 넘게 준비 중이면 배지를 조용히 숨긴다(카메라는 그대로). 늦게라도 준비되면 다시 켠다. */
+    var slow = setTimeout(function () {
+      if (state && !state.ready) chip('off');
+    }, 20000);
     load(kind).then(function (r) {
+      clearTimeout(slow);
       if (!state) return;
       state.landmarker = r.landmarker;
       state.ready = true;
       chip('ready');
       state.raf = requestAnimationFrame(loop);
     }).catch(function (e) {
+      clearTimeout(slow);
       if (window.console) console.warn('[BSTrack] 추적을 켜지 못했어요 · 정적 가이드로 동작:', e && e.message);
       if (!state) return;
       chip('off');
@@ -426,5 +452,5 @@
     }
   }
 
-  window.BSTrack = { start: start, stop: stop };
+  window.BSTrack = { start: start, stop: stop, warm: warm };
 })();
