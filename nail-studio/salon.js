@@ -1,9 +1,10 @@
 /* ============================================================================
-   밤순이 샵 · v2.1 예약관리 (원장님 전용)
+   밤순이 샵 · v2.2 예약관리 (원장님 전용)
    app.js(AI 시연 엔진) 위에 얹는 예약·고객·스타일 레이어.
    - 하단 4탭: 오늘 예약 → 고객이력 → 추천20 → AI 시연
    - 앱을 열면 오늘 예약이 첫 화면.
    - 손님용 QR·회원가입·예약 화면은 v2.1에서 제거했다. 이 앱은 원장님만 쓴다.
+   - v2.2: 추천20에서 폰 사진으로 스타일을 추가하고, 그 샘플이 AI 시연 '우리 매장 샘플'에 자동으로 뜬다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -18,6 +19,7 @@
   var DEF_SHOP = A.shopId || (KIND + '-bamsoon');
 
   var LSO = 'salon:owner:' + KIND;          /* 이 기기의 매장 코드 */
+  var LSI = 'salon:img:' + KIND + ':';      /* 이 기기에 저장하는 스타일 사진 (512px JPEG) */
 
   var S = {
     shopId: '',
@@ -76,7 +78,87 @@
     if (!t) return;
     t.textContent = msg; t.hidden = false;
     clearTimeout(t._h);
-    t._h = setTimeout(function () { t.hidden = true; }, 2400);
+    t._h = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  /* ================================================= 스타일 사진 (v2.2)
+     서버(/styles)는 사진 주소(https)만 받고 data URL은 저장하지 않는다.
+     그래서 원장님이 폰에서 고른 사진은 512px JPEG로 줄여 이 기기에 저장하고,
+     화면에서는 서버 사진보다 이 사진을 먼저 쓴다. 추천20에서 지우면 같이 지워진다. */
+  function imgMap() {
+    try { return JSON.parse(localStorage.getItem(LSI + S.shopId) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function imgGet(id) { var m = imgMap(); return (id && m[id]) || ''; }
+  function imgPut(id, dataURL) {
+    if (!id) return;
+    var m = imgMap();
+    if (dataURL) m[id] = dataURL; else delete m[id];
+    try {
+      localStorage.setItem(LSI + S.shopId, JSON.stringify(m));
+    } catch (e) {
+      toast('이 기기 저장 공간이 부족해 사진을 저장하지 못했어요 · 사진을 줄이거나 지우고 다시 시도해 주세요');
+    }
+    syncTryon();
+  }
+  function imgOf(st) { return st ? (imgGet(st.id) || st.img || '') : ''; }
+
+  /* AI 시연 탭에 넘길 '우리 매장 샘플' — 사진이 있고 숨김이 아닌 스타일만 */
+  function tryonList() {
+    return (S.styles || []).filter(function (s) { return !s.hidden; })
+      .map(function (s) {
+        return { id: s.id, name: s.name, cat: s.cat, img: imgOf(s), price: s.price || 0, minutes: s.minutes || 0 };
+      })
+      .filter(function (s) { return !!s.img; });
+  }
+  function syncTryon() {
+    if (!window.TRYON || !window.TRYON.setShopStyles) return;
+    try { window.TRYON.setShopStyles(tryonList()); } catch (e) {}
+  }
+
+  /* 폰 갤러리 · 카메라 사진 → 512px JPEG dataURL */
+  var STYLE_MAX = 512, STYLE_Q = 0.75;
+  var STYLE_IMG_ERR = '사진을 읽지 못했어요. JPG/PNG 사진으로 다시 시도해 주세요';
+  function readStyleImg(file, cb) {
+    var done = false;
+    function fin(d) { if (done) return; done = true; cb(d || null); }
+    var url = null;
+    if (window.URL && URL.createObjectURL) { try { url = URL.createObjectURL(file); } catch (e) { url = null; } }
+    if (url) {
+      scaleToJpeg(url, function (d) {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        if (d) fin(d); else viaReader();
+      });
+    } else viaReader();
+    function viaReader() {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { scaleToJpeg(fr.result, fin); };
+        fr.onerror = function () { fin(null); };
+        fr.readAsDataURL(file);
+      } catch (e) { fin(null); }
+    }
+  }
+  function scaleToJpeg(src, cb) {
+    var img = new Image();
+    img.onload = function () {
+      cb(drawJpeg(img, STYLE_MAX, STYLE_Q) || drawJpeg(img, 320, 0.7) || drawJpeg(img, 200, 0.6) || null);
+    };
+    img.onerror = function () { cb(null); };
+    try { img.src = src; } catch (e) { cb(null); }
+  }
+  function drawJpeg(img, maxpx, q) {
+    try {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) return null;
+      var s = Math.min(1, maxpx / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var out = c.toDataURL('image/jpeg', q);
+      return (out && out.length > 64) ? out : null;
+    } catch (e) { return null; }
   }
 
   /* ------------------------------------------------------------ api */
@@ -153,7 +235,7 @@
     if (name === 'today') { showX('view-today'); loadAdmin(); return; }
     if (name === 'customers') { showX('view-customers'); loadAdmin(); return; }
     if (name === 'styles') { showX('view-styles'); loadAdmin(); return; }
-    if (name === 'ai') { showX('view-home'); return; }
+    if (name === 'ai') { showX('view-home'); loadAdmin(true); return; }
   }
 
   /* ============================================================ BOOT */
@@ -197,6 +279,7 @@
       renderToday();
       renderStyles();
       renderCustomers();
+      syncTryon();
       var up = (d.summary && d.summary.upcoming) || 0;
       var badge = $('#tab-badge');
       if (badge) { badge.textContent = up; badge.hidden = up === 0; }
@@ -318,7 +401,7 @@
 
     $('#style-list').innerHTML = list.map(function (s) {
       return '<div class="srow' + (s.hidden ? ' hidden' : '') + '">' +
-        '<div class="th">' + (s.img ? '<img src="' + esc(s.img) + '" alt="">' : '') + '</div>' +
+        '<div class="th">' + (imgOf(s) ? '<img src="' + esc(imgOf(s)) + '" alt="">' : '') + '</div>' +
         '<div class="info">' +
           '<div class="sn">' + esc(s.name) + ' <u>' + esc(s.cat || '기타') + '</u>' + (s.hidden ? ' <span class="off">숨김</span>' : '') + '</div>' +
           '<div class="sm">' + mins(s.minutes) + ' · <b>' + won(s.price) + '</b></div>' +
@@ -345,21 +428,27 @@
     if (act === 'del' && st) {
       if (!confirm('"' + st.name + '" 스타일을 삭제할까요?')) return;
       api(S.shopId + '/styles/' + id, { method: 'DELETE' })
-        .then(function () { toast('삭제했어요'); loadAdmin(); })
+        .then(function () { imgPut(id, ''); toast('삭제했어요'); loadAdmin(); })
         .catch(function (e) { toast(e.message || '삭제하지 못했어요'); });
     }
     if (act === 'edit' && st) {
+      var curImg = imgOf(st);
       openSheetForm('스타일 수정', [
         { key: 'name', label: '스타일명', value: st.name },
         { key: 'cat', label: '종류', value: st.cat },
         { key: 'minutes', label: '소요시간(분)', type: 'number', value: st.minutes },
         { key: 'price', label: '가격(원)', type: 'number', value: st.price },
-        { key: 'img', label: '사진 URL', value: st.img }
+        { key: 'img', type: 'image', label: '스타일 사진', value: curImg, fallback: /^https?:\/\//.test(st.img || '') ? st.img : '' },
+        { key: 'imgUrl', label: '또는 사진 주소(URL)', value: /^https?:\/\//.test(st.img || '') ? st.img : '' }
       ], function (v) {
-        return api(S.shopId + '/styles/' + id, {
-          method: 'PATCH',
-          body: { name: v.name, cat: v.cat, minutes: +v.minutes, price: +v.price, img: v.img }
-        }).then(function () { toast('수정했어요'); closeSheet(); loadAdmin(); })
+        var body = { name: v.name, cat: v.cat, minutes: +v.minutes, price: +v.price };
+        if (!v.__imgChanged && /^https?:\/\//.test(v.imgUrl || '') && v.imgUrl !== st.img) body.img = v.imgUrl;
+        return api(S.shopId + '/styles/' + id, { method: 'PATCH', body: body })
+          .then(function () {
+            if (v.__imgChanged) imgPut(id, v.img);
+            else if (body.img) imgPut(id, '');
+            toast('수정했어요'); closeSheet(); loadAdmin();
+          })
           .catch(function (e) { toast(e.message || '수정하지 못했어요'); });
       }, '수정 저장');
     }
@@ -372,12 +461,17 @@
       { key: 'cat', label: '종류', placeholder: '예: 커트' },
       { key: 'minutes', label: '소요시간(분)', type: 'number', value: 60 },
       { key: 'price', label: '가격(원)', type: 'number', value: 50000 },
-      { key: 'img', label: '사진 URL (선택)', placeholder: 'https://...' }
+      { key: 'img', type: 'image', label: '스타일 사진', value: '' },
+      { key: 'imgUrl', label: '또는 사진 주소(URL)', placeholder: 'https://...' }
     ], function (v) {
-      return api(S.shopId + '/styles', {
-        method: 'POST',
-        body: { name: v.name, cat: v.cat, minutes: +v.minutes, price: +v.price, img: v.img }
-      }).then(function () { toast('스타일을 추가했어요'); closeSheet(); loadAdmin(); })
+      var body = { name: v.name, cat: v.cat, minutes: +v.minutes, price: +v.price };
+      if (!v.img && /^https?:\/\//.test(v.imgUrl || '')) body.img = v.imgUrl;
+      return api(S.shopId + '/styles', { method: 'POST', body: body })
+        .then(function (d) {
+          if (v.img && d && d.style && d.style.id) imgPut(d.style.id, v.img);
+          toast(v.img ? '사진과 함께 스타일을 추가했어요' : '스타일을 추가했어요');
+          closeSheet(); loadAdmin();
+        })
         .catch(function (e) { toast(e.message || '추가하지 못했어요'); });
     }, '추가하기');
   }
@@ -388,7 +482,7 @@
       .then(function (d) {
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.1');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.2');
         toast('매장 코드를 "' + S.shopId + '"로 바꿨어요');
         loadAdmin();
       })
@@ -402,7 +496,7 @@
         toast(d.message || '이 기기에는 이미 발급된 코드가 있어요');
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.1');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.2');
         loadAdmin();
       } else {
         toast('이미 이 기기 전용 코드를 쓰고 있어요 · ' + S.shopId);
@@ -483,6 +577,8 @@
   }
 
   /* ================================================= SHEET */
+  /* fields: text/number/date/time/tel/select/image
+     image 필드는 사진 썸네일 + [갤러리]·[카메라] 파일 선택 버튼을 그린다. */
   function openSheetForm(title, fields, onSubmit, submitLabel) {
     var html = '<div class="grp"><div class="grp-t">' + esc(title) + '</div>';
     fields.forEach(function (f) {
@@ -490,6 +586,21 @@
         html += '<label class="fld"><span>' + esc(f.label) + '</span><select data-f="' + f.key + '">' +
           (f.options || []).map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(o.t) + '</option>'; }).join('') +
           '</select></label>';
+      } else if (f.type === 'image') {
+        html += '<div class="fld img-fld">' +
+          '<span>' + esc(f.label) + '</span>' +
+          '<div class="img-pick">' +
+            '<div class="ip-thumb" id="sf-img-thumb">' + (f.value ? '<img src="' + esc(f.value) + '" alt="">' : '<i>사진 없음</i>') + '</div>' +
+            '<div class="ip-tx"><b>폰 사진을 그대로 올리면 돼요</b><span>512px로 줄여서 이 기기에 저장합니다</span></div>' +
+          '</div>' +
+          '<div class="sheet-row">' +
+            '<label class="mini-btn pink" for="sf-file-gallery">갤러리에서 선택</label>' +
+            '<label class="mini-btn" for="sf-file-camera">카메라로 찍기</label>' +
+            '<button type="button" class="mini-btn danger" id="sf-img-clear"' + (f.value ? '' : ' hidden') + '>사진 지우기</button>' +
+          '</div>' +
+          '<input type="file" id="sf-file-gallery" class="sr-file" accept="image/*">' +
+          '<input type="file" id="sf-file-camera" class="sr-file" accept="image/*" capture="environment">' +
+          '</div>';
       } else {
         html += '<label class="fld"><span>' + esc(f.label) + '</span><input data-f="' + f.key + '" type="' + (f.type || 'text') + '"' +
           (f.type === 'number' ? ' inputmode="numeric"' : '') +
@@ -503,13 +614,50 @@
     $('#sheet').hidden = false;
     $('#sheet').classList.add('form-mode');
     $('#sheet-title').textContent = title;
+    var body = $('.sheet-body');
+    if (body) body.scrollTop = 0;
+
+    /* 사진 필드 상태 (고른 사진 · 바꿨는지) */
+    var imgField = fields.filter(function (f) { return f.type === 'image'; })[0] || null;
+    var imgState = { data: imgField ? (imgField.value || '') : '', fallback: imgField ? (imgField.fallback || '') : '', changed: false };
+    if (imgField) wireImgField(imgState);
+
     $('#sheet-submit').addEventListener('click', function () {
       var v = {};
       $$('#sheet-form [data-f]').forEach(function (el) { v[el.dataset.f] = el.value; });
+      if (imgField) { v[imgField.key] = imgState.data; v.__imgChanged = imgState.changed; }
       var out = onSubmit(v);
       if (out && out.then) out.then(function () {}).catch(function () {});
     });
     $('#sheet-cancel').addEventListener('click', closeSheet);
+  }
+
+  function wireImgField(st) {
+    var thumb = $('#sf-img-thumb'), clr = $('#sf-img-clear');
+    function paint(d) {
+      if (thumb) thumb.innerHTML = d ? '<img src="' + esc(d) + '" alt="">' : '<i>사진 없음</i>';
+      if (clr) clr.hidden = !d;
+    }
+    function onPick(input) {
+      if (!input) return;
+      input.addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        try { this.value = ''; } catch (e) {}
+        if (!f) return;
+        toast('사진을 준비하는 중이에요');
+        readStyleImg(f, function (d) {
+          if (!d) { toast(STYLE_IMG_ERR); return; }
+          st.data = d; st.changed = true; paint(d);
+          toast('사진을 골랐어요 · 아래 저장을 눌러 주세요');
+        });
+      });
+    }
+    onPick($('#sf-file-gallery'));
+    onPick($('#sf-file-camera'));
+    if (clr) clr.addEventListener('click', function () {
+      st.data = st.fallback || ''; st.changed = true; paint(st.data);
+      toast('사진을 지웠어요 · 저장을 눌러 주세요');
+    });
   }
   function closeSheet() {
     $('#ovl').hidden = true;

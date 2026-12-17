@@ -11,6 +11,12 @@
   var settings = load();
   var refCache = {};
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
   /* ---------- 무료 체험 (키 없이 하루 5회 · 프록시 경유) ---------- */
   var PROXY = (A.proxy || 'https://damoajob.replit.app/api/beauty-tryon');
   var trial = { remaining: null, limit: 5, used: 0, loading: false, at: 0 };
@@ -93,7 +99,8 @@
     $('#tips-ref').innerHTML = '<b>이런 사진이면 잘 됩니다</b><ul>' +
       (A.refTips || []).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
     $('#seg-gender').hidden = !A.genders;
-    $('#view-home').querySelector('.grid').classList.toggle('ar45', A.gridClass === 'ar45');
+    var gmain = $('#grid'); if (gmain) gmain.classList.toggle('ar45', A.gridClass === 'ar45');
+    var gshop = $('#shop-grid'); if (gshop) gshop.classList.toggle('ar45', A.gridClass === 'ar45');
     $$('.cmp').forEach(function (c) { c.dataset.ar = A.compareRatio === 1.25 ? '125' : '1'; });
     $('#ver').textContent = A.ver;
   }
@@ -109,6 +116,7 @@
     (A.genders ? A.genders : [{ styles: A.styles }]).forEach(function (g) {
       (g.styles || []).forEach(function (s) { if (s.id === id) r = s; });
     });
+    if (!r) (A.shopStyles || []).forEach(function (s) { if (s.id === id) r = s; });
     return r;
   }
   function curStyle() { return S.styleId ? styleById(S.styleId) : null; }
@@ -186,13 +194,34 @@
     }).join('');
   }
 
+  /* ---------- 우리 매장 샘플 (추천20에서 사진과 함께 등록한 스타일) ---------- */
+  function shopStyles() {
+    return (A.shopStyles || []).filter(function (s) { return !!s.img; });
+  }
+  function renderShopGrid() {
+    var wrap = $('#shop-sec'), grid = $('#shop-grid');
+    if (!wrap || !grid) return;
+    var list = shopStyles();
+    wrap.hidden = !list.length;
+    if (!list.length) { grid.innerHTML = ''; return; }
+    var cnt = $('#shop-cnt');
+    if (cnt) cnt.textContent = list.length + '종';
+    grid.innerHTML = list.map(function (s) {
+      return '<button class="card' + (S.styleId === s.id && !S.refData ? ' on' : '') + '" data-shop-id="' + esc(s.id) + '">' +
+        '<div class="ph"><img src="' + esc(s.img) + '" alt="' + esc(s.name) + '" loading="lazy">' +
+        '<span class="own">매장</span>' +
+        '<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>' +
+        '<span class="nm">' + esc(s.name) + '</span><span class="cat">' + esc(s.cat || '매장 스타일') + '</span></button>';
+    }).join('');
+  }
+
   /* ---------- AI 시연: 샘플 스타일 / 내 참고 사진 ---------- */
   function setSrc(name) {
     S.src = name === 'ref' ? 'ref' : 'sample';
     $$('#seg-src .src-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.src === S.src); });
     $('#pane-sample').hidden = S.src !== 'sample';
     $('#pane-ref').hidden = S.src !== 'ref';
-    if (S.src === 'sample') { renderChips(); renderGrid(); renderHeroDemo(); }
+    if (S.src === 'sample') { renderChips(); renderShopGrid(); renderGrid(); renderHeroDemo(); }
     else renderRefPane();
   }
   function renderRefPane() {
@@ -336,6 +365,7 @@
     });
   }
   function fetchDataURL(url) {
+    if (/^data:image\//.test(url)) return Promise.resolve(url);
     if (refCache[url]) return Promise.resolve(refCache[url]);
     return fetch(url, { cache: 'force-cache' }).then(function (r) { return r.blob(); }).then(function (b) {
       return new Promise(function (res) {
@@ -758,7 +788,18 @@
       var c = e.target.closest('.card'); if (!c) return;
       S.styleId = c.dataset.id;
       S.refData = null;
-      renderGrid(); renderHeroDemo();
+      renderGrid(); renderShopGrid(); renderHeroDemo();
+      toPrepare();
+    });
+
+    /* 우리 매장 샘플(추천20에서 사진과 함께 등록)도 똑같이 바로 사진 준비로 */
+    var shopGrid = $('#shop-grid');
+    if (shopGrid) shopGrid.addEventListener('click', function (e) {
+      var c = e.target.closest('.card'); if (!c) return;
+      var id = c.dataset.shopId; if (!id) return;
+      S.styleId = id;
+      S.refData = null;
+      renderGrid(); renderShopGrid(); renderHeroDemo();
       toPrepare();
     });
 
@@ -865,8 +906,16 @@
       S.cat = (A.categories.indexOf(S.cat) > -1) ? S.cat : A.categories[0];
       renderChips(); renderGrid(); renderHeroDemo();
     },
-    refresh: function () { renderChips(); renderGrid(); renderHeroDemo(); },
-    selectStyle: function (id) { S.styleId = id; S.refData = null; renderRefPane(); renderGrid(); renderHeroDemo(); },
+    refresh: function () { renderChips(); renderShopGrid(); renderGrid(); renderHeroDemo(); },
+    selectStyle: function (id) { S.styleId = id; S.refData = null; renderRefPane(); renderShopGrid(); renderGrid(); renderHeroDemo(); },
+    /* 원장님 추천20(사진 있고 숨김 아닌 스타일)을 '우리 매장 샘플'로 맨 앞에 보여준다 */
+    setShopStyles: function (list) {
+      A.shopStyles = (list || []).slice();
+      if (S.styleId && !styleById(S.styleId)) S.styleId = null;
+      renderShopGrid();
+      renderGrid();
+      renderHeroDemo();
+    },
     currentStyle: function () {
       var st = curStyle();
       return st ? { id: st.id, name: st.name, cat: st.cat, img: st.img, price: st.price || 0, minutes: st.minutes || 0, keys: (st.keyKeys || null) } : null;
