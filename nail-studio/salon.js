@@ -98,17 +98,22 @@
     } catch (e) {
       toast('이 기기 저장 공간이 부족해 사진을 저장하지 못했어요 · 사진을 줄이거나 지우고 다시 시도해 주세요');
     }
+    renderStyles();
     syncTryon();
   }
   function imgOf(st) { return st ? (imgGet(st.id) || st.img || '') : ''; }
 
-  /* AI 시연 탭에 넘길 '우리 매장 샘플' — 사진이 있고 숨김이 아닌 스타일만 */
+  /* AI 시연 탭에 넘길 '우리 매장 샘플' — 사진이 있고 숨김이 아닌 스타일만.
+     원장님이 직접 올린 사진을 먼저 보여준다. */
   function tryonList() {
-    return (S.styles || []).filter(function (s) { return !s.hidden; })
+    var arr = (S.styles || []).filter(function (s) { return !s.hidden; })
       .map(function (s) {
-        return { id: s.id, name: s.name, cat: s.cat, img: imgOf(s), price: s.price || 0, minutes: s.minutes || 0 };
+        var own = !!imgGet(s.id);
+        return { id: s.id, name: s.name, cat: s.cat, img: imgOf(s), price: s.price || 0, minutes: s.minutes || 0, own: own };
       })
       .filter(function (s) { return !!s.img; });
+    arr.sort(function (a, b) { return (b.own ? 1 : 0) - (a.own ? 1 : 0); });
+    return arr;
   }
   function syncTryon() {
     if (!window.TRYON || !window.TRYON.setShopStyles) return;
@@ -262,24 +267,33 @@
   }
 
   /* ================================================= 데이터 */
+  /* 화면 아래 목록은 이 기기에서만 바뀌므로, 예약·고객 탭에서만·시트가 닫혀 있을 때만 갱신한다.
+     (매번 목록을 다시 그리면 원장님이 버튼을 누리는 순간에 화면이 바뀌어 누르기가 어려워진다) */
   function startAdminPoll() {
     clearInterval(S.poll);
     S.poll = setInterval(function () {
       if (document.visibilityState !== 'visible') return;
-      if (S.tab === 'today' || S.tab === 'customers' || S.tab === 'styles') loadAdmin(true);
-    }, 8000);
+      var sh = $('#sheet');
+      if (sh && !sh.hidden) return;
+      if (S.tab === 'today' || S.tab === 'customers') loadAdmin(true);
+    }, 12000);
   }
 
   function loadAdmin(silent) {
     return api(S.shopId + '/admin?date=' + S.date).then(function (d) {
+      var sig = JSON.stringify(d);
+      var changed = sig !== S.lastSig;
+      S.lastSig = sig;
       S.data = d;
       S.shop = d.shop || S.shop;
       S.styles = d.styles || [];
       loadBrand();
-      renderToday();
-      renderStyles();
-      renderCustomers();
-      syncTryon();
+      if (changed) {
+        renderToday();
+        renderStyles();
+        renderCustomers();
+        syncTryon();
+      }
       var up = (d.summary && d.summary.upcoming) || 0;
       var badge = $('#tab-badge');
       if (badge) { badge.textContent = up; badge.hidden = up === 0; }
@@ -580,7 +594,7 @@
   /* fields: text/number/date/time/tel/select/image
      image 필드는 사진 썸네일 + [갤러리]·[카메라] 파일 선택 버튼을 그린다. */
   function openSheetForm(title, fields, onSubmit, submitLabel) {
-    var html = '<div class="grp"><div class="grp-t">' + esc(title) + '</div>';
+    var html = '<div class="grp">';
     fields.forEach(function (f) {
       if (f.type === 'select') {
         html += '<label class="fld"><span>' + esc(f.label) + '</span><select data-f="' + f.key + '">' +
