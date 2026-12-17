@@ -375,63 +375,116 @@
   }
 
   /* ============================================================
-     v2.3 · 앱 카메라 (WebRTC) + 구도 가이드 오버레이
-     - [카메라로 촬영]을 누르면 앱 안에서 카메라를 열고, 전문 카메라처럼
-       구도 가이드(SVG)를 화면 위에 겹쳐 보여 준다.
+     v2.4 · 프로 카메라 HUD — 구도 가이드 + 비네트 마스크 + 격자
+     - [카메라로 촬영]을 누르면 앱 안에서 카메라를 열고, 전문 카메라
+       뷰파인더처럼 어두운 비네트 · 3×3 격자 · 얇은 실루엣 가이드를 겹친다.
+     - 상단 바에서 가이드(비네트 포함)와 격자를 켜고 끌 수 있다.
      - 권한 거부·미지원이면 기존 <input capture> 네이티브 촬영으로 넘긴다.
      ============================================================ */
-  var cam = { open: false, stream: null, facing: null, mirror: false };
+  var cam = { open: false, stream: null, facing: null, mirror: false, guide: true, grid: true };
 
   function camInfo() {
     return A.kind === 'nail'
-      ? { face: 'environment', tip: '손등과 손톱이 가이드 안에 오게 맞춰 주세요' }
-      : { face: 'user', tip: '원 안에 얼굴과 머리카락 전체가 들어오게 맞춰 주세요' };
+      ? { face: 'environment', tip: '가이드 안에 손등을 가볍게 맞춰 주세요' }
+      : { face: 'user', tip: '프레임 안에 얼굴과 헤어라인을 맞춰 주세요' };
   }
   function canCam() {
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
 
-  /* 구도 가이드 SVG — 헤어: 얼굴·정수리 타원 / 네일: 손·손톱 5개 */
+  /* 프로 카메라 구도 가이드 SVG (viewBox 390×844)
+     - 비네트: 중앙 촬영 영역 바깥을 rgba(0,0,0,.52)로 부드럽게 누르는 mask cutout
+     - 격자: 3×3 미세 실선(rgba 8%) · 프레임: 1.5px 코너 L 브래킷 + 중앙 틱
+     - 네일: 손목·손등·다섯 손가락이 한붓으로 이어지는 얇은 실루엣(1.3px)
+             + 손톱 5곳 아몬드형 핑크 윤곽(1.2px)
+     - 헤어: 두상·목·어깨 연속 베지어 윤곽(1.3px) + 이마·정수리 헤어라인(핑크) */
   function guideSvg() {
-    var W = 'stroke="#ffffff" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-    var bracket = 'opacity=".92" stroke-width="3"';
-    var base =
-      '<path d="M18 46V22h24" ' + W + ' ' + bracket + '/>' +
-      '<path d="M282 46V22h-24" ' + W + ' ' + bracket + '/>' +
-      '<path d="M282 334v24h-24" ' + W + ' ' + bracket + '/>' +
-      '<path d="M18 334v24h24" ' + W + ' ' + bracket + '/>' +
-      '<path d="M150 6v18M150 356v18M6 190h18M276 190h18" stroke="rgba(255,255,255,.42)" stroke-width="2" stroke-linecap="round"/>';
+    var FR = { x: 28, y: 104, w: 334, h: 548 };
+    var fx2 = FR.x + FR.w, fy2 = FR.y + FR.h;
+    var WHITE = 'fill="none" stroke="#fff" stroke-opacity=".84" stroke-linecap="round" stroke-linejoin="round"';
+    var PINK = 'fill="none" stroke="#FF2A7A" stroke-linecap="round" stroke-linejoin="round"';
 
+    /* 비네트 마스크 · 손톱 글로우 필터 */
+    var defs = '<defs>' +
+      '<filter id="camVigB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="24"/></filter>' +
+      '<mask id="camVigM" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">' +
+        '<rect x="0" y="0" width="390" height="844" fill="#fff"/>' +
+        '<rect x="30" y="112" width="330" height="532" rx="56" fill="#000" filter="url(#camVigB)"/>' +
+      '</mask>' +
+      '<filter id="camGlow" x="-80%" y="-80%" width="260%" height="260%">' +
+        '<feGaussianBlur stdDeviation="1.5" result="b"/>' +
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '</filter>' +
+    '</defs>';
+
+    /* 중앙 촬영 영역 바깥만 어둡게 (mask cutout) */
+    var vig = '<rect id="cam-vig" x="0" y="0" width="390" height="844" fill="#000" fill-opacity=".52" mask="url(#camVigM)"/>';
+
+    /* 3×3 미세 그리드 */
+    var gx1 = (FR.x + FR.w / 3).toFixed(1), gx2 = (FR.x + FR.w * 2 / 3).toFixed(1);
+    var gy1 = (FR.y + FR.h / 3).toFixed(1), gy2 = (FR.y + FR.h * 2 / 3).toFixed(1);
+    var grid = '<g id="g-grid">' +
+      '<path d="M' + gx1 + ' ' + FR.y + 'V' + fy2 + 'M' + gx2 + ' ' + FR.y + 'V' + fy2 +
+      'M' + FR.x + ' ' + gy1 + 'H' + fx2 + 'M' + FR.x + ' ' + gy2 + 'H' + fx2 + '" ' +
+      'stroke="#fff" stroke-opacity=".085" stroke-width="1" fill="none"/>' +
+    '</g>';
+
+    /* 정밀 코너 L-프레임(1.5px) + 중앙 틱 */
+    var arm = 22, r = 8;
+    var frame =
+      '<g fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="1.5" stroke-linecap="round">' +
+        '<path d="M' + FR.x + ' ' + (FR.y + arm) + 'V' + (FR.y + r) + 'q0-' + r + ' ' + r + '-' + r + 'H' + (FR.x + arm) + '"/>' +
+        '<path d="M' + (fx2 - arm) + ' ' + FR.y + 'H' + (fx2 - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (FR.y + arm) + '"/>' +
+        '<path d="M' + fx2 + ' ' + (fy2 - arm) + 'V' + (fy2 - r) + 'q0 ' + r + ' -' + r + ' ' + r + 'H' + (fx2 - arm) + '"/>' +
+        '<path d="M' + (FR.x + arm) + ' ' + fy2 + 'H' + (FR.x + r) + 'q-' + r + ' 0 -' + r + ' -' + r + 'V' + (fy2 - arm) + '"/>' +
+      '</g>' +
+      '<path d="M195 ' + FR.y + 'v9M195 ' + fy2 + 'v-9M' + FR.x + ' 378h9M' + fx2 + ' 378h-9" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>';
+
+    var shape;
     if (A.kind === 'nail') {
-      var nail = 'stroke="rgba(255,42,122,.92)" stroke-width="2.4" stroke-dasharray="5 5"';
-      return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" fill="none">' +
-        base +
-        /* 손바닥 */
-        '<rect x="78" y="150" width="148" height="152" rx="42" ' + W + ' stroke-width="2.4" stroke-dasharray="9 9" opacity=".9"/>' +
-        /* 네 손가락 */
-        '<rect x="84" y="96" width="30" height="66" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
-        '<rect x="122" y="70" width="30" height="92" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
-        '<rect x="160" y="76" width="30" height="86" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
-        '<rect x="198" y="100" width="28" height="62" rx="14" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
-        /* 엄지 */
-        '<rect x="26" y="176" width="56" height="28" rx="14" transform="rotate(-22 54 190)" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
-        /* 손톱 위치 5곳 */
-        '<circle cx="99" cy="110" r="9" ' + nail + '/>' +
-        '<circle cx="137" cy="84" r="9" ' + nail + '/>' +
-        '<circle cx="175" cy="90" r="9" ' + nail + '/>' +
-        '<circle cx="212" cy="114" r="8" ' + nail + '/>' +
-        '<circle cx="45" cy="186" r="9" ' + nail + '/>' +
-        '</svg>';
+      /* 손등을 위로, 손가락을 위로 편 오른손 — 손목→엄지→검지→중지→약지→새끼→손목 한붓 그리기 */
+      var HAND = 'M106 380C102 358 101 340 99 322C90 310 70 292 58 266C49 240 39 198 33 162C31 150 33 140 38 132C44 122 56 124 61 137C68 158 75 180 82 200C85 208 88 210 89 200L89 170C86 144 87 106 89 74C90 60 95 52 102 52C109 52 114 60 115 74C117 102 117 134 116 158C118 166 121 167 123 158C125 126 126 92 128 54C129 40 132 33 137 33C143 33 147 40 148 54C150 88 152 124 153 152C155 162 159 163 161 154C162 124 163 98 165 66C166 54 169 48 174 48C180 48 183 54 184 66C186 98 186 130 186 156C189 168 194 174 196 166C195 146 194 124 196 110C197 100 200 94 206 94C212 94 215 100 216 110C218 130 220 158 221 184C226 214 222 252 212 286C204 312 199 338 202 380Z';
+      var NAILD = 'M0-12.5C4.8-11 8.2-5.6 8.2 1.5C8.2 8.4 4.4 12.5 0 12.5C-4.4 12.5-8.2 8.4-8.2 1.5C-8.2-5.6-4.8-11 0-12.5Z';
+      var nails = [[102, 74, -2, .92], [137, 55, 0, 1], [174, 69, 2, .96], [206, 111, 6, .82], [47, 150, -20, .92]].map(function (n) {
+        return '<path d="' + NAILD + '" transform="translate(' + n[0] + ' ' + n[1] + ') rotate(' + n[2] + ') scale(' + n[3] + ')" ' +
+          PINK + ' stroke-opacity=".85" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+      }).join('');
+      shape =
+        '<g transform="translate(45 180)">' +
+          '<path d="' + HAND + '" ' + WHITE + ' stroke-width="1.3"/>' +
+          '<g filter="url(#camGlow)">' + nails + '</g>' +
+        '</g>';
+    } else {
+      /* 정면 두상·목·어깨 연속 윤곽 + 이마/정수리 헤어라인 */
+      var BUST = 'M30 372C46 320 92 294 121 282C129 268 132 250 131 228C104 208 76 168 72 130C68 84 104 28 150 28C196 28 232 84 228 130C224 168 196 208 169 228C168 250 171 268 179 282C208 294 254 320 270 372';
+      var CHIN = 'M131 229C139 242 161 242 169 229';
+      var HAIRLINE = 'M102 132C112 102 130 92 150 92C170 92 188 102 198 132';
+      var CROWN = 'M122 74C130 54 170 54 178 74';
+      shape =
+        '<g transform="translate(45 180)">' +
+          '<path d="' + BUST + '" ' + WHITE + ' stroke-width="1.3"/>' +
+          '<path d="' + CHIN + '" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.1" stroke-linecap="round"/>' +
+          '<g filter="url(#camGlow)">' +
+            '<path d="' + HAIRLINE + '" ' + PINK + ' stroke-opacity=".85" stroke-width="1.2"/>' +
+            '<path d="' + CROWN + '" ' + PINK + ' stroke-opacity=".6" stroke-width="1.1"/>' +
+          '</g>' +
+        '</g>';
     }
-    return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" fill="none">' +
-      base +
-      /* 얼굴·머리 타원 */
-      '<ellipse cx="150" cy="180" rx="86" ry="118" ' + W + ' stroke-width="2.6" opacity=".95"/>' +
-      /* 헤어라인 */
-      '<path d="M88 118q62-50 124 0" stroke="rgba(255,42,122,.75)" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>' +
-      /* 어깨선 */
-      '<path d="M22 352q128-100 256 0" ' + W + ' stroke-width="2.2" stroke-dasharray="8 10" opacity=".55"/>' +
-      '</svg>';
+
+    return '<svg class="cam-svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      defs + vig + grid +
+      '<g id="g-guide">' + frame + shape + '</g>' +
+    '</svg>';
+  }
+
+  /* 가이드 · 격자 ON/OFF 상태를 HUD와 상단 토글 버튼에 반영 */
+  function applyCamOpts() {
+    var h = $('#cam-hud');
+    if (h) { h.classList.toggle('no-guide', !cam.guide); h.classList.toggle('no-grid', !cam.grid); }
+    [['#cam-guide-toggle', cam.guide], ['#cam-grid-toggle', cam.grid]].forEach(function (p) {
+      var b = $(p[0]);
+      if (b) { b.classList.toggle('on', p[1]); b.setAttribute('aria-pressed', p[1] ? 'true' : 'false'); }
+    });
   }
 
   function openCam() {
@@ -439,7 +492,8 @@
     var info = camInfo();
     cam.facing = info.face;
     var tip = $('#cam-tip'); if (tip) tip.textContent = info.tip;
-    var g = $('#cam-guide'); if (g) g.innerHTML = guideSvg();
+    var h = $('#cam-hud'); if (h) h.innerHTML = guideSvg();
+    applyCamOpts();
     var er = $('#cam-err'); if (er) er.hidden = true;
     $('#cam').hidden = false;
     cam.open = true;
@@ -996,6 +1050,12 @@
     });
     var camClose = $('#cam-close'); if (camClose) camClose.addEventListener('click', closeCam);
     var camShoot = $('#cam-shoot'); if (camShoot) camShoot.addEventListener('click', shootCam);
+    var camGd = $('#cam-guide-toggle'); if (camGd) camGd.addEventListener('click', function () {
+      cam.guide = !cam.guide; applyCamOpts();
+    });
+    var camGr = $('#cam-grid-toggle'); if (camGr) camGr.addEventListener('click', function () {
+      cam.grid = !cam.grid; applyCamOpts();
+    });
     var camFlip = $('#cam-flip'); if (camFlip) camFlip.addEventListener('click', function () {
       cam.facing = cam.facing === 'user' ? 'environment' : 'user';
       var er = $('#cam-err'); if (er) er.hidden = true;

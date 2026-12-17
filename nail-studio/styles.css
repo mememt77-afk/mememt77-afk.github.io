@@ -672,31 +672,77 @@ label.mini-btn{display:inline-flex; align-items:center; justify-content:center}
 #shop-sec[hidden]{display:none}
 
 /* ============================================================
-   v2.3 · 앱 카메라 + 구도 가이드 (헤어 타원 / 네일 손)
+   v2.4 · 프로 카메라 HUD — 비네트 마스크 · 구도 가이드 · 격자
    ============================================================ */
 .cam{position:fixed; inset:0; z-index:90; background:#000; overflow:hidden}
 .cam[hidden]{display:none !important}
 .cam video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#08080A}
 .cam video.mirror{transform:scaleX(-1)}
-.cam-guide{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none}
-.cam-guide svg{width:76%; max-width:400px; height:auto; max-height:58vh; filter:drop-shadow(0 2px 12px rgba(0,0,0,.55))}
-.cam-top{position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between;
-  padding:calc(12px + var(--tb)) 14px 12px;
-  background:linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,0))}
-.cam-title{font-size:12px; font-weight:800; letter-spacing:.16em; color:#fff; opacity:.85}
-.cam-ico{width:42px;height:42px; border-radius:50%; display:grid; place-items:center; color:#fff;
-  background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.18);
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
-.cam-ico svg{width:19px;height:19px}
-.cam-ico:active{background:rgba(255,255,255,.16)}
-.cam-bottom{position:absolute; left:0; right:0; bottom:0; display:grid; justify-items:center; gap:14px;
-  padding:20px 22px calc(30px + var(--safe));
-  background:linear-gradient(0deg, rgba(0,0,0,.66), rgba(0,0,0,0))}
-.cam-tip{margin:0; max-width:344px; text-align:center; font-size:12.5px; line-height:1.55; color:#EDEDF2;
-  text-shadow:0 1px 8px rgba(0,0,0,.7)}
-.cam-shoot{width:74px;height:74px;border-radius:50%; background:#fff; border:6px solid rgba(255,255,255,.38);
-  box-shadow:0 8px 26px rgba(0,0,0,.5)}
+
+/* HUD 레이어 — 비네트·격자·가이드 (SVG viewBox 390×844) */
+.cam-hud{position:absolute; inset:0; pointer-events:none}
+.cam-hud svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+.cam-hud #cam-vig, .cam-hud #g-guide, .cam-hud #g-grid{transition:opacity .22s ease}
+.cam-hud #g-guide{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.cam-hud.no-guide #cam-vig, .cam-hud.no-guide #g-guide{opacity:0}
+.cam-hud.no-grid #g-grid{opacity:0}
+/* 가로가 넓은 화면(태블릿·PC)에서는 가이드 비율을 지키며 가운데 정렬하고, 비네트는 방사형으로 대신한다 */
+@media (min-aspect-ratio: 58/100){
+  .cam-hud::before{content:''; position:absolute; inset:0; transition:opacity .22s ease;
+    background:radial-gradient(ellipse 64% 58% at 50% 47%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 46%, rgba(0,0,0,.52) 100%)}
+  .cam-hud.no-guide::before{opacity:0}
+  .cam-hud svg{inset:auto; left:50%; top:0; height:100%; width:auto; aspect-ratio:390/844; transform:translateX(-50%)}
+  .cam-hud #cam-vig{opacity:0}
+}
+
+/* 상단 글래스 바 — 닫기 · 가이드/격자 토글 · 전환 */
+.cam-top{position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(14px + var(--tb)) 14px 14px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,.58) 0%, rgba(0,0,0,.26) 55%, rgba(0,0,0,0) 100%)}
+.cam-top > *{pointer-events:auto}
+.cam-ico{flex:0 0 42px; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; color:#fff;
+  background:rgba(16,16,20,.52); border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:0 4px 16px rgba(0,0,0,.38); transition:background .15s ease, transform .12s ease}
+.cam-ico svg{width:18px; height:18px}
+.cam-ico:active{background:rgba(255,255,255,.18); transform:scale(.94)}
+.cam-bar{display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px;
+  background:rgba(16,16,20,.52); border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:0 4px 16px rgba(0,0,0,.38)}
+.cam-tgl{display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:999px;
+  font-size:12px; font-weight:700; letter-spacing:.01em; color:rgba(255,255,255,.48);
+  transition:color .15s ease, background .15s ease}
+.cam-tgl i{width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.28);
+  transition:background .15s ease, box-shadow .15s ease}
+.cam-tgl.on{color:#fff; background:rgba(255,255,255,.13)}
+.cam-tgl.on i{background:var(--pink-hi); box-shadow:0 0 8px rgba(255,76,141,.95)}
+.cam-tgl:active{background:rgba(255,255,255,.2)}
+.cam-bar-line{width:1px; height:16px; background:rgba(255,255,255,.14)}
+
+/* 하단 — 유리 안내 배지 + 이중 링 셔터 */
+.cam-bottom{position:absolute; left:0; right:0; bottom:0; display:grid; justify-items:center; gap:18px;
+  padding:34px 22px calc(26px + var(--safe)); pointer-events:none;
+  background:linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.38) 46%, rgba(0,0,0,0) 100%)}
+.cam-bottom > *{pointer-events:auto}
+.cam-tip{margin:0; max-width:100%; display:inline-flex; align-items:center; gap:8px; padding:9px 15px 9px 13px; border-radius:999px;
+  font-size:12.5px; font-weight:600; line-height:1.35; letter-spacing:-.01em; color:#F4F4F7; text-align:center;
+  background:rgba(14,14,18,.6); border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4);
+  box-shadow:0 6px 22px rgba(0,0,0,.4)}
+.cam-tip::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--pink);
+  box-shadow:0 0 9px rgba(255,42,122,.9); flex:0 0 auto}
+.cam-tip:empty{display:none}
+.cam-shoot{position:relative; width:84px; height:84px; padding:0; border-radius:50%; display:grid; place-items:center;
+  background:transparent; border:3px solid rgba(255,255,255,.96);
+  box-shadow:0 0 0 1px rgba(255,255,255,.16), 0 12px 30px rgba(0,0,0,.5);
+  transition:transform .12s ease, border-color .12s ease}
+.cam-shoot::before{content:''; width:64px; height:64px; border-radius:50%;
+  background:linear-gradient(180deg,#fff 0%,#EFEFF3 100%); box-shadow:0 2px 8px rgba(0,0,0,.3);
+  transition:transform .12s ease, background .12s ease}
 .cam-shoot:active{transform:scale(.95)}
+.cam-shoot:active::before{transform:scale(.86); background:#FFE1EC}
+
 .cam-err{position:absolute; left:18px; right:18px; top:50%; transform:translateY(-50%);
   padding:20px 18px; border-radius:18px; text-align:center;
   background:rgba(16,16,20,.94); border:1px solid rgba(255,42,122,.4); box-shadow:0 18px 40px rgba(0,0,0,.5)}

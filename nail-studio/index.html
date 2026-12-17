@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>밤순이 샵 · 네일 예약관리</title>
-<link rel="stylesheet" href="styles.css?v=2.3b">
+<link rel="stylesheet" href="styles.css?v=2.4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FF2A7A'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -325,15 +325,19 @@
   <div class="toast" id="toast" hidden></div>
 </div>
 
-<!-- ============ APP CAMERA · 구도 가이드 촬영 (v2.3) ============ -->
+<!-- ============ APP CAMERA · 프로 카메라 구도 가이드 HUD (v2.4) ============ -->
 <div class="cam" id="cam" hidden>
   <video id="cam-video" playsinline autoplay muted></video>
-  <div class="cam-guide" id="cam-guide"></div>
+  <div class="cam-hud" id="cam-hud"></div>
   <div class="cam-top">
     <button class="cam-ico" id="cam-close" aria-label="카메라 닫기">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
-    <span class="cam-title">구도 가이드</span>
+    <div class="cam-bar" role="group" aria-label="카메라 보조 표시">
+      <button class="cam-tgl on" id="cam-guide-toggle" aria-pressed="true"><i></i>가이드</button>
+      <span class="cam-bar-line"></span>
+      <button class="cam-tgl on" id="cam-grid-toggle" aria-pressed="true"><i></i>격자</button>
+    </div>
     <button class="cam-ico" id="cam-flip" aria-label="전·후면 카메라 전환">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5A8 8 0 0 1 18.5 6M20 4.5V9h-4.5"/><path d="M20 14.5A8 8 0 0 1 5.5 18M4 19.5V15h4.5"/></svg>
     </button>
@@ -356,8 +360,8 @@
 <input type="file" id="file-gallery" class="sr-file" accept="image/*">
 <input type="file" id="file-ref" class="sr-file" accept="image/*">
 
-<script src="data.js?v=2.3b"></script>
-<script src="app.js?v=2.3b"></script>
-<script src="salon.js?v=2.3b"></script>
+<script src="data.js?v=2.4"></script>
+<script src="app.js?v=2.4"></script>
+<script src="salon.js?v=2.4"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v2.3 · 원장님 직접 스타일·촬영 가이드',
+  ver: 'hair-studio v2.4 · 원장님 직접 스타일·프로 카메라 HUD',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
