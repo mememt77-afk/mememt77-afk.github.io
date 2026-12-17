@@ -23,8 +23,18 @@
         var b = d.querySelector('nav button:nth-child(4)') || d.querySelectorAll('nav button')[3];
         if (b) b.click();
       }
-      var y = parseInt(q.get('y') || '0', 10);
-      setTimeout(function () { w.scrollTo(0, y); }, 250);
+      var sel = q.get('sel'), off = parseInt(q.get('off') || '90', 10);
+      if (sel) {
+        [400, 1000, 1800, 2600].forEach(function (t) {
+          setTimeout(function () {
+            var el = d.querySelector(sel);
+            if (el) w.scrollTo(0, el.getBoundingClientRect().top + d.documentElement.scrollTop - off);
+          }, t);
+        });
+      } else {
+        var y = parseInt(q.get('y') || '0', 10);
+        setTimeout(function () { w.scrollTo(0, y); }, 250);
+      }
     } catch (e) {}
   };
 </script>
