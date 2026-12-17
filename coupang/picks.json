@@ -1,15 +1,33 @@
 {
  "ok": true,
- "count": 34,
- "total": 34,
+ "count": 36,
+ "total": 36,
  "channels": {
-  "memem": 13,
-  "owl": 16,
+  "memem": 14,
+  "owl": 17,
   "drive": 1,
   "ytshop": 4
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
  "picks": [
+  {
+   "id": "pick-1797486613119",
+   "itemNo": "014",
+   "channel": "memem",
+   "category": "반려동물",
+   "title": "[1+1] 도리도링 강아지 루돌프 코스튬 후드티 (2개 세트 · 루돌프+하트)",
+   "price": "17,900원 (1+1 두 벌 · 벌당 8,950원꼴 · 무료배송)",
+   "listPrice": null,
+   "salePrice": null,
+   "discount": null,
+   "couponNote": "2벌 17,900원 · 벌당 8,950원꼴 · 배송비 무료",
+   "badge": "No.014 · 목요일 크리스마스 강아지옷",
+   "summary": "사슴 뿔 + 빨간 코 루돌프 후드티 · 한 벌은 루돌프, 한 벌은 하트 1+1 세트 · 안쪽 기모 안감 · 모자 씌우면 얼굴만 쏙 · 겨울 산책·크리스마스 사진용 · 무료배송",
+   "url": "https://link.coupang.com/a/jx3gvEHSTY",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/bd88/10cfd053d75f0525c6db4bc902712cc3570cb2d9ed7f7beac014c21f3126.png",
+   "date": "2026-12-17",
+   "createdAt": "2026-12-17T05:50:13.000Z"
+  },
   {
    "id": "pick-1796604193657",
    "itemNo": "013",
@@ -243,6 +261,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1797486613120",
+   "itemNo": "017",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "[1+1] 도리도링 강아지 루돌프 코스튬 후드티 (2개 세트 · 루돌프+하트)",
+   "price": "17,900원 (1+1 두 벌 · 벌당 8,950원꼴 · 무료배송)",
+   "listPrice": null,
+   "salePrice": null,
+   "discount": null,
+   "couponNote": "2벌 17,900원 · 벌당 8,950원꼴 · 배송비 무료",
+   "badge": "No.017 · 목요일 크리스마스 루돌프",
+   "summary": "사슴 뿔 + 빨간 코 루돌프 후드티 · 한 벌은 루돌프, 한 벌은 하트 1+1 세트 · 안쪽 기모 안감 · 모자 씌우면 얼굴만 쏙 · 겨울 산책·크리스마스 사진용 · 무료배송",
+   "url": "https://link.coupang.com/a/jx3gxtGeFE",
+   "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/bd88/10cfd053d75f0525c6db4bc902712cc3570cb2d9ed7f7beac014c21f3126.png",
+   "date": "2026-12-17",
+   "createdAt": "2026-12-17T05:50:13.000Z"
   },
   {
    "id": "pick-1796604194267",
