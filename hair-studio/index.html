@@ -10,13 +10,13 @@
 <meta name="apple-mobile-web-app-title" content="밤순이 헤어">
 <meta name="description" content="밤순이 샵 · AI 헤어 상담 시연과 예약·고객 관리 (원장님 전용)">
 <title>밤순이 샵 · 헤어 예약관리</title>
-<link rel="manifest" href="manifest.json?v=3.1">
+<link rel="manifest" href="manifest.json?v=3.2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.1">
+<link rel="stylesheet" href="styles.css?v=3.2">
 </head>
 <body>
-<div class="app no-tab" id="app">
+<div class="app no-tab" id="app" data-kind="hair">
 
   <!-- ══════════════ 첫 실행 · 내 매장 시작하기 (구매자 온보딩) ══════════════ -->
   <section class="onb" id="onb" hidden>
@@ -81,8 +81,8 @@
         <div class="home-hero" id="hero">
           <div class="hs-track" id="hs-track">
 
-            <!-- 01 오늘 예약 -->
-            <div class="hs-slide" data-i="0">
+            <!-- 01 오늘 예약 · 웜 아이보리 -->
+            <div class="hs-slide" data-i="0" data-mood="ivory">
               <img class="hs-img" src="img/bandi-hero.jpg" alt="" draggable="false">
               <div class="hs-shade"></div>
               <div class="hs-copy">
@@ -93,10 +93,12 @@
               </div>
             </div>
 
-            <!-- 02 고객이력 -->
-            <div class="hs-slide" data-i="1">
-              <img class="hs-img" src="img/f-balayage.jpg" alt="" draggable="false">
-              <div class="hs-shade"></div>
+            <!-- 02 고객이력 · 소프트 블러시 로즈 -->
+            <div class="hs-slide" data-i="1" data-mood="rose">
+              <div class="hs-media">
+                <img class="hs-img" src="img/f-balayage.jpg" alt="" draggable="false">
+                <i class="hs-tint" aria-hidden="true"></i>
+              </div>
               <div class="hs-copy">
                 <div class="hs-kick"><span class="num">02</span><i class="rule"></i><span>고객이력</span></div>
                 <h2 class="hs-title">CLIENT<br>HISTORY</h2>
@@ -105,10 +107,11 @@
               </div>
             </div>
 
-            <!-- 03 추천20 -->
-            <div class="hs-slide" data-i="2">
-              <img class="hs-img" src="img/f-hime.jpg" alt="" draggable="false">
-              <div class="hs-shade"></div>
+            <!-- 03 추천20 · 샴페인 샌드 -->
+            <div class="hs-slide" data-i="2" data-mood="sand">
+              <div class="hs-tiles" aria-hidden="true">
+                <figure><img src="img/f-hime.jpg" alt="" draggable="false"></figure>
+              </div>
               <div class="hs-copy">
                 <div class="hs-kick"><span class="num">03</span><i class="rule"></i><span>추천20</span></div>
                 <h2 class="hs-title">STYLE<br>TWENTY</h2>
@@ -117,10 +120,10 @@
               </div>
             </div>
 
-            <!-- 04 AI 시연 -->
-            <div class="hs-slide" data-i="3">
-              <img class="hs-img" src="img/before-f.jpg" alt="" draggable="false">
-              <div class="hs-shade"></div>
+            <!-- 04 AI 시연 · 딥 버건디 (가장 강조되는 마지막 슬라이드) -->
+            <div class="hs-slide" data-i="3" data-mood="dark">
+              <span class="hs-glow" aria-hidden="true"></span>
+              <figure class="hs-spot"><img src="img/f-hush.jpg" alt="" draggable="false"></figure>
               <div class="hs-copy">
                 <div class="hs-kick"><span class="num">04</span><i class="rule"></i><span>AI 시연</span></div>
                 <h2 class="hs-title">AI<br>STUDIO</h2>
@@ -135,6 +138,14 @@
             <button class="dot" type="button" data-slide="1" aria-label="2 고객이력 쇼케이스"></button>
             <button class="dot" type="button" data-slide="2" aria-label="3 추천20 쇼케이스"></button>
             <button class="dot" type="button" data-slide="3" aria-label="4 AI 시연 쇼케이스"></button>
+          </div>
+          <div class="hs-nav" id="hs-nav" role="group" aria-label="쇼케이스 넘기기">
+            <button type="button" data-dir="prev" aria-label="이전 쇼케이스">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 2.6L4 6l3.4 3.4"/></svg>
+            </button>
+            <button type="button" data-dir="next" aria-label="다음 쇼케이스">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 2.6L8 6l-3.4 3.4"/></svg>
+            </button>
           </div>
         </div>
 
@@ -600,9 +611,9 @@
 <input type="file" id="file-gallery" class="sr-file" accept="image/*">
 <input type="file" id="file-ref" class="sr-file" accept="image/*">
 
-<script src="data.js?v=3.1"></script>
+<script src="data.js?v=3.2"></script>
 <script src="track.js?v=2.9a"></script>
-<script src="app.js?v=3.1"></script>
-<script src="salon.js?v=3.1"></script>
+<script src="app.js?v=3.2"></script>
+<script src="salon.js?v=3.2"></script>
 </body>
 </html>

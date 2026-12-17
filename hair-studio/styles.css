@@ -872,3 +872,142 @@ a.mini-btn{display:inline-flex;align-items:center;justify-content:center;text-de
   .hs-title{font-size:28px}
   .hs-sub{font-size:12px}
 }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v3.2 · 히어로 4슬라이드 무드 차별화 + 넘기는 감각
+   01 웜 아이보리(화보 컷) → 02 블러시 로즈(좌 사진 · 우 텍스트 스프레드)
+   → 03 샴페인 샌드(2단 스타일 컷) → 04 딥 버건디(다크 에디토리얼 · 스포트라이트)
+   슬라이드는 여전히 보기 전용 — 눌러도 메뉴로 가지 않고 ‹ › 와 도트로만 넘어간다.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* 넘기는 감각 — 길게 감속하는 곡선 */
+.hs-track{transition:transform .52s cubic-bezier(.22,1,.36,1)}
+
+/* 무드별 색 토큰 */
+.hs-slide{--hbg:#EFECE6;--htitle:#A11B37;--hnum:#A11B37;--hkick:#4A433D;--hrule:#9A9088;
+  --hsub:#18181B;--hstat:#18181B;--hstat2:#7A746D;background:var(--hbg)}
+.hs-slide[data-mood="rose"]{--hbg:#F6E8E8;--htitle:#6E1F30;--hnum:#8C2A3A;--hkick:#7D4550;--hrule:#C9A2A9;
+  --hsub:#2A1A1D;--hstat:#5E1B2A;--hstat2:#8A5A64}
+.hs-slide[data-mood="sand"]{--hbg:#EAE2D3;--htitle:#6B4426;--hnum:#7A5334;--hkick:#5A4632;--hrule:#B49C7C;
+  --hsub:#2B2219;--hstat:#4A3320;--hstat2:#7C6A54}
+.hs-slide[data-mood="dark"]{--hbg:#2A1118;--htitle:#FAF8F5;--hnum:#F3C6CF;--hkick:rgba(243,198,207,.88);
+  --hrule:rgba(243,198,207,.5);--hsub:rgba(250,248,245,.86);--hstat:#FAF8F5;--hstat2:rgba(250,248,245,.6)}
+.hs-slide .hs-kick{color:var(--hkick)}
+.hs-slide .hs-kick .num{color:var(--hnum)}
+.hs-slide .hs-kick .rule{background:var(--hrule)}
+.hs-slide .hs-kick .hs-date{color:var(--hkick);opacity:.82}
+.hs-slide .hs-title{color:var(--htitle)}
+.hs-slide .hs-sub{color:var(--hsub)}
+.hs-slide .hs-stat b{color:var(--hstat)}
+.hs-slide .hs-stat span{color:var(--hstat2)}
+
+/* 01 · 웜 아이보리 — 화보 컷 + 버건디 세리프 */
+.hs-slide[data-mood="ivory"] .hs-shade{background:linear-gradient(100deg,#EFECE6 0%,rgba(239,236,230,.95) 30%,
+  rgba(239,236,230,.52) 54%,rgba(239,236,230,.06) 74%,rgba(239,236,230,0) 84%)}
+
+/* 02 · 소프트 블러시 로즈 — 사진은 왼쪽 절반, 글은 오른쪽 정렬 */
+.hs-slide[data-mood="rose"] .hs-media{position:absolute;left:0;top:0;bottom:0;width:44%;overflow:hidden}
+.hs-slide[data-mood="rose"] .hs-media .hs-img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:52% 50%}
+.hs-slide[data-mood="rose"] .hs-tint{position:absolute;inset:0;display:block;background:#F6E8E8;
+  mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+.hs-slide[data-mood="rose"] .hs-media::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(246,232,232,0) 72%,rgba(246,232,232,.86) 100%)}
+.hs-slide[data-mood="rose"] .hs-copy{left:44%;right:14px;width:auto;top:22px;text-align:right}
+.hs-slide[data-mood="rose"] .hs-kick{justify-content:flex-end}
+.hs-slide[data-mood="rose"] .hs-title{margin-top:13px}
+
+/* 03 · 샴페인 샌드 — 오른쪽에 대표 스타일 2단 컷 */
+.hs-slide[data-mood="sand"]{background:linear-gradient(166deg,#F1EADC 0%,#EAE2D3 54%,#E2D7C2 100%)}
+.hs-slide[data-mood="sand"] .hs-copy{width:186px}
+.hs-slide[data-mood="sand"] .hs-tiles{position:absolute;right:0;top:0;bottom:0;width:41%;display:grid;
+  grid-template-rows:1fr 1fr;gap:3px;background:#DFD3BC}
+.hs-slide[data-mood="sand"] .hs-tiles figure{position:relative;margin:0;overflow:hidden}
+.hs-slide[data-mood="sand"] .hs-tiles img{width:100%;height:100%;object-fit:cover;object-position:50% 44%}
+.hs-slide[data-mood="sand"] .hs-tiles figure::after{content:"";position:absolute;inset:0;
+  background:#EAE2D3;mix-blend-mode:multiply;opacity:.3}
+
+/* 04 · 딥 버건디 — 다크 에디토리얼 · 원형 스포트라이트 */
+.hs-slide[data-mood="dark"]{background:
+  radial-gradient(118% 86% at 76% 44%,rgba(243,198,207,.17) 0%,rgba(243,198,207,.05) 38%,rgba(42,17,24,0) 72%),
+  linear-gradient(158deg,#37161F 0%,#2A1118 44%,#1B0A10 100%)}
+.hs-slide[data-mood="dark"] .hs-glow{position:absolute;right:-46px;top:50%;width:236px;height:236px;
+  transform:translateY(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(243,198,207,.24) 0%,rgba(243,198,207,0) 68%)}
+.hs-slide[data-mood="dark"] .hs-spot{position:absolute;right:18px;top:50%;transform:translateY(-50%);
+  width:clamp(108px,30vw,140px);aspect-ratio:1;margin:0;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(243,198,207,.45),0 0 0 8px rgba(243,198,207,.055),0 20px 40px rgba(0,0,0,.5)}
+.hs-slide[data-mood="dark"] .hs-spot img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  filter:saturate(.95) contrast(1.04) brightness(.97)}
+.hs-slide[data-mood="dark"] .hs-spot::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(62% 58% at 50% 34%,rgba(255,238,240,.1),rgba(30,12,18,.28) 72%,rgba(30,12,18,.5) 100%)}
+.hs-slide[data-mood="dark"] .hs-copy{top:50%;width:200px;transform:translateY(-50%)}
+
+/* ‹ › 미니 버튼 — 슬라이드만 넘긴다 (메뉴 이동 없음) */
+.hs-nav{position:absolute;right:12px;bottom:11px;display:flex;gap:6px;z-index:5}
+.hs-nav button{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(24,24,27,.16);background:rgba(255,255,255,.42);color:#3A332E;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+.hs-nav button:active{background:rgba(255,255,255,.82);transform:scale(.94)}
+.hs-nav svg{width:11px;height:11px}
+.home-hero.hs-dark .hs-nav button{background:rgba(250,248,245,.07);border-color:rgba(250,248,245,.3);color:#FAF8F5}
+.home-hero.hs-dark .hs-nav button:active{background:rgba(250,248,245,.18)}
+.home-hero.hs-dark .dot::after{background:rgba(250,248,245,.36)}
+.home-hero.hs-dark .dot.on{border-color:rgba(250,248,245,.8)}
+.home-hero.hs-dark .dot.on::after{background:#FAF8F5}
+
+/* 슬라이드가 바뀔 때 글·사진이 살짝 떠오르는 진입감 */
+@keyframes hsUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes hsIn{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+.home-hero.hs-anim .hs-slide .hs-copy>*{opacity:0}
+.home-hero.hs-anim .hs-slide.on .hs-copy>*{animation:hsUp .52s cubic-bezier(.22,1,.36,1) both}
+.home-hero.hs-anim .hs-slide.on .hs-copy>*:nth-child(2){animation-delay:.06s}
+.home-hero.hs-anim .hs-slide.on .hs-copy>*:nth-child(3){animation-delay:.12s}
+.home-hero.hs-anim .hs-slide.on .hs-copy>*:nth-child(4){animation-delay:.18s}
+.home-hero.hs-anim .hs-slide>.hs-img,
+.home-hero.hs-anim .hs-slide .hs-media .hs-img,
+.home-hero.hs-anim .hs-slide .hs-tiles,
+.home-hero.hs-anim .hs-slide .hs-spot{opacity:0}
+.home-hero.hs-anim .hs-slide.on>.hs-img,
+.home-hero.hs-anim .hs-slide.on .hs-media .hs-img,
+.home-hero.hs-anim .hs-slide.on .hs-tiles,
+.home-hero.hs-anim .hs-slide.on .hs-spot{animation:hsIn .78s cubic-bezier(.22,1,.36,1) both}
+
+@media (prefers-reduced-motion:reduce){
+  .hs-track{transition:transform .001s linear}
+  .home-hero.hs-anim .hs-slide .hs-copy>*,
+  .home-hero.hs-anim .hs-slide>.hs-img,
+  .home-hero.hs-anim .hs-slide .hs-media .hs-img,
+  .home-hero.hs-anim .hs-slide .hs-tiles,
+  .home-hero.hs-anim .hs-slide .hs-spot{opacity:1;animation:none !important}
+}
+
+@media (max-width:360px){
+  .hs-slide[data-mood="rose"] .hs-copy{left:43%;right:12px}
+  .hs-slide[data-mood="sand"] .hs-copy{width:174px}
+  .hs-slide[data-mood="dark"] .hs-copy{width:186px}
+  .hs-slide[data-mood="dark"] .hs-spot{width:96px;right:14px}
+  .hs-nav{right:10px;bottom:9px}
+  .hs-nav button{width:25px;height:25px}
+}
+
+/* ── v3.2 다듬기 ─────────────────────────────────────────────────────────── */
+/* ‹ › 버튼이 사진 위에서도 또렷하게 */
+.hs-nav button{background:rgba(255,255,255,.66);border-color:rgba(24,24,27,.1);
+  box-shadow:0 1px 6px rgba(24,12,16,.14);color:#2A2320}
+.hs-nav button:active{background:rgba(255,255,255,.94)}
+/* 02 로즈 — 왼쪽 사진 위에 놓이는 도트는 밝게 */
+.home-hero[data-mood="rose"] .dot::after{background:rgba(250,248,245,.55);box-shadow:0 1px 2px rgba(24,12,16,.22)}
+.home-hero[data-mood="rose"] .dot.on{border-color:rgba(250,248,245,.9)}
+.home-hero[data-mood="rose"] .dot.on::after{background:#FAF8F5}
+/* 03 헤어 — 얼굴이 잘리지 않도록 대표 화보 1장을 액자처럼 */
+.app[data-kind="hair"] .hs-slide[data-mood="sand"] .hs-tiles{display:block;width:42%;
+  padding:14px 13px 14px 14px;background:none}
+.app[data-kind="hair"] .hs-slide[data-mood="sand"] .hs-tiles figure{height:100%;
+  border:1px solid rgba(107,68,38,.3);box-shadow:0 10px 26px rgba(74,51,32,.16)}
+.app[data-kind="hair"] .hs-slide[data-mood="sand"] .hs-tiles figure::after{opacity:.14}
+.app[data-kind="hair"] .hs-slide[data-mood="sand"] .hs-tiles img{object-position:50% 44%}
+/* 04 스포트라이트 사진에 옅은 버건디 워시 */
+.hs-slide[data-mood="dark"] .hs-spot::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:#7A2438;mix-blend-mode:multiply;opacity:.16;z-index:1;pointer-events:none}

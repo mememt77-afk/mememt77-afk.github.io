@@ -670,7 +670,8 @@
   function hsGo(i, noAnim) {
     var track = $('#hs-track');
     if (!track) return;
-    var n = track.children.length;
+    var slides = track.children;
+    var n = slides.length;
     if (!n) return;
     hsIdx = ((Number(i) || 0) % n + n) % n;
     if (noAnim) track.classList.add('drag');
@@ -679,6 +680,14 @@
       d.classList.toggle('on', k === hsIdx);
       d.setAttribute('aria-current', k === hsIdx ? 'true' : 'false');
     });
+    /* v3.2: 지금 보이는 슬라이드에만 .on — 무드별 색·진입 애니메이션이 여기에 걸린다 */
+    for (var k = 0; k < n; k++) slides[k].classList.toggle('on', k === hsIdx);
+    var hero = $('#hero');
+    if (hero) {
+      var mood = slides[hsIdx].getAttribute('data-mood') || 'ivory';
+      hero.setAttribute('data-mood', mood);
+      hero.classList.toggle('hs-dark', mood === 'dark');
+    }
     if (noAnim) { void track.offsetWidth; requestAnimationFrame(function () { track.classList.remove('drag'); }); }
   }
   function wireHeroSlider() {
@@ -690,10 +699,17 @@
         hsGo(parseInt(d.dataset.slide, 10) || 0);
       });
     });
+    /* v3.2: 우측 하단 ‹ › — 슬라이드만 넘긴다(메뉴 이동 없음) */
+    $$('#hs-nav button').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        hsGo(hsIdx + (b.getAttribute('data-dir') === 'prev' ? -1 : 1));
+      });
+    });
     var down = false, sx = 0, dx = 0, w = 1;
     hero.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.target && e.target.closest && e.target.closest('#hs-dots')) return;  /* 도트는 따로 눌린다 */
+      if (e.target && e.target.closest && e.target.closest('#hs-dots, #hs-nav')) return;  /* 도트·화살표는 따로 눌린다 */
       down = true; sx = e.clientX; dx = 0; w = hero.clientWidth || 1;
       track.classList.add('drag');
     });
@@ -713,6 +729,8 @@
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     hsGo(0, true);
+    /* 첫 장부터 살짝 떠오르게 — JS가 없으면 애니메이션 없이 그대로 보인다 */
+    requestAnimationFrame(function () { hero.classList.add('hs-anim'); });
   }
 
   /* ================================================= 월간 달력 (v2.9)
