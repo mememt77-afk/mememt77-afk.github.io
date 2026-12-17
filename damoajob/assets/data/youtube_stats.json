@@ -1,20 +1,20 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-17T18:53:41Z",
-  "updatedAtKst": "2026-12-18 03:53",
+  "updatedAt": "2026-12-17T21:09:33Z",
+  "updatedAtKst": "2026-12-18 06:09",
   "baselineDate": "2026-12-17",
   "totals": {
     "subscribers": 190,
-    "views": 73106,
+    "views": 73139,
     "comments": 46,
-    "videos": 112,
+    "videos": 113,
     "channels": 4,
     "delta": {
       "subscribers": 1,
-      "views": 722,
+      "views": 755,
       "comments": 1,
-      "videos": 0
+      "videos": 1
     }
   },
   "channels": [
@@ -48,12 +48,12 @@
       "subscribers": 19,
       "views": 12616,
       "comments": 6,
-      "videos": 30,
+      "videos": 31,
       "delta": {
         "subscribers": 1,
         "views": 392,
         "comments": 1,
-        "videos": 0
+        "videos": 1
       }
     },
     {
@@ -84,12 +84,12 @@
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 68,
-      "views": 24028,
+      "views": 24061,
       "comments": 3,
       "videos": 36,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 33,
         "comments": 0,
         "videos": 0
       }
