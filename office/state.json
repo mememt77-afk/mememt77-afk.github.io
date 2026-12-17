@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-17T00:23:19.284Z",
+ "updatedAt": "2026-12-17T21:10:16.823Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -83,7 +83,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17391,
+     "value": 17669,
      "unit": "회",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T00:22:47.858Z",
+   "metricsUpdatedAt": "2026-12-17T21:09:59.539Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
+   "task": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/na9ThfPtoSk",
+     "at": "2026-12-17T21:10:14.915Z"
+    },
     {
      "title": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/_U-yYcHhEWQ",
@@ -158,50 +163,45 @@
      "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
      "url": "https://youtu.be/xryHjv6KQys",
      "at": "2026-12-12T20:55:15.531Z"
-    },
-    {
-     "title": "EP25 「밤새 굶었는데 아침 공복 혈당이 더 높은 이유」 공개 발행",
-     "url": "https://youtu.be/wFY51xSPtGY",
-     "at": "2026-12-11T21:17:01.215Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-16T20:53:46.224Z",
-     "task": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/_U-yYcHhEWQ"
+     "time": "2026-12-17T21:10:14.915Z",
+     "task": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
+     "title": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/na9ThfPtoSk"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 11885,
+     "value": 12616,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 18,
+     "value": 19,
      "unit": "명",
      "note": ""
     },
     {
      "label": "영상",
-     "value": 30,
+     "value": 31,
      "unit": "개",
      "note": ""
     },
     {
      "label": "댓글",
-     "value": 5,
+     "value": 6,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T00:22:47.858Z",
+   "metricsUpdatedAt": "2026-12-17T21:09:59.539Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -276,7 +276,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 24028,
+     "value": 24061,
      "unit": "회",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T00:22:47.858Z",
+   "metricsUpdatedAt": "2026-12-17T21:09:59.539Z",
    "metricsNote": ""
   },
   {
@@ -544,12 +544,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 28,
+     "value": 29,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T23:54:10Z",
+   "metricsUpdatedAt": "2026-12-17T21:09:43Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T00:23:18.684Z",
+   "metricsUpdatedAt": "2026-12-17T21:10:16.165Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
