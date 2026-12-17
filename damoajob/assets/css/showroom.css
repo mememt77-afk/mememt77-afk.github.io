@@ -688,7 +688,8 @@ body.sh-body {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.yt-delta {
+.yt-delta,
+.st-delta {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -701,10 +702,14 @@ body.sh-body {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.yt-delta.is-up { background: var(--green-tint); color: var(--green); }
-.yt-delta.is-down { background: var(--red-tint); color: var(--red); }
-.yt-delta.is-flat { background: #f2f4f7; color: var(--sh-muted); }
-.yt-delta.is-na { background: #f5f6f8; color: var(--faint); }
+.yt-delta.is-up,
+.st-delta.is-up { background: var(--green-tint); color: var(--green); }
+.yt-delta.is-down,
+.st-delta.is-down { background: var(--red-tint); color: var(--red); }
+.yt-delta.is-flat,
+.st-delta.is-flat { background: #f2f4f7; color: var(--sh-muted); }
+.yt-delta.is-na,
+.st-delta.is-na { background: #f5f6f8; color: var(--faint); }
 .yt-card-go {
   display: inline-flex;
   align-items: center;
@@ -719,6 +724,115 @@ body.sh-body {
 }
 .yt-card-go .yt-go-arrow { transition: transform 0.18s ease; }
 .yt-card:hover .yt-go-arrow { transform: translateX(3px); }
+
+/* --------------------------------------------------------------------------
+   다모아 스튜디오 현황 (유튜브 카드와 같은 벤토 톤 · 전 항목 숫자+증감 배지)
+   -------------------------------------------------------------------------- */
+.st-card {
+  margin-top: 14px;
+  padding: 18px 18px 16px;
+  background: #fff;
+  border: 0;
+  border-radius: var(--sh-radius);
+  box-shadow: var(--sh-shadow);
+}
+.st-head { display: flex; align-items: flex-start; gap: 10px; }
+.st-head-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.st-title {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+.st-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--sh-muted);
+  word-break: keep-all;
+}
+.st-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #eef2f8;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #2f3f5c;
+  white-space: nowrap;
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.st-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: #f7f8fa;
+}
+.st-k {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sh-muted);
+  white-space: nowrap;
+}
+.st-v {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.st-u {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sh-muted);
+}
+.st-tile-note {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--faint);
+  word-break: keep-all;
+}
+.st-foot {
+  margin: 12px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--sh-muted);
+  word-break: keep-all;
+}
+.st-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; padding: 0 2px; }
+.st-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--green);
+  white-space: nowrap;
+}
+.st-link-quiet { color: var(--sh-muted); }
+.st-loading {
+  padding: 26px 0;
+  font-size: 13px;
+  color: var(--sh-muted);
+  text-align: center;
+}
 
 /* --------------------------------------------------------------------------
    데모 탭(옛 #demo 링크용)
@@ -933,6 +1047,7 @@ body.sh-body {
   .sh-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sh-grid-demo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .yt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .st-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .sh-footer { padding: 0 24px 30px; }
   .sh-tabbar-inner { max-width: 760px; }
 }
@@ -944,6 +1059,8 @@ body.sh-body {
 }
 
 @media (max-width: 380px) {
+  .st-v { font-size: 20px; }
+  .st-tile { padding: 12px 12px 10px; }
   .sh-header-inner { padding: 12px 14px; }
   .sh-main { padding: 18px 14px 28px; }
   .sh-big { padding: 20px 18px 21px; min-height: 168px; }

@@ -1,0 +1,44 @@
+{
+  "_readme": "다모아잡 쇼룸 스토어 현황 데이터. history[] 는 날짜별 스냅샷이며 마지막 행이 현재 값, 그 앞 행이 증감 기준(전일)이다. 6시간 자동 동기화는 오늘 날짜 행을 새 값으로 덮어쓰고(없으면 추가), 지난 날짜 행은 지우지 않는다. 값이 확인되지 않은 항목은 null 로 두면 화면에 '—'(비교 기준 없음)로 표시된다. visitors·cumulativeVisitors 는 스마트스토어 공개 페이지 상단 카운터(오늘/전체), inflow·clicks·orders·revenue 는 스마트스토어센터 데이터분석(방문 리포트·요약 리포트) 값이다. clicks 는 상품 클릭이 집계된 값이 없으면 0 이 아니라 null 로 둔다.",
+  "updatedAtKst": "2026-12-17 09:20",
+  "sourceLabel": "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
+  "store": {
+    "name": "다모아 스튜디오",
+    "handle": "damoastudio",
+    "url": "https://smartstore.naver.com/damoastudio",
+    "sellerUrl": "https://sell.smartstore.naver.com/",
+    "products": 2,
+    "status": "입점·KYC 심사완료(정산 가능)"
+  },
+  "sellerCenter": {
+    "date": "2026-12-16",
+    "visits": 0,
+    "orders": 0,
+    "revenue": 0,
+    "range30Visits": 0,
+    "note": "경로 유입 기준 · 30일 조회도 방문 0·결제 0"
+  },
+  "history": [
+    {
+      "date": "2026-12-16",
+      "visitors": null,
+      "cumulativeVisitors": 1,
+      "inflow": 0,
+      "clicks": null,
+      "orders": 0,
+      "revenue": 0,
+      "capturedAtKst": "2026-12-17 09:14 (판매자센터 1일·30일 조회)",
+      "note": "12/16 누적 방문 1은 12/17 공개 카운터(오늘 2 · 전체 3)에서 역산한 값 — 개점일 방문 1회"
+    },
+    {
+      "date": "2026-12-17",
+      "visitors": 2,
+      "cumulativeVisitors": 3,
+      "inflow": 0,
+      "clicks": null,
+      "orders": 0,
+      "revenue": 0,
+      "capturedAtKst": "2026-12-17 09:20"
+    }
+  ]
+}

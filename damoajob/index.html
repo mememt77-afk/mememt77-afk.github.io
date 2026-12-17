@@ -16,8 +16,8 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261217a" />
-<link rel="stylesheet" href="assets/css/showroom.css?v=20261217a" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261217b" />
+<link rel="stylesheet" href="assets/css/showroom.css?v=20261217b" />
 </head>
 <body class="sh-body">
 
@@ -175,6 +175,11 @@
       <p><b>스마트스토어 다모아 스튜디오는 입점·KYC 심사완료(정산 가능) 상태입니다.</b> 이 화면의 상품을 스마트스토어에서 바로 구매할 수 있습니다. 샘플·설명서는 상품 카드에서 미리 확인하세요.</p>
     </div>
 
+    <!-- 스토어 현황 (수치 원본: assets/data/store_stats.json · 6시간 자동 동기화) -->
+    <section class="st-card" id="storeStats" aria-label="다모아 스튜디오 현황" aria-live="polite">
+      <p class="st-loading">스토어 수치를 불러오는 중입니다…</p>
+    </section>
+
     <div class="sh-grid sh-grid-3" id="storeGrid"></div>
 
     <div class="sh-notes">
@@ -304,9 +309,10 @@
   </div>
 </div>
 
-<script src="assets/js/products.js?v=20261217a"></script>
-<script src="assets/js/app.js?v=20261217a"></script>
-<script src="assets/js/youtube.js?v=20261217a"></script>
-<script src="pwa.js?v=20261217a" defer></script>
+<script src="assets/js/products.js?v=20261217b"></script>
+<script src="assets/js/app.js?v=20261217b"></script>
+<script src="assets/js/youtube.js?v=20261217b"></script>
+<script src="assets/js/store.js?v=20261217b"></script>
+<script src="pwa.js?v=20261217b" defer></script>
 </body>
 </html>
