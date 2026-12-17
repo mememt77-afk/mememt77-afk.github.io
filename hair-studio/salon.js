@@ -1,8 +1,9 @@
 /* ============================================================================
-   밤순이 샵 · v2.0 예약관리 (원장님 4탭 + 손님 QR 페이지)
-   app.js(AI 시연 엔진) 위에 얹는 UI/예약 레이어.
-   - 원장님 페이지: ?owner=<shopId> 또는 기본 경로 → AI 시연 · 오늘 예약 · 추천20 · 고객이력
-   - 손님 페이지: ?shop=<shopId> → 간편 회원가입 → 추천 스타일 · AI 미리보기 → 예약 확정
+   밤순이 샵 · v2.1 예약관리 (원장님 전용)
+   app.js(AI 시연 엔진) 위에 얹는 예약·고객·스타일 레이어.
+   - 하단 4탭: 오늘 예약 → 고객이력 → 추천20 → AI 시연
+   - 앱을 열면 오늘 예약이 첫 화면.
+   - 손님용 QR·회원가입·예약 화면은 v2.1에서 제거했다. 이 앱은 원장님만 쓴다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,25 +16,17 @@
   var API = qs.get('api') || A.api || 'https://damoajob.replit.app/api/salon';
   var KIND = A.kind || 'hair';
   var DEF_SHOP = A.shopId || (KIND + '-bamsoon');
-  var PAGES = 'https://mememt77-afk.github.io/' + (KIND === 'nail' ? 'nail-studio' : 'hair-studio') + '/';
 
-  var MODE = (qs.get('shop') || qs.get('mode') === 'customer') ? 'customer' : 'admin';
-
-  var LSC = 'salon:cust:' + KIND;           /* 손님 정보 (이 폰) */
-  var LSO = 'salon:owner:' + KIND;          /* 원장님 매장 코드 (이 폰) */
+  var LSO = 'salon:owner:' + KIND;          /* 이 기기의 매장 코드 */
 
   var S = {
-    mode: MODE,
     shopId: '',
     shop: {},
     styles: [],
     date: today(),
     data: null,
-    me: null,
-    rv: { date: today(), time: '', style: null, result: null },
-    tab: 'ai',
-    poll: null,
-    signed: false
+    tab: 'today',
+    poll: null
   };
 
   /* ------------------------------------------------------------ helpers */
@@ -85,16 +78,12 @@
     clearTimeout(t._h);
     t._h = setTimeout(function () { t.hidden = true; }, 2400);
   }
-  function dispatch(name, detail) {
-    try { document.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) {}
-  }
 
   /* ------------------------------------------------------------ api */
   function api(path, opt) {
     opt = opt || {};
     var headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
-    if (S.mode === 'admin') headers['X-Salon-Demo'] = '1';
-    if (S.pin) headers['X-Salon-Pin'] = S.pin;
+    headers['X-Salon-Demo'] = '1';
     return fetch(API + '/' + path, {
       method: opt.method || 'GET',
       headers: headers,
@@ -140,72 +129,44 @@
     syncChrome(id);
     window.scrollTo(0, 0);
   }
-  function syncChrome(activeId) {
-    var app = $('#app');
-    var isAdmin = S.mode === 'admin';
-    var engineView = activeId === 'view-home' || activeId === 'view-prepare' || activeId === 'view-result';
-    var tabbar = $('#tabbar');
-    var bar = $('#reserve-bar');
 
-    /* 원장님 4단 탭: 원장님 모드 + 관리 화면·AI 홈에서 (사진 준비/결과·손님 화면에서는 숨김) */
-    var hideTab = activeId === 'view-prepare' || activeId === 'view-result' ||
-      activeId === 'view-join' || activeId === 'view-reserve' || activeId === 'view-done';
-    if (isAdmin) {
-      tabbar.hidden = hideTab;
-      app.classList.toggle('has-tabbar', !hideTab);
-    } else {
-      tabbar.hidden = true;
-      app.classList.remove('has-tabbar');
-    }
-    bar.hidden = activeId !== 'view-reserve';
-    $('#role-chip').hidden = !isAdmin;
-    if (!engineView) { $('#bottombar').style.display = 'none'; }
+  /* 하단 탭은 원장님 4탭 화면에서만 보이고, 사진 준비·결과 화면에서는 숨긴다 */
+  function syncChrome(activeId) {
+    var hideTab = activeId === 'view-prepare' || activeId === 'view-result';
+    var tabbar = $('#tabbar');
+    if (tabbar) tabbar.hidden = hideTab;
+    $('#app').classList.toggle('has-tabbar', !hideTab);
+    var map = {
+      'view-today': 'today', 'view-customers': 'customers',
+      'view-styles': 'styles', 'view-home': 'ai'
+    };
+    if (!hideTab && map[activeId]) { S.tab = map[activeId]; paintTabs(S.tab); }
+  }
+  function paintTabs(name) {
+    $$('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
   }
 
-  /* ------------------------------------------------ admin tab switching */
+  /* ------------------------------------------------ tab switching */
   function setTab(name) {
     S.tab = name;
-    $$('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
-    if (name === 'ai') {
-      if (window.TRYON) TRYON.home();
-      showX('view-home');
-      $('#bottombar').style.display = '';
-      return;
-    }
-    if (name === 'today') { showX('view-today'); loadAdmin(); }
-    if (name === 'styles') { showX('view-styles'); loadAdmin(); }
-    if (name === 'customers') { showX('view-customers'); loadAdmin(); }
+    paintTabs(name);
+    if (name === 'today') { showX('view-today'); loadAdmin(); return; }
+    if (name === 'customers') { showX('view-customers'); loadAdmin(); return; }
+    if (name === 'styles') { showX('view-styles'); loadAdmin(); return; }
+    if (name === 'ai') { showX('view-home'); return; }
   }
 
   /* ============================================================ BOOT */
   function boot() {
-    if (S.mode === 'admin') {
-      S.shopId = (qs.get('owner') || localStorage.getItem(LSO) || DEF_SHOP).toLowerCase();
-      try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-      wireAdmin();
-      wireSheetBase();
-      S.signed = true;
-      showX('view-home');
-      $('#bottombar').style.display = '';
-      loadBrand();
-      loadAdmin();
-      startAdminPoll();
-    } else {
-      S.shopId = (qs.get('shop') || DEF_SHOP).toLowerCase();
-      wireCustomer();
-      wireSheetBase();
-      $('#btn-settings').hidden = true;
-      loadMe();
-      loadPublic(true).then(function () {
-        if (!S.me) { showX('view-join'); renderJoin(); }
-        else { afterJoin(); }
-      });
-      setInterval(function () {
-        if (document.visibilityState === 'visible') loadPublic(false);
-      }, 6000);
-    }
-    $('#role-chip').hidden = S.mode !== 'admin';
-    watchGrid();
+    S.shopId = (qs.get('owner') || localStorage.getItem(LSO) || DEF_SHOP).toLowerCase();
+    try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
+    wireAdmin();
+    wireSheetBase();
+    paintTabs('today');
+    showX('view-today');
+    loadBrand();
+    loadAdmin();
+    startAdminPoll();
     document.addEventListener('tryon:view', function (e) {
       syncChrome('view-' + (e.detail && e.detail.view));
     });
@@ -214,14 +175,15 @@
   /* ------------------------------------------------------- brand / shop */
   function loadBrand() {
     if (window.TRYON && S.shop && S.shop.name) TRYON.brand(S.shop.name);
+    var inp = $('#shop-code-input');
+    if (inp && document.activeElement !== inp) inp.value = S.shopId;
   }
 
-  /* ================================================= ADMIN · 데이터 */
+  /* ================================================= 데이터 */
   function startAdminPoll() {
     clearInterval(S.poll);
     S.poll = setInterval(function () {
       if (document.visibilityState !== 'visible') return;
-      if (S.mode !== 'admin') return;
       if (S.tab === 'today' || S.tab === 'customers' || S.tab === 'styles') loadAdmin(true);
     }, 8000);
   }
@@ -238,7 +200,6 @@
       var up = (d.summary && d.summary.upcoming) || 0;
       var badge = $('#tab-badge');
       if (badge) { badge.textContent = up; badge.hidden = up === 0; }
-      if (!silent) $('#qr-url').textContent = customerUrl();
     }).catch(function (e) {
       if (!silent) toast('서버에 연결하지 못했어요 · ' + (e.message || ''));
     });
@@ -273,7 +234,7 @@
         '</div>';
     }
     if (!list.length) {
-      html += '<div class="empty">아직 예약이 없어요.<br>손님이 QR로 예약하면 이 화면에 바로 뜹니다.</div>';
+      html += '<div class="empty">이 날 예약이 아직 없어요.<br>[직접 예약]으로 넣으면 이 화면에 바로 뜹니다.</div>';
     }
     live.concat(done).forEach(function (b) {
       html += aptCard(b, next && b.id === next.id, done.indexOf(b) > -1);
@@ -350,21 +311,10 @@
     }
   }
 
-  /* ------------------------------------------------ 추천20 & QR 탭 */
-  function customerUrl(id) {
-    return PAGES + '?shop=' + (id || S.shopId);
-  }
-  function adminUrl(id) {
-    return PAGES + (id && id !== DEF_SHOP ? '?owner=' + id : '');
-  }
-
+  /* ------------------------------------------------ 추천20 탭 */
   function renderStyles() {
     var list = S.styles || [];
     $('#style-cnt').textContent = list.length + ' / 20 등록됨';
-    $('#qr-code-label').textContent = S.shopId;
-    $('#qr-url').textContent = customerUrl();
-    var inp = $('#shop-code-input');
-    if (inp && document.activeElement !== inp) inp.value = S.shopId;
 
     $('#style-list').innerHTML = list.map(function (s) {
       return '<div class="srow' + (s.hidden ? ' hidden' : '') + '">' +
@@ -378,42 +328,18 @@
           '<button class="hide" data-sact="hide" data-id="' + s.id + '">' + (s.hidden ? '보이기' : '숨김') + '</button>' +
           '<button class="hide" data-sact="del" data-id="' + s.id + '">삭제</button>' +
         '</div></div>';
-    }).join('') || '<div class="empty">추천 스타일이 없어요. [+ 스타일 추가]로 등록해 주세요.</div>';
+    }).join('') || '<div class="empty" style="margin:14px 16px">추천 스타일이 없어요. [스타일 추가]로 등록해 주세요.</div>';
 
     $$('#style-list [data-sact]').forEach(function (btn) {
       btn.addEventListener('click', function () { styleAction(btn.dataset.sact, btn.dataset.id); });
     });
-    drawQR();
-  }
-
-  function drawQR() {
-    var cv = $('#qr-canvas');
-    if (!cv || typeof qrcode !== 'function') return;
-    var url = customerUrl();
-    try {
-      var q = qrcode(0, 'M');
-      q.addData(url);
-      q.make();
-      var n = q.getModuleCount();
-      var cell = 8, quiet = 2;
-      var size = (n + quiet * 2) * cell;
-      cv.width = size; cv.height = size;
-      var ctx = cv.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = '#0A0A0C';
-      for (var r = 0; r < n; r++) {
-        for (var c = 0; c < n; c++) {
-          if (q.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
-        }
-      }
-    } catch (e) { /* QR 실패는 조용히 */ }
   }
 
   function styleAction(act, id) {
     var st = (S.styles || []).filter(function (s) { return s.id === id; })[0];
     if (act === 'hide' && st) {
       api(S.shopId + '/styles/' + id, { method: 'PATCH', body: { hidden: !st.hidden } })
-        .then(function () { toast(st.hidden ? '다시 보이게 했어요' : '손님 화면에서 숨겼어요'); loadAdmin(); })
+        .then(function () { toast(st.hidden ? '다시 보이게 했어요' : '목록에서 숨겼어요'); loadAdmin(); })
         .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
     }
     if (act === 'del' && st) {
@@ -456,58 +382,32 @@
     }, '추가하기');
   }
 
-  function saveShopCode() {
-    var v = ($('#shop-code-input').value || '').trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{2,23}$/.test(v)) { toast('영문 소문자·숫자·- 로 3~24자까지 쓸 수 있어요'); return; }
-    if (v === S.shopId) { toast('지금 쓰고 있는 코드예요'); return; }
-    renameTo(v);
-  }
+  /* 이 기기 전용 매장 코드 발급 (1매장 1코드) */
   function renameTo(v) {
     api(S.shopId + '/rename', { method: 'POST', body: { to: v } })
       .then(function (d) {
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.0');
-        toast('매장 고유 코드를 "' + S.shopId + '"로 바꿨어요');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.1');
+        toast('매장 코드를 "' + S.shopId + '"로 바꿨어요');
         loadAdmin();
       })
       .catch(function (e) { toast(e.message || '코드를 바꾸지 못했어요'); });
   }
-  function randomCode() {
-    var alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
-    var out = '';
-    for (var i = 0; i < 5; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
-    return KIND + '-' + out;
-  }
   function newShopCode() {
-    if (!confirm('새 고유 코드를 발급할까요?\n지금 손님 링크·QR이 새 코드로 바뀝니다. (예약·고객·스타일은 그대로 따라옵니다)')) return;
-    /* 이 기기(IP)에 이미 발급된 코드가 있으면 그 코드를 그대로 씁니다 */
+    if (!confirm('이 기기 전용 매장 코드를 발급할까요?\n지금 예약·고객·스타일이 새 코드로 그대로 따라옵니다.')) return;
     api('claim', { method: 'POST', body: { kind: KIND } }).then(function (d) {
       if (d.created && d.shopId) renameTo(d.shopId);
       else if (d.shopId && d.shopId !== S.shopId) {
         toast(d.message || '이 기기에는 이미 발급된 코드가 있어요');
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.0');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.1');
         loadAdmin();
       } else {
         toast('이미 이 기기 전용 코드를 쓰고 있어요 · ' + S.shopId);
       }
-    }).catch(function () { renameTo(randomCode()); });
-  }
-
-  function saveQR() {
-    var cv = $('#qr-canvas');
-    if (!cv) return;
-    cv.toBlob(function (blob) {
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = (S.shopId || KIND) + '-QR.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      toast('QR 이미지를 저장했어요');
-    }, 'image/png');
+    }).catch(function () { toast('코드를 발급하지 못했어요 · 잠시 후 다시 시도해 주세요'); });
   }
 
   /* ------------------------------------------------ 고객이력 탭 */
@@ -521,7 +421,7 @@
     $('#cust-cnt').textContent = '총 ' + list.length + '명';
     if (!filtered.length) {
       $('#cust-list').innerHTML = '<div class="empty" style="margin:16px">' +
-        (list.length ? '검색 결과가 없어요.' : '아직 등록된 고객이 없어요.<br>손님이 QR로 들어와 이름·연락처를 남기면 여기에 바로 쌓입니다.') + '</div>';
+        (list.length ? '검색 결과가 없어요.' : '아직 등록된 고객이 없어요.<br>[직접 예약]으로 예약을 넣으면 고객이 여기에 쌓입니다.') + '</div>';
       return;
     }
     $('#cust-list').innerHTML = filtered.map(function (c) {
@@ -582,278 +482,6 @@
     }, '예약 넣기');
   }
 
-  /* ================================================= CUSTOMER · 손님 */
-  function loadMe() {
-    try {
-      var raw = localStorage.getItem(LSC);
-      if (raw) {
-        var o = JSON.parse(raw);
-        if (o && o.name && o.phone) S.me = o;
-      }
-    } catch (e) {}
-  }
-  function saveMe(c) {
-    S.me = { name: c.name, phone: c.phone, joinedAt: c.joinedAt || new Date().toISOString() };
-    try { localStorage.setItem(LSC, JSON.stringify(S.me)); } catch (e) {}
-  }
-  function renderJoin() {
-    if (S.shop && S.shop.name) {
-      $('#join-title').innerHTML = esc(S.shop.name) + '에<br>오신 걸 환영해요';
-      $('#join-eyebrow').textContent = S.shop.name + ' · AI 미리보기';
-    }
-    if (S.me) { $('#join-name').value = S.me.name || ''; $('#join-phone').value = phoneFmt(S.me.phone || ''); }
-  }
-  function doJoin() {
-    var name = ($('#join-name').value || '').trim();
-    var phone = ($('#join-phone').value || '').replace(/[^0-9]/g, '');
-    if (name.length < 1) { toast('이름을 입력해 주세요'); $('#join-name').focus(); return; }
-    if (phone.length < 9) { toast('휴대폰 번호를 정확히 입력해 주세요'); $('#join-phone').focus(); return; }
-    if (!$('#join-consent').checked) { toast('연락처 수집에 동의해 주세요'); return; }
-    var btn = $('#btn-join');
-    btn.disabled = true; btn.textContent = '등록하고 있어요…';
-    api(S.shopId + '/customers', { method: 'POST', body: { name: name, phone: phone, consent: true } })
-      .then(function (d) {
-        saveMe(d.customer || { name: name, phone: phone });
-        toast('반가워요, ' + name + '님');
-        afterJoin();
-        return loadPublic(true);
-      })
-      .catch(function (e) { toast(e.message || '등록하지 못했어요'); })
-      .then(function () { btn.disabled = false; btn.textContent = '시작하기'; });
-  }
-  function afterJoin() {
-    showX('view-home');
-    $('#bottombar').style.display = '';
-    renderBadge();
-    renderMyBookings();
-    $('#tabbar').hidden = true;
-  }
-  function renderBadge() {
-    var wrap = $('#me-badge');
-    if (!wrap) return;
-    if (!S.me) { wrap.hidden = true; return; }
-    wrap.hidden = false;
-    wrap.className = 'mebadge';
-    wrap.innerHTML = esc(S.me.name) + ' 님 <button id="btn-change-me">변경</button>';
-    var b = $('#btn-change-me');
-    if (b) b.addEventListener('click', function () {
-      try { localStorage.removeItem(LSC); } catch (e) {}
-      S.me = null;
-      $('#join-name').value = '';
-      $('#join-phone').value = '';
-      $('#join-consent').checked = false;
-      renderJoin();
-      showX('view-join');
-    });
-  }
-
-  function loadPublic(first) {
-    return api(S.shopId + '/public?date=' + today()).then(function (d) {
-      S.shop = d.shop || S.shop;
-      S.styles = d.styles || [];
-      applyStyles();
-      if (first) renderJoin();
-    }).catch(function () { /* 오프라인이면 data.js 기본 스타일 유지 */ });
-  }
-  function applyStyles() {
-    if (!window.TRYON) return;
-    var list = (S.styles || []).map(function (s) {
-      return { id: s.id, name: s.name, cat: s.cat, img: s.img, price: s.price, minutes: s.minutes };
-    });
-    var cats = ['전체'];
-    list.forEach(function (s) { if (s.cat && cats.indexOf(s.cat) === -1) cats.push(s.cat); });
-    if (list.length) {
-      var sig = JSON.stringify(list) + '|' + cats.join(',');
-      if (sig !== S.styleSig) {   /* 목록이 실제로 바뀔 때만 다시 그린다 */
-        S.styleSig = sig;
-        TRYON.setStyles(list, cats);
-      }
-    }
-    TRYON.brand(S.shop && S.shop.name);
-    renderBadge();
-    decorateGrid();
-  }
-  /* 손님 스타일 카드에 가격·소요시간 배지를 붙인다 */
-  function decorateGrid() {
-    var grid = $('#grid');
-    if (!grid) return;
-    $$('.card', grid).forEach(function (c) {
-      var st = styleById(c.dataset.id);
-      var ph = $('.ph', c);
-      if (!st || !ph || $('.pr', ph)) return;
-      var tag = document.createElement('span');
-      tag.className = 'pr';
-      tag.textContent = won(st.price);
-      ph.appendChild(tag);
-    });
-  }
-  function watchGrid() {
-    var grid = $('#grid');
-    if (!grid || !window.MutationObserver) return;
-    new MutationObserver(function () { decorateGrid(); }).observe(grid, { childList: true });
-  }
-  function styleById(id) {
-    return S.styles.filter(function (s) { return s.id === id; })[0] || null;
-  }
-
-  function renderMyBookings() {
-    var sec = $('#my-bookings-sec');
-    if (!sec) return;
-    if (!S.me) { sec.hidden = true; return; }
-    api(S.shopId + '/my?phone=' + S.me.phone).then(function (d) {
-      var list = (d.bookings || []).filter(function (b) { return b.status !== 'canceled'; });
-      sec.hidden = !list.length;
-      if (!list.length) return;
-      $('#my-bookings-sub').textContent = list.length + '건';
-      $('#my-bookings').innerHTML = list.slice(0, 4).map(function (b) {
-        return '<div class="apt">' +
-          '<div class="apt-top">' +
-            '<div class="tm"><b>' + b.time + '</b><span>' + (b.status === 'completed' ? '완료' : '예정') + '</span></div>' +
-            '<div class="who"><div class="nm">' + b.date.replace(/-/g, '.') + ' (' + dayName(b.date) + ') <span class="tag">' + esc(b.name) + '</span></div>' +
-            '<div class="st"><b>' + esc(b.styleName || '') + '</b> · ' + mins(b.minutes) + '</div></div>' +
-            '<div class="price">' + won(b.price) + '</div>' +
-          '</div></div>';
-      }).join('');
-    }).catch(function () {});
-  }
-
-  /* ---- 손님: 예약 화면 ---- */
-  function openReserve(style, result) {
-    var st = style || (window.TRYON && TRYON.currentStyle()) || null;
-    if (!st) { toast('스타일을 먼저 골라 주세요'); return; }
-    S.rv.style = st;
-    S.rv.result = result || (window.TRYON && TRYON.result()) || null;
-    S.rv.date = today();
-    S.rv.time = '';
-
-    $('#reserve-eyebrow').textContent = ((S.shop && S.shop.name) || '밤순이 샵') + ' · 예약';
-    $('#rv-style').innerHTML = esc(st.name);
-    $('#rv-meta').innerHTML = esc(st.cat || '') + ' · ' + mins(st.minutes) + ' · <b>' + won(st.price) + '</b>';
-    $('#rv-thumb').src = st.img || '';
-    var r = S.rv.result;
-    $('#rv-before').src = (r && r.before) || st.img || '';
-    $('#rv-after').src = (r && r.after) || st.img || '';
-    $('#rv-after-tag').textContent = r ? 'AI 시안' : '추천 시안';
-
-    if (S.me) {
-      $('#rv-name').value = S.me.name || '';
-      $('#rv-phone').value = phoneFmt(S.me.phone || '');
-    }
-    renderDayRow();
-    showX('view-reserve');
-    loadSlots();
-  }
-  function renderDayRow() {
-    var d0 = today();
-    $('#day-today-d').textContent = shortDate(d0);
-    $('#day-tomorrow-d').textContent = shortDate(addDays(d0, 1));
-    $('#day-more-d').textContent = shortDate(addDays(d0, 2));
-    $('#day-today').classList.toggle('on', S.rv.date === d0);
-    $('#day-tomorrow').classList.toggle('on', S.rv.date === addDays(d0, 1));
-    $('#day-more').classList.toggle('on', S.rv.date === addDays(d0, 2));
-  }
-  function loadSlots() {
-    $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">시간을 불러오고 있어요…</div>';
-    api(S.shopId + '/public?date=' + S.rv.date).then(function (d) {
-      var taken = d.bookedTimes || [];
-      var shop = d.shop || {};
-      var step = shop.step || 30;
-      var open = (shop.open || '10:00'), close = (shop.close || '20:00');
-      var toM = function (t) { var p = t.split(':'); return (+p[0]) * 60 + (+p[1]); };
-      var slots = [];
-      for (var m = toM(open); m < toM(close); m += step) {
-        slots.push(('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2));
-      }
-      if (S.rv.date === today()) {
-        var now = new Date();
-        var nowM = now.getHours() * 60 + now.getMinutes();
-        slots = slots.filter(function (t) { return toM(t) > nowM + 30; });
-      }
-      if (!slots.length) {
-        if (S.rv.date === today()) { S.rv.date = addDays(today(), 1); renderDayRow(); return loadSlots(); }
-        $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">이 날은 남은 시간이 없어요. 다른 날을 골라 주세요.</div>';
-        return;
-      }
-      $('#slots').innerHTML = slots.map(function (t) {
-        var isTaken = taken.indexOf(t) > -1;
-        return '<button class="slot' + (isTaken ? ' taken' : '') + (S.rv.time === t ? ' on' : '') + '" data-time="' + t + '"' +
-          (isTaken ? ' disabled' : '') + '>' + t + '</button>';
-      }).join('');
-      $$('#slots .slot').forEach(function (b) {
-        b.addEventListener('click', function () {
-          S.rv.time = b.dataset.time;
-          $$('#slots .slot').forEach(function (x) { x.classList.toggle('on', x === b); });
-        });
-      });
-      var free = slots.filter(function (t) { return taken.indexOf(t) === -1; }).length;
-      $('#slot-hint').textContent = free + '개 비어 있어요';
-    }).catch(function () {
-      $('#slots').innerHTML = '<div class="empty" style="grid-column:1/-1">시간표를 불러오지 못했어요</div>';
-    });
-  }
-  function confirmReserve() {
-    var st = S.rv.style || (window.TRYON && TRYON.currentStyle());
-    if (!st) { toast('스타일을 먼저 골라 주세요'); return; }
-    if (!S.rv.time) { toast('시간을 골라 주세요'); return; }
-    var name = ($('#rv-name').value || '').trim();
-    var phone = ($('#rv-phone').value || '').replace(/[^0-9]/g, '');
-    var memo = ($('#rv-memo').value || '').trim();
-    if (!name) { toast('고객명을 입력해 주세요'); return; }
-    if (phone.length < 9) { toast('연락처를 정확히 입력해 주세요'); return; }
-
-    var btn = $('#btn-reserve-confirm');
-    btn.disabled = true; btn.textContent = '예약하는 중…';
-    var send = function (thumb) {
-      return api(S.shopId + '/bookings', {
-        method: 'POST',
-        body: {
-          name: name, phone: phone, styleId: st.id, styleName: st.name,
-          date: S.rv.date, time: S.rv.time, memo: memo, aiPreviewImg: thumb || ''
-        }
-      }).then(function (d) {
-        if (!S.me) saveMe({ name: name, phone: phone });
-        showDone(d.booking || { name: name, phone: phone, date: S.rv.date, time: S.rv.time, styleName: st.name, price: st.price, minutes: st.minutes });
-        renderMyBookings();
-      }).catch(function (e) {
-        toast(e.message || '예약하지 못했어요');
-        if (e.code === 'SLOT_TAKEN') loadSlots();
-      }).then(function () { btn.disabled = false; btn.textContent = '예약 확정하기'; });
-    };
-    if (S.rv.result && S.rv.result.after) thumbAsync(S.rv.result.after, send);
-    else send('');
-  }
-
-  function thumbOf(dataURL) { return ''; }
-  function thumbAsync(dataURL, cb) {
-    try {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var c = document.createElement('canvas');
-          var s = Math.min(1, 180 / Math.max(img.width, img.height));
-          c.width = Math.round(img.width * s) || 1; c.height = Math.round(img.height * s) || 1;
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          cb(c.toDataURL('image/jpeg', 0.72));
-        } catch (e) { cb(''); }
-      };
-      img.onerror = function () { cb(''); };
-      img.src = dataURL;
-    } catch (e) { cb(''); }
-  }
-
-  function showDone(b) {
-    $('#done-t').textContent = '예약이 확정되었어요';
-    $('#done-s').innerHTML = '<b>' + esc(b.name) + ' 님</b> · ' + prettyDate(b.date) + ' ' + b.time;
-    $('#done-rows').innerHTML =
-      row('매장', (S.shop && S.shop.name) || '밤순이 샵') +
-      row('스타일', (b.styleName || '') + (b.minutes ? ' · ' + mins(b.minutes) : '')) +
-      row('날짜', prettyDate(b.date) + ' ' + b.time) +
-      row('금액', won(b.price));
-    showX('view-done');
-    $('#done-rows').dataset.sms = smsText(b);
-  }
-  function row(k, v) { return '<div class="r"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>'; }
-
   /* ================================================= SHEET */
   function openSheetForm(title, fields, onSubmit, submitLabel) {
     var html = '<div class="grp"><div class="grp-t">' + esc(title) + '</div>';
@@ -891,13 +519,17 @@
     $('#sheet-title').textContent = '매장 설정';
   }
   function wireSheetBase() {
-    var ovl = $('#ovl'), sheet = $('#sheet');
+    var ovl = $('#ovl');
     if (!ovl) return;
     ovl.addEventListener('click', closeSheet);
     $('#sheet-close').addEventListener('click', closeSheet);
     var gear = $('#btn-settings');
-    if (gear) gear.addEventListener('click', function () { $('#sheet').classList.remove('form-mode'); $('#sheet-title').textContent = '매장 설정'; });
-    /* 설정 시트는 AI 그룹(키·매장명)이 기본 내용이므로, 폼이 없으면 그대로 둔다 */
+    if (gear) gear.addEventListener('click', function () {
+      $('#sheet').classList.remove('form-mode');
+      $('#sheet-title').textContent = '매장 설정';
+      var inp = $('#shop-code-input');
+      if (inp) inp.value = S.shopId;
+    });
   }
 
   /* ================================================= WIRING */
@@ -909,72 +541,8 @@
     $('#day-next').addEventListener('click', function () { S.date = addDays(S.date, 1); loadAdmin(); });
     $('#btn-direct').addEventListener('click', directBooking);
     $('#btn-style-add').addEventListener('click', addStyle);
-    $('#btn-qr-save').addEventListener('click', saveQR);
-    $('#btn-qr-copy').addEventListener('click', function () { copyText(customerUrl(), '손님 링크를 복사했어요'); });
-    $('#btn-cust-preview').addEventListener('click', function () { window.open(customerUrl(), '_blank'); });
-    $('#btn-code-save').addEventListener('click', saveShopCode);
     $('#btn-code-rand').addEventListener('click', newShopCode);
     $('#cust-search').addEventListener('input', renderCustomers);
-    var inp = $('#shop-code-input');
-    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') saveShopCode(); });
-  }
-
-  function wireCustomer() {
-    $('#btn-join').addEventListener('click', doJoin);
-    $('#join-phone').addEventListener('input', function () {
-      var v = this.value.replace(/[^0-9]/g, '').slice(0, 11);
-      this.value = phoneFmt(v);
-    });
-    $('#btn-res-back').addEventListener('click', function () { showX('view-home'); $('#bottombar').style.display = ''; });
-    $('#day-today').addEventListener('click', function () { S.rv.date = today(); renderDayRow(); loadSlots(); });
-    $('#day-tomorrow').addEventListener('click', function () { S.rv.date = addDays(today(), 1); renderDayRow(); loadSlots(); });
-    $('#day-more').addEventListener('click', function () { S.rv.date = addDays(today(), 2); renderDayRow(); loadSlots(); });
-    $('#btn-reserve-confirm').addEventListener('click', confirmReserve);
-    $('#btn-sms-copy').addEventListener('click', function () { copyText($('#done-rows').dataset.sms || '', '확정 문자 문구를 복사했어요'); });
-    $('#btn-done-home').addEventListener('click', function () { TRYON.home(); showX('view-home'); $('#bottombar').style.display = ''; renderMyBookings(); });
-    $('#rv-phone').addEventListener('input', function () {
-      var v = this.value.replace(/[^0-9]/g, '').slice(0, 11);
-      this.value = phoneFmt(v);
-    });
-
-    /* 손님: AI 결과에서 바로 예약 */
-    document.addEventListener('tryon:result', function (e) {
-      if (S.mode !== 'customer') return;
-      $('#res-book-wrap').hidden = false;
-      $('#btn-res-book').onclick = function () { openReserve(null, e.detail); };
-      /* AI 체험 시안을 고객이력에 남긴다 */
-      if (!S.me) return;
-      var st = TRYON.currentStyle();
-      thumbAsync(e.detail.after, function (thumb) {
-        api(S.shopId + '/customers/previews', {
-          method: 'POST',
-          body: { phone: S.me.phone, name: S.me.name, styleId: (st && st.id) || '', styleName: e.detail.name || (st && st.name) || '', img: thumb }
-        }).catch(function () {});
-      });
-    });
-    document.addEventListener('tryon:view', function (e) {
-      if (S.mode !== 'customer') return;
-      if (e.detail.view === 'home') renderMyBookings();
-    });
-
-    /* 손님 홈: 선택한 스타일을 바로 예약 */
-    var bb = $('#bottombar');
-    var book = document.createElement('button');
-    book.className = 'mini-btn pink';
-    book.id = 'bb-book';
-    book.textContent = '바로 예약';
-    book.style.marginRight = '6px';
-    bb.insertBefore(book, $('#bb-btn'));
-    book.addEventListener('click', function () {
-      var st = TRYON.currentStyle();
-      if (!st) { toast('스타일을 먼저 골라 주세요'); return; }
-      openReserve(st, null);
-    });
-    setInterval(function () {
-      var st = TRYON.currentStyle();
-      book.style.display = st ? '' : 'none';
-    }, 800);
-    if (window.TRYON) TRYON.setBottomBar(true, '이 스타일로 AI 체험');
   }
 
   /* ------------------------------------------------------------ start */

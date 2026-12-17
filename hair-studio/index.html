@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>밤순이 샵 · 예약관리</title>
-<link rel="stylesheet" href="styles.css?v=2.0b">
+<link rel="stylesheet" href="styles.css?v=2.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FF2A7A'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <header class="hdr hdr2" id="hdr">
     <div class="wm2" id="hdr-wm">밤순이 <b>샵</b></div>
     <div class="hdr-right">
-      <span class="role-chip" id="role-chip" hidden>원장님</span>
+      <span class="role-chip">원장님</span>
       <button class="icon-btn square" id="btn-settings" aria-label="매장 설정">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3.1"/>
@@ -27,75 +27,123 @@
   </header>
 
   <main>
-    <!-- ============ AI 시연 · HOME ============ -->
-    <section class="view on" id="view-home">
-      <div id="me-badge" hidden></div>
+    <!-- ============ 1 · 오늘 예약 (첫 화면) ============ -->
+    <section class="view xview on" id="view-today">
+      <div class="titlebar">
+        <h1 class="h1">오늘 예약</h1>
+        <button class="ghost-btn" id="btn-direct">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          직접 예약
+        </button>
+      </div>
+      <div class="datenav">
+        <button class="ar" id="day-prev" aria-label="이전 날">‹</button>
+        <div class="d" id="day-label">—</div>
+        <button class="ar" id="day-next" aria-label="다음 날">›</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="listhead"><h2>시간순 예약 <span id="cnt">0건</span></h2><span class="sub" id="cnt-sub"></span></div>
+      <div class="cards" id="cards"></div>
+    </section>
 
+    <!-- ============ 2 · 고객이력 ============ -->
+    <section class="view xview" id="view-customers">
+      <div class="titlebar">
+        <h1 class="h1">고객이력</h1>
+        <span class="sub" id="cust-cnt" style="font-size:11.5px;color:#72727E;font-weight:600"></span>
+      </div>
+      <label class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="cust-search" type="search" placeholder="고객 이름 · 연락처로 검색">
+      </label>
+      <div id="cust-list"></div>
+    </section>
+
+    <!-- ============ 3 · 추천20 ============ -->
+    <section class="view xview" id="view-styles">
+      <div class="titlebar">
+        <h1 class="h1">추천 스타일</h1>
+        <button class="ghost-btn" id="btn-style-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          스타일 추가
+        </button>
+      </div>
+      <div class="sec-head" style="align-items:center">
+        <h2>원장님 추천 스타일 <span class="cnt" id="style-cnt">0 / 20 등록됨</span></h2>
+      </div>
+      <p class="sub-note">직접 예약을 넣을 때 고르는 매장 메뉴예요. 여기 적은 이름·가격·소요시간이 예약과 고객이력에 그대로 쓰입니다.</p>
+      <div id="style-list"></div>
+    </section>
+
+    <!-- ============ 4 · AI 시연 ============ -->
+    <section class="view" id="view-home">
       <div class="hero">
         <div class="eyebrow" id="eyebrow">STUDIO · AI</div>
         <h1 class="h1" id="h1">AI 미리보기</h1>
         <p class="desc" id="desc"></p>
-
-        <div class="seg-gender" id="seg-gender" hidden>
-          <button class="sg on" data-gender="f">여성</button>
-          <button class="sg" data-gender="m">남성</button>
-        </div>
-
-        <button class="pill" id="btn-start">
-          <span id="btn-start-txt">시작하기</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
       </div>
 
-      <div class="hero-demo">
-        <div class="hero-demo-head">
-          <span class="tag-sample">샘플</span>
-          <span class="hd-name" id="hero-demo-name">AI 시안</span>
-        </div>
-        <div class="cmp" id="hero-cmp" data-ar="1"></div>
-        <div class="cmp-hint">가운데 손잡이를 움직여 전 · 후를 비교해 보세요</div>
+      <div class="seg-src" id="seg-src">
+        <button class="src-btn on" data-src="sample">샘플 스타일</button>
+        <button class="src-btn" data-src="ref">내 참고 사진</button>
       </div>
 
-      <div class="sec">
-        <div class="sec-head">
-          <h2 class="h2" id="sec-styles-title">스타일</h2>
-          <span class="sec-sub" id="sec-styles-sub">마음에 드는 디자인을 눌러 주세요</span>
-        </div>
-        <div class="chips" id="chips"></div>
-        <div class="grid" id="grid"></div>
+      <!-- ---- 샘플 스타일 ---- -->
+      <div id="pane-sample">
+        <div class="sec">
+          <div class="sec-head">
+            <h2 class="h2" id="sec-styles-title">스타일</h2>
+            <span class="sec-sub" id="sec-styles-sub">마음에 드는 스타일을 눌러 주세요</span>
+          </div>
 
-        <label class="ref-card" id="btn-ref" for="file-ref">
-          <div class="ref-ic">
+          <div class="seg-gender" id="seg-gender" hidden>
+            <button class="sg on" data-gender="f">여성</button>
+            <button class="sg" data-gender="m">남성</button>
+          </div>
+
+          <div class="chips" id="chips"></div>
+          <div class="grid" id="grid"></div>
+          <p class="grid-note">스타일을 누르면 바로 손님 사진을 찍는 화면으로 넘어갑니다.</p>
+        </div>
+
+        <div class="hero-demo">
+          <div class="hero-demo-head">
+            <span class="tag-sample">샘플</span>
+            <span class="hd-name" id="hero-demo-name">AI 시안</span>
+          </div>
+          <div class="cmp" id="hero-cmp" data-ar="1"></div>
+          <div class="cmp-hint">가운데 손잡이를 움직여 전 · 후를 비교해 보세요</div>
+        </div>
+      </div>
+
+      <!-- ---- 내 참고 사진 ---- -->
+      <div id="pane-ref" hidden>
+        <label class="ref-drop" for="file-ref">
+          <div class="ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
           </div>
-          <div class="ref-tx">
-            <b id="ref-title">내 참고 사진 올리기</b>
-            <span id="ref-sub">저장해 둔 원하는 디자인 사진으로 합성</span>
-          </div>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          <b id="ref-title">내 참고 사진 올리기</b>
+          <span id="ref-sub">저장해 둔 원하는 디자인 사진으로 합성</span>
         </label>
+
         <div class="ref-on" id="ref-on" hidden>
           <img id="ref-thumb" alt="내 참고 사진">
-          <div class="ref-on-tx"><b>내 참고 사진 사용 중</b><span>선택한 템플릿 대신 이 사진으로 합성합니다</span></div>
+          <div class="ref-on-tx"><b>내 참고 사진 사용 중</b><span>이 디자인으로 손님 사진에 합성합니다</span></div>
           <button class="mini-btn" id="ref-clear">해제</button>
         </div>
-      </div>
 
-      <div class="sec" id="my-bookings-sec" hidden>
-        <div class="sec-head"><h2 class="h2">내 예약</h2><span class="sec-sub" id="my-bookings-sub"></span></div>
-        <div id="my-bookings"></div>
-      </div>
+        <div class="ref-actions" id="ref-actions" hidden>
+          <button class="pill solid" id="btn-ref-go">이 참고 사진으로 계속</button>
+          <label class="ghost" for="file-ref">다른 사진 고르기</label>
+        </div>
 
-      <div class="foot">
-        <div class="foot-name" id="foot-name">STUDIO</div>
-        <a class="foot-book" id="foot-book" hidden href="#">예약하기</a>
-        <div class="foot-note">이 서비스의 이미지는 AI로 만들어집니다 · 실제와 다를 수 있습니다</div>
+        <div class="tips" id="tips-ref"></div>
       </div>
     </section>
 
-    <!-- ============ PREPARE ============ -->
+    <!-- ============ AI 시연 · 사진 준비 ============ -->
     <section class="view" id="view-prepare">
-      <button class="back" id="btn-back-home">← 뒤로가기</button>
+      <button class="back" id="btn-back-home">← AI 시연</button>
       <div class="eyebrow" id="prep-eyebrow">STEP 1 · 사진 준비</div>
       <h1 class="h1 sm" id="prep-title">사진 준비</h1>
       <p class="desc" id="prep-desc"></p>
@@ -144,7 +192,7 @@
       </div>
     </section>
 
-    <!-- ============ RESULT ============ -->
+    <!-- ============ AI 시연 · 결과 ============ -->
     <section class="view" id="view-result">
       <button class="back" id="btn-back-prep">← 다시 하기</button>
       <div class="eyebrow" id="res-eyebrow">RESULT · AI 시안</div>
@@ -170,198 +218,27 @@
           <button class="ghost" id="btn-other">다른 스타일</button>
         </div>
       </div>
-
-      <div id="res-book-wrap" hidden>
-        <button class="cta" id="btn-res-book">
-          이 스타일로 바로 예약하기
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M6 12h12M13 6l6 6-6 6"/></svg>
-        </button>
-        <div class="footnote">예약금 없이 확정 · 변경·취소는 <b>하루 전까지</b></div>
-      </div>
-    </section>
-
-    <!-- ============ ADMIN · 오늘 예약 ============ -->
-    <section class="view xview" id="view-today">
-      <div class="titlebar">
-        <h1 class="h1">예약관리</h1>
-        <button class="ghost-btn" id="btn-direct">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          직접 예약
-        </button>
-      </div>
-      <div class="datenav">
-        <button class="ar" id="day-prev" aria-label="이전 날">‹</button>
-        <div class="d" id="day-label">—</div>
-        <button class="ar" id="day-next" aria-label="다음 날">›</button>
-      </div>
-      <div class="stats" id="stats"></div>
-      <div class="listhead"><h2>시간순 예약 <span id="cnt">0건</span></h2><span class="sub" id="cnt-sub"></span></div>
-      <div class="cards" id="cards"></div>
-    </section>
-
-    <!-- ============ ADMIN · 추천20 & QR ============ -->
-    <section class="view xview" id="view-styles">
-      <div class="titlebar">
-        <h1 class="h1" style="font-size:21px">추천 스타일 &amp; QR</h1>
-        <button class="ghost-btn" id="btn-cust-preview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
-          손님 화면
-        </button>
-      </div>
-
-      <section class="qr-card">
-        <div class="qr-top">
-          <div class="qr-plate"><canvas id="qr-canvas" width="240" height="240"></canvas></div>
-          <div class="qr-body">
-            <div class="qr-t">손님용 매장 QR</div>
-            <div class="qr-code" id="qr-code-label">—</div>
-            <div class="qr-d">카운터·거울 옆에 붙여 두세요</div>
-            <div class="qr-btns">
-              <button class="b1" id="btn-qr-save">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
-                QR 이미지 저장
-              </button>
-              <button class="b2" id="btn-qr-copy">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2 2 0 004.5 7.5V16"/></svg>
-                링크 복사
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="qr-note-in">손님이 QR을 찍으면 <b>원장님 추천 스타일</b>이 바로 뜨고, AI 미리보기로 내 사진에 씌워 본 뒤 그 스타일로 예약까지 이어집니다.</div>
-        <div class="code-row">
-          <input id="shop-code-input" type="text" maxlength="24" spellcheck="false" autocapitalize="off" placeholder="매장 고유 코드">
-          <button id="btn-code-save">이 코드로 저장</button>
-          <button class="pink" id="btn-code-rand">새 코드 발급</button>
-        </div>
-        <div class="qr-url" id="qr-url"></div>
-      </section>
-
-      <div class="sec-head">
-        <h2>원장님 추천 스타일 <span class="cnt" id="style-cnt">0 / 20 등록됨</span></h2>
-        <button class="add" id="btn-style-add">+ 스타일 추가</button>
-      </div>
-      <div id="style-list"></div>
-    </section>
-
-    <!-- ============ ADMIN · 고객이력 ============ -->
-    <section class="view xview" id="view-customers">
-      <div class="titlebar">
-        <h1 class="h1">고객이력</h1>
-        <span class="sub" id="cust-cnt" style="font-size:11.5px;color:#72727E;font-weight:600"></span>
-      </div>
-      <label class="searchbox">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-        <input id="cust-search" type="search" placeholder="고객 이름 · 연락처로 검색">
-      </label>
-      <div id="cust-list"></div>
-    </section>
-
-    <!-- ============ CUSTOMER · 간편 회원가입 ============ -->
-    <section class="view xview" id="view-join">
-      <div class="join">
-        <div class="eyebrow" id="join-eyebrow">밤순이 샵 · AI 미리보기</div>
-        <h1 class="h1 sm" id="join-title">밤순이 샵에<br>오신 걸 환영해요</h1>
-        <p class="desc">이름과 연락처만 남기면 <b>원장님이 추천한 스타일</b>을 바로 볼 수 있어요. 내 사진에 미리 씌워 보고, 그 자리에서 예약까지 끝납니다.</p>
-        <label class="fld"><span>이름</span><input id="join-name" type="text" maxlength="20" autocomplete="name" placeholder="김지은"></label>
-        <label class="fld"><span>휴대폰 번호</span><input id="join-phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000"></label>
-        <label class="agree"><input type="checkbox" id="join-consent"><span>[필수] 시술 상담 및 예약 안내를 위한 연락처 수집에 동의합니다</span></label>
-        <button class="cta" id="btn-join" style="margin-top:18px">시작하기</button>
-        <div class="join-note">연락처는 이 매장의 예약·상담 안내에만 쓰여요. 언제든 삭제를 요청할 수 있습니다.</div>
-      </div>
-    </section>
-
-    <!-- ============ CUSTOMER · 예약 확정 ============ -->
-    <section class="view xview" id="view-reserve">
-      <button class="back" id="btn-res-back">← 뒤로가기</button>
-      <div class="eyebrow" id="reserve-eyebrow">밤순이 샵 · 예약</div>
-      <h1 class="h1 sm" id="reserve-title">예약 확정</h1>
-
-      <div class="cmp-wrap" id="reserve-cmp">
-        <div class="cell before"><img id="rv-before" alt="전"></div>
-        <div class="cell after"><img id="rv-after" alt="후"></div>
-        <span class="tag l">전</span><span class="tag r" id="rv-after-tag">AI 시안</span>
-        <span class="split"></span>
-      </div>
-
-      <div class="pick">
-        <div class="pick-l">
-          <div class="pick-label">선택한 스타일</div>
-          <div class="pick-name" id="rv-style">—</div>
-          <div class="pick-meta" id="rv-meta">—</div>
-        </div>
-        <div class="pick-thumb"><img id="rv-thumb" alt="시안"></div>
-      </div>
-
-      <div class="sec-h"><span>날짜</span><span class="hint">원하는 날을 눌러 주세요</span></div>
-      <div class="dayrow">
-        <button class="day on" id="day-today"><b>오늘</b><span id="day-today-d">—</span></button>
-        <button class="day" id="day-tomorrow"><b>내일</b><span id="day-tomorrow-d">—</span></button>
-        <button class="day" id="day-more"><b>모레</b><span id="day-more-d">—</span></button>
-      </div>
-
-      <div class="sec-h"><span>시간</span><span class="hint" id="slot-hint">비어 있는 시간만 보여요</span></div>
-      <div class="slotgrid" id="slots"></div>
-
-      <div class="sec-h"><span>예약자 정보</span><span class="hint">연락처로 확정 안내를 드려요</span></div>
-      <div class="form">
-        <div class="frow"><span class="k">고객명</span><input id="rv-name" type="text" maxlength="20" placeholder="이름"></div>
-        <div class="frow"><span class="k">연락처</span><input id="rv-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></div>
-        <div class="frow"><span class="k">메모</span><input id="rv-memo" type="text" maxlength="60" placeholder="앞머리 짧게 부탁드려요 (선택)"></div>
-      </div>
-      <div style="height:110px"></div>
-
-      <div class="reserve-bar" id="reserve-bar">
-        <button class="cta" id="btn-reserve-confirm">
-          예약 확정하기
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M6 12h12M13 6l6 6-6 6"/></svg>
-        </button>
-        <div class="footnote">예약금 없이 확정 · 변경·취소는 <b>하루 전까지</b></div>
-      </div>
-    </section>
-
-    <!-- ============ CUSTOMER · 예약 완료 ============ -->
-    <section class="view xview" id="view-done">
-      <div class="done-card">
-        <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
-        <div class="done-t" id="done-t">예약이 확정되었어요</div>
-        <div class="done-s" id="done-s">—</div>
-        <div class="done-rows" id="done-rows"></div>
-      </div>
-      <div style="padding:14px 16px 120px">
-        <button class="cta soft" id="btn-sms-copy">확정 문자 문구 복사</button>
-        <button class="cta" id="btn-done-home" style="margin-top:10px">스타일 더 보기</button>
-      </div>
     </section>
   </main>
 
-  <!-- ============ BOTTOM BAR (AI 시연 home) ============ -->
-  <div class="bottombar" id="bottombar">
-    <div class="bb-info">
-      <span class="bb-lb">선택한 스타일</span>
-      <b id="bb-name">아직 선택 전</b>
-    </div>
-    <button class="pill solid bb-btn" id="bb-btn">내 사진 올리기</button>
-  </div>
-
-  <!-- ============ BOTTOM TAB BAR (원장님) ============ -->
-  <nav class="tabbar" id="tabbar" hidden>
-    <button class="tab on" data-tab="ai">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/></svg>
-      AI 시연
-    </button>
-    <button class="tab" data-tab="today">
+  <!-- ============ BOTTOM TAB BAR (원장님 4탭) ============ -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab on" data-tab="today">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
       오늘 예약
       <span class="badge" id="tab-badge" hidden>0</span>
+    </button>
+    <button class="tab" data-tab="customers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.2 20c.8-3.6 3.5-5.6 6.8-5.6s6 2 6.8 5.6"/></svg>
+      고객이력
     </button>
     <button class="tab" data-tab="styles">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17.5l4.4-4.2a2 2 0 012.7 0l4.9 4.7"/></svg>
       추천20
     </button>
-    <button class="tab" data-tab="customers">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.2 20c.8-3.6 3.5-5.6 6.8-5.6s6 2 6.8 5.6"/></svg>
-      고객이력
+    <button class="tab" data-tab="ai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/></svg>
+      AI 시연
     </button>
   </nav>
 
@@ -402,10 +279,18 @@
 
       <div class="grp">
         <div class="grp-t">매장 정보</div>
-        <div class="grp-s">앱 상단 이름과 예약 버튼에 쓰입니다.</div>
+        <div class="grp-s">앱 상단에 보이는 매장 이름입니다.</div>
         <label class="fld"><span>매장명</span><input id="f-shop" type="text" maxlength="24" placeholder="매장 이름"></label>
-        <label class="fld"><span>예약 링크 (선택)</span><input id="f-book" type="url" inputmode="url" placeholder="https://..."></label>
         <div class="sheet-row"><button class="mini-btn pink" id="shop-save">저장</button></div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-t">매장 코드</div>
+        <div class="grp-s">이 기기의 예약·고객·스타일이 저장되는 구분 코드입니다. 매장마다 하나씩 쓰세요.</div>
+        <div class="code-row">
+          <input id="shop-code-input" type="text" readonly>
+          <button class="pink" id="btn-code-rand">이 기기 전용 코드 발급</button>
+        </div>
       </div>
 
       <div class="grp">
@@ -434,9 +319,8 @@
 <input type="file" id="file-gallery" class="sr-file" accept="image/*">
 <input type="file" id="file-ref" class="sr-file" accept="image/*">
 
-<script src="vendor/qrcode.js?v=1"></script>
-<script src="data.js?v=2.0a"></script>
-<script src="app.js?v=2.0a"></script>
-<script src="salon.js?v=2.0a"></script>
+<script src="data.js?v=2.1"></script>
+<script src="app.js?v=2.1"></script>
+<script src="salon.js?v=2.1"></script>
 </body>
 </html>

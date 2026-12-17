@@ -1,16 +1,15 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v2.0',
+  ver: 'hair-studio v2.1 · 원장님 전용',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
   shopDefault: '밤순이 샵',
 
-  eyebrow: 'HAIR STUDIO · AI 미리보기',
+  eyebrow: 'HAIR STUDIO · 상담용 AI 시연',
   title: 'AI 헤어',
-  desc: '마음에 드는 스타일을 고르고\n내 얼굴에 어울리는지 먼저 확인해 보세요.',
-  startCta: '내 얼굴에 미리보기',
+  desc: '손님 앞에서 바로 보여주는 상담용 시연입니다.\n스타일을 누르면 손님 사진을 찍어 미리 보여드릴 수 있어요.',
   titles: { f: 'AI 여성 헤어', m: 'AI 남성 헤어' },
 
   heroDemoStyle: 'hime',
@@ -21,12 +20,17 @@ window.APP = {
   secTitle: '오늘의 헤어 스타일',
   secSub: '마음에 드는 스타일을 눌러 주세요',
 
-  refTitle: '내 참고 사진 올리기',
+  refTitle: '참고 디자인 사진 올리기',
   refSub: '저장해 둔 원하는 스타일 사진으로 합성',
+  refTips: [
+    '손님이 원하는 스타일을 캡처했거나 저장해 둔 사진.',
+    '머리 전체가 나온 사진일수록 결과가 자연스럽습니다.',
+    '사진을 고르면 바로 손님 사진 촬영 화면으로 이어집니다.'
+  ],
 
-  prepEyebrow: 'STEP 1 · 얼굴 사진 준비',
-  prepTitle: '얼굴 사진 준비',
-  prepDesc: '스타일을 얹을 얼굴 사진을 준비해 주세요.',
+  prepEyebrow: 'STEP 1 · 손님 사진 준비',
+  prepTitle: '손님 사진 준비',
+  prepDesc: '시연할 손님 얼굴 사진을 찍거나 갤러리에서 골라 주세요.',
   shotCamera: '카메라로 촬영',
   shotCameraSub: '지금 바로 찍습니다',
   shotGallery: '갤러리에서 선택',

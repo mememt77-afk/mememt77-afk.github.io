@@ -6,8 +6,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var LS = 'cp:' + A.id + ':v1';
-  var DEF = { key: '', shop: A.shopDefault, book: '', model: 'auto' };
-  var S = { view: 'home', gender: 'f', cat: '전체', styleId: null, refData: null, photoData: null, result: null, mode: 'slide', demo: false };
+  var DEF = { key: '', shop: A.shopDefault, model: 'auto' };
+  var S = { view: 'home', src: 'sample', gender: 'f', cat: '전체', styleId: null, refData: null, photoData: null, result: null, mode: 'slide', demo: false };
   var settings = load();
   var refCache = {};
 
@@ -61,7 +61,6 @@
       $('.wm-a', wm).textContent = a;
       if (b) $('.wm-b', wm).textContent = b;
     }
-    $('#foot-name').textContent = name;
     var hw = $('#hdr-wm');
     if (hw) {
       var j = name.lastIndexOf(' ');
@@ -71,10 +70,6 @@
       hw.appendChild(a2);
       if (j > 0) { var b2 = document.createElement('b'); b2.textContent = name.slice(j + 1); hw.appendChild(b2); }
     }
-    var bk = $('#foot-book');
-    if (settings.book && /^https?:\/\//i.test(settings.book)) {
-      bk.href = settings.book; bk.hidden = false; bk.textContent = '예약하기';
-    } else { bk.hidden = true; }
     document.title = A.title + ' · ' + name;
   }
 
@@ -82,7 +77,6 @@
     $('#eyebrow').textContent = A.eyebrow;
     $('#h1').textContent = A.title;
     $('#desc').textContent = A.desc;
-    $('#btn-start-txt').textContent = A.startCta;
     $('#sec-styles-title').textContent = A.secTitle;
     $('#sec-styles-sub').textContent = A.secSub;
     $('#ref-title').textContent = A.refTitle;
@@ -96,11 +90,12 @@
     $('#btn-gallery span').textContent = A.shotGallerySub;
     $('#tips').innerHTML = '<b>이렇게 찍으면 가장 잘 나와요</b><ul>' +
       A.tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    $('#tips-ref').innerHTML = '<b>이런 사진이면 잘 됩니다</b><ul>' +
+      (A.refTips || []).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
     $('#seg-gender').hidden = !A.genders;
     $('#view-home').querySelector('.grid').classList.toggle('ar45', A.gridClass === 'ar45');
     $$('.cmp').forEach(function (c) { c.dataset.ar = A.compareRatio === 1.25 ? '125' : '1'; });
     $('#ver').textContent = A.ver;
-    $('#foot-book').addEventListener('click', function (e) { if (this.hidden) e.preventDefault(); });
   }
 
   /* ---------- current gender ---------- */
@@ -191,11 +186,25 @@
     }).join('');
   }
 
-  function updateBar() {
-    var st = curStyle();
-    var nm = S.refData ? '내 참고 사진' : (st ? st.name : '아직 선택 전');
-    $('#bb-name').textContent = nm;
-    $('#bb-btn').textContent = S.refData || st ? '내 사진 올리기' : '디자인 고르기';
+  /* ---------- AI 시연: 샘플 스타일 / 내 참고 사진 ---------- */
+  function setSrc(name) {
+    S.src = name === 'ref' ? 'ref' : 'sample';
+    $$('#seg-src .src-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.src === S.src); });
+    $('#pane-sample').hidden = S.src !== 'sample';
+    $('#pane-ref').hidden = S.src !== 'ref';
+    if (S.src === 'sample') { renderChips(); renderGrid(); renderHeroDemo(); }
+    else renderRefPane();
+  }
+  function renderRefPane() {
+    var has = !!S.refData;
+    $('#ref-on').hidden = !has;
+    $('#ref-actions').hidden = !has;
+    if (has) $('#ref-thumb').src = S.refData;
+  }
+  /* 고른 스타일(또는 참고 사진)로 바로 손님 사진 화면까지 넘어간다 */
+  function toPrepare() {
+    renderPrepare();
+    go('prepare');
   }
 
   /* ---------- nav ---------- */
@@ -204,7 +213,6 @@
     ['home', 'prepare', 'result'].forEach(function (v) {
       $('#view-' + v).classList.toggle('on', v === view);
     });
-    $('#bottombar').style.display = view === 'home' ? '' : 'none';
     $$('.view.xview').forEach(function (v) { v.classList.remove('on'); });
     try { document.dispatchEvent(new CustomEvent('tryon:view', { detail: { view: view } })); } catch (e) {}
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -679,7 +687,6 @@
     $('#f-key').value = settings.key ? '••••••••••••••••' : '';
     $('#f-key').dataset.filled = settings.key ? '1' : '';
     $('#f-shop').value = settings.shop || '';
-    $('#f-book').value = settings.book || '';
     $('#f-model').value = settings.model || 'auto';
     renderKeyStatus();
   }
@@ -726,23 +733,9 @@
     $('#sheet-close').addEventListener('click', closeSheet);
     $('#ovl').addEventListener('click', closeSheet);
 
-    $('#btn-start').addEventListener('click', function () {
-      var st = curStyle();
-      if (!st && !S.refData) {
-        $('#chips').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        toast('마음에 드는 디자인을 먼저 골라 주세요');
-        return;
-      }
-      renderPrepare(); go('prepare');
-    });
-    $('#bb-btn').addEventListener('click', function () {
-      var st = curStyle();
-      if (!st && !S.refData) {
-        $('#chips').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        toast('마음에 드는 디자인을 먼저 골라 주세요');
-        return;
-      }
-      renderPrepare(); go('prepare');
+    $('#seg-src').addEventListener('click', function (e) {
+      var b = e.target.closest('.src-btn'); if (!b) return;
+      setSrc(b.dataset.src);
     });
 
     $('#seg-gender').addEventListener('click', function (e) {
@@ -751,7 +744,7 @@
       S.styleId = null;
       $$('.sg').forEach(function (x) { x.classList.toggle('on', x === b); });
       $('#h1').textContent = A.titles ? A.titles[S.gender] : A.title;
-      renderChips(); renderGrid(); renderHeroDemo(); updateBar();
+      renderChips(); renderGrid(); renderHeroDemo();
     });
 
     $('#chips').addEventListener('click', function (e) {
@@ -760,17 +753,23 @@
       renderChips(); renderGrid();
     });
 
+    /* 샘플 카드: 고르면 바로 사진 준비 화면으로 직행 */
     $('#grid').addEventListener('click', function (e) {
       var c = e.target.closest('.card'); if (!c) return;
       S.styleId = c.dataset.id;
       S.refData = null;
-      $('#ref-on').hidden = true;
-      renderGrid(); renderHeroDemo(); updateBar();
+      renderGrid(); renderHeroDemo();
+      toPrepare();
     });
 
-    /* 내 참고 사진: <label for="file-ref"> 가 OS 피커를 직접 연다 */
+    /* 내 참고 사진: <label for="file-ref"> 가 OS 피커를 직접 연다.
+       고르면 바로 손님 사진(촬영/선택) 화면으로 이어진다. */
     $('#ref-clear').addEventListener('click', function () {
-      S.refData = null; $('#ref-on').hidden = true; renderGrid(); updateBar();
+      S.refData = null; renderRefPane(); renderGrid(); renderHeroDemo();
+    });
+    $('#btn-ref-go').addEventListener('click', function () {
+      if (!S.refData) { toast('참고 사진을 먼저 올려 주세요'); return; }
+      toPrepare();
     });
     $('#file-ref').addEventListener('change', function () {
       var f = this.files && this.files[0];
@@ -778,8 +777,8 @@
       if (!f) return;
       pickPhoto(f, function (d) {
         S.refData = d; S.styleId = null;
-        $('#ref-thumb').src = d; $('#ref-on').hidden = false;
-        renderGrid(); updateBar();
+        renderRefPane(); renderGrid(); renderHeroDemo();
+        toPrepare();
       }, '참고 사진을 선택했어요');
     });
 
@@ -801,13 +800,13 @@
 
     $('#btn-generate').addEventListener('click', generate);
     $('#btn-demo').addEventListener('click', demoResult);
-    $('#btn-back-home').addEventListener('click', function () { go('home'); });
-    $('#picked-change').addEventListener('click', function () { go('home'); });
+    $('#btn-back-home').addEventListener('click', function () { go('home'); setSrc(S.src); });
+    $('#picked-change').addEventListener('click', function () { go('home'); setSrc(S.refData ? 'ref' : 'sample'); });
     $('#err-close').addEventListener('click', function () { $('#err').hidden = true; });
 
     $('#btn-back-prep').addEventListener('click', function () { renderPrepare(); go('prepare'); });
     $('#btn-again').addEventListener('click', function () { renderPrepare(); go('prepare'); });
-    $('#btn-other').addEventListener('click', function () { go('home'); });
+    $('#btn-other').addEventListener('click', function () { go('home'); setSrc('sample'); });
     $('#btn-save').addEventListener('click', savePng);
     $('#res-alert-key').addEventListener('click', function () { openSheet(); });
     $$('.sm').forEach(function (b) {
@@ -839,9 +838,6 @@
     $('#key-test').addEventListener('click', testKey);
     $('#shop-save').addEventListener('click', function () {
       settings.shop = $('#f-shop').value.trim() || A.shopDefault;
-      var b = $('#f-book').value.trim();
-      if (b && !/^https?:\/\//i.test(b)) b = 'https://' + b;
-      settings.book = b;
       save(); applyBrand(); toast('매장 정보를 저장했어요');
     });
     $('#model-save').addEventListener('click', function () {
@@ -849,7 +845,7 @@
     });
     $('#all-reset').addEventListener('click', function () {
       settings = Object.assign({}, DEF); save(); applyBrand(); renderKeyStatus();
-      $('#f-shop').value = settings.shop; $('#f-book').value = ''; $('#f-model').value = 'auto';
+      $('#f-shop').value = settings.shop; $('#f-model').value = 'auto';
       $('#f-key').value = ''; $('#f-key').dataset.filled = '';
       toast('설정을 초기화했어요');
     });
@@ -864,13 +860,13 @@
       A.styles = (list || []).slice();
       A.categories = (cats && cats.length) ? cats : ['전체'];
       S.styleId = (prev && A.styles.some(function (s) { return s.id === prev; })) ? prev : null;
-      if (!S.styleId) { S.refData = null; $('#ref-on').hidden = true; }
+      if (!S.styleId) { S.refData = null; renderRefPane(); }
       $('#seg-gender').hidden = true;
       S.cat = (A.categories.indexOf(S.cat) > -1) ? S.cat : A.categories[0];
-      renderChips(); renderGrid(); renderHeroDemo(); updateBar();
+      renderChips(); renderGrid(); renderHeroDemo();
     },
-    refresh: function () { renderChips(); renderGrid(); renderHeroDemo(); updateBar(); },
-    selectStyle: function (id) { S.styleId = id; S.refData = null; $('#ref-on').hidden = true; renderGrid(); renderHeroDemo(); updateBar(); },
+    refresh: function () { renderChips(); renderGrid(); renderHeroDemo(); },
+    selectStyle: function (id) { S.styleId = id; S.refData = null; renderRefPane(); renderGrid(); renderHeroDemo(); },
     currentStyle: function () {
       var st = curStyle();
       return st ? { id: st.id, name: st.name, cat: st.cat, img: st.img, price: st.price || 0, minutes: st.minutes || 0, keys: (st.keyKeys || null) } : null;
@@ -882,14 +878,9 @@
       settings.shop = name; save(); applyBrand();
     },
     home: function () { go('home'); },
+    source: function (name) { setSrc(name); },
     openPrepare: function () { renderPrepare(); go('prepare'); },
-    hasKey: function () { return !!settings.key; },
-    setBottomBar: function (show, label) {
-      var bb = $('#bottombar');
-      bb.style.display = show ? '' : 'none';
-      if (label) $('#bb-btn').textContent = label;
-      if (show && S.view !== 'home') bb.style.display = 'none';
-    }
+    hasKey: function () { return !!settings.key; }
   };
 
   /* ---------- boot ---------- */
@@ -897,7 +888,7 @@
     applyStatic();
     applyBrand();
     wire();
-    renderChips(); renderGrid(); renderHeroDemo(); updateBar();
+    setSrc('sample');
     refreshTrial(true);
     if (A.titles) $('#h1').textContent = A.titles[S.gender];
     go('home');

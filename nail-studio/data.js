@@ -1,16 +1,15 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v2.0',
+  ver: 'nail-studio v2.1 · 원장님 전용',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'nail-bamsoon',
   shopDefault: '밤순이 샵',
 
-  eyebrow: 'NAIL STUDIO · AI 미리보기',
+  eyebrow: 'NAIL STUDIO · 상담용 AI 시연',
   title: 'AI 네일',
-  desc: '원하는 디자인을 고르고\n내 손에 어울리는지 먼저 확인해 보세요.',
-  startCta: '내 손에 미리보기',
+  desc: '손님 앞에서 바로 보여주는 상담용 시연입니다.\n디자인을 누르면 손님 손 사진을 찍어 미리 보여드릴 수 있어요.',
 
   heroDemoStyle: 'crystal',
   compareRatio: 1,          // 1 = 1:1, 1.25 = 4:5
@@ -19,12 +18,17 @@ window.APP = {
   secTitle: '오늘의 네일 디자인',
   secSub: '마음에 드는 디자인을 눌러 주세요',
 
-  refTitle: '내 참고 사진 올리기',
+  refTitle: '참고 디자인 사진 올리기',
   refSub: '저장해 둔 원하는 디자인 사진으로 합성',
+  refTips: [
+    '손님이 원하는 디자인을 캡처했거나 저장해 둔 사진.',
+    '손톱이 모두 보이는 사진일수록 색과 아트가 정확합니다.',
+    '사진을 고르면 바로 손님 손 사진 촬영 화면으로 이어집니다.'
+  ],
 
-  prepEyebrow: 'STEP 1 · 손 사진 준비',
-  prepTitle: '손 사진 준비',
-  prepDesc: '디자인을 얹을 손 사진을 준비해 주세요.',
+  prepEyebrow: 'STEP 1 · 손님 손 사진 준비',
+  prepTitle: '손님 손 사진 준비',
+  prepDesc: '시연할 손님 손 사진을 찍거나 갤러리에서 골라 주세요.',
   shotCamera: '카메라로 촬영',
   shotCameraSub: '지금 바로 찍습니다',
   shotGallery: '갤러리에서 선택',
