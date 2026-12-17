@@ -1,7 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v2.6 · 실시간 카메라 추적·예약 상세·프로 HUD',
+  ver: 'hair-studio v2.8 · 샘플 23종·카테고리 필터·실시간 카메라 추적',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
@@ -50,26 +50,37 @@ window.APP = {
   genders: [
     {
       id: 'f', label: '여성', base: 'img/before-f.jpg',
-      categories: ['전체', '커트', '단발', '펌', '컬러'],
+      categories: ['전체', '커트', '단발', '펌', '염색'],
       styles: [
-        { id: 'layer',  name: '레이어드컷',  cat: '커트', img: 'img/f-layer.jpg' },
-        { id: 'hime',   name: '히메컷',     cat: '커트', img: 'img/f-hime.jpg' },
-        { id: 'build',  name: '빌드펌',     cat: '펌',   img: 'img/f-build.jpg' },
-        { id: 'bobc',   name: '단발 C컬',   cat: '단발', img: 'img/f-bobc.jpg' },
-        { id: 'jelly',  name: '젤리펌',     cat: '펌',   img: 'img/f-jelly.jpg' },
-        { id: 'ash',    name: '애쉬브라운',  cat: '컬러', img: 'img/f-ash.jpg' }
+        { id: 'layer',       name: '레이어드컷',       cat: '커트', img: 'img/f-layer.jpg' },
+        { id: 'hush',        name: '허쉬컷',          cat: '커트', img: 'img/f-hush.jpg' },
+        { id: 'hime',        name: '히메컷',          cat: '커트', img: 'img/f-hime.jpg' },
+        { id: 'tassel',      name: '태슬컷(칼단발)',    cat: '단발', img: 'img/f-tassel.jpg' },
+        { id: 'bobc',        name: '단발 C컬',        cat: '단발', img: 'img/f-bobc.jpg' },
+        { id: 'wave',        name: '물결펌',          cat: '펌',   img: 'img/f-wave.jpg' },
+        { id: 'elizabeth',   name: '엘리자벳펌',       cat: '펌',   img: 'img/f-elizabeth.jpg' },
+        { id: 'build',       name: '빌드펌',          cat: '펌',   img: 'img/f-build.jpg' },
+        { id: 'jelly',       name: '젤리펌',          cat: '펌',   img: 'img/f-jelly.jpg' },
+        { id: 'hippie',      name: '히피펌',          cat: '펌',   img: 'img/f-hippie.jpg' },
+        { id: 'seethruwave', name: '시스루뱅 롱 웨이브', cat: '펌',   img: 'img/f-seethruwave.jpg' },
+        { id: 'ash',         name: '애쉬베이지 염색',    cat: '염색', img: 'img/f-ash.jpg' },
+        { id: 'choco',       name: '딥 초코브라운',     cat: '염색', img: 'img/f-choco.jpg' },
+        { id: 'balayage',    name: '발레아쥬 옴브레',    cat: '염색', img: 'img/f-balayage.jpg' }
       ]
     },
     {
       id: 'm', label: '남성', base: 'img/before-m.jpg',
       categories: ['전체', '커트', '펌', '스타일링'],
       styles: [
-        { id: 'ivy',    name: '아이비리그',  cat: '커트',   img: 'img/m-ivy.jpg' },
-        { id: 'gail',   name: '가일컷',     cat: '커트',   img: 'img/m-gail.jpg' },
-        { id: 'az',     name: '애즈펌',     cat: '펌',     img: 'img/m-az.jpg' },
-        { id: 'leaf',   name: '리프컷',     cat: '커트',   img: 'img/m-leaf.jpg' },
-        { id: 'shadow', name: '쉐도우펌',   cat: '펌',     img: 'img/m-shadow.jpg' },
-        { id: 'pomade', name: '포마드',     cat: '스타일링', img: 'img/m-pomade.jpg' }
+        { id: 'dandy',   name: '시스루 댄디컷',   cat: '커트',   img: 'img/m-dandy.jpg' },
+        { id: 'leaf',    name: '리프컷',        cat: '커트',   img: 'img/m-leaf.jpg' },
+        { id: 'gail',    name: '가일컷',        cat: '커트',   img: 'img/m-gail.jpg' },
+        { id: 'ivy',     name: '아이비리그컷',    cat: '커트',   img: 'img/m-ivy.jpg' },
+        { id: 'crop',    name: '크롭컷',        cat: '커트',   img: 'img/m-crop.jpg' },
+        { id: 'ashgray', name: '애쉬그레이 투블럭', cat: '커트',   img: 'img/m-ashgray.jpg' },
+        { id: 'az',      name: '애즈펌',        cat: '펌',     img: 'img/m-az.jpg' },
+        { id: 'shadow',  name: '쉐도우펌',      cat: '펌',     img: 'img/m-shadow.jpg' },
+        { id: 'pomade',  name: '포마드',        cat: '스타일링', img: 'img/m-pomade.jpg' }
       ]
     }
   ],

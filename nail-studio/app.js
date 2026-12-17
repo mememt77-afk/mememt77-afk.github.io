@@ -186,6 +186,8 @@
 
   function renderGrid() {
     var list = stylesList().filter(function (s) { return S.cat === '전체' || s.cat === S.cat; });
+    var sub = $('#sec-styles-sub');
+    if (sub) sub.textContent = list.length + '종 · ' + (A.secSub || '');
     $('#grid').innerHTML = list.map(function (s) {
       return '<button class="card' + (S.styleId === s.id && !S.refData ? ' on' : '') + '" data-id="' + s.id + '">' +
         '<div class="ph"><img src="' + s.img + '" alt="' + s.name + '" loading="lazy">' +
@@ -1040,13 +1042,20 @@
       S.styleId = null;
       $$('.sg').forEach(function (x) { x.classList.toggle('on', x === b); });
       $('#h1').textContent = A.titles ? A.titles[S.gender] : A.title;
-      renderChips(); renderGrid(); renderHeroDemo();
+      renderChips(); renderGrid(); renderHeroDemo(); scrollToGrid();
     });
+
+    /* 필터 칩을 누르면 걸러진 결과가 바로 보이도록 그리드 상단으로 이동 */
+    function scrollToGrid() {
+      var g = $('#grid'); if (!g) return;
+      var target = g.getBoundingClientRect().top + window.scrollY - 118;
+      if (window.scrollY > target + 4) window.scrollTo({ top: target, behavior: 'smooth' });
+    }
 
     $('#chips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip'); if (!b) return;
       S.cat = b.dataset.cat;
-      renderChips(); renderGrid();
+      renderChips(); renderGrid(); scrollToGrid();
     });
 
     /* 샘플 카드: 고르면 바로 사진 준비 화면으로 직행 */
