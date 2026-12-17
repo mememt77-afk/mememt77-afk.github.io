@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="밤순이 네일">
 <meta name="description" content="밤순이 샵 · AI 네일 상담 시연과 예약·고객 관리 (원장님 전용)">
 <title>밤순이 샵 · 네일 예약관리</title>
-<link rel="manifest" href="manifest.json?v=3.3">
+<link rel="manifest" href="manifest.json?v=3.4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.3">
+<link rel="stylesheet" href="styles.css?v=3.4">
 </head>
 <body>
 <div class="app no-tab" id="app" data-kind="nail">
@@ -291,6 +291,7 @@
 
       <!-- ═══════════ 4 · AI 시연 ═══════════ -->
       <section class="view" id="view-home">
+        <div class="pvbar" id="pv-bar" hidden></div>
         <div class="hero">
           <div class="hero-top">
             <button class="back-btn" data-back="1" type="button" aria-label="뒤로가기">
@@ -619,9 +620,19 @@
 <input type="file" id="file-gallery" class="sr-file" accept="image/*">
 <input type="file" id="file-ref" class="sr-file" accept="image/*">
 
-<script src="data.js?v=3.3"></script>
+<!-- 체험 모드 · 무료 시연 횟수 소진 안내 -->
+<div class="pvmodal" id="pv-limit" hidden>
+  <div class="pvmodal-card">
+    <b id="pv-limit-t">무료 시연 5회를 모두 사용했습니다</b>
+    <p id="pv-limit-d">내 매장을 만들고 Gemini API 키를 연결하면 장당 40~90원으로 무제한 사용하실 수 있습니다.</p>
+    <button class="pill solid" id="pv-limit-new" type="button">내 매장 만들기</button>
+    <button class="ghost" id="pv-limit-close" type="button">닫기</button>
+  </div>
+</div>
+
+<script src="data.js?v=3.4"></script>
 <script src="track.js?v=2.9a"></script>
-<script src="app.js?v=3.3"></script>
-<script src="salon.js?v=3.3"></script>
+<script src="app.js?v=3.4"></script>
+<script src="salon.js?v=3.4"></script>
 </body>
 </html>

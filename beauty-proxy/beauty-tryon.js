@@ -2,19 +2,23 @@
 /*
  * 무료 체험용 프록시 · /api/beauty-tryon  (다모아잡 Replit 앱에 붙는 독립 라우터)
  *
- *  GET  /api/beauty-tryon/status  -> { ok, limit, used, remaining, date }
+ *  GET  /api/beauty-tryon/status  -> { ok, limit, used, remaining, date, dayLimit, dayUsed, dayRemaining }
  *  POST /api/beauty-tryon         -> { ok, image, limit, used, remaining }
  *
  *  - 영수증톡톡 쪽 화면/라우트는 건드리지 않는다. 이 파일만 require 해서 붙인다.
  *  - GEMINI_API_KEY 는 Replit Secrets(환경변수)에서만 읽는다. 코드/저장소에 값 없음.
- *  - IP당 하루 5회, 한국 시간(Asia/Seoul) 자정에 리셋. 사용량은 data/ 파일 + 메모리에 저장.
- *  - 실패한 요청은 차감하지 않는다(성공했을 때만 +1).
+ *  - IP당 하루 5회(LIMIT), 한국 시간(Asia/Seoul) 자정에 리셋.
+ *  - 서버 전체 하루 50회(DAY_LIMIT) 상한 — 과금 폭탄 원천 차단. 넘으면 429 DAY_LIMIT.
+ *  - 사용량은 data/ 파일 + 메모리에 저장. 실패한 요청은 차감하지 않는다(성공했을 때만 +1).
+ *
+ *  v3.4 (2026-12-18): 서버 전체 일일 상한 추가 · status 에 전체 잔여 노출.
  */
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
 
 const LIMIT = 5;
+const DAY_LIMIT = 50;                       /* 서버 전체 · 하루 최대 시연 횟수 (약 4,500원 상당) */
 const ALLOWED_ORIGINS = ['https://mememt77-afk.github.io'];
 const MODELS = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
 const MAX_BODY = '15mb';
@@ -29,12 +33,16 @@ const DEFAULT_PROMPT =
   'Change only the requested hair or nails, rendered naturally with realistic detail and matching light direction. ' +
   'Do not add text, logos or watermarks. Output one photorealistic image with the same framing as Image 1.';
 
+const DAY_MSG = '오늘 무료 체험 한도가 마감되었습니다. 내일 다시 이용하시거나 내 매장의 Gemini API 키를 연결하면 지금 바로 쓰실 수 있어요.';
+const IP_MSG = '오늘 무료 시연 5회를 모두 사용했어요. 내일 다시 이용하거나 ⚙️ 설정에서 매장 API 키를 넣으면 무제한으로 쓸 수 있어요.';
+
 /* ---------- 저장소 (파일 + 메모리) ---------- */
-let store = { days: {} };
+let store = { days: {}, total: {} };
 try {
   const raw = fs.readFileSync(USAGE_FILE, 'utf8');
   const j = JSON.parse(raw);
-  if (j && j.days && typeof j.days === 'object') store = j;
+  if (j && j.days && typeof j.days === 'object') store.days = j.days;
+  if (j && j.total && typeof j.total === 'object') store.total = j.total;
 } catch (e) { /* 첫 실행이면 빈 저장소로 시작 */ }
 
 let writeTimer = null;
@@ -67,8 +75,18 @@ function dayBucket(day) {
   if (!store.days[day]) store.days[day] = {};
   /* 3일치만 남긴다 */
   const keys = Object.keys(store.days).sort();
-  while (keys.length > 3) delete store.days[keys.shift()];
+  while (keys.length > 3) { delete store.days[keys.shift()]; }
+  const tkeys = Object.keys(store.total || {}).sort();
+  while (tkeys.length > 3) { delete store.total[tkeys.shift()]; }
   return store.days[day];
+}
+
+function dayTotal(day) {
+  if (!store.total) store.total = {};
+  if (typeof store.total[day] !== 'number') store.total[day] = 0;
+  const keys = Object.keys(store.total).sort();
+  while (keys.length > 3) { delete store.total[keys.shift()]; }
+  return store.total[day];
 }
 
 function dataUrlParts(s) {
@@ -154,8 +172,18 @@ router.get('/status', function (req, res) {
   const ip = ipOf(req);
   const day = kstDay();
   const used = dayBucket(day)[ip] || 0;
+  const total = dayTotal(day);
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, limit: LIMIT, used: used, remaining: Math.max(0, LIMIT - used), date: day });
+  res.json({
+    ok: true,
+    limit: LIMIT,
+    used: used,
+    remaining: Math.max(0, LIMIT - used),
+    date: day,
+    dayLimit: DAY_LIMIT,
+    dayUsed: total,
+    dayRemaining: Math.max(0, DAY_LIMIT - total)
+  });
 });
 
 router.post('/', function (req, res) {
@@ -186,6 +214,22 @@ router.post('/', function (req, res) {
   const day = kstDay();
   const bucket = dayBucket(day);
   const used = bucket[ip] || 0;
+  const total = dayTotal(day);
+
+  /* 서버 전체 일일 상한 먼저 — 50회를 넘으면 과금을 아예 만들지 않는다 */
+  if (total >= DAY_LIMIT) {
+    res.status(429).json({
+      ok: false,
+      error: 'DAY_LIMIT',
+      limit: LIMIT,
+      used: used,
+      remaining: Math.max(0, LIMIT - used),
+      dayLimit: DAY_LIMIT,
+      dayUsed: total,
+      message: DAY_MSG
+    });
+    return;
+  }
   if (used >= LIMIT) {
     res.status(429).json({
       ok: false,
@@ -193,20 +237,32 @@ router.post('/', function (req, res) {
       limit: LIMIT,
       used: used,
       remaining: 0,
-      message: '오늘 무료 체험 5회를 모두 사용했어요. 내일 다시 이용하거나 ⚙️ 설정에서 매장 API 키를 넣으면 무제한으로 쓸 수 있어요.'
+      dayLimit: DAY_LIMIT,
+      dayUsed: total,
+      message: IP_MSG
     });
     return;
   }
 
-  /* 진행 중인 요청도 자리만 미리 잡아 동시 요청으로 5회를 넘기지 않게 한다. 실패하면 되돌린다. */
+  /* 진행 중인 요청도 자리만 미리 잡아 동시 요청으로 한도를 넘기지 않게 한다. 실패하면 되돌린다. */
   bucket[ip] = used + 1;
+  store.total[day] = total + 1;
   persist();
 
   generate(prompt, photo, photoMime, ref || null, refMime).then(function (image) {
     const now = bucket[ip] || used + 1;
-    res.json({ ok: true, image: image, limit: LIMIT, used: now, remaining: Math.max(0, LIMIT - now) });
+    res.json({
+      ok: true,
+      image: image,
+      limit: LIMIT,
+      used: now,
+      remaining: Math.max(0, LIMIT - now),
+      dayLimit: DAY_LIMIT,
+      dayUsed: store.total[day] || total + 1
+    });
   }).catch(function (e) {
     bucket[ip] = used;                     /* 실패는 차감하지 않음 */
+    store.total[day] = total;
     persist();
     const st = (e && e.status) || 502;
     let message = 'AI 합성이 되지 않았어요. 사진을 바꿔 다시 시도해 주세요.';

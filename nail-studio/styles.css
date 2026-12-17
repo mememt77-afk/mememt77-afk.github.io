@@ -1018,3 +1018,28 @@ a.mini-btn{display:inline-flex;align-items:center;justify-content:center;text-de
 /* 04 스포트라이트 사진에 옅은 버건디 워시 */
 .hs-slide[data-mood="dark"] .hs-spot::before{content:"";position:absolute;inset:0;border-radius:50%;
   background:#7A2438;mix-blend-mode:multiply;opacity:.16;z-index:1;pointer-events:none}
+
+/* ─────────────────── v3.4 · 체험 모드 무료 시연 (구매 전 ?preview=1) ─────────────────── */
+.pvbar{
+  margin:10px 18px 2px; padding:9px 12px; border-radius:var(--r);
+  background:var(--wine-soft); border:1px solid #E3C9CF;
+  font-size:12px; font-weight:600; color:#7A4A52; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+}
+.pvbar b{font-family:BOD,PDR,sans-serif; font-size:14px; font-weight:600; color:var(--wine); letter-spacing:0}
+.pvbar .pv-chip{
+  display:inline-flex; align-items:center; height:19px; padding:0 7px; border-radius:4px;
+  background:var(--wine); color:#fff; font-size:10px; font-weight:800; letter-spacing:.03em; flex:none;
+}
+.pvbar.out{background:var(--wash); border-color:var(--line2); color:var(--sub)}
+.pvbar.out .pv-chip{background:var(--mute)}
+
+.pvmodal{position:fixed; inset:0; z-index:85; display:grid; place-items:center; padding:22px;
+  background:rgba(24,24,27,.46); backdrop-filter:blur(3px); animation:fade .18s ease}
+.pvmodal-card{width:100%; max-width:330px; background:var(--card); border:1px solid var(--line);
+  border-radius:12px; padding:22px 20px 18px; text-align:center;
+  box-shadow:0 18px 44px rgba(24,24,27,.18)}
+.pvmodal-card b{display:block; font-size:16px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.45}
+.pvmodal-card p{margin:8px 0 16px; font-size:12.5px; line-height:1.7; color:var(--sub); white-space:pre-line}
+.pvmodal-card .pill{width:100%}
+.pvmodal-card .ghost{width:100%; margin-top:8px}

@@ -1,7 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v3.3 · 잠금 버튼 · 5회 PIN 잠금 · 전화번호 마스킹 · 예약 취소/노쇼',
+  ver: 'hair-studio v3.4 · 체험 모드 무료 AI 시연 5회 복구',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
   shopDefault: '밤순이 샵',

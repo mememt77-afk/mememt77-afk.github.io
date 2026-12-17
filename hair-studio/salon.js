@@ -485,11 +485,13 @@
   function enterShop(code, preview) {
     S.shopId = String(code).toLowerCase();
     S.preview = !!preview;
+    /* v3.4: AI 시연 화면에 체험 모드(무료 시연 5회) 상태를 알린다 */
+    try { if (window.TRYON && window.TRYON.setPreview) window.TRYON.setPreview(!!preview); } catch (e) {}
     try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
     /* 주소의 다른 파라미터(api=, 설치 안내 등)는 지우지 않고 owner/preview 만 맞춘다 */
     try {
       var u = new URLSearchParams(location.search);
-      u.set('v', '3.3');
+      u.set('v', '3.4');
       if (preview) { u.set('preview', '1'); u.delete('owner'); }
       else { u.delete('preview'); u.set('owner', S.shopId); }
       history.replaceState(null, '', '?' + u.toString());
@@ -1829,6 +1831,23 @@
       loadCalMonth(S.cal.ym);
     }
   }
+
+  /* v3.4: 체험 모드에서 '내 매장 만들기'를 누르면 미리보기를 끄고 온보딩으로 돌아간다 */
+  function leavePreview() {
+    S.preview = false;
+    S.askPaused = false;
+    clearInterval(S.poll);
+    try { if (window.TRYON && window.TRYON.setPreview) window.TRYON.setPreview(false); } catch (e) {}
+    try { localStorage.removeItem(LSO); } catch (e) {}
+    try {
+      var u = new URLSearchParams(location.search);
+      u.delete('preview'); u.delete('owner');
+      history.replaceState(null, '', '?' + u.toString());
+    } catch (e) {}
+    var shell = $('#shell'); if (shell) shell.hidden = true;
+    showOnboard();
+  }
+  window.SALON = { leavePreview: leavePreview };
 
   /* ------------------------------------------------------------ start */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
