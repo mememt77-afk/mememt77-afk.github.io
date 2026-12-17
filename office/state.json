@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-16T21:03:42.403Z",
+ "updatedAt": "2026-12-17T00:23:19.284Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T21:03:24.793Z",
+   "metricsUpdatedAt": "2026-12-17T00:22:47.858Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T21:03:24.793Z",
+   "metricsUpdatedAt": "2026-12-17T00:22:47.858Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -210,10 +210,10 @@
    "name": "크림월드 쇼츠",
    "emoji": "📺",
    "role": "유튜브 쇼츠",
-   "desc": "매일 08:00 · 15:00 · 20:00",
+   "desc": "53.8초 · 1080x1920 · 카드1A 유병률(40대 11.1/50대 35.7/65세+ 90%) + 카드1B 수술 1위 637,879건·노안vs백내장 + 해결 3단계 + 6초 앵커 클로징 · 공개 발행",
    "avatar": "/img/team/creamworld.jpg?v=3",
    "status": "done",
-   "task": "12/15 수면(코골이·수면무호흡) 쇼츠 제작·발행",
+   "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
    "since": "2026-12-06T23:22:19.820Z",
    "schedule": [
     "08:00",
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "노안인 줄 알았는데 백내장? 40대부터 꼭 구분할 신호",
+     "url": "https://youtube.com/shorts/9JguT_BPVQ8",
+     "at": "2026-12-17T00:23:17.738Z"
+    },
     {
      "title": "밤마다 손 저려 깨신다면, 손목터널증후군입니다 | 새끼손가락은 멀쩡해요 #Shorts",
      "url": "https://youtube.com/shorts/wwJgN6F0tq4",
@@ -255,11 +260,6 @@
      "title": "목에 음식 걸렸을 때, 물 마시면 더 깊이 박힙니다 | 기도폐쇄 대처 3가지",
      "url": "https://youtube.com/shorts/vB-n2naSy14",
      "at": "2026-12-11T21:23:29.205Z"
-    },
-    {
-     "title": "과일 갈아 마시면 건강한 줄 알았죠? 혈당은 더 빨리 뜁니다 | 3가지",
-     "url": "https://youtube.com/shorts/BDznAlcGU3g",
-     "at": "2026-12-10T21:38:00.667Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-15T23:23:56.019Z",
-     "task": "12/15 수면(코골이·수면무호흡) 쇼츠 제작·발행",
-     "title": "밤마다 손 저려 깨신다면, 손목터널증후군입니다 | 새끼손가락은 멀쩡해요 #Shorts",
-     "url": "https://youtube.com/shorts/wwJgN6F0tq4"
+     "time": "2026-12-17T00:23:17.739Z",
+     "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
+     "title": "노안인 줄 알았는데 백내장? 40대부터 꼭 구분할 신호",
+     "url": "https://youtube.com/shorts/9JguT_BPVQ8"
     }
    ],
    "metrics": [
@@ -288,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 35,
+     "value": 36,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T21:03:24.793Z",
+   "metricsUpdatedAt": "2026-12-17T00:22:47.858Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T21:03:30Z",
+   "metricsUpdatedAt": "2026-12-16T23:54:10Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-16T21:03:41.656Z",
+   "metricsUpdatedAt": "2026-12-17T00:23:18.684Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
