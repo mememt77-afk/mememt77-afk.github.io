@@ -388,6 +388,13 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
+  /* 로컬 목록에도 같은 값을 적어 둔다 — 상세 시트를 다시 그릴 때
+     서버 재조회가 늦게 도착한 예전 값으로 되돌아가지 않게. */
+  function applyLocal(id, patch) {
+    var b = findBooking(id);
+    if (b) for (var k in patch) b[k] = patch[k];
+    return b;
+  }
   function smsText(b) {
     return '[' + ((S.shop && S.shop.name) || '밤순이 샵') + '] ' + b.name + '님 ' +
       shortDate(b.date) + ' ' + b.time + ' ' + (b.styleName || '') + ' 예약이 확정되었습니다.';
@@ -512,6 +519,7 @@
         var st = act === 'done' ? 'completed' : 'confirmed';
         api(S.shopId + '/bookings/' + b.id, { method: 'PATCH', body: { status: st } })
           .then(function () {
+            applyLocal(b.id, { status: st });
             b.status = st;
             toast(st === 'completed' ? '시술 완료로 바꿨어요' : '예정으로 되돌렸어요');
             openBookingSheet(b.id);
@@ -528,6 +536,7 @@
       saveMemo.disabled = true;
       api(S.shopId + '/bookings/' + b.id, { method: 'PATCH', body: { memo: v } })
         .then(function () {
+          applyLocal(b.id, { memo: v });
           b.memo = v;
           saveMemo.disabled = false;
           toast(v ? '메모를 저장했어요' : '메모를 비웠어요');
