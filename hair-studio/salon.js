@@ -282,7 +282,8 @@
 
   function loadAdmin(silent) {
     return api(S.shopId + '/admin?date=' + S.date).then(function (d) {
-      var sig = JSON.stringify(d);
+      /* serverTime은 요청마다 바뀌므로 비교에서 뺀다 (넣으면 매번 목록을 다시 그리게 된다) */
+      var sig = JSON.stringify({ date: d.date, shop: d.shop, bookings: d.bookings, summary: d.summary, styles: d.styles, customers: d.customers });
       var changed = sig !== S.lastSig;
       S.lastSig = sig;
       S.data = d;
