@@ -70,6 +70,26 @@
   function $(id) { return document.getElementById(id); }
 
   /* ---------- 모델 준비 ---------- */
+  /* GPU delegate는 WebGL이 없는 기기에서 실패 응답 없이 멈춰 버리는 경우가 있어,
+     6초 안에 안 끝나면 그대로 버리고 CPU로 간다. 늦게 성공한 쪽은 닫아 준다. */
+  function limit(promise, ms, tag) {
+    return new Promise(function (res, rej) {
+      var done = false;
+      var to = setTimeout(function () {
+        if (done) return;
+        done = true;
+        rej(new Error(tag + ' 시간 초과'));
+      }, ms);
+      promise.then(function (v) {
+        if (done) { try { v.close(); } catch (e) {} return; }
+        done = true; clearTimeout(to); res(v);
+      }, function (e) {
+        if (done) return;
+        done = true; clearTimeout(to); rej(e);
+      });
+    });
+  }
+
   function build(src, kind) {
     return import(src.mod).then(function (lib) {
       var FR = lib.FilesetResolver;
@@ -85,15 +105,15 @@
           for (var k in opt) o[k] = opt[k];
           return LM.createFromOptions(fileset, o);
         }
-        return make('GPU').catch(function () { return make('CPU'); });
+        return limit(make('GPU'), 6000, 'GPU').catch(function () { return make('CPU'); });
       });
     });
   }
 
   function trySource(i, kind) {
     if (i >= SOURCES.length) return Promise.reject(new Error('추적 모델을 불러오지 못했어요'));
-    var src = SOURCES[i];
-    return build(src, kind).then(function (lm) {
+    var src = source(i);
+    return limit(build(src, kind), 30000, src.tag + ' 모델').then(function (lm) {
       if (window.console) console.info('[BSTrack] ' + kind + ' 실시간 추적 준비 완료 · ' + src.tag + ' 모델');
       return { landmarker: lm, tag: src.tag };
     }).catch(function (e) {
@@ -109,6 +129,17 @@
       cache[kind] = p;
     }
     return cache[kind];
+  }
+
+  /* 상대 경로는 문서 기준 절대 URL로 바꿔 둔다 (wasm 로더가 경로를 잘못 잡는 경우 방지) */
+  function abs(p) {
+    if (/^https?:/i.test(p)) return p;
+    try { return new URL(p, document.baseURI).href; } catch (e) { return p; }
+  }
+  function source(i) {
+    var s = SOURCES[i];
+    if (s.tag !== '로컬') return s;
+    return { tag: s.tag, mod: abs(s.mod), wasm: abs(s.wasm), hand: abs(s.hand), face: abs(s.face) };
   }
 
   /* ---------- 시작 / 정지 ---------- */
