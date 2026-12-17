@@ -111,4 +111,86 @@
         });
     }
   });
+
+  /* 상품이 20개를 넘는 묶음(.cp-group)은 20개씩 끊어 숫자 페이지(1·2·3…)로 넘긴다.
+     목록은 index.html에 정적으로 그려져 있고, 여기서는 보이는 줄만 바꿔 끼운다. */
+  var PAGE_SIZE = 20;
+
+  function scrollGroupToTop(group) {
+    var header = document.querySelector(".sh-header");
+    var offset = (header ? header.getBoundingClientRect().height : 0) + 8;
+    var top = group.getBoundingClientRect().top + window.pageYOffset - offset;
+    window.scrollTo({ top: top < 0 ? 0 : top, behavior: "smooth" });
+  }
+
+  function setupPager(group) {
+    var list = group.querySelector(".cp-list");
+    if (!list || list.getAttribute("data-cp-paged") === "1") return;
+    var rows = Array.prototype.slice.call(list.children).filter(function (el) {
+      return el.classList && el.classList.contains("cp-row");
+    });
+    if (rows.length <= PAGE_SIZE) return;
+    list.setAttribute("data-cp-paged", "1");
+
+    var pageCount = Math.ceil(rows.length / PAGE_SIZE);
+    var pager = document.createElement("nav");
+    pager.className = "cp-pager";
+    pager.setAttribute("aria-label", "상품 목록 페이지 (" + rows.length + "개, 20개씩)");
+
+    var btnWrap = document.createElement("span");
+    btnWrap.className = "cp-pager-btns";
+    var info = document.createElement("span");
+    info.className = "cp-pager-info";
+    var buttons = [];
+
+    function show(page) {
+      var start = (page - 1) * PAGE_SIZE;
+      var end = Math.min(start + PAGE_SIZE, rows.length);
+      rows.forEach(function (row, i) {
+        if (i >= start && i < end) row.removeAttribute("hidden");
+        else row.setAttribute("hidden", "");
+      });
+      buttons.forEach(function (b, i) {
+        if (i + 1 === page) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      info.textContent = (start + 1) + "–" + end + " / " + rows.length + "개";
+      group.setAttribute("data-cp-page", String(page));
+    }
+
+    for (var i = 1; i <= pageCount; i++) {
+      (function (page) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "cp-page";
+        b.textContent = String(page);
+        b.setAttribute(
+          "aria-label",
+          page + "페이지 (" + ((page - 1) * PAGE_SIZE + 1) + "~" + Math.min(page * PAGE_SIZE, rows.length) + "번째 상품)"
+        );
+        b.addEventListener("click", function () {
+          var groupTop = group.getBoundingClientRect().top;
+          show(page);
+          if (groupTop < 0) scrollGroupToTop(group);
+        });
+        buttons.push(b);
+        btnWrap.appendChild(b);
+      })(i);
+    }
+
+    pager.appendChild(btnWrap);
+    pager.appendChild(info);
+    list.parentNode.insertBefore(pager, list.nextSibling);
+    show(1);
+  }
+
+  function setupPagers() {
+    Array.prototype.forEach.call(document.querySelectorAll(".cp-group"), setupPager);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupPagers);
+  } else {
+    setupPagers();
+  }
 })();

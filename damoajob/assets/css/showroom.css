@@ -972,6 +972,10 @@ body.sh-body {
   background: #f7efe1;
   color: #8a5a1e;
 }
+.st-badge.is-live {
+  background: var(--green-tint);
+  color: var(--green);
+}
 .sn-v-date {
   font-size: 20px;
   letter-spacing: -0.03em;
@@ -1167,6 +1171,14 @@ body.sh-body {
   color: var(--faint);
   word-break: keep-all;
 }
+.cp-linkline { margin-top: 6px; }
+.cp-linkline a {
+  color: var(--green);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
 .cp-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .cp-open,
 .cp-copy {
@@ -1194,6 +1206,47 @@ body.sh-body {
 }
 .cp-copy:active { background: #f2f4f7; }
 .cp-copy.is-done { border-color: var(--green); background: var(--green-tint); color: var(--green); }
+.cp-row[hidden] { display: none; }
+/* 상품이 20개를 넘는 묶음은 20개씩 끊어 숫자 페이지(1·2·3…)로 넘긴다 */
+.cp-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 11px 10px;
+}
+.cp-pager-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.cp-page {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--sh-muted);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.cp-page:active { background: #f2f4f7; }
+.cp-page[aria-current="page"] {
+  border-color: var(--green);
+  background: var(--green-tint);
+  color: var(--green);
+}
+.cp-pager-info {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .cp-group-foot { padding: 6px 11px 11px; }
 .cp-copy-all {
   width: 100%;
