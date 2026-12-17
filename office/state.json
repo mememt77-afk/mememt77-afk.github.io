@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-17T21:20:40.916Z",
+ "updatedAt": "2026-12-17T23:32:35.518Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -89,7 +89,7 @@
     },
     {
      "label": "구독자",
-     "value": 60,
+     "value": 61,
      "unit": "명",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:20:31.754Z",
+   "metricsUpdatedAt": "2026-12-17T23:32:08.958Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:20:31.754Z",
+   "metricsUpdatedAt": "2026-12-17T23:32:08.958Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -210,7 +210,7 @@
    "name": "크림월드 쇼츠",
    "emoji": "📺",
    "role": "유튜브 쇼츠",
-   "desc": "53.8초 · 1080x1920 · 카드1A 유병률(40대 11.1/50대 35.7/65세+ 90%) + 카드1B 수술 1위 637,879건·노안vs백내장 + 해결 3단계 + 6초 앵커 클로징 · 공개 발행",
+   "desc": "금요일 건강 쇼츠 · 56.7초 · 민트 스튜디오 · 1부 제목 오버레이",
    "avatar": "/img/team/creamworld.jpg?v=3",
    "status": "done",
    "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "공복혈당 100 넘었다면? 당뇨 전단계 41% | 지금 되돌리는 3가지",
+     "url": "https://youtube.com/shorts/PjftOtAfaWw",
+     "at": "2026-12-17T23:32:33.842Z"
+    },
     {
      "title": "노안인 줄 알았는데 백내장? 40대부터 꼭 구분할 신호",
      "url": "https://youtube.com/shorts/9JguT_BPVQ8",
@@ -255,11 +260,6 @@
      "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
      "url": "https://youtube.com/shorts/HKJZh9a6u50",
      "at": "2026-12-12T23:28:29.217Z"
-    },
-    {
-     "title": "목에 음식 걸렸을 때, 물 마시면 더 깊이 박힙니다 | 기도폐쇄 대처 3가지",
-     "url": "https://youtube.com/shorts/vB-n2naSy14",
-     "at": "2026-12-11T21:23:29.205Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-17T00:23:17.739Z",
+     "time": "2026-12-17T23:32:33.842Z",
      "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
-     "title": "노안인 줄 알았는데 백내장? 40대부터 꼭 구분할 신호",
-     "url": "https://youtube.com/shorts/9JguT_BPVQ8"
+     "title": "공복혈당 100 넘었다면? 당뇨 전단계 41% | 지금 되돌리는 3가지",
+     "url": "https://youtube.com/shorts/PjftOtAfaWw"
     }
    ],
    "metrics": [
@@ -288,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 36,
+     "value": 37,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:20:31.754Z",
+   "metricsUpdatedAt": "2026-12-17T23:32:08.958Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:09:43Z",
+   "metricsUpdatedAt": "2026-12-17T23:32:12Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:20:40.022Z",
+   "metricsUpdatedAt": "2026-12-17T23:32:34.562Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
