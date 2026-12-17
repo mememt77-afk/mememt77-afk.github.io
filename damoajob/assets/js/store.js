@@ -10,9 +10,9 @@
 
   var DATA_URL = "assets/data/store_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-17 09:14 기준 */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-17 09:20 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-17 09:14",
+    updatedAtKst: "2026-12-17 09:20",
     sourceLabel: "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
     store: {
       name: "다모아 스튜디오",
@@ -32,7 +32,7 @@
     },
     history: [
       { date: "2026-12-16", visitors: null, cumulativeVisitors: 1, inflow: 0, clicks: null, orders: 0, revenue: 0 },
-      { date: "2026-12-17", visitors: 2, cumulativeVisitors: 3, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:14" }
+      { date: "2026-12-17", visitors: 2, cumulativeVisitors: 3, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:20" }
     ]
   };
 
