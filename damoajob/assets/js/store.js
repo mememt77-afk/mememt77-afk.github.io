@@ -10,9 +10,9 @@
 
   var DATA_URL = "assets/data/store_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-17 10:20 기준(3호 등록 반영) */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-17 18:18 (오늘 보고서 18:00 반영·공개 카운터) 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-17 10:20",
+    updatedAtKst: "2026-12-17 18:18 (오늘 보고서 18:00 반영·공개 카운터)",
     sourceLabel: "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
     store: {
       name: "다모아 스튜디오",
@@ -23,26 +23,28 @@
       status: "입점·KYC 심사완료(정산 가능)"
     },
     sellerCenter: {
-      date: "2026-12-16",
-      visits: 0,
+      date: "2026-12-17",
+      visits: 1,
       orders: 0,
       revenue: 0,
       range30Visits: 0,
-      note: "경로 유입 기준 · 30일 조회도 방문 0·결제 0"
+      note: "오늘(12/17 18:00) 상품 상세 방문 1 · 30일(12/16까지) 방문 0·결제 0"
     },
     history: [
-      { date: "2026-12-16", visitors: null, cumulativeVisitors: 1, inflow: 0, clicks: null, orders: 0, revenue: 0 },
-      { date: "2026-12-17", visitors: 2, cumulativeVisitors: 3, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:20" }
+      { date: "2026-12-16", visitors: null, cumulativeVisitors: 1, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:14 (판매자센터 1일·30일 조회)" },
+      { date: "2026-12-17", visitors: 8, cumulativeVisitors: 9, inflow: 1, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 18:18 (오늘 보고서 18:00 반영·공개 카운터)" }
     ],
     products: {
       S1: { no: "S1", productNo: "13951665932", history: [
-        { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" }
+        { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" },
+        { date: "2026-12-17", visits: 1, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 18:18" }
       ] },
       S2: { no: "S2", productNo: "13951672505", history: [
-        { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" }
+        { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" },
+        { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 18:18" }
       ] },
       S3: { no: "S3", productNo: "13956773272", history: [
-        { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 10:20" }
+        { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 18:18" }
       ] }
     }
   };
