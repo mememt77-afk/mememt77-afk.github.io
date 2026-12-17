@@ -1,6 +1,9 @@
 'use strict';
 /* ============================================================================
-   밤순이 샵 · 살롱 예약 API  (/api/salon/*)
+   밤순이 샵 · 살롱 예약 API  v3.0  (/api/salon/*)
+   - v3.0: 원장님 PIN(X-Salon-Pin) 서버 강제 · 응답에 PIN 절대 미노출 ·
+           새 매장 만들기(POST /create) · 미리보기(X-Salon-Preview, 개인정보 가림) ·
+           X-Salon-Demo 우회 제거.
    - damoajob Replit 서버(영수증톡톡)에 독립 모듈로 붙는다. 기존 화면/라우트는 건드리지 않는다.
    - 저장소: Replit Postgres(DATABASE_URL + pg) 우선, 실패하면 워크스페이스 JSON 파일.
    - 매장(shopId)별로 데이터가 완전히 격리되고, 처음 요청이 오면 기본 스타일을 자동 시드한다.
@@ -45,20 +48,63 @@ function seedStyles(kind) {
   ];
 }
 
-function newShop(id, kind) {
-  const now = new Date().toISOString();
+function hashPin(pin) {
+  return crypto.createHash('sha256').update('bamsoon-salon|' + String(pin)).digest('hex');
+}
+/* 예전 매장(pin 평문)과 새 매장(pinHash)을 함께 다룬다. 응답에는 절대 내보내지 않는다. */
+function pinMatches(shop, pin) {
+  pin = String(pin || '');
+  if (!/^\d{4,8}$/.test(pin)) return false;
+  if (shop.pinHash) {
+    const a = Buffer.from(hashPin(pin));
+    const b = Buffer.from(String(shop.pinHash));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+  return !!shop.pin && shop.pin === pin;
+}
+function isDefaultPin(shop) {
+  if (shop.pinHash) return shop.pinHash === hashPin('0000');
+  return String(shop.pin || '') === '0000';
+}
+/* 클라이언트로 나가는 매장 정보 — pin/pinHash 제외 */
+function shopOut(shop) {
   return {
-    shop: {
-      id: id,
-      name: '밤순이 샵',
-      kind: kind || 'hair',
-      pin: '0000',
-      demoOpen: true,
-      open: '10:00',
-      close: '20:00',
-      step: 30,
-      createdAt: now
-    },
+    id: shop.id,
+    name: shop.name,
+    kind: shop.kind,
+    open: shop.open,
+    close: shop.close,
+    step: shop.step,
+    hasPin: !!(shop.pinHash || shop.pin),
+    pinDefault: isDefaultPin(shop),
+    demoOpen: !!shop.demoOpen,
+    createdAt: shop.createdAt
+  };
+}
+function maskName(n) {
+  const v = String(n || '').trim();
+  if (!v) return '';
+  return v.slice(0, 1) + '*'.repeat(Math.max(1, Math.min(2, v.length - 1)));
+}
+
+function newShop(id, kind, opts) {
+  const now = new Date().toISOString();
+  const o = opts || {};
+  const shop = {
+    id: id,
+    name: cleanName(o.name) || '밤순이 샵',
+    kind: kind || 'hair',
+    demoOpen: false,
+    open: '10:00',
+    close: '20:00',
+    step: 30,
+    createdAt: now
+  };
+  if (o.keepDemo) shop.demoOpen = true;
+  if (o.pin && validPin(String(o.pin))) shop.pinHash = hashPin(String(o.pin));
+  else if (o.legacyPin) shop.pin = String(o.legacyPin);
+  return {
+    shop: shop,
     styles: seedStyles(kind).map((s, i) => Object.assign({ id: 'st' + (i + 1), hidden: false, sort: i + 1, createdAt: now }, s)),
     bookings: [],
     customers: [],
@@ -229,7 +275,7 @@ function adminDoc(doc, date) {
   }).sort((a, b) => (b.lastVisit || '').localeCompare(a.lastVisit || ''));
   return {
     ok: true,
-    shop: shop,
+    shop: shopOut(shop),
     date: date,
     bookings: day,
     summary: {
@@ -247,6 +293,32 @@ function adminDoc(doc, date) {
   };
 }
 
+/* 미리보기 체험 — 데모 매장을 PIN 없이 둘러볼 때 개인정보를 가린다 */
+function previewDoc(doc, date) {
+  const d = adminDoc(doc, date);
+  d.preview = true;
+  d.bookings = d.bookings.map((b) => Object.assign({}, b, {
+    name: maskName(b.name), phone: '010-****-****', memo: '', aiPreviewImg: ''
+  }));
+  d.customers = d.customers.map((c) => Object.assign({}, c, {
+    name: maskName(c.name), phone: '010-****-****', memo: '', previews: [],
+    history: (c.history || []).map((h) => Object.assign({}, h, { name: maskName(h.name), phone: '', memo: '', aiPreviewImg: '' }))
+  }));
+  d.styles = (d.styles || []).map((s) => (s.imgLocal ? Object.assign({}, s, { imgLocal: '' }) : s));
+  return d;
+}
+
+/* 아주 단순한 메모리 레이트리밋 (매장 만들기·PIN 시도 남용 방지) */
+const RATE = new Map();
+function rateBump(key) { RATE.set(key, (RATE.get(key) || 0) + 1); }
+function rateOk(key, max, windowMs) {
+  const now = Date.now();
+  const rec = RATE.get('t:' + key);
+  if (!rec || now - rec.at > windowMs) { RATE.set('t:' + key, { at: now, n: 1 }); return true; }
+  rec.n += 1;
+  return rec.n <= max;
+}
+
 /* ------------------------------------------------------------- http glue */
 function cors(req, res) {
   const origin = req.headers.origin || '';
@@ -256,7 +328,7 @@ function cors(req, res) {
     res.setHeader('Vary', 'Origin');
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Salon-Pin, X-Salon-Demo');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Salon-Pin, X-Salon-Preview');
   res.setHeader('Access-Control-Max-Age', '86400');
   return allow;
 }
@@ -291,9 +363,11 @@ function clientIp(req) {
 }
 function isOwner(req, shop) {
   const pin = String(req.headers['x-salon-pin'] || '');
-  if (pin && pin === shop.pin) return true;
-  const demo = String(req.headers['x-salon-demo'] || '');
-  return shop.demoOpen !== false && (demo === '1' || demo === 'true');
+  return pinMatches(shop, pin);
+}
+function wantsPreview(req) {
+  const v = String(req.headers['x-salon-preview'] || '');
+  return v === '1' || v === 'true';
 }
 
 /* ------------------------------------------------------------- handlers */
@@ -306,10 +380,41 @@ async function handle(req, res) {
   const seg = p.split('/').filter(Boolean);
   const qs = u.searchParams;
 
-  if (!seg.length) return send(res, 200, { ok: true, service: 'salon-api', version: '2.0', storage: mode });
+  if (!seg.length) return send(res, 200, { ok: true, service: 'salon-api', version: '3.0', storage: mode, auth: 'pin' , preview: 'masked' });
 
-  /* POST /api/salon/claim  { kind:'hair'|'nail' }  — IP + kind 당 1개 */
+  /* POST /api/salon/create  { kind, shopId, name, pin }
+     구매자 첫 실행: 자기 상호와 PIN 4자리로 새 매장을 만든다.
+     같은 IP에서 짧은 시간에 여러 번 만들면 막는다(남용 방지). */
+  if (seg[0] === 'create') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'METHOD' });
+    const body = await readBody(req);
+    const kind = body.kind === 'nail' ? 'nail' : 'hair';
+    const name = cleanName(body.name);
+    const pin = String(body.pin || '');
+    if (name.length < 1) return send(res, 400, { ok: false, error: 'NEED_NAME', message: '매장 상호를 적어 주세요' });
+    if (!validPin(pin)) return send(res, 400, { ok: false, error: 'BAD_PIN', message: 'PIN은 숫자 4자리로 정해 주세요' });
+    const ip = clientIp(req);
+    if (!rateOk('create:' + ip, 5, 60 * 60 * 1000)) {
+      return send(res, 429, { ok: false, error: 'TOO_MANY', message: '잠시 뒤에 다시 시도해 주세요' });
+    }
+    let id = String(body.shopId || '').toLowerCase();
+    if (!validShopId(id)) id = kind + '-' + crypto.randomBytes(3).toString('hex');
+    if (id.indexOf(kind) !== 0) id = kind + '-' + id.replace(/^[a-z]+-/, '');
+    if (!validShopId(id)) return send(res, 400, { ok: false, error: 'BAD_SHOP_ID', message: '매장 코드를 확인해 주세요' });
+    for (let i = 0; i < 4 && (await readShop(id)); i++) id = kind + '-' + crypto.randomBytes(3).toString('hex');
+    if (await readShop(id)) return send(res, 409, { ok: false, error: 'SHOP_EXISTS', message: '잠시 뒤 다시 시도해 주세요' });
+    const doc = newShop(id, kind, { name: name, pin: pin });
+    doc.styles = doc.styles.map((st) => st);
+    await writeShop(id, doc);
+    if (mode === 'pg') {
+      await pool.query('INSERT INTO salon_owner (ip, kind, shop) VALUES ($1,$2,$3) ON CONFLICT (ip, kind) DO NOTHING', [ip, kind, id]).catch(() => {});
+    }
+    return send(res, 200, { ok: true, shopId: id, shop: shopOut(doc.shop) });
+  }
+
+  /* POST /api/salon/claim  { kind:'hair'|'nail' }  — v3.0 부터 쓰지 않음 */
   if (seg[0] === 'claim') {
+    return send(res, 410, { ok: false, error: 'GONE', message: '이제 [새 코드 발급]으로 매장 코드를 바꿉니다' });
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'METHOD' });
     const body = await readBody(req);
     const kind = body.kind === 'nail' ? 'nail' : 'hair';
@@ -350,6 +455,26 @@ async function handle(req, res) {
   const kindHint = shopId.indexOf('nail') === 0 ? 'nail' : 'hair';
   const action = seg[1] || '';
 
+  /* ---------------- PIN 확인 ---------------- */
+  if (action === 'auth') {
+    if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'METHOD' });
+    const body = await readBody(req);
+    const docA = await getShop(shopId, kindHint);
+    if (!pinMatches(docA.shop, body.pin)) {
+      rateBump('pin:' + clientIp(req));
+      return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: 'PIN이 맞지 않습니다' });
+    }
+    /* 예전 평문 PIN 을 처음 통과시키면 해시로 바꿔 저장한다 */
+    if (!docA.shop.pinHash && docA.shop.pin) {
+      await withShop(shopId, kindHint, (d) => {
+        d.shop.pinHash = hashPin(String(body.pin));
+        delete d.shop.pin;
+        return d;
+      });
+    }
+    return send(res, 200, { ok: true, shop: shopOut((await getShop(shopId, kindHint)).shop) });
+  }
+
   /* ---------------- public ---------------- */
   if (action === 'public' && req.method === 'GET') {
     const date = validDate(qs.get('date')) ? qs.get('date') : kstToday();
@@ -357,8 +482,10 @@ async function handle(req, res) {
     return send(res, 200, publicDoc(doc, date));
   }
 
-  /* ---------------- customer signup ---------------- */
+  /* ---------------- customer signup (v3.0: 원장님만) ---------------- */
   if (action === 'customers' && seg.length === 2 && req.method === 'POST') {
+    const docG = await getShop(shopId, kindHint);
+    if (!isOwner(req, docG.shop)) return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
     const body = await readBody(req);
     const name = cleanName(body.name);
     const phone = cleanPhone(body.phone);
@@ -379,8 +506,10 @@ async function handle(req, res) {
     return send(res, 200, out);
   }
 
-  /* ---------------- customer AI preview record ---------------- */
+  /* ---------------- customer AI preview record (v3.0: 원장님만) ---------------- */
   if (action === 'customers' && seg[2] === 'previews' && req.method === 'POST') {
+    const docG2 = await getShop(shopId, kindHint);
+    if (!isOwner(req, docG2.shop)) return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
     const body = await readBody(req);
     const phone = cleanPhone(body.phone);
     if (phone.length < 9) return send(res, 400, { ok: false, error: 'NEED_PHONE' });
@@ -403,11 +532,13 @@ async function handle(req, res) {
     return send(res, 200, out);
   }
 
-  /* ---------------- customer's own bookings ---------------- */
+  /* ---------------- customer's own bookings (v3.0: 원장님만) ---------------- */
   if (action === 'my' && req.method === 'GET') {
+    const docM = await getShop(shopId, kindHint);
+    if (!isOwner(req, docM.shop)) return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
     const phone = cleanPhone(qs.get('phone'));
     if (phone.length < 9) return send(res, 400, { ok: false, error: 'NEED_PHONE' });
-    const doc = await getShop(shopId, kindHint);
+    const doc = docM;
     const c = doc.customers.filter((x) => x.phone === phone)[0] || null;
     const bookings = doc.bookings.filter((b) => b.phone === phone && b.status !== 'canceled')
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -416,8 +547,10 @@ async function handle(req, res) {
     return send(res, 200, { ok: true, shop: doc.shop, customer: c, bookings: bookings, previews: previews });
   }
 
-  /* ---------------- create booking ---------------- */
+  /* ---------------- create booking (v3.0: 원장님만 · 손님용 화면은 v2.1에서 제거) ---------------- */
   if (action === 'bookings' && seg.length === 2 && req.method === 'POST') {
+    const docB = await getShop(shopId, kindHint);
+    if (!isOwner(req, docB.shop)) return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
     const body = await readBody(req);
     const date = str(body.date, 10), time = str(body.time, 5);
     const name = cleanName(body.name), phone = cleanPhone(body.phone);
@@ -461,10 +594,17 @@ async function handle(req, res) {
   const doc = await getShop(shopId, kindHint);
 
   /* --------- owner-only from here --------- */
+  const ownerOk = isOwner(req, doc.shop);
   const ownerNeeded = (action === 'admin') ||
     (action === 'bookings' && seg.length === 3) ||
     (action === 'styles') || (action === 'settings') || (action === 'rename') || (action === 'reset');
-  if (ownerNeeded && !isOwner(req, doc.shop)) {
+
+  if (action === 'admin' && req.method === 'GET' && !ownerOk && wantsPreview(req) && doc.shop.demoOpen) {
+    const date = validDate(qs.get('date')) ? qs.get('date') : kstToday();
+    return send(res, 200, previewDoc(doc, date));
+  }
+
+  if (ownerNeeded && !ownerOk) {
     return send(res, 401, { ok: false, error: 'PIN_REQUIRED', message: '원장님 PIN이 필요해요' });
   }
 
@@ -564,17 +704,24 @@ async function handle(req, res) {
   /* ---------------- settings ---------------- */
   if (action === 'settings' && req.method === 'PATCH') {
     const body = await readBody(req);
+    let badPin = false;
     const out = await withShop(shopId, kindHint, (d) => {
       const s = d.shop;
       if (typeof body.name === 'string' && cleanName(body.name)) s.name = cleanName(body.name);
       if (validTime(body.open)) s.open = body.open;
       if (validTime(body.close)) s.close = body.close;
       if (body.step != null) s.step = [15, 30, 45, 60].indexOf(+body.step) > -1 ? +body.step : s.step;
-      if (validPin(String(body.pin || ''))) s.pin = String(body.pin);
+      if (body.pin != null) {
+        const np = String(body.pin || '');
+        if (!validPin(np)) { badPin = true; return { ok: false }; }
+        s.pinHash = hashPin(np);
+        delete s.pin;
+      }
       if (typeof body.demoOpen === 'boolean') s.demoOpen = body.demoOpen;
       s.updatedAt = nowISO();
-      return { ok: true, shop: s };
+      return { ok: true, shop: shopOut(s) };
     });
+    if (badPin) return send(res, 400, { ok: false, error: 'BAD_PIN', message: 'PIN은 숫자 4자리로 정해 주세요' });
     return send(res, 200, out);
   }
 
@@ -594,7 +741,7 @@ async function handle(req, res) {
     if (mode === 'pg') await pool.query('DELETE FROM salon_state WHERE shop=$1', [shopId]);
     else { const db = loadFile(); delete db[shopId]; saveFile(); }
     if (mode === 'pg') await pool.query('UPDATE salon_owner SET shop=$1 WHERE shop=$2', [to, shopId]);
-    return send(res, 200, { ok: true, shopId: to, shop: src.shop });
+    return send(res, 200, { ok: true, shopId: to, shop: shopOut(src.shop) });
   }
 
   /* ---------------- reset (데모 초기화: 스타일은 두고 예약·고객만 비움) ---------------- */
