@@ -1,20 +1,20 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-17T12:54:07Z",
-  "updatedAtKst": "2026-12-17 21:54",
-  "baselineDate": "2026-12-16",
+  "updatedAt": "2026-12-17T15:53:20Z",
+  "updatedAtKst": "2026-12-18 00:53",
+  "baselineDate": "2026-12-17",
   "totals": {
     "subscribers": 189,
-    "views": 72384,
-    "comments": 45,
+    "views": 72664,
+    "comments": 46,
     "videos": 112,
     "channels": 4,
     "delta": {
       "subscribers": 0,
-      "views": 2342,
+      "views": 280,
       "comments": 1,
-      "videos": 4
+      "videos": 0
     }
   },
   "channels": [
@@ -27,14 +27,14 @@
       "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
       "subscribers": 60,
-      "views": 17422,
+      "views": 17669,
       "comments": 20,
       "videos": 28,
       "delta": {
         "subscribers": 0,
-        "views": 1397,
+        "views": 247,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -47,13 +47,13 @@
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
       "subscribers": 18,
       "views": 12224,
-      "comments": 5,
+      "comments": 6,
       "videos": 30,
       "delta": {
         "subscribers": 0,
-        "views": 661,
+        "views": 0,
         "comments": 1,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -70,9 +70,9 @@
       "videos": 18,
       "delta": {
         "subscribers": 0,
-        "views": 258,
+        "views": 0,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -84,14 +84,14 @@
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 68,
-      "views": 24028,
+      "views": 24061,
       "comments": 3,
       "videos": 36,
       "delta": {
         "subscribers": 0,
-        "views": 26,
+        "views": 33,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     }
   ]
