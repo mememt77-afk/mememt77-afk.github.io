@@ -361,6 +361,8 @@ body.sh-body {
 .sh-main .card > p { margin-top: 9px; font-size: 13.5px; line-height: 1.66; color: var(--sh-body); }
 .sh-main .card-no { font-size: 12px; letter-spacing: 0.06em; color: var(--green); }
 .sh-main .card-price { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.sh-main .card-head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.sh-main .card .card-kmong-status { font-size: 12px; font-weight: 700; color: #8a5a1e; white-space: nowrap; }
 .sh-main .card-actions { margin-top: 16px; gap: 8px; }
 .sh-main .btn {
   border-radius: 12px;

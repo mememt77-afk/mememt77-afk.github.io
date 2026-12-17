@@ -8,15 +8,15 @@
 
   var DATA_URL = "assets/data/youtube_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-18 03:53 기준 */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-18 07:15 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-18 03:53",
+    updatedAtKst: "2026-12-18 07:15",
     baselineDate: "2026-12-17",
     channels: [
-    { name: "고철 할아버지", handle: "@gocheol_grandpa", badge: "1일 1편", desc: "매일 05:00 · 한국사 정사 팩트 쇼츠", url: "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA", subscribers: 60, views: 17669, comments: 20, videos: 28, delta: { subscribers: 0, views: 247, comments: 0, videos: 0 } },
-    { name: "메디컬 아카이브", handle: "@medicalarchives_kr", badge: "주말 롱폼", desc: "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)", url: "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q", subscribers: 19, views: 12616, comments: 6, videos: 30, delta: { subscribers: 1, views: 392, comments: 1, videos: 0 } },
-    { name: "오늘의 이슈 1분", handle: "@dailyissue_1min", badge: "1일 1편", desc: "매일 05:40 · 시사 핫이슈 1분 정리", url: "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw", subscribers: 43, views: 18793, comments: 17, videos: 18, delta: { subscribers: 0, views: 83, comments: 0, videos: 0 } },
-    { name: "크림월드", handle: "@크림월드1", badge: "1일 1편", desc: "매일 08:00 · 건강·생활 쇼츠", url: "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA", subscribers: 68, views: 24028, comments: 3, videos: 36, delta: { subscribers: 0, views: 0, comments: 0, videos: 0 } }
+    { name: "고철 할아버지", handle: "@gocheol_grandpa", badge: "1일 1편", desc: "매일 05:00 · 한국사 정사 팩트 쇼츠", url: "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA", subscribers: 61, views: 17669, comments: 20, videos: 29, delta: { subscribers: 1, views: 247, comments: 0, videos: 1 } },
+    { name: "메디컬 아카이브", handle: "@medicalarchives_kr", badge: "주말 롱폼", desc: "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)", url: "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q", subscribers: 19, views: 12616, comments: 6, videos: 31, delta: { subscribers: 1, views: 392, comments: 1, videos: 1 } },
+    { name: "오늘의 이슈 1분", handle: "@dailyissue_1min", badge: "1일 1편", desc: "매일 05:40 · 시사 핫이슈 1분 정리", url: "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw", subscribers: 44, views: 18793, comments: 17, videos: 19, delta: { subscribers: 1, views: 83, comments: 0, videos: 1 } },
+    { name: "크림월드", handle: "@크림월드1", badge: "1일 1편", desc: "매일 08:00 · 건강·생활 쇼츠", url: "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA", subscribers: 68, views: 24061, comments: 3, videos: 36, delta: { subscribers: 0, views: 33, comments: 0, videos: 0 } }
     ]
   };
 

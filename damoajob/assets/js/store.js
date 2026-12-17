@@ -10,16 +10,16 @@
 
   var DATA_URL = "assets/data/store_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-18 04:02 (오늘 보고서 03:17 반영·공개 카운터) 기준 */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-18 07:24 (오늘 보고서 06:17·공개 카운터) 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17 반영·공개 카운터)",
+    updatedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17·공개 카운터)",
     sourceLabel: "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
     store: {
       name: "다모아 스튜디오",
       handle: "damoastudio",
       url: "https://smartstore.naver.com/damoastudio",
       sellerUrl: "https://sell.smartstore.naver.com/",
-      products: 3,
+      products: 5,
       status: "입점·KYC 심사완료(정산 가능)"
     },
     sellerCenter: {
@@ -27,28 +27,34 @@
       visits: 0,
       orders: 0,
       revenue: 0,
-      range30Visits: 0,
-      note: "오늘(12/18 03:17 집계·03:00 데이터) 상품 상세 방문 0·결제 0·매출 0 / 30일(12/17까지) 방문 0·결제 0"
+      range30Visits: 3,
+      note: "오늘 보고서(06:17·06:00 데이터) 판매금액 0원·방문수 0건·상품결제 0건 / 12/17 확정 방문 리포트 방문 3(영수증톡톡 2·사주 1)·결제 0"
     },
     history: [
       { date: "2026-12-16", visitors: null, cumulativeVisitors: 1, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:14 (판매자센터 1일·30일 조회)", note: "12/16 누적 방문 1은 12/17 공개 카운터(오늘 2 · 전체 3)에서 역산한 값 — 개점일 방문 1회" },
-      { date: "2026-12-17", visitors: 8, cumulativeVisitors: 9, inflow: 1, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 21:17 (오늘 보고서 21:00 반영·공개 카운터)", note: "12/17 공개 카운터 오늘 8·전체 9(스토어 홈 방문), 판매자센터 '오늘 보고서' 방문 1건은 상품 상세 방문(S1)" },
-      { date: "2026-12-18", visitors: 2, cumulativeVisitors: 11, inflow: 0, orders: 0, revenue: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17·03:00 데이터 반영)", note: "12/18 공개 카운터 오늘 2·전체 11(스토어 홈 방문). 판매자센터 '오늘 보고서'(업데이트 03:17·03:00 데이터까지) 상품 상세 방문 0·상품결제 0·판매금액 0 — 00:17 보고서의 방문 1은 12/17 잔여 집계로 보여 0으로 정정" }
+      { date: "2026-12-17", visitors: 8, cumulativeVisitors: 9, inflow: 3, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-18 07:24 (12/17 확정 방문 리포트)", note: "12/17 공개 카운터 오늘 8·전체 9(스토어 홈 방문). 12/17 확정 방문 리포트(상품 기준) 방문 3 — 영수증톡톡 2·사주키트 1(부동산·네일·헤어 0) · 결제 0건. 12/17 21:17 '오늘 보고서'의 방문 1건은 21시 이후 2건이 더해진 중간 집계라 확정치 3으로 대조함" },
+      { date: "2026-12-18", visitors: 2, cumulativeVisitors: 11, inflow: 0, orders: 0, revenue: 0, capturedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17·공개 카운터)", note: "12/18 공개 카운터 오늘 2·전체 11(스토어 홈 방문). 판매자센터 '오늘 보고서'(업데이트 06:17·06:00 데이터까지) 판매금액 0원·방문수 0건·상품결제 0건. 판매중 상품 5(사주·부동산·영수증톡톡 + 네일 13959192898·헤어 13959203189 신규 전시). 신규주문·문의·리뷰 0" }
     ],
     products: {
       S1: { no: "S1", productNo: "13951665932", title: "2027 정미년 맞춤 사주·신년운세 리포트 키트", history: [
         { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" },
         { date: "2026-12-17", visits: 1, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 21:17" },
-        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17)" }
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17)" }
       ] },
       S2: { no: "S2", productNo: "13951672505", title: "2027 부동산·세무·청약 실전 계산 키트", history: [
         { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" },
         { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 21:17" },
-        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17)" }
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17)" }
       ] },
       S3: { no: "S3", productNo: "13956773272", title: "영수증 자동 정리 웹앱 영수증톡톡", history: [
-        { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 21:17" },
-        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 04:02 (오늘 보고서 03:17)" }
+        { date: "2026-12-17", visits: 2, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 07:24 (12/17 확정 방문 리포트)" },
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17)" }
+      ] },
+      S4: { no: "S4", productNo: "13959192898", title: "밤순이 네일샵 AI 네일 시연 예약관리 고객관리 프로그램 웹앱 1매장 라이선스", history: [
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17 · 07:07 전시 완료)" }
+      ] },
+      S5: { no: "S5", productNo: "13959203189", title: "밤순이 미용실 헤어샵 AI 헤어 시연 예약관리 고객관리 프로그램 웹앱 1매장 라이선스", history: [
+        { date: "2026-12-18", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-18 07:24 (오늘 보고서 06:17 · 07:08 전시 완료)" }
       ] }
     }
   };

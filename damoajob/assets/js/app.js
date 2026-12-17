@@ -58,7 +58,11 @@
       '<div class="card-head">' +
       '<p class="card-no">' + esc(metaLine(p)) + "</p>" +
       (live
-        ? '<p class="card-price">' + esc(p.price) + "</p>"
+        ? '<div class="card-head-right"><p class="card-price">' + esc(p.price) + "</p>" +
+          (p.kmongStatus
+            ? '<p class="card-status card-kmong-status">크몽 승인 대기 중</p>'
+            : "") +
+          "</div>"
         : '<p class="card-status">' + esc(p.price) + "</p>") +
       "</div>";
 
@@ -351,10 +355,14 @@
 
     if (p) {
       var shortTitle = String(p.title).split(" — ")[0];
+      var kmongMeta = p.kmongNo
+        ? " (서비스 번호 #" + p.kmongNo + (p.kmongStatus ? " · " + p.kmongStatus : "") + ")"
+        : "";
       out +=
         '<p class="modal-p"><strong>' +
         esc("NO." + p.no + " " + shortTitle) +
-        "</strong><br />아직 크몽 심사 중입니다. 승인이 끝나면 이 버튼이 크몽 안전결제(에스크로) 페이지로 바로 연결됩니다.</p>";
+        "</strong><br />아직 크몽 심사 중입니다" + esc(kmongMeta) +
+        ". 승인이 끝나면 이 버튼이 크몽 안전결제(에스크로) 페이지로 바로 연결됩니다.</p>";
       out +=
         '<p class="modal-p">그동안 <strong>라이브 시연</strong>과 <strong>PDF 설명서</strong>로 실제 동작과 설치 방식을 먼저 확인하실 수 있습니다.</p>';
       out += '<div class="modal-actions">';

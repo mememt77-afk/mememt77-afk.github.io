@@ -1,13 +1,13 @@
 {
   "_readme": "다모아잡 쇼룸 스토어 현황 데이터. history[] 는 날짜별 스냅샷이며 마지막 행이 현재 값, 그 앞 행이 증감 기준(전일)이다. 6시간 자동 동기화는 오늘 날짜 행을 새 값으로 덮어쓰고(없으면 추가), 지난 날짜 행은 지우지 않는다. 값이 확인되지 않은 항목은 null 로 두면 화면에 '—'(비교 기준 없음)로 표시된다. visitors·cumulativeVisitors 는 스마트스토어 공개 페이지 상단 카운터(오늘/전체), inflow·clicks·orders·revenue 는 스마트스토어센터 데이터분석(방문 리포트·요약 리포트) 값이다. clicks 는 상품 클릭이 집계된 값이 없으면 0 이 아니라 null 로 둔다. products{}는 상품별(코드 S1·S2) 수치로, 스마트스토어센터 데이터분석(방문 리포트·판매 리포트 분석 기준: 상품)에서 상품별로 제공되는 방문수(visits)·상품결제건수(orders)·판매금액(총, revenue)·구매전환율(conversion)·환불건수(refunds)만 담는다. 상품별 조회수(views)·클릭수(clicks)는 센터에 없어 null이다. 증감은 products[코드].history[] 마지막 두 행을 store.js가 비교해 계산한다.",
-  "updatedAtKst": "2026-12-18 04:02 (오늘 보고서 03:17 반영·공개 카운터)",
+  "updatedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17·공개 카운터)",
   "sourceLabel": "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
   "store": {
     "name": "다모아 스튜디오",
     "handle": "damoastudio",
     "url": "https://smartstore.naver.com/damoastudio",
     "sellerUrl": "https://sell.smartstore.naver.com/",
-    "products": 3,
+    "products": 5,
     "status": "입점·KYC 심사완료(정산 가능)"
   },
   "sellerCenter": {
@@ -15,8 +15,8 @@
     "visits": 0,
     "orders": 0,
     "revenue": 0,
-    "range30Visits": 0,
-    "note": "오늘(12/18 03:17 집계·03:00 데이터) 상품 상세 방문 0·결제 0·매출 0 / 30일(12/17까지) 방문 0·결제 0"
+    "range30Visits": 3,
+    "note": "오늘 보고서(06:17·06:00 데이터) 판매금액 0원·방문수 0건·상품결제 0건 / 12/17 확정 방문 리포트 방문 3(영수증톡톡 2·사주 1)·결제 0"
   },
   "history": [
     {
@@ -34,12 +34,12 @@
       "date": "2026-12-17",
       "visitors": 8,
       "cumulativeVisitors": 9,
-      "inflow": 1,
+      "inflow": 3,
       "clicks": null,
       "orders": 0,
       "revenue": 0,
-      "capturedAtKst": "2026-12-17 21:17 (오늘 보고서 21:00 반영·공개 카운터)",
-      "note": "12/17 공개 카운터 오늘 8·전체 9(스토어 홈 방문), 판매자센터 '오늘 보고서' 방문 1건은 상품 상세 방문(S1)"
+      "capturedAtKst": "2026-12-18 07:24 (12/17 확정 방문 리포트)",
+      "note": "12/17 공개 카운터 오늘 8·전체 9(스토어 홈 방문). 12/17 확정 방문 리포트(상품 기준) 방문 3 — 영수증톡톡 2·사주키트 1(부동산·네일·헤어 0) · 결제 0건. 12/17 21:17 '오늘 보고서'의 방문 1건은 21시 이후 2건이 더해진 중간 집계라 확정치 3으로 대조함"
     },
     {
       "date": "2026-12-18",
@@ -48,8 +48,8 @@
       "inflow": 0,
       "orders": 0,
       "revenue": 0,
-      "capturedAtKst": "2026-12-18 04:02 (오늘 보고서 03:17·03:00 데이터 반영)",
-      "note": "12/18 공개 카운터 오늘 2·전체 11(스토어 홈 방문). 판매자센터 '오늘 보고서'(업데이트 03:17·03:00 데이터까지) 상품 상세 방문 0·상품결제 0·판매금액 0 — 00:17 보고서의 방문 1은 12/17 잔여 집계로 보여 0으로 정정"
+      "capturedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17·공개 카운터)",
+      "note": "12/18 공개 카운터 오늘 2·전체 11(스토어 홈 방문). 판매자센터 '오늘 보고서'(업데이트 06:17·06:00 데이터까지) 판매금액 0원·방문수 0건·상품결제 0건. 판매중 상품 5(사주·부동산·영수증톡톡 + 네일 13959192898·헤어 13959203189 신규 전시). 신규주문·문의·리뷰 0"
     }
   ],
   "products": {
@@ -88,7 +88,7 @@
           "conversion": null,
           "views": null,
           "clicks": null,
-          "capturedAtKst": "2026-12-18 04:02 (오늘 보고서 03:17)"
+          "capturedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17)"
         }
       ],
       "productNo": "13951665932",
@@ -129,7 +129,7 @@
           "conversion": null,
           "views": null,
           "clicks": null,
-          "capturedAtKst": "2026-12-18 04:02 (오늘 보고서 03:17)"
+          "capturedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17)"
         }
       ],
       "productNo": "13951672505",
@@ -141,14 +141,14 @@
       "history": [
         {
           "date": "2026-12-17",
-          "visits": 0,
+          "visits": 2,
           "orders": 0,
           "revenue": 0,
           "refunds": 0,
           "conversion": null,
           "views": null,
           "clicks": null,
-          "capturedAtKst": "2026-12-17 21:17"
+          "capturedAtKst": "2026-12-18 07:24 (12/17 확정 방문 리포트)"
         },
         {
           "date": "2026-12-18",
@@ -159,12 +159,50 @@
           "conversion": null,
           "views": null,
           "clicks": null,
-          "capturedAtKst": "2026-12-18 04:02 (오늘 보고서 03:17)"
+          "capturedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17)"
         }
       ],
       "productNo": "13956773272",
       "title": "영수증 자동 정리 웹앱 영수증톡톡",
       "url": "https://smartstore.naver.com/damoastudio/products/13956773272"
+    },
+    "S4": {
+      "no": "S4",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "visits": 0,
+          "orders": 0,
+          "revenue": 0,
+          "refunds": 0,
+          "conversion": null,
+          "views": null,
+          "clicks": null,
+          "capturedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17 · 07:07 전시 완료)"
+        }
+      ],
+      "productNo": "13959192898",
+      "title": "밤순이 네일샵 AI 네일 시연 예약관리 고객관리 프로그램 웹앱 1매장 라이선스",
+      "url": "https://smartstore.naver.com/damoastudio/products/13959192898"
+    },
+    "S5": {
+      "no": "S5",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "visits": 0,
+          "orders": 0,
+          "revenue": 0,
+          "refunds": 0,
+          "conversion": null,
+          "views": null,
+          "clicks": null,
+          "capturedAtKst": "2026-12-18 07:24 (오늘 보고서 06:17 · 07:08 전시 완료)"
+        }
+      ],
+      "productNo": "13959203189",
+      "title": "밤순이 미용실 헤어샵 AI 헤어 시연 예약관리 고객관리 프로그램 웹앱 1매장 라이선스",
+      "url": "https://smartstore.naver.com/damoastudio/products/13959203189"
     }
   }
 }
