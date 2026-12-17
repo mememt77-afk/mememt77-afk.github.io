@@ -280,8 +280,12 @@
     }, 12000);
   }
 
+  var adminSeq = 0;
   function loadAdmin(silent) {
+    var seq = ++adminSeq;
     return api(S.shopId + '/admin?date=' + S.date).then(function (d) {
+      /* 늦게 도착한 예전 응답은 버린다 — 연속으로 상태를 바꿈 때 목록이 되돌아가던 문제 */
+      if (seq !== adminSeq) return;
       /* serverTime은 요청마다 바뀌므로 비교에서 뺀다 (넣으면 매번 목록을 다시 그리게 된다) */
       var sig = JSON.stringify({ date: d.date, shop: d.shop, bookings: d.bookings, summary: d.summary, styles: d.styles, customers: d.customers });
       var changed = sig !== S.lastSig;
