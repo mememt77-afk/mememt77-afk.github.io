@@ -419,6 +419,7 @@
     camFit.sig = sig;
     el.style.width = Math.round(vw) + 'px';
     el.style.height = Math.round(vh) + 'px';
+    el.style.maxHeight = Math.round(vh) + 'px';
     el.style.top = Math.round(vt) + 'px';
     el.style.left = Math.round(vl) + 'px';
     el.style.setProperty('--cam-guard-t', guard + 'px');
@@ -430,7 +431,7 @@
     var el = $('#cam');
     if (!on) {
       if (el) {
-        el.style.width = ''; el.style.height = ''; el.style.top = ''; el.style.left = '';
+        el.style.width = ''; el.style.height = ''; el.style.maxHeight = ''; el.style.top = ''; el.style.left = '';
         el.style.removeProperty('--cam-guard-t'); el.style.removeProperty('--cam-guard-b');
       }
       return;
