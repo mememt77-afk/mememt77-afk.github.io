@@ -13,11 +13,12 @@
 
   /* ---------- v3.4 · 체험 모드(preview=1) 무료 AI 시연 ----------
      구매 전 체험 링크에서만 우리 서버의 시연 프록시(/api/beauty-tryon)를 쓴다.
-     IP당 하루 5회 · 서버 전체 하루 상한(50회)은 서버가 막는다.
+     IP + 제품별 하루 5회(네일 5회 · 헤어 5회 따로, v3.5) · 서버 전체 하루 상한(50회)은 서버가 막는다.
      원장님(내 매장) 화면은 지금처럼 본인 Gemini API 키 전용이다. */
   var PROXY = (A.proxy || 'https://damoajob.replit.app/api/beauty-tryon');
   var PV = {
     on: (new URLSearchParams(location.search).get('preview') === '1'),
+    product: (A.kind === 'nail' || A.kind === 'hair') ? A.kind : 'default',
     remaining: null, limit: 5, used: 0, dayRemaining: null, loading: false, at: 0
   };
 
@@ -798,7 +799,7 @@
     if (!PV.on || PV.loading) return;
     if (!force && PV.at && Date.now() - PV.at < 20000) return;
     PV.loading = true;
-    fetch(PROXY + '/status?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+    fetch(PROXY + '/status?ts=' + Date.now() + '&product=' + encodeURIComponent(PV.product), { cache: 'no-store' }).then(function (r) {
       return r.json();
     }).then(function (d) {
       PV.loading = false;
@@ -829,6 +830,7 @@
 
   function callProxy(photo, ref) {
     var body = {
+      product: PV.product,
       prompt: A.prompt,
       photoBase64: b64(photo), photoMime: mime(photo),
       refBase64: b64(ref), refMime: mime(ref)
@@ -1300,7 +1302,7 @@
       else { PV.remaining = null; PV.used = 0; PV.dayRemaining = null; }
       if (S.view === 'prepare') renderPrepare();
     },
-    previewState: function () { return { on: PV.on, remaining: PV.remaining, limit: PV.limit, used: PV.used, dayRemaining: PV.dayRemaining }; }
+    previewState: function () { return { on: PV.on, product: PV.product, remaining: PV.remaining, limit: PV.limit, used: PV.used, dayRemaining: PV.dayRemaining }; }
   };
 
   /* ---------- boot ---------- */

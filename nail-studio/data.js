@@ -1,7 +1,7 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v3.4 · 체험 모드 무료 AI 시연 5회 복구',
+  ver: 'nail-studio v3.5 · 체험 모드 무료 시연 5회 제품별 분리(네일·헤어)',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'nail-bamsoon',
   shopDefault: '밤순이 샵',

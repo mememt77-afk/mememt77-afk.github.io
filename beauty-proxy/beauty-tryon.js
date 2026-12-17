@@ -2,15 +2,17 @@
 /*
  * 무료 체험용 프록시 · /api/beauty-tryon  (다모아잡 Replit 앱에 붙는 독립 라우터)
  *
- *  GET  /api/beauty-tryon/status  -> { ok, limit, used, remaining, date, dayLimit, dayUsed, dayRemaining }
- *  POST /api/beauty-tryon         -> { ok, image, limit, used, remaining }
+ *  GET  /api/beauty-tryon/status?product=nail|hair  -> { ok, product, limit, used, remaining, date, dayLimit, dayUsed, dayRemaining }
+ *  POST /api/beauty-tryon  { product: 'nail'|'hair', photo, ref, prompt }  -> { ok, product, image, limit, used, remaining }
  *
  *  - 영수증톡톡 쪽 화면/라우트는 건드리지 않는다. 이 파일만 require 해서 붙인다.
  *  - GEMINI_API_KEY 는 Replit Secrets(환경변수)에서만 읽는다. 코드/저장소에 값 없음.
- *  - IP당 하루 5회(LIMIT), 한국 시간(Asia/Seoul) 자정에 리셋.
+ *  - IP + 제품별 하루 5회(LIMIT), 한국 시간(Asia/Seoul) 자정에 리셋.
+ *    product 없음 → default. 카운터 키 = `${ip}:${product}` (네일 5회 / 헤어 5회 따로).
  *  - 서버 전체 하루 50회(DAY_LIMIT) 상한 — 과금 폭탄 원천 차단. 넘으면 429 DAY_LIMIT.
  *  - 사용량은 data/ 파일 + 메모리에 저장. 실패한 요청은 차감하지 않는다(성공했을 때만 +1).
  *
+ *  v3.5 (2026-12-18): 무료 시연 5회 카운터를 제품별(네일·헤어)로 분리.
  *  v3.4 (2026-12-18): 서버 전체 일일 상한 추가 · status 에 전체 잔여 노출.
  */
 const express = require('express');
@@ -34,7 +36,17 @@ const DEFAULT_PROMPT =
   'Do not add text, logos or watermarks. Output one photorealistic image with the same framing as Image 1.';
 
 const DAY_MSG = '오늘 무료 체험 한도가 마감되었습니다. 내일 다시 이용하시거나 내 매장의 Gemini API 키를 연결하면 지금 바로 쓰실 수 있어요.';
-const IP_MSG = '오늘 무료 시연 5회를 모두 사용했어요. 내일 다시 이용하거나 ⚙️ 설정에서 매장 API 키를 넣으면 무제한으로 쓸 수 있어요.';
+const PRODUCTS = ['nail', 'hair'];
+const PRODUCT_LABEL = { nail: '네일', hair: '헤어' };
+function ipMsg(product) {
+  var l = PRODUCT_LABEL[product];
+  return '오늘 ' + (l ? l + ' ' : '') + '무료 시연 5회를 모두 사용했어요. 내일 다시 이용하거나 ⚙️ 설정에서 매장 API 키를 넣으면 무제한으로 쓸 수 있어요.';
+}
+
+function productOf(v) {
+  var p = String(v == null ? '' : v).trim().toLowerCase();
+  return PRODUCTS.indexOf(p) > -1 ? p : 'default';
+}
 
 /* ---------- 저장소 (파일 + 메모리) ---------- */
 let store = { days: {}, total: {} };
@@ -169,13 +181,15 @@ router.use(function (req, res, next) {
 router.use(express.json({ limit: MAX_BODY }));
 
 router.get('/status', function (req, res) {
-  const ip = ipOf(req);
+  const product = productOf(req.query.product);
+  const key = ipOf(req) + ':' + product;
   const day = kstDay();
-  const used = dayBucket(day)[ip] || 0;
+  const used = dayBucket(day)[key] || 0;
   const total = dayTotal(day);
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
+    product: product,
     limit: LIMIT,
     used: used,
     remaining: Math.max(0, LIMIT - used),
@@ -193,6 +207,7 @@ router.post('/', function (req, res) {
     return;
   }
   const b = req.body || {};
+  const product = productOf(b.product != null ? b.product : req.query.product);
   const photoUrl = dataUrlParts(b.photo || b.photoData);
   const refUrl = dataUrlParts(b.ref || b.refData);
   const photo = b.photoBase64 || (photoUrl && photoUrl.data);
@@ -210,10 +225,10 @@ router.post('/', function (req, res) {
     return;
   }
 
-  const ip = ipOf(req);
+  const key = ipOf(req) + ':' + product;
   const day = kstDay();
   const bucket = dayBucket(day);
-  const used = bucket[ip] || 0;
+  const used = bucket[key] || 0;
   const total = dayTotal(day);
 
   /* 서버 전체 일일 상한 먼저 — 50회를 넘으면 과금을 아예 만들지 않는다 */
@@ -221,6 +236,7 @@ router.post('/', function (req, res) {
     res.status(429).json({
       ok: false,
       error: 'DAY_LIMIT',
+      product: product,
       limit: LIMIT,
       used: used,
       remaining: Math.max(0, LIMIT - used),
@@ -234,25 +250,27 @@ router.post('/', function (req, res) {
     res.status(429).json({
       ok: false,
       error: 'LIMIT_EXCEEDED',
+      product: product,
       limit: LIMIT,
       used: used,
       remaining: 0,
       dayLimit: DAY_LIMIT,
       dayUsed: total,
-      message: IP_MSG
+      message: ipMsg(product)
     });
     return;
   }
 
   /* 진행 중인 요청도 자리만 미리 잡아 동시 요청으로 한도를 넘기지 않게 한다. 실패하면 되돌린다. */
-  bucket[ip] = used + 1;
+  bucket[key] = used + 1;
   store.total[day] = total + 1;
   persist();
 
   generate(prompt, photo, photoMime, ref || null, refMime).then(function (image) {
-    const now = bucket[ip] || used + 1;
+    const now = bucket[key] || used + 1;
     res.json({
       ok: true,
+      product: product,
       image: image,
       limit: LIMIT,
       used: now,
@@ -261,7 +279,7 @@ router.post('/', function (req, res) {
       dayUsed: store.total[day] || total + 1
     });
   }).catch(function (e) {
-    bucket[ip] = used;                     /* 실패는 차감하지 않음 */
+    bucket[key] = used;                    /* 실패는 차감하지 않음 */
     store.total[day] = total;
     persist();
     const st = (e && e.status) || 502;
