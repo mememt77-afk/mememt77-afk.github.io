@@ -834,6 +834,71 @@ body.sh-body {
   text-align: center;
 }
 
+/* 스토어 상품 카드 안 상품별 실적 (유튜브 채널 카드와 같은 수치+증감 배지 톤) */
+.stp {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.stp[hidden] { display: none; }
+.stp-head { display: flex; flex-direction: column; gap: 3px; }
+.stp-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.stp-sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--sh-muted);
+  word-break: keep-all;
+}
+.stp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.stp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border-radius: 12px;
+  background: #f7f8fa;
+}
+.stp-k {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sh-muted);
+  white-space: nowrap;
+}
+.stp-v {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stp-u {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sh-muted);
+}
+.stp-note {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--faint);
+  word-break: keep-all;
+}
+
 /* --------------------------------------------------------------------------
    데모 탭(옛 #demo 링크용)
    -------------------------------------------------------------------------- */

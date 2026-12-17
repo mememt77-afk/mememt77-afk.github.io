@@ -452,6 +452,7 @@
       '<h3 class="sh-card-title">' + esc(s.title) + "</h3>" +
       '<p class="sh-card-desc">' + esc(s.desc) + "</p>" +
       (status || chips ? '<div class="sh-chips">' + status + chips + "</div>" : "") +
+      (s.no ? '<div class="stp" data-store-code="' + esc(s.no) + '" hidden aria-live="polite"></div>' : "") +
       '<div class="sh-card-foot">' + buy + demo + samples + free + "</div>" +
       "</article>"
     );

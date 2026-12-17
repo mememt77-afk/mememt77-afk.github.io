@@ -33,7 +33,15 @@
     history: [
       { date: "2026-12-16", visitors: null, cumulativeVisitors: 1, inflow: 0, clicks: null, orders: 0, revenue: 0 },
       { date: "2026-12-17", visitors: 2, cumulativeVisitors: 3, inflow: 0, clicks: null, orders: 0, revenue: 0, capturedAtKst: "2026-12-17 09:20" }
-    ]
+    ],
+    products: {
+      S1: { no: "S1", productNo: "13951665932", history: [
+        { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" }
+      ] },
+      S2: { no: "S2", productNo: "13951672505", history: [
+        { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" }
+      ] }
+    }
   };
 
   /* 화면 순서 — 오늘 방문 / 누적 방문 / 유입·클릭 / 결제·주문 (유튜브 카드와 같은 4칸) */
@@ -42,6 +50,21 @@
     { key: "cumulativeVisitors", label: "누적 방문", unit: "명", note: "개점 이후 누적" },
     { key: "inflow", label: "유입 · 클릭", unit: "건", note: "경로 유입 기준" },    { key: "orders", label: "결제 · 주문", unit: "건", note: "" }
   ];
+
+  /* 상품 카드 안 수치 — 스마트스토어센터 '방문 리포트·판매 리포트 > 분석 기준: 상품'에서
+     실제로 제공되는 항목만 쓴다. 상품별 조회수(노출)·클릭수는 센터에 없어 넣지 않는다. */
+  var PRODUCT_TILES = [
+    { key: "visits", label: "방문", unit: "건" },
+    { key: "orders", label: "결제", unit: "건" },
+    { key: "revenue", label: "매출", unit: "원" },
+    { key: "conversion", label: "전환율", unit: "%", dec: true }
+  ];
+
+  function fmt(n, dec) {
+    if (n === null || n === undefined || n === "" || isNaN(n)) return "—";
+    if (dec) return (Math.round(n * 10) / 10).toFixed(1);
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -56,9 +79,15 @@
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
 
-  function deltaHTML(d) {
+  function deltaHTML(d, dec) {
     if (d === null || d === undefined || d === "" || isNaN(d)) {
       return '<span class="st-delta is-na" title="전일 비교 기준 없음">—</span>';
+    }
+    if (dec) {
+      var dn = Math.round(d * 10) / 10;
+      if (dn > 0) return '<span class="st-delta is-up" title="전일 대비 ' + esc(fmt(dn, true)) + 'p 증가">▲ +' + esc(fmt(dn, true)) + "p</span>";
+      if (dn < 0) return '<span class="st-delta is-down" title="전일 대비 ' + esc(fmt(Math.abs(dn), true)) + 'p 감소">▼ -' + esc(fmt(Math.abs(dn), true)) + "p</span>";
+      return '<span class="st-delta is-flat" title="전일 대비 변동 없음">— 0</span>';
     }
     var n = Math.round(d);
     if (n > 0) {
@@ -77,6 +106,49 @@
     var a = cur[key], b = prev[key];
     if (typeof a !== "number" || typeof b !== "number") return null;
     return a - b;
+  }
+
+  function productTileHTML(t, cur, prev) {
+    var raw = cur ? cur[t.key] : null;
+    var isNum = typeof raw === "number";
+    var val = isNum ? fmt(raw, t.dec) : "—";
+    return (
+      '<span class="stp-stat">' +
+      '<span class="stp-k">' + esc(t.label) + "</span>" +
+      '<span class="stp-v">' + esc(val) +
+      (isNum ? '<span class="stp-u">' + esc(t.unit) + "</span>" : "") +
+      "</span>" +
+      deltaHTML(deltaOf(cur, prev, t.key), t.dec) +
+      "</span>"
+    );
+  }
+
+  function renderProducts(d) {
+    var boxes = document.querySelectorAll("[data-store-code]");
+    if (!boxes.length) return;
+    var products = d.products || {};
+    Array.prototype.forEach.call(boxes, function (box) {
+      var code = box.getAttribute("data-store-code");
+      var p = products[code];
+      var hist = p && p.history ? p.history.slice().sort(function (a, b) {
+        return String(a.date) < String(b.date) ? -1 : 1;
+      }) : [];
+      if (!hist.length) { box.hidden = true; return; }
+      var cur = hist[hist.length - 1];
+      var prev = hist.length > 1 ? hist[hist.length - 2] : null;
+      var stamp = cur.capturedAtKst || d.updatedAtKst || cur.date || "";
+      var sub = "기준 " + stamp + " · 상품별 방문·판매 리포트";
+      if (prev && prev.date) sub += " · 증감 " + String(prev.date).slice(5).replace("-", "/") + " 대비";
+      box.innerHTML =
+        '<div class="stp-head">' +
+          '<span class="stp-title">' + esc(p.no || code) + " 상품 실적</span>" +
+          '<span class="stp-sub">' + esc(sub) + "</span>" +
+        "</div>" +
+        '<div class="stp-grid">' + PRODUCT_TILES.map(function (t) { return productTileHTML(t, cur, prev); }).join("") + "</div>" +
+        '<p class="stp-note">방문=상품 상세 방문수 · 매출=판매금액(총) · 상품별 조회수·클릭수는 스마트스토어센터 미제공</p>';
+      box.hidden = false;
+      box.setAttribute("data-ready", "1");
+    });
   }
 
   function tileHTML(t, cur, prev) {
@@ -139,6 +211,8 @@
       "</div>";
 
     box.setAttribute("data-ready", "1");
+
+    renderProducts(d);
   }
 
   function load() {
