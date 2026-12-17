@@ -16,8 +16,8 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261217d" />
-<link rel="stylesheet" href="assets/css/showroom.css?v=20261217d" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261217e" />
+<link rel="stylesheet" href="assets/css/showroom.css?v=20261217e" />
 </head>
 <body class="sh-body">
 
@@ -47,7 +47,7 @@
   <section class="sh-view" id="view-home" aria-label="채널 선택">
     <p class="sh-lead">
       원하는 채널을 바로 선택하세요.
-      <span>맞춤 웹앱 설치는 크몽, 파일 즉시 다운로드는 스마트스토어, 운영 채널은 유튜브입니다.</span>
+      <span>맞춤 웹앱 설치는 크몽, 파일 즉시 다운로드는 스마트스토어, 운영 채널은 유튜브, 제휴 수익·SNS는 쿠파·인스타·페북입니다.</span>
     </p>
 
     <div class="sh-stack">
@@ -96,6 +96,22 @@
           <span class="sh-big-eyebrow">운영 채널 4개 · 공식 집계</span>
           <span class="sh-big-title">유튜브 · 4개 채널 현황</span>
           <span class="sh-big-desc">고철 할아버지 · 메디컬 아카이브 · 오늘의 이슈 1분 · 크림월드</span>
+        </span>
+      </button>
+
+      <button class="sh-big sh-big-sns" type="button" data-go="sns">
+        <span class="sh-big-head">
+          <span class="sh-big-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 8.3h14.6l-1.25 11a2 2 0 0 1-2 1.8H7.9a2 2 0 0 1-2-1.8z"/><path d="M8.7 8.3V6.7a3.3 3.3 0 0 1 6.6 0v1.6"/></svg>
+          </span>
+          <span class="sh-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8"/><path d="M9.4 8H16v6.6"/></svg>
+          </span>
+        </span>
+        <span class="sh-big-body">
+          <span class="sh-big-eyebrow">제휴 수익 · 릴스 · SNS 연결</span>
+          <span class="sh-big-title">쿠파 · 인스타 · 페북</span>
+          <span class="sh-big-desc">쿠팡 파트너스 실적 · 인스타 2계정 · 페이스북 페이지</span>
         </span>
       </button>
     </div>
@@ -222,6 +238,238 @@
     </div>
   </section>
 
+  <!-- ==================== 쿠파 · 인스타 · 페북 ==================== -->
+  <section class="sh-view" id="view-sns" hidden aria-label="쿠팡 파트너스·인스타그램·페이스북">
+    <div class="sh-view-head">
+      <p class="eyebrow eyebrow-sm">COUPANG PARTNERS · INSTAGRAM · FACEBOOK</p>
+      <h2 class="sh-view-title">쿠파 · 인스타 · 페북</h2>
+      <p class="sh-view-lead">
+        제휴 수익과 SNS 발행 상태를 한 화면에서 봅니다. 쿠팡 수치는 파트너스 Open API가 돌려준 값만,
+        인스타·페북 조회와 댓글은 앱 안에서만 집계되어 값이 없으면 추측하지 않고 비워 둡니다.
+      </p>
+    </div>
+
+    <p class="sn-stamp" id="snStamp">기준 2026-12-17 13:05 · 쿠팡 파트너스 Open API 30일 리포트(11/18~12/17) · 인스타·페북 발행 2026-12-08부터 중단</p>
+
+    <section class="sn-sum" aria-label="조회·구매·댓글 요약">
+      <div class="sn-tile">
+        <span class="sn-k">조회</span>
+        <span class="sn-v">27<span class="sn-u">클릭</span></span>
+        <span class="sn-note">쿠팡 링크 누적</span>
+      </div>
+      <div class="sn-tile">
+        <span class="sn-k">구매</span>
+        <span class="sn-v">2<span class="sn-u">건</span></span>
+        <span class="sn-note">취소 1건 제외</span>
+      </div>
+      <div class="sn-tile is-na">
+        <span class="sn-k">댓글</span>
+        <span class="sn-v sn-v-na">—</span>
+        <span class="sn-note">SNS 미연결</span>
+      </div>
+    </section>
+
+    <!-- 쿠팡 파트너스 실적 (원본: 파트너스 Open API reports/clicks·orders·commission·cancels) -->
+    <article class="st-card" aria-label="쿠팡 파트너스 실적">
+      <div class="st-head">
+        <div class="st-head-txt">
+          <h3 class="st-title">쿠팡 파트너스</h3>
+          <p class="st-sub">파트너스 ID AF9716922 · 인스타·페북·블로그 채널에 붙인 링크 실적</p>
+        </div>
+        <span class="st-badge">실측 · 30일</span>
+      </div>
+      <div class="st-grid">
+        <div class="st-tile">
+          <span class="st-k">클릭</span>
+          <span class="st-v">27<span class="st-u">회</span></span>
+          <span class="st-tile-note">11/26 개시 이후 누적 · 최근 12/11</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">구매</span>
+          <span class="st-v">2<span class="st-u">건</span></span>
+          <span class="st-tile-note">주문 3건 중 1건 취소</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">수수료</span>
+          <span class="st-v">1,150<span class="st-u">원</span></span>
+          <span class="st-tile-note">취소 285원 차감 반영</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">판매액</span>
+          <span class="st-v">38,310<span class="st-u">원</span></span>
+          <span class="st-tile-note">12/04 구매 2건 합계</span>
+        </div>
+      </div>
+      <p class="st-foot">
+        쿠팡 파트너스 Open API 리포트 실측값입니다. 11/29 방한장갑 주문(수수료 285원)은 12/03 취소로 차감돼
+        누적 수수료에 넣었고, 집계가 비어 있는 항목은 0으로 채우지 않고 비워 둡니다.
+      </p>
+      <div class="st-links">
+        <a class="st-link" href="https://partners.coupang.com/" target="_blank" rel="noopener">파트너스 센터 열기 ↗</a>
+        <a class="st-link st-link-quiet" href="https://partners.coupang.com/" target="_blank" rel="noopener">실적 리포트 보기 ↗</a>
+      </div>
+    </article>
+
+    <!-- 최근 만든 쇼핑 쇼츠 -->
+    <article class="st-card" aria-label="최근 만든 쇼핑 쇼츠">
+      <div class="st-head">
+        <div class="st-head-txt">
+          <h3 class="st-title">최근 만든 쇼츠</h3>
+          <p class="st-sub">상품 링크는 쿠팡 파트너스 제휴 링크 그대로입니다</p>
+        </div>
+        <span class="st-badge is-paused">업로드 전</span>
+      </div>
+
+      <div class="sn-item">
+        <div class="sn-item-top">
+          <span class="sn-item-name">스탠맨 전동 드라이버</span>
+          <span class="sn-item-chip">제작 완료</span>
+        </div>
+        <p class="sn-item-meta">18,800원 · 로켓배송 · 34초 세로 영상(1080×1920) · v2 실사 움직임본</p>
+        <div class="st-links">
+          <a class="st-link" href="https://link.coupang.com/a/jxYpMPges0" target="_blank" rel="noopener">상품 링크 열기 ↗</a>
+        </div>
+      </div>
+
+      <div class="sn-item">
+        <div class="sn-item-top">
+          <span class="sn-item-name">강아지 루돌프 1+1</span>
+          <span class="sn-item-chip">제작 완료</span>
+        </div>
+        <p class="sn-item-meta">17,900원 · 1+1 두 벌 · 무료배송(로켓배송 아님) · 36초 세로 영상</p>
+        <div class="st-links">
+          <a class="st-link" href="https://link.coupang.com/re/AFFSDP?lptag=AF9716922&amp;pageKey=9842323032&amp;itemId=29482020090&amp;vendorItemId=96390135689" target="_blank" rel="noopener">상품 링크 열기 ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 인스타그램 @memem.t77 -->
+    <article class="st-card" aria-label="인스타그램 memem.t77">
+      <div class="st-head">
+        <div class="st-head-txt">
+          <h3 class="st-title">혜택연구소 · @memem.t77</h3>
+          <p class="st-sub">생활용품 · 욕실 · 주방 · 간단 인테리어 쿠팡 릴스</p>
+        </div>
+        <span class="st-badge is-paused">발행 중단</span>
+      </div>
+      <div class="st-grid">
+        <div class="st-tile">
+          <span class="st-k">조회</span>
+          <span class="st-v sn-v-na">—</span>
+          <span class="st-tile-note">미연결 · 인스타 앱에서 확인</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">댓글</span>
+          <span class="st-v sn-v-na">—</span>
+          <span class="st-tile-note">미연결 · 인스타 앱에서 확인</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">마지막 발행</span>
+          <span class="st-v st-v-date">12/07</span>
+          <span class="st-tile-note">16:00 · No.011 러그 릴스</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">상품 번호</span>
+          <span class="st-v">011<span class="st-u">번</span></span>
+          <span class="st-tile-note">다음 012번부터</span>
+        </div>
+      </div>
+      <div class="st-links">
+        <a class="st-link" href="https://www.instagram.com/memem.t77/" target="_blank" rel="noopener">프로필 열기 ↗</a>
+        <a class="st-link st-link-quiet" href="https://www.instagram.com/memem.t77/reel/DgjwmVzpSRV/" target="_blank" rel="noopener">마지막 릴스 열기 ↗</a>
+      </div>
+    </article>
+
+    <!-- 인스타그램 @owl.31011625 -->
+    <article class="st-card" aria-label="인스타그램 owl.31011625">
+      <div class="st-head">
+        <div class="st-head-txt">
+          <h3 class="st-title">싸다 할인 득템 · @owl.31011625</h3>
+          <p class="st-sub">방한용품 · 기모 내복 · 겨울 작업복 쿠팡 릴스</p>
+        </div>
+        <span class="st-badge is-paused">발행 중단</span>
+      </div>
+      <div class="st-grid">
+        <div class="st-tile">
+          <span class="st-k">조회</span>
+          <span class="st-v sn-v-na">—</span>
+          <span class="st-tile-note">미연결 · 인스타 앱에서 확인</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">댓글</span>
+          <span class="st-v sn-v-na">—</span>
+          <span class="st-tile-note">미연결 · 인스타 앱에서 확인</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">마지막 발행</span>
+          <span class="st-v st-v-date">12/07</span>
+          <span class="st-tile-note">16:00 · No.014 발열내의 릴스</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">상품 번호</span>
+          <span class="st-v">014<span class="st-u">번</span></span>
+          <span class="st-tile-note">다음 015번부터</span>
+        </div>
+      </div>
+      <div class="st-links">
+        <a class="st-link" href="https://www.instagram.com/owl.31011625/" target="_blank" rel="noopener">프로필 열기 ↗</a>
+        <a class="st-link st-link-quiet" href="https://www.instagram.com/owl.31011625/reel/DgjwmfXPXci/" target="_blank" rel="noopener">마지막 릴스 열기 ↗</a>
+      </div>
+    </article>
+
+    <!-- 페이스북 페이지 -->
+    <article class="st-card" aria-label="페이스북 페이지 생활꿀팁·무료계산기 연구소">
+      <div class="st-head">
+        <div class="st-head-txt">
+          <h3 class="st-title">생활꿀팁·무료계산기 연구소</h3>
+          <p class="st-sub">페이스북 페이지 · 인스타 쇼핑 릴스를 그대로 올리던 페이지</p>
+        </div>
+        <span class="st-badge is-paused">발행 중단</span>
+      </div>
+      <div class="st-grid">
+        <div class="st-tile">
+          <span class="st-k">조회</span>
+          <span class="st-v sn-v-na">—</span>
+          <span class="st-tile-note">미연결 · 페이지 인사이트에서 확인</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">댓글</span>
+          <span class="st-v sn-v-na">—</span>
+          <span class="st-tile-note">미연결 · 페이지 인사이트에서 확인</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">마지막 발행</span>
+          <span class="st-v st-v-date">12/07</span>
+          <span class="st-tile-note">16:00 · 쇼핑 릴스 2편</span>
+        </div>
+        <div class="st-tile">
+          <span class="st-k">상태</span>
+          <span class="st-v st-v-text">공개</span>
+          <span class="st-tile-note">개인 프로필은 비공개</span>
+        </div>
+      </div>
+      <div class="st-links">
+        <a class="st-link" href="https://www.facebook.com/61596873128400" target="_blank" rel="noopener">페이지 열기 ↗</a>
+        <a class="st-link st-link-quiet" href="https://www.facebook.com/reel/1824670665403548/" target="_blank" rel="noopener">마지막 릴스 열기 ↗</a>
+      </div>
+    </article>
+
+    <div class="sh-notes">
+      <div class="sh-note">
+        <b>수치 기준</b>
+        <p>쿠팡 클릭·구매·수수료·판매액은 쿠팡 파트너스 Open API 리포트(clicks·orders·commission·cancels)를 그대로 합산한 값이고, 조회 시각은 위 기준 시각입니다. 리포트는 최대 30일 창이라 11/26 개시 이후 전 구간이 들어 있습니다.</p>
+      </div>
+      <div class="sh-note">
+        <b>비어 있는 항목</b>
+        <p>인스타·페북 조회수와 댓글은 두 앱의 인사이트에서만 집계돼 쇼룸이 자동으로 가져오지 않습니다. 값이 없을 때는 0이나 추정치를 넣지 않고 <b>—</b>로 두었으니, 확인이 필요하면 각 카드의 프로필·페이지 버튼으로 열어 보세요.</p>
+      </div>
+      <div class="sh-note">
+        <b>발행 재개</b>
+        <p>인스타 2계정과 페북 페이지 자동 발행은 2026-12-08 06:41 지시로 멈춰 있습니다. 다시 돌릴 때는 발행 스케줄을 켜면 이 화면의 상태 배지도 함께 바꿉니다.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== 데모 ==================== -->
   <section class="sh-view" id="view-demo" hidden aria-label="라이브 데모">
     <div class="sh-view-head">
@@ -254,6 +502,9 @@
     </button>
     <button class="sh-tab" type="button" data-go="youtube">
       <span class="sh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="4"/><path d="M10.4 9.6l5 2.4-5 2.4z" fill="currentColor" stroke="none"/></svg></span><span>유튜브</span>
+    </button>
+    <button class="sh-tab" type="button" data-go="sns">
+      <span class="sh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 8.3h14.6l-1.25 11a2 2 0 0 1-2 1.8H7.9a2 2 0 0 1-2-1.8z"/><path d="M8.7 8.3V6.7a3.3 3.3 0 0 1 6.6 0v1.6"/></svg></span><span>쿠파SNS</span>
     </button>
   </div>
 </nav>
@@ -309,10 +560,10 @@
   </div>
 </div>
 
-<script src="assets/js/products.js?v=20261217d"></script>
-<script src="assets/js/app.js?v=20261217d"></script>
-<script src="assets/js/youtube.js?v=20261217d"></script>
-<script src="assets/js/store.js?v=20261217d"></script>
-<script src="pwa.js?v=20261217d" defer></script>
+<script src="assets/js/products.js?v=20261217e"></script>
+<script src="assets/js/app.js?v=20261217e"></script>
+<script src="assets/js/youtube.js?v=20261217e"></script>
+<script src="assets/js/store.js?v=20261217e"></script>
+<script src="pwa.js?v=20261217e" defer></script>
 </body>
 </html>

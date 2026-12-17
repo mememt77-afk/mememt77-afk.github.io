@@ -393,8 +393,8 @@
     openModal(kmongModal);
   }
 
-  /* ---------- 화면(탭) 전환 — 홈 / 크몽 / 스토어 / 유튜브 (+ 옛 #demo 링크 호환) ---------- */
-  var VIEWS = ["home", "kmong", "store", "youtube", "demo"];
+  /* ---------- 화면(탭) 전환 — 홈 / 크몽 / 스토어 / 유튜브 / 쿠파SNS (+ 옛 #demo 링크 호환) ---------- */
+  var VIEWS = ["home", "kmong", "store", "youtube", "sns", "demo"];
   var panels = {};
   VIEWS.forEach(function (v) { panels[v] = document.getElementById("view-" + v); });
 
