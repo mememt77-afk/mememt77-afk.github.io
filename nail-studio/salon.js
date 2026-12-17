@@ -320,7 +320,7 @@
      · 완료(completed)  → 민트 배지
      · 취소·노쇼        → 회색 배지  → 지난 예약과 앞으로 예약이 한 눈에 보인다. */
   var CAL_TTL = 45000;
-  var CAL_CONC = 5;
+  var CAL_CONC = 8;
   var calSeq = 0;
 
   function ymOf(dateStr) { return String(dateStr || today()).slice(0, 7); }
@@ -425,10 +425,11 @@
     if (!ymEl) return;
     ymEl.textContent = ymLabel(ym);
 
-    var tot = 0, dn = 0, up = 0, ot = 0, k, t;
+    var tot = 0, pastN = 0, futN = 0, k, t, td0 = today();
     for (k in S.cal.counts) {
       t = S.cal.counts[k];
-      tot += t.total; dn += t.done; up += t.up; ot += t.other;
+      tot += t.total;
+      if (k < td0) pastN += t.total; else futN += t.total;
     }
     var sum = $('#cal-sum');
     if (sum) {
@@ -437,7 +438,7 @@
       } else if (S.cal.miss) {
         sum.innerHTML = ymShort(ym) + ' 예약 <b>' + tot + '건</b> · ' + S.cal.miss + '일은 불러오지 못했어요';
       } else {
-        sum.innerHTML = ymShort(ym) + ' 예약 <b>' + tot + '건</b> · 지난 <b>' + (dn + ot) + '</b> · 앞으로 <b>' + up + '</b>';
+        sum.innerHTML = ymShort(ym) + ' 예약 <b>' + tot + '건</b> · 지난 <b>' + pastN + '</b> · 앞으로 <b>' + futN + '</b>';
       }
     }
 

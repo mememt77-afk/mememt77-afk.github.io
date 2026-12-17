@@ -401,7 +401,7 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 .cal-dow i.sat{color:#6EA8FF}
 .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px}
 .cd{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
-  min-height:43px; padding:5px 0 3px; border-radius:9px; border:1px solid transparent; background:transparent;
+  min-height:45px; padding:6px 0 4px; border-radius:9px; border:1px solid transparent; background:transparent;
   transition:background .12s ease}
 .cd b{font-size:12px; font-weight:700; line-height:1.1; color:#E7E7EE}
 .cd.blank{pointer-events:none}
@@ -414,7 +414,7 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 .cd:active{background:rgba(255,255,255,.06)}
 .cd:focus-visible{outline:none; box-shadow:0 0 0 2px rgba(255,42,122,.55)}
 .cd .bds{display:flex; align-items:center; justify-content:center; gap:2px; height:13px}
-.cd .bds s{text-decoration:none; min-width:13px; padding:2px 3px; border-radius:5px; font-size:8.5px; font-weight:800; line-height:1; text-align:center}
+.cd .bds s{text-decoration:none; min-width:15px; padding:2.5px 4px; border-radius:6px; font-size:9.5px; font-weight:800; line-height:1; text-align:center}
 .cd .bds s.u{color:#FFF; background:rgba(255,42,122,.92)}
 .cd .bds s.c{color:#052A1C; background:#5FD3A0}
 .cd .bds s.o{color:#C2C2CD; background:rgba(255,255,255,.15)}
