@@ -2,11 +2,11 @@
    · HTML/JS/CSS 는 네트워크 우선(새 버전이 바로 반영), 실패하면 캐시
    · 이미지·폰트·vendor 는 캐시 우선
    · 예약 API(damoajob) 등 다른 출처는 절대 가로채지 않는다 */
-const VER = 'bamsoon-v3.4.0';
+const VER = 'bamsoon-v3.4a.0';
 const SHELL = [
   './', 'index.html',
-  'styles.css?v=3.4', 'data.js?v=3.4', 'app.js?v=3.4', 'salon.js?v=3.4', 'track.js?v=2.9a',
-  'manifest.json?v=3.4', 'icon-192.png', 'icon-512.png'
+  'styles.css?v=3.4a', 'data.js?v=3.4a', 'app.js?v=3.4a', 'salon.js?v=3.4a', 'track.js?v=2.9a',
+  'manifest.json?v=3.4a', 'icon-192.png', 'icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {

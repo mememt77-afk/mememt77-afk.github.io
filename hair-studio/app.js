@@ -18,7 +18,7 @@
   var PROXY = (A.proxy || 'https://damoajob.replit.app/api/beauty-tryon');
   var PV = {
     on: (new URLSearchParams(location.search).get('preview') === '1'),
-    remaining: null, limit: 5, used: 0, loading: false, at: 0
+    remaining: null, limit: 5, used: 0, dayRemaining: null, loading: false, at: 0
   };
 
   function esc(s) {
@@ -263,14 +263,18 @@
       $('#prep-note').textContent = '내 사진은 저장되지 않습니다 · 합성할 때만 구글 Gemini API로 전송됩니다';
     } else if (PV.on) {
       /* 체험 모드: 손님 사진으로 실제 AI 시연 5회 */
-      $('#btn-generate').textContent = PV.remaining === 0
-        ? '무료 시연 5회를 모두 사용했어요'
-        : '무료로 AI 시연하기' + (PV.remaining === null ? '' : ' (' + PV.remaining + '/5회 남음)');
+      $('#btn-generate').textContent = PV.dayRemaining === 0
+        ? '오늘 무료 체험 한도가 마감되었어요'
+        : (PV.remaining === 0
+          ? '무료 시연 5회를 모두 사용했어요'
+          : '무료로 AI 시연하기' + (PV.remaining === null ? '' : ' (' + PV.remaining + '/5회 남음)'));
       $('#btn-demo').hidden = false;
       $('#btn-demo').textContent = '사진 없이 샘플 전/후만 보기';
-      $('#prep-note').textContent = PV.remaining === 0
-        ? '오늘 무료 시연 5회를 모두 사용했어요 · 내일 다시 채워집니다'
-        : '체험 모드 · 키 없이 오늘 5회까지 실제 AI 시연이 됩니다 · 사진은 합성할 때만 전송되고 저장되지 않습니다';
+      $('#prep-note').textContent = PV.dayRemaining === 0
+        ? '오늘 준비된 무료 시연이 모두 찼어요 · 내일 다시 채워지고, 내 매장을 만들면 지금 바로 쓰실 수 있습니다'
+        : (PV.remaining === 0
+          ? '오늘 무료 시연 5회를 모두 사용했어요 · 내일 다시 채워집니다'
+          : '체험 모드 · 키 없이 오늘 5회까지 실제 AI 시연이 됩니다 · 사진은 합성할 때만 전송되고 저장되지 않습니다');
     } else {
       $('#btn-generate').textContent = 'Gemini 키 넣고 AI 합성하기';
       $('#btn-demo').hidden = false;
@@ -773,14 +777,19 @@
   }
 
   /* ---------- 체험 모드 · 무료 시연 (프록시 경유) ---------- */
+  function pvEmpty() { return PV.remaining === 0 || PV.dayRemaining === 0; }
+
   function pvPaint() {
     var bar = $('#pv-bar');
     if (bar) {
       bar.hidden = !PV.on;
       if (PV.on) {
+        var dead = PV.dayRemaining === 0;
         var left = (PV.remaining === null) ? '…' : String(PV.remaining);
-        bar.innerHTML = '<span class="pv-chip">체험 모드</span>남은 무료 시연 <b>' + left + '</b> / ' + PV.limit + '회';
-        bar.classList.toggle('out', PV.remaining === 0);
+        bar.innerHTML = dead
+          ? '<span class="pv-chip">체험 모드</span>오늘 무료 시연 마감 · 내일 다시 채워집니다'
+          : '<span class="pv-chip">체험 모드</span>남은 무료 시연 <b>' + left + '</b> / ' + PV.limit + '회';
+        bar.classList.toggle('out', dead || PV.remaining === 0);
       }
     }
   }
@@ -798,6 +807,7 @@
         PV.remaining = d.remaining;
         PV.limit = d.limit || 5;
         PV.used = (typeof d.used === 'number') ? d.used : Math.max(0, PV.limit - d.remaining);
+        if (typeof d.dayRemaining === 'number') PV.dayRemaining = d.dayRemaining;
       }
       pvPaint();
       if (S.view === 'prepare') renderPrepare();
@@ -838,11 +848,13 @@
           PV.remaining = d.remaining;
           PV.limit = d.limit || 5;
           PV.used = (typeof d.used === 'number') ? d.used : Math.max(0, PV.limit - d.remaining);
+          if (typeof d.dayRemaining === 'number') PV.dayRemaining = d.dayRemaining;
           pvPaint();
         }
         if (!res.ok) {
           if (res.status === 429) {
             PV.remaining = 0;
+            PV.dayRemaining = 0;
             var ex = new Error('LIMIT');
             ex.info = {
               title: (d && d.error === 'DAY_LIMIT') ? '오늘 무료 체험 한도가 마감되었습니다' : '무료 시연 5회를 모두 사용했습니다',
@@ -919,6 +931,7 @@
           return;
         }
         if (PV.remaining === 0) { pvLimitModal(false); return; }
+        if (PV.dayRemaining === 0) { pvLimitModal(true); return; }
         freeTrial(st);
         return;
       }
@@ -1284,10 +1297,10 @@
       PV.at = 0;
       pvPaint();
       if (PV.on) refreshTrial(true);
-      else { PV.remaining = null; PV.used = 0; }
+      else { PV.remaining = null; PV.used = 0; PV.dayRemaining = null; }
       if (S.view === 'prepare') renderPrepare();
     },
-    previewState: function () { return { on: PV.on, remaining: PV.remaining, limit: PV.limit, used: PV.used }; }
+    previewState: function () { return { on: PV.on, remaining: PV.remaining, limit: PV.limit, used: PV.used, dayRemaining: PV.dayRemaining }; }
   };
 
   /* ---------- boot ---------- */

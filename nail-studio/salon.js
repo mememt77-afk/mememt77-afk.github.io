@@ -491,7 +491,7 @@
     /* 주소의 다른 파라미터(api=, 설치 안내 등)는 지우지 않고 owner/preview 만 맞춘다 */
     try {
       var u = new URLSearchParams(location.search);
-      u.set('v', '3.4');
+      u.set('v', '3.4a');
       if (preview) { u.set('preview', '1'); u.delete('owner'); }
       else { u.delete('preview'); u.set('owner', S.shopId); }
       history.replaceState(null, '', '?' + u.toString());
