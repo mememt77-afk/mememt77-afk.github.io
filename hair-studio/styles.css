@@ -692,7 +692,7 @@ label.mini-btn{display:inline-flex; align-items:center; justify-content:center}
 .cam-bottom{position:absolute; left:0; right:0; bottom:0; display:grid; justify-items:center; gap:14px;
   padding:20px 22px calc(30px + var(--safe));
   background:linear-gradient(0deg, rgba(0,0,0,.66), rgba(0,0,0,0))}
-.cam-tip{margin:0; max-width:330px; text-align:center; font-size:12.5px; line-height:1.55; color:#EDEDF2;
+.cam-tip{margin:0; max-width:344px; text-align:center; font-size:12.5px; line-height:1.55; color:#EDEDF2;
   text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .cam-shoot{width:74px;height:74px;border-radius:50%; background:#fff; border:6px solid rgba(255,255,255,.38);
   box-shadow:0 8px 26px rgba(0,0,0,.5)}

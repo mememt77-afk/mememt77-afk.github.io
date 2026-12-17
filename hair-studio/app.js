@@ -384,7 +384,7 @@
 
   function camInfo() {
     return A.kind === 'nail'
-      ? { face: 'environment', tip: '가이드 안에 손등과 손톱이 또렷하게 들어오게 맞춰 주세요' }
+      ? { face: 'environment', tip: '손등과 손톱이 가이드 안에 오게 맞춰 주세요' }
       : { face: 'user', tip: '원 안에 얼굴과 머리카락 전체가 들어오게 맞춰 주세요' };
   }
   function canCam() {
@@ -407,20 +407,20 @@
       return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" fill="none">' +
         base +
         /* 손바닥 */
-        '<rect x="74" y="150" width="152" height="184" rx="44" ' + W + ' stroke-width="2.4" stroke-dasharray="9 9" opacity=".9"/>' +
+        '<rect x="78" y="150" width="148" height="152" rx="42" ' + W + ' stroke-width="2.4" stroke-dasharray="9 9" opacity=".9"/>' +
         /* 네 손가락 */
         '<rect x="84" y="96" width="30" height="66" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
         '<rect x="122" y="70" width="30" height="92" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
         '<rect x="160" y="76" width="30" height="86" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
         '<rect x="198" y="100" width="28" height="62" rx="14" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
         /* 엄지 */
-        '<rect x="26" y="186" width="56" height="28" rx="14" transform="rotate(-20 54 200)" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
+        '<rect x="26" y="176" width="56" height="28" rx="14" transform="rotate(-22 54 190)" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
         /* 손톱 위치 5곳 */
         '<circle cx="99" cy="110" r="9" ' + nail + '/>' +
         '<circle cx="137" cy="84" r="9" ' + nail + '/>' +
         '<circle cx="175" cy="90" r="9" ' + nail + '/>' +
         '<circle cx="212" cy="114" r="8" ' + nail + '/>' +
-        '<circle cx="45" cy="196" r="9" ' + nail + '/>' +
+        '<circle cx="45" cy="186" r="9" ' + nail + '/>' +
         '</svg>';
     }
     return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" fill="none">' +
