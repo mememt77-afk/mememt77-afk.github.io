@@ -487,11 +487,13 @@
     S.preview = !!preview;
     /* v3.4: AI 시연 화면에 체험 모드(무료 시연 5회) 상태를 알린다 */
     try { if (window.TRYON && window.TRYON.setPreview) window.TRYON.setPreview(!!preview); } catch (e) {}
-    try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
+    /* 체험 모드의 데모 매장은 이 기기에 저장하지 않는다 — 나중에 그냥 주소만 열었을 때
+       남의 매장 PIN 화면으로 들어가지 않고 '내 매장 시작하기'가 뜨도록 */
+    if (!preview) { try { localStorage.setItem(LSO, S.shopId); } catch (e) {} }
     /* 주소의 다른 파라미터(api=, 설치 안내 등)는 지우지 않고 owner/preview 만 맞춘다 */
     try {
       var u = new URLSearchParams(location.search);
-      u.set('v', '3.4a');
+      u.set('v', '3.4b');
       if (preview) { u.set('preview', '1'); u.delete('owner'); }
       else { u.delete('preview'); u.set('owner', S.shopId); }
       history.replaceState(null, '', '?' + u.toString());
