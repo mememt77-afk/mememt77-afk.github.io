@@ -392,6 +392,13 @@
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
 
+  /* v2.5 · 실시간 AI 추적 (track.js) — 카메라가 열리면 같이 켠다.
+     모델을 못 올리면 track.js가 조용히 꺼지고 v2.4 정적 가이드로 동작한다. */
+  function armTrack() {
+    if (!window.BSTrack) return;
+    try { window.BSTrack.start({ kind: A.kind, baseTip: camInfo().tip }); } catch (e) {}
+  }
+
   /* 프로 카메라 구도 가이드 SVG (viewBox 390×844)
      - 비네트: 중앙 촬영 영역 바깥을 rgba(0,0,0,.52)로 부드럽게 누르는 mask cutout
      - 격자: 3×3 미세 실선(rgba 8%) · 프레임: 1.5px 코너 L 브래킷 + 중앙 틱
@@ -521,6 +528,7 @@
       var p = v.play();
       if (p && p.catch) p.catch(function () {});
       var er = $('#cam-err'); if (er) er.hidden = true;
+      armTrack();
     });
   }
   function camFail(e) {
@@ -537,6 +545,7 @@
   }
 
   function stopCam() {
+    if (window.BSTrack) { try { window.BSTrack.stop(); } catch (e) {} }
     if (cam.stream) {
       try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       cam.stream = null;

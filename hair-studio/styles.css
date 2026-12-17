@@ -749,3 +749,30 @@ label.mini-btn{display:inline-flex; align-items:center; justify-content:center}
 .cam-err b{display:block; font-size:14px; font-weight:800; color:#fff}
 .cam-err span{display:block; margin-top:8px; font-size:11.5px; line-height:1.6; color:#A6A6B2}
 .cam-err-btns{display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+
+/* ============================================================
+   v2.5 · 실시간 AI 추적 (track.js 캔버스 + 인식 배지 + 라이브 안내)
+   ============================================================ */
+.cam-track{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
+.cam-track[hidden]{display:none}
+/* 손/얼굴이 잡혀 있는 동안에는 정적 실루엣을 흐리게 해 핑크 추적선이 도드라지게 */
+.cam-hud.tracking #g-guide{opacity:.3}
+.cam-hud.tracking #g-grid{opacity:.5}
+
+.cam-detect{position:absolute; top:calc(62px + var(--tb)); right:14px; display:inline-flex; align-items:center; gap:6px;
+  padding:6px 11px 6px 9px; border-radius:999px;
+  font-size:10.5px; font-weight:800; letter-spacing:.01em; color:rgba(255,255,255,.86);
+  background:rgba(16,16,20,.55); border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(12px) saturate(1.5); -webkit-backdrop-filter:blur(12px) saturate(1.5);
+  pointer-events:none; transition:background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease}
+.cam-detect[hidden]{display:none !important}
+.cam-detect i{width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.48); flex:0 0 auto}
+.cam-detect.on{color:#fff; background:rgba(255,42,122,.88); border-color:rgba(255,255,255,.3); box-shadow:0 4px 16px rgba(255,42,122,.42)}
+.cam-detect.on i{background:#fff; box-shadow:0 0 8px rgba(255,255,255,.95)}
+
+/* 손/얼굴 인식됨 안내 배지 */
+.cam-tip.live{color:#fff; background:rgba(255,42,122,.9); border-color:rgba(255,255,255,.26);
+  box-shadow:0 6px 22px rgba(255,42,122,.42)}
+.cam-tip.live::before{background:#fff; box-shadow:0 0 10px rgba(255,255,255,.95); animation:camPulse 1.15s ease-in-out infinite}
+@keyframes camPulse{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(.5); opacity:.55}}
+@media (prefers-reduced-motion: reduce){.cam-tip.live::before{animation:none}}
