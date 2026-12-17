@@ -1,7 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v3.0 · 반디 톤 홈 · 원장님 PIN · 샘플 23종 · PWA 설치',
+  ver: 'hair-studio v3.1 · 쇼케이스 슬라이드 · 고객 메모 · 뒤로가기',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
   shopDefault: '밤순이 샵',

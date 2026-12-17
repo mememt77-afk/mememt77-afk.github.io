@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="밤순이 네일">
 <meta name="description" content="밤순이 샵 · AI 네일 상담 시연과 예약·고객 관리 (원장님 전용)">
 <title>밤순이 샵 · 네일 예약관리</title>
-<link rel="manifest" href="manifest.json?v=3.0">
+<link rel="manifest" href="manifest.json?v=3.1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.0">
+<link rel="stylesheet" href="styles.css?v=3.1">
 </head>
 <body>
 <div class="app no-tab" id="app">
@@ -78,18 +78,64 @@
     <main>
       <!-- ═══════════ 0 · 홈 대문 ═══════════ -->
       <section class="view xview on" id="view-dash">
-        <div class="home-hero">
-          <img class="hero-img" id="hero-img" src="img/bandi-hero.jpg" alt="">
-          <div class="hero-shade"></div>
-          <div class="hero-copy">
-            <h1 class="h-title" id="hero-title">NAIL<br>STUDIO</h1>
-            <div class="h-meta"><span class="num" id="hero-date">—</span><span class="rule"></span><span class="num" id="hero-open">OPEN 10:00</span></div>
-            <p class="h-sub">오늘의 스타일을<br>먼저 보여주세요</p>
-            <a class="h-cta" href="#" id="hero-cta">AI 시연 바로가기
-              <svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 5h12M8.5 1l4 4-4 4"/></svg>
-            </a>
+        <div class="home-hero" id="hero">
+          <div class="hs-track" id="hs-track">
+
+            <!-- 01 오늘 예약 -->
+            <div class="hs-slide" data-i="0">
+              <img class="hs-img" src="img/bandi-hero.jpg" alt="" draggable="false">
+              <div class="hs-shade"></div>
+              <div class="hs-copy">
+                <div class="hs-kick"><span class="num">01</span><i class="rule"></i><span>오늘 예약</span><span class="num hs-date" id="hero-date">—</span></div>
+                <h2 class="hs-title">TODAY<br>BOOKING</h2>
+                <p class="hs-sub">오늘 예약을 시간순으로<br>한눈에 확인하세요</p>
+                <div class="hs-stat"><b class="num" id="hs-today">오늘 0건</b><span id="hs-next">다음 예약 —</span></div>
+              </div>
+            </div>
+
+            <!-- 02 고객이력 -->
+            <div class="hs-slide" data-i="1">
+              <img class="hs-img" src="img/wedding.jpg" alt="" draggable="false">
+              <div class="hs-shade"></div>
+              <div class="hs-copy">
+                <div class="hs-kick"><span class="num">02</span><i class="rule"></i><span>고객이력</span></div>
+                <h2 class="hs-title">CLIENT<br>HISTORY</h2>
+                <p class="hs-sub">손님별 시술 내역과 메모를<br>카드 한 장에 모았어요</p>
+                <div class="hs-stat"><b class="num" id="hs-cust">고객 0명</b><span id="hs-visit">단골 0명 · 시술 기록</span></div>
+              </div>
+            </div>
+
+            <!-- 03 추천20 -->
+            <div class="hs-slide" data-i="2">
+              <img class="hs-img" src="img/champagne.jpg" alt="" draggable="false">
+              <div class="hs-shade"></div>
+              <div class="hs-copy">
+                <div class="hs-kick"><span class="num">03</span><i class="rule"></i><span>추천20</span></div>
+                <h2 class="hs-title">STYLE<br>TWENTY</h2>
+                <p class="hs-sub">매장 메뉴와 가격을 정해 두면<br>예약이 그대로 채워집니다</p>
+                <div class="hs-stat"><b class="num" id="hs-style">메뉴 0 / 20</b><span>사진 한 장이면 등록 끝</span></div>
+              </div>
+            </div>
+
+            <!-- 04 AI 시연 -->
+            <div class="hs-slide" data-i="3">
+              <img class="hs-img" src="img/aurora.jpg" alt="" draggable="false">
+              <div class="hs-shade"></div>
+              <div class="hs-copy">
+                <div class="hs-kick"><span class="num">04</span><i class="rule"></i><span>AI 시연</span></div>
+                <h2 class="hs-title">AI<br>STUDIO</h2>
+                <p class="hs-sub">손님 사진에 바로 입혀<br>결정을 돕는 상담 시연</p>
+                <div class="hs-stat"><b class="num" id="hs-sample">샘플 0종</b><span>원장님 Gemini 키로 합성</span></div>
+              </div>
+            </div>
+
           </div>
-          <div class="dots" aria-hidden="true"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+          <div class="dots" id="hs-dots" role="group" aria-label="메뉴 쇼케이스">
+            <button class="dot on" type="button" data-slide="0" aria-label="1 오늘 예약 쇼케이스"></button>
+            <button class="dot" type="button" data-slide="1" aria-label="2 고객이력 쇼케이스"></button>
+            <button class="dot" type="button" data-slide="2" aria-label="3 추천20 쇼케이스"></button>
+            <button class="dot" type="button" data-slide="3" aria-label="4 AI 시연 쇼케이스"></button>
+          </div>
         </div>
 
         <div class="menu-head"><span class="l">QUICK MENU</span><span class="r num">01 — 04</span></div>
@@ -140,7 +186,12 @@
       <!-- ═══════════ 1 · 오늘 예약 ═══════════ -->
       <section class="view xview" id="view-today">
         <div class="titlebar">
-          <h1 class="h1">오늘 예약</h1>
+          <div class="tb-l">
+            <button class="back-btn" data-back="1" type="button" aria-label="뒤로가기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <h1 class="h1">오늘 예약</h1>
+          </div>
           <button class="ghost-btn" id="btn-direct" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             직접 예약
@@ -183,7 +234,12 @@
       <!-- ═══════════ 2 · 고객이력 ═══════════ -->
       <section class="view xview" id="view-customers">
         <div class="titlebar">
-          <h1 class="h1">고객이력</h1>
+          <div class="tb-l">
+            <button class="back-btn" data-back="1" type="button" aria-label="뒤로가기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <h1 class="h1">고객이력</h1>
+          </div>
           <span class="sub" id="cust-cnt"></span>
         </div>
         <label class="searchbox">
@@ -196,7 +252,12 @@
       <!-- ═══════════ 3 · 추천20 ═══════════ -->
       <section class="view xview" id="view-styles">
         <div class="titlebar">
-          <h1 class="h1">추천 스타일</h1>
+          <div class="tb-l">
+            <button class="back-btn" data-back="1" type="button" aria-label="뒤로가기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <h1 class="h1">추천 스타일</h1>
+          </div>
           <button class="ghost-btn" id="btn-style-add" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             스타일 추가
@@ -212,6 +273,11 @@
       <!-- ═══════════ 4 · AI 시연 ═══════════ -->
       <section class="view" id="view-home">
         <div class="hero">
+          <div class="hero-top">
+            <button class="back-btn" data-back="1" type="button" aria-label="뒤로가기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+          </div>
           <div class="eyebrow" id="eyebrow">NAIL STUDIO · 상담용 AI 시연</div>
           <h1 class="h1" id="h1">AI 네일</h1>
           <p class="desc" id="desc"></p>
@@ -534,9 +600,9 @@
 <input type="file" id="file-gallery" class="sr-file" accept="image/*">
 <input type="file" id="file-ref" class="sr-file" accept="image/*">
 
-<script src="data.js?v=3.0"></script>
+<script src="data.js?v=3.1"></script>
 <script src="track.js?v=2.9a"></script>
-<script src="app.js?v=3.0"></script>
-<script src="salon.js?v=3.0"></script>
+<script src="app.js?v=3.1"></script>
+<script src="salon.js?v=3.1"></script>
 </body>
 </html>

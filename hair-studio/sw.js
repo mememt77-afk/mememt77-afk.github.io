@@ -1,12 +1,12 @@
-/* 밤순이 샵 v3.0 · 서비스워커 (오프라인 셸 + 빠른 재방문)
+/* 밤순이 샵 v3.1 · 서비스워커 (오프라인 셸 + 빠른 재방문)
    · HTML/JS/CSS 는 네트워크 우선(새 버전이 바로 반영), 실패하면 캐시
    · 이미지·폰트·vendor 는 캐시 우선
    · 예약 API(damoajob) 등 다른 출처는 절대 가로채지 않는다 */
-const VER = 'bamsoon-v3.0.2';
+const VER = 'bamsoon-v3.1.0';
 const SHELL = [
   './', 'index.html',
-  'styles.css?v=3.0', 'data.js?v=3.0', 'app.js?v=3.0', 'salon.js?v=3.0', 'track.js?v=2.9a',
-  'manifest.json?v=3.0', 'icon-192.png', 'icon-512.png'
+  'styles.css?v=3.1', 'data.js?v=3.1', 'app.js?v=3.1', 'salon.js?v=3.1', 'track.js?v=2.9a',
+  'manifest.json?v=3.1', 'icon-192.png', 'icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {

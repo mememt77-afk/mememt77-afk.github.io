@@ -1,7 +1,7 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v3.0 · 반디 톤 홈 · 원장님 PIN · 샘플 25종 · PWA 설치',
+  ver: 'nail-studio v3.1 · 쇼케이스 슬라이드 · 고객 메모 · 뒤로가기',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'nail-bamsoon',
   shopDefault: '밤순이 샵',
