@@ -27,8 +27,8 @@
       n++;
       try {
         if (wantView) {
-          var pane = d.getElementById(wantView);
-          if (pane && pane.hidden) {
+          var home = d.getElementById('view-home');
+          if (home && !home.classList.contains('on')) {
             var btns = d.querySelectorAll('nav button');
             if (btns.length >= 4) btns[3].click();
           }
