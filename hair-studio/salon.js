@@ -6,6 +6,9 @@
    - 손님용 QR·회원가입·예약 화면은 v2.1에서 제거했다. 이 앱은 원장님만 쓴다.
    - v2.2: 추천20에서 폰 사진으로 스타일을 추가하고, 그 샘플이 AI 시연 '우리 매장 샘플'에 자동으로 뜬다.
    - v2.3: 카메라로 촬영할 때 앱 안에서 구도 가이드(헤어 타원·네일 손)를 겹쳐 보여 준다.
+   - v2.9: '오늘 예약'에 월간 달력(📅 달력) — 그 달의 지난 예약(완료·취소)과
+           앞으로 예약(예정)을 한 달력에서 색으로 구분해 보여 주고, 날짜를 누르면
+           그 날 목록으로 바로 넘어간다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -29,7 +32,8 @@
     date: today(),
     data: null,
     tab: 'today',
-    poll: null
+    poll: null,
+    cal: { open: false, ym: '', counts: {}, cache: {}, loading: false, prog: 0, total: 0, miss: 0 }
   };
 
   /* ------------------------------------------------------------ helpers */
@@ -308,6 +312,199 @@
     });
   }
 
+  /* ================================================= 월간 달력 (v2.9)
+     서버에는 월 단위 조회 API가 없다(/admin?date=하루 단위만). 그래서 그 달의
+     날짜 수만큼 /admin?date=를 나눠(동시 5개) 받아 일자별 건수를 모은다.
+     한 번 받은 달은 45초 동안 기억하고, 예약 상태를 바꾸면 다시 받는다.
+     · 예정(confirmed)  → 핑크 배지
+     · 완료(completed)  → 민트 배지
+     · 취소·노쇼        → 회색 배지  → 지난 예약과 앞으로 예약이 한 눈에 보인다. */
+  var CAL_TTL = 45000;
+  var CAL_CONC = 5;
+  var calSeq = 0;
+
+  function ymOf(dateStr) { return String(dateStr || today()).slice(0, 7); }
+  function ymLabel(ym) { var p = ym.split('-'); return (+p[0]) + '년 ' + (+p[1]) + '월'; }
+  function ymShort(ym) { var p = ym.split('-'); return (+p[1]) + '월'; }
+  function daysInMonth(ym) { var p = ym.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+  function firstDow(ym) { var p = ym.split('-'); return new Date(+p[0], +p[1] - 1, 1).getDay(); }
+  function shiftYm(ym, n) {
+    var p = ym.split('-');
+    var d = new Date(+p[0], +p[1] - 1 + n, 1);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  }
+  function tally(list) {
+    var t = { total: list.length, up: 0, done: 0, other: 0 };
+    (list || []).forEach(function (b) {
+      if (b.status === 'completed') t.done++;
+      else if (b.status === 'confirmed') t.up++;
+      else t.other++;
+    });
+    return t;
+  }
+
+  function toggleCal() {
+    S.cal.open = !S.cal.open;
+    if (S.cal.open) S.cal.ym = ymOf(S.date);
+    paintCal();
+    if (S.cal.open) loadCalMonth(S.cal.ym);
+  }
+  function paintCal() {
+    var card = $('#cal'), btn = $('#btn-cal');
+    if (card) card.hidden = !S.cal.open;
+    if (btn) {
+      btn.classList.toggle('on', S.cal.open);
+      btn.setAttribute('aria-expanded', S.cal.open ? 'true' : 'false');
+    }
+  }
+  /* 예약이 바뀌면 달력 건수를 다시 받는다 */
+  function calInvalidate() {
+    S.cal.cache = {};
+    if (S.cal.open && !S.cal.loading) loadCalMonth(S.cal.ym, true);
+  }
+
+  function loadCalMonth(ym, force) {
+    if (!ym) return;
+    var seq = ++calSeq;
+    var key = S.shopId + '|' + ym;
+    var hit = S.cal.cache[key];
+    if (!force && hit && (Date.now() - hit.at) < CAL_TTL) {
+      S.cal.counts = hit.counts;
+      S.cal.miss = hit.miss || 0;
+      S.cal.loading = false;
+      renderCal();
+      return;
+    }
+    S.cal.counts = {};
+    S.cal.miss = 0;
+    S.cal.loading = true;
+    S.cal.prog = 0;
+    S.cal.total = daysInMonth(ym);
+    renderCal();
+
+    var days = [];
+    for (var i = 1; i <= S.cal.total; i++) days.push(ym + '-' + ('0' + i).slice(-2));
+    var counts = {}, miss = 0, next = 0, doneN = 0;
+
+    function worker() {
+      if (seq !== calSeq || next >= days.length) return Promise.resolve();
+      var ds = days[next++];
+      return api(S.shopId + '/admin?date=' + ds).then(function (r) {
+        if (seq !== calSeq) return;
+        counts[ds] = tally(r && r.bookings);
+      }).catch(function () {
+        if (seq !== calSeq) return;
+        miss++;
+      }).then(function () {
+        if (seq !== calSeq) return;
+        doneN++;
+        /* 받는 중에도 조금씩 그려 준다 — 31번을 다 기다리지 않게 */
+        if (doneN % 6 === 0 || doneN === days.length) {
+          S.cal.counts = counts; S.cal.miss = miss; S.cal.prog = doneN;
+          renderCal();
+        }
+        return worker();
+      });
+    }
+    var lanes = [], laneN = Math.min(CAL_CONC, days.length);
+    for (var k = 0; k < laneN; k++) lanes.push(worker());
+    Promise.all(lanes).then(function () {
+      if (seq !== calSeq) return;
+      S.cal.loading = false;
+      S.cal.counts = counts;
+      S.cal.miss = miss;
+      S.cal.prog = doneN;
+      S.cal.cache[key] = { at: Date.now(), counts: counts, miss: miss };
+      renderCal();
+    });
+  }
+
+  function renderCal() {
+    var ym = S.cal.ym || ymOf(S.date);
+    var ymEl = $('#cal-ym');
+    if (!ymEl) return;
+    ymEl.textContent = ymLabel(ym);
+
+    var tot = 0, dn = 0, up = 0, ot = 0, k, t;
+    for (k in S.cal.counts) {
+      t = S.cal.counts[k];
+      tot += t.total; dn += t.done; up += t.up; ot += t.other;
+    }
+    var sum = $('#cal-sum');
+    if (sum) {
+      if (S.cal.loading) {
+        sum.innerHTML = '예약을 불러오는 중… <b>' + S.cal.prog + ' / ' + S.cal.total + '일</b>';
+      } else if (S.cal.miss) {
+        sum.innerHTML = ymShort(ym) + ' 예약 <b>' + tot + '건</b> · ' + S.cal.miss + '일은 불러오지 못했어요';
+      } else {
+        sum.innerHTML = ymShort(ym) + ' 예약 <b>' + tot + '건</b> · 지난 <b>' + (dn + ot) + '</b> · 앞으로 <b>' + up + '</b>';
+      }
+    }
+
+    var n = daysInMonth(ym), fd = firstDow(ym), td = today();
+    var html = '', d, ds, dow, cls, b, lab;
+    for (d = 0; d < fd; d++) html += '<span class="cd blank" aria-hidden="true"></span>';
+    for (d = 1; d <= n; d++) {
+      ds = ym + '-' + ('0' + d).slice(-2);
+      dow = (fd + d - 1) % 7;
+      t = S.cal.counts[ds] || null;
+      cls = 'cd';
+      if (ds < td) cls += ' past';
+      if (ds === td) cls += ' today';
+      if (ds === S.date) cls += ' sel';
+      if (dow === 0) cls += ' sun';
+      else if (dow === 6) cls += ' sat';
+      b = '<span class="bds">' +
+        ((t && t.up) ? '<s class="u">' + t.up + '</s>' : '') +
+        ((t && t.done) ? '<s class="c">' + t.done + '</s>' : '') +
+        ((t && t.other) ? '<s class="o">' + t.other + '</s>' : '') +
+        '</span>';
+      lab = (+d) + '일 ' + ['일', '월', '화', '수', '목', '금', '토'][dow] + '요일 · ' +
+        (t && t.total ? '예약 ' + t.total + '건(예정 ' + t.up + '·완료 ' + t.done + (t.other ? '·취소 ' + t.other : '') + ')' : '예약 없음');
+      html += '<button type="button" class="' + cls + '" data-d="' + ds + '" aria-label="' + lab + '"' +
+        (ds === S.date ? ' aria-current="date"' : '') + '>' +
+        '<b>' + d + '</b>' + b + '</button>';
+    }
+    var grid = $('#cal-grid');
+    if (grid) grid.innerHTML = html;
+  }
+
+  function pickCalDay(ds) {
+    if (!ds) return;
+    S.date = ds;
+    S.cal.open = false;
+    paintCal();
+    loadAdmin();
+  }
+
+  function wireCalendar() {
+    var btn = $('#btn-cal');
+    if (!btn) return;
+    btn.addEventListener('click', toggleCal);
+    var lab = $('#day-label');
+    if (lab) {
+      lab.addEventListener('click', toggleCal);
+      lab.setAttribute('role', 'button');
+      lab.setAttribute('tabindex', '0');
+      lab.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCal(); }
+      });
+    }
+    var prev = $('#cal-prev'), next = $('#cal-next'), tod = $('#cal-today'), grid = $('#cal-grid');
+    if (prev) prev.addEventListener('click', function () { S.cal.ym = shiftYm(S.cal.ym, -1); loadCalMonth(S.cal.ym); });
+    if (next) next.addEventListener('click', function () { S.cal.ym = shiftYm(S.cal.ym, 1); loadCalMonth(S.cal.ym); });
+    if (tod) tod.addEventListener('click', function () {
+      S.date = today();
+      S.cal.ym = ymOf(S.date);
+      loadAdmin();
+      loadCalMonth(S.cal.ym);
+    });
+    if (grid) grid.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-d]') : null;
+      if (el) pickCalDay(el.dataset.d);
+    });
+  }
+
   /* ------------------------------------------------ 오늘 예약 탭 */
   function renderToday() {
     var d = S.data || {};
@@ -327,6 +524,8 @@
 
     var done = list.filter(function (b) { return b.status === 'completed'; });
     var live = list.filter(function (b) { return b.status !== 'completed' && b.status !== 'canceled'; });
+    /* 취소된 예약도 지난 날짜에서 한 눈에 보이도록 맨 아래에 함께 보여 준다 (v2.9) */
+    var off = list.filter(function (b) { return b.status === 'canceled'; });
     var next = live.filter(function (b) { return b.status === 'confirmed'; })[0];
     var html = '';
 
@@ -339,8 +538,8 @@
     if (!list.length) {
       html += '<div class="empty">이 날 예약이 아직 없어요.<br>[직접 예약]으로 넣으면 이 화면에 바로 뜹니다.</div>';
     }
-    live.concat(done).forEach(function (b) {
-      html += aptCard(b, next && b.id === next.id, done.indexOf(b) > -1);
+    live.concat(done).concat(off).forEach(function (b) {
+      html += aptCard(b, next && b.id === next.id, done.indexOf(b) > -1, off.indexOf(b) > -1);
     });
     $('#cards').innerHTML = html;
 
@@ -362,10 +561,10 @@
     return '<div class="stat"><div class="n">' + (n || 0) + '<i>' + unit + '</i></div>' +
       '<div class="l"><u class="' + (dot || '') + '"></u>' + label + '</div></div>';
   }
-  function aptCard(b, isNext, isDone) {
-    var st = b.status === 'completed' ? '완료' : (b.status === 'noshow' ? '노쇼' : (isNext ? '다음' : '예정'));
+  function aptCard(b, isNext, isDone, isOff) {
+    var st = b.status === 'completed' ? '완료' : (b.status === 'noshow' ? '노쇼' : (b.status === 'canceled' ? '취소' : (isNext ? '다음' : '예정')));
     var img = b.aiPreviewImg || styleImg(b.styleId);
-    return '<article class="apt' + (isNext ? ' next' : '') + (isDone ? ' done' : '') + '" data-id="' + esc(b.id) + '" tabindex="0" aria-label="' + esc(b.name) + ' ' + esc(b.time) + ' 예약 상세">' +
+    return '<article class="apt' + (isNext ? ' next' : '') + (isDone ? ' done' : '') + (isOff ? ' off' : '') + '" data-id="' + esc(b.id) + '" tabindex="0" aria-label="' + esc(b.name) + ' ' + esc(b.time) + ' 예약 상세">' +
       '<div class="apt-top">' +
         '<div class="tm"><b>' + esc(b.time) + '</b><span>' + st + '</span></div>' +
         '<div class="thumb">' + (img ? '<img src="' + img + '" alt="">' : '') + (b.aiPreviewImg ? '<span class="ai">AI</span>' : '') + '</div>' +
@@ -409,13 +608,13 @@
     if (act === 'sms') { copyText(smsText(b), '확정 문자 문구를 복사했어요'); return; }
     if (act === 'done') {
       api(S.shopId + '/bookings/' + id, { method: 'PATCH', body: { status: 'completed' } })
-        .then(function () { toast('시술 완료로 바꿨어요'); loadAdmin(); })
+        .then(function () { toast('시술 완료로 바꿨어요'); calInvalidate(); loadAdmin(); })
         .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
       return;
     }
     if (act === 'confirm') {
       api(S.shopId + '/bookings/' + id, { method: 'PATCH', body: { status: 'confirmed' } })
-        .then(function () { toast('예정으로 되돌렸어요'); loadAdmin(); })
+        .then(function () { toast('예정으로 되돌렸어요'); calInvalidate(); loadAdmin(); })
         .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
       return;
     }
@@ -425,7 +624,7 @@
         { key: 'time', label: '시간', type: 'time', value: b.time }
       ], function (v) {
         return api(S.shopId + '/bookings/' + id, { method: 'PATCH', body: { date: v.date, time: v.time } })
-          .then(function () { toast('예약 시간을 바꿨어요'); closeSheet(); loadAdmin(); })
+          .then(function () { toast('예약 시간을 바꿨어요'); closeSheet(); calInvalidate(); loadAdmin(); })
           .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
       }, '변경 저장');
     }
@@ -527,6 +726,7 @@
             b.status = st;
             toast(st === 'completed' ? '시술 완료로 바꿨어요' : '예정으로 되돌렸어요');
             openBookingSheet(b.id);
+            calInvalidate();
             loadAdmin(true);
           })
           .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
@@ -641,7 +841,7 @@
       .then(function (d) {
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.3');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.9');
         toast('매장 코드를 "' + S.shopId + '"로 바꿨어요');
         loadAdmin();
       })
@@ -655,7 +855,7 @@
         toast(d.message || '이 기기에는 이미 발급된 코드가 있어요');
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.3');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.9');
         loadAdmin();
       } else {
         toast('이미 이 기기 전용 코드를 쓰고 있어요 · ' + S.shopId);
@@ -730,7 +930,7 @@
         body: { name: v.name, phone: v.phone, styleId: v.styleId, date: v.date, time: v.time, memo: v.memo, source: 'owner' }
       }).then(function () {
         toast('예약을 넣었어요'); closeSheet();
-        S.date = v.date; loadAdmin();
+        S.date = v.date; calInvalidate(); loadAdmin();
       }).catch(function (e) { toast(e.message || '예약하지 못했어요'); });
     }, '예약 넣기');
   }
@@ -845,12 +1045,23 @@
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { setTab(b.dataset.tab); });
     });
-    $('#day-prev').addEventListener('click', function () { S.date = addDays(S.date, -1); loadAdmin(); });
-    $('#day-next').addEventListener('click', function () { S.date = addDays(S.date, 1); loadAdmin(); });
+    $('#day-prev').addEventListener('click', function () { stepDay(-1); });
+    $('#day-next').addEventListener('click', function () { stepDay(1); });
     $('#btn-direct').addEventListener('click', directBooking);
     $('#btn-style-add').addEventListener('click', addStyle);
     $('#btn-code-rand').addEventListener('click', newShopCode);
     $('#cust-search').addEventListener('input', renderCustomers);
+    wireCalendar();
+  }
+
+  /* 하루 이동 — 달력이 열려 있으면 달력의 달도 같이 따라간다 */
+  function stepDay(n) {
+    S.date = addDays(S.date, n);
+    loadAdmin();
+    if (S.cal.open) {
+      S.cal.ym = ymOf(S.date);
+      loadCalMonth(S.cal.ym);
+    }
   }
 
   /* ------------------------------------------------------------ start */

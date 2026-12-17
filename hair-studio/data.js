@@ -1,7 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v2.8 · 샘플 23종·카테고리 필터·실시간 카메라 추적',
+  ver: 'hair-studio v2.9 · 월간 달력(지난·앞으로)·샘플 23종·실시간 카메라 추적',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
