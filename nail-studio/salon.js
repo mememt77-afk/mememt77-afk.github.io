@@ -343,6 +343,16 @@
     $$('#cards [data-act]').forEach(function (btn) {
       btn.addEventListener('click', function () { bookingAction(btn.dataset.act, btn.dataset.id); });
     });
+    /* 예약 카드 본문을 누르면 상세 시트 (안쪽 시술완료·문자복사·변경 버튼은 제외) */
+    $$('#cards .apt').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-act]')) return;
+        openBookingSheet(el.dataset.id);
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBookingSheet(el.dataset.id); }
+      });
+    });
   }
   function stat(n, unit, label, dot) {
     return '<div class="stat"><div class="n">' + (n || 0) + '<i>' + unit + '</i></div>' +
@@ -351,7 +361,7 @@
   function aptCard(b, isNext, isDone) {
     var st = b.status === 'completed' ? '완료' : (b.status === 'noshow' ? '노쇼' : (isNext ? '다음' : '예정'));
     var img = b.aiPreviewImg || styleImg(b.styleId);
-    return '<article class="apt' + (isNext ? ' next' : '') + (isDone ? ' done' : '') + '">' +
+    return '<article class="apt' + (isNext ? ' next' : '') + (isDone ? ' done' : '') + '" data-id="' + esc(b.id) + '" tabindex="0" aria-label="' + esc(b.name) + ' ' + esc(b.time) + ' 예약 상세">' +
       '<div class="apt-top">' +
         '<div class="tm"><b>' + esc(b.time) + '</b><span>' + st + '</span></div>' +
         '<div class="thumb">' + (img ? '<img src="' + img + '" alt="">' : '') + (b.aiPreviewImg ? '<span class="ai">AI</span>' : '') + '</div>' +
@@ -408,6 +418,126 @@
           .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
       }, '변경 저장');
     }
+  }
+
+  /* ------------------------------------------------ 예약 상세 시트 (v2.5)
+     카드를 누르면 열린다: 전체 전화번호·전화 걸기, 예약 내용, 고객 요약,
+     바로 고쳐 저장하는 메모, 시술완료·문자복사·변경·닫기. */
+  function statusText(b) {
+    return b.status === 'completed' ? '완료'
+      : b.status === 'noshow' ? '노쇼'
+        : b.status === 'canceled' ? '취소' : '예정';
+  }
+  function customerOf(b) {
+    var list = (S.data && S.data.customers) || [];
+    var ph = String(b.phone || '').replace(/[^0-9]/g, '');
+    var i;
+    if (ph) for (i = 0; i < list.length; i++) {
+      if (String(list[i].phone || '').replace(/[^0-9]/g, '') === ph) return list[i];
+    }
+    for (i = 0; i < list.length; i++) if (list[i].name === b.name) return list[i];
+    return null;
+  }
+
+  function openBookingSheet(id) {
+    var b = findBooking(id);
+    if (!b) { toast('예약 정보를 찾지 못했어요'); return; }
+    var cu = customerOf(b);
+    var img = b.aiPreviewImg || styleImg(b.styleId);
+    var ph = String(b.phone || '').replace(/[^0-9]/g, '');
+    var live = b.status === 'confirmed';
+
+    var html =
+      '<div class="grp bs-top">' +
+        '<div class="bs-head">' +
+          '<div class="bs-tm"><b>' + esc(b.time) + '</b><span>' + esc(shortDate(b.date)) + '</span></div>' +
+          '<div class="bs-nm">' + esc(b.name) +
+            '<u class="bs-badge' + (live ? ' on' : '') + '">' + statusText(b) + '</u></div>' +
+        '</div>' +
+        '<div class="bs-ph">' + esc(phoneFmt(b.phone)) + '</div>' +
+        '<div class="sheet-row">' +
+          (ph ? '<a class="mini-btn pink" href="tel:' + esc(ph) + '">전화 걸기</a>' : '') +
+          '<button class="mini-btn" data-bs="sms">확정 문자 복사</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="grp">' +
+        '<div class="grp-t">예약 내용</div>' +
+        '<div class="bs-row">' +
+          '<div><span>일시</span><b>' + esc(prettyDate(b.date)) + ' ' + esc(b.time) + '</b></div>' +
+          '<div><span>스타일</span><b>' + (img ? '<img class="bs-th" src="' + esc(img) + '" alt="">' : '') + esc(b.styleName || '스타일 미정') + '</b></div>' +
+          '<div><span>소요시간</span><b>' + mins(b.minutes) + '</b></div>' +
+          '<div><span>금액</span><b>' + won(b.price) + '</b></div>' +
+          '<div><span>접수</span><b>' + (b.source === 'owner' ? '원장님 직접' : '손님 예약') + '</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="grp">' +
+        '<div class="grp-t">고객 요약</div>' +
+        '<div class="bs-cust">' + (cu
+          ? '방문 <b>' + (cu.visits || 0) + '회</b> · 누적 <b>' + won(cu.totalSpent) + '</b>' +
+            (cu.lastVisit ? ' · 최근 ' + esc(shortDate(cu.lastVisit)) : '')
+          : '이 매장 첫 예약이에요') + '</div>' +
+        (cu && cu.memo ? '<div class="bs-memo-ro">' + esc(cu.memo) + '</div>' : '') +
+      '</div>' +
+      '<div class="grp">' +
+        '<div class="grp-t">메모</div>' +
+        '<div class="grp-s">상담 내용·요청 사항을 적어 두면 다음 방문 때도 보입니다.</div>' +
+        '<label class="fld"><span>예약 메모 (120자까지)</span>' +
+          '<textarea id="bs-memo" maxlength="120" rows="3" placeholder="예: 손톱이 약해서 짧게 · 프렌치 굵기 얇게">' + esc(b.memo || '') + '</textarea></label>' +
+        '<div class="sheet-row"><button class="mini-btn pink" id="bs-memo-save">메모 저장</button></div>' +
+      '</div>' +
+      '<div class="grp">' +
+        '<div class="sheet-row">' +
+          (b.status === 'completed'
+            ? '<button class="mini-btn" data-bs="confirm">예정으로</button>'
+            : '<button class="mini-btn pink" data-bs="done">시술완료</button>') +
+          '<button class="mini-btn" data-bs="move">시간 변경</button>' +
+          '<button class="mini-btn" data-bs="close">닫기</button>' +
+        '</div>' +
+      '</div>';
+
+    $('#sheet-form').innerHTML = html;
+    $('#ovl').hidden = false;
+    $('#sheet').hidden = false;
+    $('#sheet').classList.add('form-mode');
+    $('#sheet-title').textContent = '예약 상세';
+    var body = $('.sheet-body');
+    if (body) body.scrollTop = 0;
+
+    $$('#sheet-form [data-bs]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var act = btn.dataset.bs;
+        if (act === 'close') { closeSheet(); return; }
+        if (act === 'sms') { copyText(smsText(b), '확정 문자 문구를 복사했어요'); return; }
+        if (act === 'move') { bookingAction('move', b.id); return; }
+        var st = act === 'done' ? 'completed' : 'confirmed';
+        api(S.shopId + '/bookings/' + b.id, { method: 'PATCH', body: { status: st } })
+          .then(function () {
+            b.status = st;
+            toast(st === 'completed' ? '시술 완료로 바꿨어요' : '예정으로 되돌렸어요');
+            openBookingSheet(b.id);
+            loadAdmin(true);
+          })
+          .catch(function (e) { toast(e.message || '바꾸지 못했어요'); });
+      });
+    });
+
+    var saveMemo = $('#bs-memo-save');
+    if (saveMemo) saveMemo.addEventListener('click', function () {
+      var el = $('#bs-memo');
+      var v = el ? el.value.trim().slice(0, 120) : '';
+      saveMemo.disabled = true;
+      api(S.shopId + '/bookings/' + b.id, { method: 'PATCH', body: { memo: v } })
+        .then(function () {
+          b.memo = v;
+          saveMemo.disabled = false;
+          toast(v ? '메모를 저장했어요' : '메모를 비웠어요');
+          loadAdmin(true);
+        })
+        .catch(function (e) {
+          saveMemo.disabled = false;
+          toast(e.message || '메모를 저장하지 못했어요');
+        });
+    });
   }
 
   /* ------------------------------------------------ 추천20 탭 */

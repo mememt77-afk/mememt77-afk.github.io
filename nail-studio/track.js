@@ -324,9 +324,9 @@
       var dx = tip.x - dip.x, dy = tip.y - dip.y;
       var len = Math.sqrt(dx * dx + dy * dy) || 1;
       var wdt = Math.sqrt((tip.x - mcp.x) * (tip.x - mcp.x) + (tip.y - mcp.y) * (tip.y - mcp.y)) || len;
-      var nh = Math.max(7 * u, len * 0.95);            /* 손톱 길이 */
-      var nw = Math.max(5 * u, Math.min(nh * 0.62, wdt * 0.34));
-      var cx = dip.x + dx * 0.55, cy = dip.y + dy * 0.55;
+      var nh = Math.max(7 * u, len * 0.86);            /* 손톱 길이 */
+      var nw = Math.max(5 * u, Math.min(nh * 0.58, wdt * 0.3));
+      var cx = dip.x + dx * 0.53, cy = dip.y + dy * 0.53;
       var rot = Math.atan2(dx, -dy);                   /* 로컬 -y축이 손끝을 향하게 */
       ctx.save();
       ctx.translate(cx, cy);
