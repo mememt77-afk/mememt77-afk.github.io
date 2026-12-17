@@ -447,6 +447,11 @@
     var ph = String(b.phone || '').replace(/[^0-9]/g, '');
     var live = b.status === 'confirmed';
 
+    var custLine = cu
+      ? '방문 <b>' + (cu.visits || 0) + '회</b> · 누적 <b>' + won(cu.totalSpent) + '</b>' +
+        (cu.lastVisit ? ' · 최근 ' + esc(shortDate(cu.lastVisit)) : '')
+      : '이 매장 첫 예약이에요';
+
     var html =
       '<div class="grp bs-top">' +
         '<div class="bs-head">' +
@@ -459,6 +464,8 @@
           (ph ? '<a class="mini-btn pink" href="tel:' + esc(ph) + '">전화 걸기</a>' : '') +
           '<button class="mini-btn" data-bs="sms">확정 문자 복사</button>' +
         '</div>' +
+        '<div class="bs-cust">' + custLine + '</div>' +
+        (cu && cu.memo ? '<div class="bs-memo-ro">' + esc(cu.memo) + '</div>' : '') +
       '</div>' +
       '<div class="grp">' +
         '<div class="grp-t">예약 내용</div>' +
@@ -471,18 +478,10 @@
         '</div>' +
       '</div>' +
       '<div class="grp">' +
-        '<div class="grp-t">고객 요약</div>' +
-        '<div class="bs-cust">' + (cu
-          ? '방문 <b>' + (cu.visits || 0) + '회</b> · 누적 <b>' + won(cu.totalSpent) + '</b>' +
-            (cu.lastVisit ? ' · 최근 ' + esc(shortDate(cu.lastVisit)) : '')
-          : '이 매장 첫 예약이에요') + '</div>' +
-        (cu && cu.memo ? '<div class="bs-memo-ro">' + esc(cu.memo) + '</div>' : '') +
-      '</div>' +
-      '<div class="grp">' +
         '<div class="grp-t">메모</div>' +
         '<div class="grp-s">상담 내용·요청 사항을 적어 두면 다음 방문 때도 보입니다.</div>' +
         '<label class="fld"><span>예약 메모 (120자까지)</span>' +
-          '<textarea id="bs-memo" maxlength="120" rows="3" placeholder="예: 손톱이 약해서 짧게 · 프렌치 굵기 얇게">' + esc(b.memo || '') + '</textarea></label>' +
+          '<textarea id="bs-memo" maxlength="120" rows="2" placeholder="예: 손톱이 약해서 짧게 · 프렌치 굵기 얇게">' + esc(b.memo || '') + '</textarea></label>' +
         '<div class="sheet-row"><button class="mini-btn pink" id="bs-memo-save">메모 저장</button></div>' +
       '</div>' +
       '<div class="grp bs-acts">' +
