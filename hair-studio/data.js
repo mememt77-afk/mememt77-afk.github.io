@@ -1,8 +1,7 @@
 window.APP = {
   id: 'hair-studio',
   kind: 'hair',
-  ver: 'hair-studio v2.9 · 월간 달력(지난·앞으로)·샘플 23종·실시간 카메라 추적',
-  proxy: 'https://damoajob.replit.app/api/beauty-tryon',
+  ver: 'hair-studio v3.0 · 반디 톤 홈 · 원장님 PIN · 샘플 23종 · PWA 설치',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'hair-bamsoon',
   shopDefault: '밤순이 샵',

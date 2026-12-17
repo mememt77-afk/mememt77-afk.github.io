@@ -1,5 +1,5 @@
 /* ============================================================================
-   밤순이 샵 · v2.3 예약관리 (원장님 전용)
+   밤순이 샵 · v3.0 예약관리 (원장님 전용 · 반디 톤)
    app.js(AI 시연 엔진) 위에 얹는 예약·고객·스타일 레이어.
    - 하단 4탭: 오늘 예약 → 고객이력 → 추천20 → AI 시연
    - 앱을 열면 오늘 예약이 첫 화면.
@@ -9,6 +9,9 @@
    - v2.9: '오늘 예약'에 월간 달력(📅 달력) — 그 달의 지난 예약(완료·취소)과
            앞으로 예약(예정)을 한 달력에서 색으로 구분해 보여 주고, 날짜를 누르면
            그 날 목록으로 바로 넘어간다.
+   - v3.0: 홈 대문(반디네일 톤) · 하단 5탭 · 원장님 PIN 인증(X-Salon-Pin) ·
+           구매자 첫 실행 '내 매장 시작하기' 온보딩 · 미리보기 체험 ·
+           PWA 바탕화면 설치.
    ========================================================================== */
 (function () {
   'use strict';
@@ -24,10 +27,15 @@
 
   var LSO = 'salon:owner:' + KIND;          /* 이 기기의 매장 코드 */
   var LSI = 'salon:img:' + KIND + ':';      /* 이 기기에 저장하는 스타일 사진 (512px JPEG) */
+  var LSP = 'salon:pin:' + KIND + ':';      /* 이 기기에 저장한 그 매장의 원장님 PIN */
+  var LSI2 = 'salon:installoff';            /* 설치 배너 닫음 */
 
   var S = {
     shopId: '',
+    preview: false,
     shop: {},
+    homeData: null,
+    askPaused: false,
     styles: [],
     date: today(),
     data: null,
@@ -171,11 +179,35 @@
     } catch (e) { return null; }
   }
 
-  /* ------------------------------------------------------------ api */
-  function api(path, opt) {
+  /* ------------------------------------------------------------ api
+     v3.0: 원장님 PIN(X-Salon-Pin) 인증. PIN이 없거나 틀리면 서버가 401을 주고,
+     그때 PIN 잠금 시트를 띄워 한 번만 확인하면 이 기기에 저장해 자동으로 연다.
+     미리보기 체험은 X-Salon-Preview로 읽기 전용(개인정보 가림) 응답을 받는다. */
+
+  function pinGet(id) {
+    try {
+      var all = JSON.parse(localStorage.getItem(LSP + (id || S.shopId)) || '') || null;
+      return typeof all === 'string' ? all : '';
+    } catch (e) { return ''; }
+  }
+  function pinSet(v, id) {
+    try {
+      if (v) localStorage.setItem(LSP + (id || S.shopId), JSON.stringify(v));
+      else localStorage.removeItem(LSP + (id || S.shopId));
+    } catch (e) {}
+  }
+
+  function headersFor() {
+    var h = { 'Content-Type': 'application/json' };
+    var pin = pinGet();
+    if (S.preview) h['X-Salon-Preview'] = '1';
+    else if (pin) h['X-Salon-Pin'] = pin;
+    return h;
+  }
+
+  function apiOnce(path, opt) {
     opt = opt || {};
-    var headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
-    headers['X-Salon-Demo'] = '1';
+    var headers = Object.assign(headersFor(), opt.headers || {});
     return fetch(API + '/' + path, {
       method: opt.method || 'GET',
       headers: headers,
@@ -195,6 +227,70 @@
         return d || {};
       });
     });
+  }
+
+  function api(path, opt) {
+    opt = opt || {};
+    return apiOnce(path, opt).catch(function (e) {
+      if (e && e.status === 401 && !opt.__retry && !S.askPaused) {
+        if (S.preview) {
+          var pe = new Error('미리보기 체험은 읽기 전용입니다');
+          pe.status = 401;
+          throw pe;
+        }
+        return askPin().then(function () {
+          return apiOnce(path, Object.assign({}, opt, { __retry: true }));
+        });
+      }
+      throw e;
+    });
+  }
+
+  /* ---------------- 원장님 PIN 잠금 시트 ---------------- */
+  var pinPending = null;
+  function askPin(msg) {
+    if (pinPending) return pinPending;
+    pinPending = new Promise(function (resolve, reject) {
+      var wrap = $('#pinwrap'), inp = $('#pin-in'), err = $('#pin-err'), ok = $('#pin-ok'), cancel = $('#pin-cancel');
+      if (!wrap) { reject(new Error('PIN 창을 열 수 없어요')); return; }
+      var sub = $('#pin-sub');
+      if (sub) sub.textContent = msg || '이 매장의 예약·고객 정보를 열려면 원장님 PIN 4자리가 필요합니다.';
+      err.textContent = '';
+      inp.value = '';
+      wrap.hidden = false;
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+
+      function finish(okv) {
+        wrap.hidden = true;
+        ok.removeEventListener('click', onOk);
+        cancel.removeEventListener('click', onCancel);
+        inp.removeEventListener('keydown', onKey);
+        pinPending = null;
+        if (okv) resolve(); else reject(Object.assign(new Error('PIN 입력을 취소했어요'), { status: 401, canceled: true }));
+      }
+      function submit() {
+        var v = (inp.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+        if (v.length !== 4) { err.textContent = '숫자 4자리를 입력해 주세요'; return; }
+        ok.disabled = true;
+        err.textContent = '확인 중…';
+        apiOnce(S.shopId + '/auth', { method: 'POST', body: { pin: v } }).then(function () {
+          ok.disabled = false;
+          err.textContent = '';
+          pinSet(v);
+          finish(true);
+        }).catch(function (e) {
+          ok.disabled = false;
+          err.textContent = (e && e.status === 401) ? 'PIN이 맞지 않습니다. 다시 확인해 주세요.' : (e.message || '확인하지 못했어요');
+        });
+      }
+      function onOk() { submit(); }
+      function onCancel() { finish(false); }
+      function onKey(e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } }
+      ok.addEventListener('click', onOk);
+      cancel.addEventListener('click', onCancel);
+      inp.addEventListener('keydown', onKey);
+    });
+    return pinPending;
   }
 
   /* ------------------------------------------------------------ clipboard */
@@ -222,14 +318,18 @@
     window.scrollTo(0, 0);
   }
 
-  /* 하단 탭은 원장님 4탭 화면에서만 보이고, 사진 준비·결과 화면에서는 숨긴다 */
+  /* 하단 탭은 원장님 5탭 화면에서만 보이고, 사진 준비·결과 화면에서는 숨긴다 */
   function syncChrome(activeId) {
     var hideTab = activeId === 'view-prepare' || activeId === 'view-result';
     var tabbar = $('#tabbar');
     if (tabbar) tabbar.hidden = hideTab;
-    $('#app').classList.toggle('has-tabbar', !hideTab);
+    var app = $('#app');
+    if (app) { app.classList.toggle('no-tab', hideTab); app.classList.toggle('has-tabbar', !hideTab); }
+    /* [TODAY] 공지 바는 홈 대문에서만 */
+    var nt = $('#notice');
+    if (nt) nt.hidden = activeId !== 'view-dash';
     var map = {
-      'view-today': 'today', 'view-customers': 'customers',
+      'view-dash': 'dash', 'view-today': 'today', 'view-customers': 'customers',
       'view-styles': 'styles', 'view-home': 'ai'
     };
     if (!hideTab && map[activeId]) { S.tab = map[activeId]; paintTabs(S.tab); }
@@ -241,27 +341,135 @@
   /* ------------------------------------------------ tab switching */
   function setTab(name) {
     S.tab = name;
+    S.askPaused = false;   /* 사용자가 직접 화면을 열면 잠금 시트를 다시 띄운다 */
     paintTabs(name);
+    if (name === 'dash') { showX('view-dash'); loadHome(); return; }
     if (name === 'today') { showX('view-today'); loadAdmin(); return; }
     if (name === 'customers') { showX('view-customers'); loadAdmin(); return; }
     if (name === 'styles') { showX('view-styles'); loadAdmin(); return; }
     if (name === 'ai') { showX('view-home'); loadAdmin(true); return; }
   }
 
-  /* ============================================================ BOOT */
+  /* ============================================================ BOOT
+     v3.0: 이 기기에 매장 코드가 없으면 데모 매장에 붙지 않고
+     '내 매장 시작하기'(상호 + 원장님 PIN) 온보딩이 먼저 뜬다. */
   function boot() {
-    S.shopId = (qs.get('owner') || localStorage.getItem(LSO) || DEF_SHOP).toLowerCase();
-    try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
     wireAdmin();
     wireSheetBase();
-    paintTabs('today');
-    showX('view-today');
-    loadBrand();
-    loadAdmin();
-    startAdminPoll();
+    wirePinSheet();
+    wireOnboard();
+    wireInstall();
     document.addEventListener('tryon:view', function (e) {
       syncChrome('view-' + (e.detail && e.detail.view));
     });
+    registerSW();
+
+    var saved = '';
+    try { saved = (localStorage.getItem(LSO) || '').toLowerCase(); } catch (e) {}
+    var ownerQ = (qs.get('owner') || '').toLowerCase();
+    var code = ownerQ || saved;
+
+    if (qs.get('preview') === '1') { startPreview(); return; }
+    if (!code) { showOnboard(); return; }
+    enterShop(code, false);
+  }
+
+  /* PWA: 서비스워커 등록 (https·localhost 에서만) */
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    var secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (!secure) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* 등록 실패는 조용히 */ });
+    });
+  }
+
+  function enterShop(code, preview) {
+    S.shopId = String(code).toLowerCase();
+    S.preview = !!preview;
+    try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
+    /* 주소의 다른 파라미터(api=, 설치 안내 등)는 지우지 않고 owner/preview 만 맞춘다 */
+    try {
+      var u = new URLSearchParams(location.search);
+      u.set('v', '3.0');
+      if (preview) { u.set('preview', '1'); u.delete('owner'); }
+      else { u.delete('preview'); u.set('owner', S.shopId); }
+      history.replaceState(null, '', '?' + u.toString());
+    } catch (e) {}
+    var onb = $('#onb'); if (onb) onb.hidden = true;
+    var shell = $('#shell'); if (shell) shell.hidden = false;
+    var owner = $('#owner-chip'); if (owner) owner.textContent = preview ? '미리보기' : '원장님';
+    paintTabs('dash');
+    showX('view-dash');
+    loadBrand();
+    renderDash();
+    startAdminPoll();
+    function begin() { loadHome(); loadAdmin(); }
+    if (!preview && !pinGet()) {
+      /* 이 기기에 PIN이 없으면 401을 기다리지 않고 잠금 시트를 먼저 띄운다 */
+      askPin().then(begin).catch(function () {
+        S.askPaused = true;
+        toast('원장님 PIN을 입력하면 예약·고객 정보가 보입니다');
+      });
+    } else {
+      begin();
+    }
+  }
+
+  function startPreview() {
+    S.preview = true;
+    enterShop(DEF_SHOP, true);
+  }
+
+  /* ---------------- 구매자 첫 실행 온보딩 ---------------- */
+  function showOnboard() {
+    var shell = $('#shell'); if (shell) shell.hidden = true;
+    var onb = $('#onb'); if (!onb) return;
+    onb.hidden = false;
+    var mark = $('.onb-mark');
+    if (mark) mark.textContent = 'BAMSOON · ' + String(KIND).toUpperCase();
+    var start = $('#onb-start'), name = $('#onb-name'), pin = $('#onb-pin'), pin2 = $('#onb-pin2'), err = $('#onb-err');
+    if (!start || start._wired) return;
+    start._wired = true;
+    [pin, pin2].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', function () { this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4); });
+    });
+    start.addEventListener('click', function () {
+      var nm = (name.value || '').trim();
+      var p1 = (pin.value || '').replace(/[^0-9]/g, '');
+      var p2 = (pin2.value || '').replace(/[^0-9]/g, '');
+      function bad(msg) { err.textContent = msg; err.hidden = false; }
+      err.hidden = true;
+      if (nm.length < 2) return bad('매장 상호를 2자 이상 적어 주세요.');
+      if (p1.length !== 4) return bad('원장님 PIN은 숫자 4자리로 정해 주세요.');
+      if (p1 !== p2) return bad('PIN 두 칸이 서로 다릅니다. 다시 확인해 주세요.');
+      start.disabled = true;
+      start.textContent = '매장을 만드는 중…';
+      var code = newShopCode_(KIND);
+      apiOnce('create', { method: 'POST', body: { kind: KIND, shopId: code, name: nm, pin: p1 } })
+        .then(function (d) {
+          S.preview = false;
+          var made = (d && d.shopId) || code;
+          pinSet(p1, made);          /* 매장 코드 기준으로 먼저 저장해야 첫 조회가 잠기지 않는다 */
+          toast('내 매장을 만들었어요 · ' + nm);
+          enterShop(made, false);
+        })
+        .catch(function (e) {
+          start.disabled = false;
+          start.textContent = '내 매장 시작하기';
+          bad(e && e.status === 409 ? '잠시 뒤 다시 시도해 주세요 (코드 충돌)' : ('매장을 만들지 못했어요 · ' + (e.message || '서버에 연결하지 못했습니다')));
+        });
+    });
+    var pv = $('#onb-preview');
+    if (pv) pv.addEventListener('click', function () { startPreview(); });
+  }
+
+  function newShopCode_(kind) {
+    var s = '';
+    var a = 'abcdefghijkmnpqrstuvwxyz23456789';
+    for (var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length));
+    return String(kind || KIND).toLowerCase() + '-' + s;
   }
 
   /* ------------------------------------------------------- brand / shop */
@@ -269,6 +477,19 @@
     if (window.TRYON && S.shop && S.shop.name) TRYON.brand(S.shop.name);
     var inp = $('#shop-code-input');
     if (inp && document.activeElement !== inp) inp.value = S.shopId;
+    var fs = $('#f-shop');
+    if (fs && document.activeElement !== fs && S.shop && S.shop.name) fs.value = S.shop.name;
+    renderPinStatus();
+  }
+
+  function renderPinStatus() {
+    var el = $('#pin-status');
+    if (!el) return;
+    if (S.preview) { el.className = 'key-status'; el.textContent = '미리보기 체험 중입니다 · 내 매장을 만들면 PIN을 정할 수 있어요'; return; }
+    el.className = 'key-status' + (S.shop && S.shop.pinDefault ? ' bad' : ' ok');
+    el.textContent = (S.shop && S.shop.pinDefault)
+      ? '기본 PIN(0000)을 쓰고 있어요 · 아래에서 꼭 바꿔 주세요'
+      : '원장님 PIN이 설정되어 있습니다 · 이 기기에서는 자동으로 열립니다';
   }
 
   /* ================================================= 데이터 */
@@ -280,6 +501,7 @@
       if (document.visibilityState !== 'visible') return;
       var sh = $('#sheet');
       if (sh && !sh.hidden) return;
+      if (S.tab === 'dash') { loadHome(); return; }
       if (S.tab === 'today' || S.tab === 'customers') loadAdmin(true);
     }, 12000);
   }
@@ -297,7 +519,9 @@
       S.data = d;
       S.shop = d.shop || S.shop;
       S.styles = d.styles || [];
+      if (d.date === today()) S.homeData = d;
       loadBrand();
+      renderDash();
       if (changed) {
         renderToday();
         renderStyles();
@@ -308,8 +532,90 @@
       var badge = $('#tab-badge');
       if (badge) { badge.textContent = up; badge.hidden = up === 0; }
     }).catch(function (e) {
+      if (e && e.status === 401) { renderDash(); return; }
       if (!silent) toast('서버에 연결하지 못했어요 · ' + (e.message || ''));
     });
+  }
+
+  /* ================================================= 홈 대문 (v3.0)
+     대문의 숫자는 장식이 아니라 실제 매장 데이터다.
+       · [TODAY] 오늘 예약 건수 · AI 시연 샘플 수
+       · 퀵메뉴: 오늘 예약 + 다음 예약 시각 / 고객 수 / 추천20 등록 수 / 샘플 수
+       · 히어로: 오늘 날짜 · 매장 오픈 시간 */
+  var EN_DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  function sampleCount() {
+    var A2 = window.APP || {};
+    if (A2.genders && A2.genders.length) {
+      return A2.genders.reduce(function (n, g) { return n + ((g.styles || []).length); }, 0);
+    }
+    return (A2.styles || []).length;
+  }
+  function loadHome() {
+    return api(S.shopId + '/admin?date=' + today()).then(function (d) {
+      S.homeData = d;
+      S.shop = d.shop || S.shop;
+      S.styles = d.styles || S.styles;
+      renderDash();
+      loadBrand();
+    }).catch(function (e) {
+      if (!e || e.status !== 401) renderDash();
+    });
+  }
+  function renderDash() {
+    var d = S.homeData || (S.date === today() ? S.data : null) || null;
+    var sum = (d && d.summary) || {};
+    var bookings = (d && d.bookings) || [];
+    var customers = (d && d.customers) || [];
+    var nToday = sum.total || 0;
+    var next = bookings.filter(function (b) { return b.status === 'confirmed'; })[0] || null;
+    var nCust = customers.length;
+    var nStyle = (S.styles || []).length;
+    var nSample = sampleCount();
+
+    var qToday = $('#q-today');
+    if (qToday) qToday.textContent = '오늘 ' + nToday + '건 · ' + (next ? ('다음 ' + next.time) : '다음 없음');
+    var qCust = $('#q-cust');
+    if (qCust) qCust.textContent = '고객 ' + nCust + '명 · 시술 기록';
+    var qStyle = $('#q-style');
+    if (qStyle) qStyle.textContent = '메뉴 ' + nStyle + ' / 20 등록';
+    var qAi = $('#q-ai');
+    if (qAi) qAi.textContent = '샘플 ' + nSample + '종 준비됨';
+
+    var ntA = $('#nt-a'), ntB = $('#nt-b');
+    if (ntA) ntA.textContent = d ? ('오늘 예약 ' + nToday + '건') : '오늘 예약 확인 중';
+    if (ntB) {
+      if (S.preview) ntB.textContent = '미리보기 체험 · 읽기 전용';
+      else if (S.shop && S.shop.pinDefault) ntB.textContent = 'PIN 0000 · 바꿔 주세요';
+      else ntB.textContent = 'AI 시연 ' + nSample + '종 준비됨';
+    }
+
+    var now = new Date();
+    var heroDate = $('#hero-date');
+    if (heroDate) {
+      heroDate.textContent = ('0' + (now.getMonth() + 1)).slice(-2) + '.' + ('0' + now.getDate()).slice(-2) + ' ' + EN_DOW[now.getDay()];
+    }
+    var heroOpen = $('#hero-open');
+    if (heroOpen) heroOpen.textContent = 'OPEN ' + ((S.shop && S.shop.open) || '10:00');
+
+    var shopLine = $('#shop-line');
+    if (shopLine) {
+      var nm = (S.shop && S.shop.name) || '밤순이 샵';
+      shopLine.textContent = nm + ' · ' + String(KIND).toUpperCase() + ' STUDIO';
+    }
+    var brand = $('.brand .wordmark');
+    if (brand) {
+      var main = $('#wm-main');
+      var nm2 = (S.shop && S.shop.name) || '';
+      if (main && nm2) {
+        var parts = nm2.split(' ');
+        main.textContent = /[A-Za-z]/.test(parts[0]) ? parts[0].toUpperCase() : 'BAMSOON';
+      }
+    }
+    var owner = $('#owner-chip');
+    if (owner) owner.textContent = S.preview ? '미리보기' : '원장님';
+    var up = sum.upcoming || 0;
+    var badge = $('#tab-badge');
+    if (badge) { badge.textContent = up; badge.hidden = up === 0; }
   }
 
   /* ================================================= 월간 달력 (v2.9)
@@ -840,28 +1146,21 @@
   function renameTo(v) {
     api(S.shopId + '/rename', { method: 'POST', body: { to: v } })
       .then(function (d) {
+        var oldId = S.shopId;
+        var pin = pinGet(oldId);
         S.shopId = d.shopId;
+        if (pin) { pinSet(pin, S.shopId); pinSet('', oldId); }
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.9');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=3.0');
         toast('매장 코드를 "' + S.shopId + '"로 바꿨어요');
         loadAdmin();
       })
       .catch(function (e) { toast(e.message || '코드를 바꾸지 못했어요'); });
   }
   function newShopCode() {
-    if (!confirm('이 기기 전용 매장 코드를 발급할까요?\n지금 예약·고객·스타일이 새 코드로 그대로 따라옵니다.')) return;
-    api('claim', { method: 'POST', body: { kind: KIND } }).then(function (d) {
-      if (d.created && d.shopId) renameTo(d.shopId);
-      else if (d.shopId && d.shopId !== S.shopId) {
-        toast(d.message || '이 기기에는 이미 발급된 코드가 있어요');
-        S.shopId = d.shopId;
-        try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.9');
-        loadAdmin();
-      } else {
-        toast('이미 이 기기 전용 코드를 쓰고 있어요 · ' + S.shopId);
-      }
-    }).catch(function () { toast('코드를 발급하지 못했어요 · 잠시 후 다시 시도해 주세요'); });
+    if (S.preview) { toast('미리보기에서는 코드를 바꿀 수 없어요'); return; }
+    if (!confirm('이 매장 전용 코드를 새로 발급할까요?\n지금 예약·고객·스타일이 새 코드로 그대로 따라옵니다.')) return;
+    renameTo(newShopCode_(KIND));
   }
 
   /* ------------------------------------------------ 고객이력 탭 */
@@ -1038,6 +1337,7 @@
       $('#sheet-title').textContent = '매장 설정';
       var inp = $('#shop-code-input');
       if (inp) inp.value = S.shopId;
+      renderPinStatus();
     });
   }
 
@@ -1053,6 +1353,92 @@
     $('#btn-code-rand').addEventListener('click', newShopCode);
     $('#cust-search').addEventListener('input', renderCustomers);
     wireCalendar();
+
+    /* 홈 대문 퀵메뉴 · 히어로 CTA */
+    $$('.qcard').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.go); });
+    });
+    var cta = $('#hero-cta');
+    if (cta) cta.addEventListener('click', function (e) { e.preventDefault(); setTab('ai'); });
+
+    /* 원장님 PIN 바꾸기 */
+    var pinSave = $('#pin-save');
+    if (pinSave) pinSave.addEventListener('click', function () {
+      if (S.preview) { toast('미리보기에서는 PIN을 바꿀 수 없어요'); return; }
+      var a = ($('#pin-new').value || '').replace(/[^0-9]/g, '');
+      var b = ($('#pin-new2').value || '').replace(/[^0-9]/g, '');
+      if (a.length !== 4) { toast('새 PIN은 숫자 4자리로 정해 주세요'); return; }
+      if (a !== b) { toast('새 PIN 두 칸이 서로 다릅니다'); return; }
+      pinSave.disabled = true;
+      api(S.shopId + '/settings', { method: 'PATCH', body: { pin: a } })
+        .then(function () {
+          pinSave.disabled = false;
+          pinSet(a);
+          S.shop.pinDefault = (a === '0000');
+          $('#pin-new').value = ''; $('#pin-new2').value = '';
+          renderPinStatus(); renderDash();
+          toast('원장님 PIN을 바꿨어요');
+        })
+        .catch(function (e) { pinSave.disabled = false; toast(e.message || 'PIN을 바꾸지 못했어요'); });
+    });
+  }
+
+  /* ---------------- PIN 시트 · 온보딩 · 설치 ---------------- */
+  function wirePinSheet() {
+    var inp = $('#pin-in');
+    if (inp) inp.addEventListener('input', function () { this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4); });
+  }
+
+  function wireOnboard() {
+    var name = $('#onb-name');
+    if (name) name.addEventListener('input', function () {
+      var err = $('#onb-err'); if (err) err.hidden = true;
+    });
+  }
+
+  var installEvt = null;
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function showInstallBar(on) {
+    var bar = $('#installbar');
+    if (!bar) return;
+    var off = false;
+    try { off = localStorage.getItem(LSI2) === '1'; } catch (e) {}
+    bar.hidden = !on || off || isStandalone();
+  }
+  function doInstall() {
+    if (isStandalone()) { toast('이미 앱으로 설치되어 열려 있어요'); return; }
+    if (installEvt) {
+      try { installEvt.prompt(); } catch (e) {}
+      installEvt = null;
+      showInstallBar(false);
+      return;
+    }
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      toast('사파리 하단 [공유] → [홈 화면에 추가]를 눌러 설치하세요');
+    } else {
+      toast('크롬 우측 상단 [⋮] → [홈 화면에 추가]를 눌러 설치하세요');
+    }
+  }
+  function wireInstall() {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      installEvt = e;
+      showInstallBar(true);
+    });
+    window.addEventListener('appinstalled', function () { showInstallBar(false); toast('바탕화면에 앱을 설치했어요'); });
+    var go = $('#install-go'), x = $('#install-x'), b2 = $('#install-btn2');
+    if (go) go.addEventListener('click', doInstall);
+    if (b2) b2.addEventListener('click', doInstall);
+    if (x) x.addEventListener('click', function () {
+      try { localStorage.setItem(LSI2, '1'); } catch (e) {}
+      showInstallBar(false);
+    });
+    /* 설치 프롬프트를 안 주는 브라우저(아이폰·일부 안드로이드)에서는 설정에 안내만 */
+    setTimeout(function () { if (!isStandalone() && !installEvt) showInstallBar(false); }, 1200);
   }
 
   /* 하루 이동 — 달력이 열려 있으면 달력의 달도 같이 따라간다 */

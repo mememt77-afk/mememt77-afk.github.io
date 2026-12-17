@@ -3,381 +3,521 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0A0C">
+<meta name="theme-color" content="#FAF8F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="밤순이 네일">
+<meta name="description" content="밤순이 샵 · AI 네일 상담 시연과 예약·고객 관리 (원장님 전용)">
 <title>밤순이 샵 · 네일 예약관리</title>
-<link rel="stylesheet" href="styles.css?v=2.9a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23FF2A7A'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json?v=3.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="styles.css?v=3.0">
 </head>
 <body>
-<div class="app" id="app">
+<div class="app no-tab" id="app">
 
-  <header class="hdr hdr2" id="hdr">
-    <div class="wm2" id="hdr-wm">밤순이 <b>샵</b></div>
-    <div class="hdr-right">
-      <span class="role-chip">원장님</span>
-      <button class="icon-btn square" id="btn-settings" aria-label="매장 설정">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3.1"/>
-          <path d="M19.1 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>
-        </svg>
-      </button>
+  <!-- ══════════════ 첫 실행 · 내 매장 시작하기 (구매자 온보딩) ══════════════ -->
+  <section class="onb" id="onb" hidden>
+    <div class="onb-top">
+      <div class="onb-mark">BAMSOON · NAIL</div>
+      <h1 class="onb-title">내 매장<i>.</i><br>시작하기</h1>
+      <p class="onb-sub">상호와 <b>원장님 PIN 4자리</b>만 넣으면 바로 시작합니다.<br>예약·고객·추천 스타일이 이 매장 전용으로 저장됩니다.</p>
     </div>
-  </header>
-
-  <main>
-    <!-- ============ 1 · 오늘 예약 (첫 화면) ============ -->
-    <section class="view xview on" id="view-today">
-      <div class="titlebar">
-        <h1 class="h1">오늘 예약</h1>
-        <button class="ghost-btn" id="btn-direct">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          직접 예약
-        </button>
-      </div>
-      <div class="datebar">
-        <div class="datenav">
-          <button class="ar" id="day-prev" aria-label="이전 날">‹</button>
-          <div class="d" id="day-label">—</div>
-          <button class="ar" id="day-next" aria-label="다음 날">›</button>
-        </div>
-        <button class="cal-btn" id="btn-cal" aria-expanded="false" aria-controls="cal" aria-label="월간 달력 보기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-          달력
-        </button>
-      </div>
-
-      <!-- 월간 달력 (v2.9) — 지난 예약(민트)·앞으로 예약(핑크)을 한 달에 함께 -->
-      <div class="cal" id="cal" hidden>
-        <div class="cal-head">
-          <button class="cal-ar" id="cal-prev" aria-label="이전 달">‹</button>
-          <div class="cal-ym" id="cal-ym">—</div>
-          <button class="cal-ar" id="cal-next" aria-label="다음 달">›</button>
-          <button class="cal-today" id="cal-today">오늘</button>
-        </div>
-        <div class="cal-sum" id="cal-sum"></div>
-        <div class="cal-dow" aria-hidden="true"><i class="sun">일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i class="sat">토</i></div>
-        <div class="cal-grid" id="cal-grid"></div>
-        <div class="cal-legend">
-          <span><u class="u"></u>예정</span>
-          <span><u class="c"></u>완료</span>
-          <span><u class="o"></u>취소·노쇼</span>
-        </div>
-      </div>
-      <div class="stats" id="stats"></div>
-      <div class="listhead"><h2>시간순 예약 <span id="cnt">0건</span></h2><span class="sub" id="cnt-sub"></span></div>
-      <div class="cards" id="cards"></div>
-    </section>
-
-    <!-- ============ 2 · 고객이력 ============ -->
-    <section class="view xview" id="view-customers">
-      <div class="titlebar">
-        <h1 class="h1">고객이력</h1>
-        <span class="sub" id="cust-cnt" style="font-size:11.5px;color:#72727E;font-weight:600"></span>
-      </div>
-      <label class="searchbox">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-        <input id="cust-search" type="search" placeholder="고객 이름 · 연락처로 검색">
+    <div class="onb-form">
+      <label class="fld"><span>매장 상호</span>
+        <input id="onb-name" type="text" maxlength="24" autocomplete="off" placeholder="예: 반디네일 신도림점">
       </label>
-      <div id="cust-list"></div>
-    </section>
-
-    <!-- ============ 3 · 추천20 ============ -->
-    <section class="view xview" id="view-styles">
-      <div class="titlebar">
-        <h1 class="h1">추천 스타일</h1>
-        <button class="ghost-btn" id="btn-style-add">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          스타일 추가
-        </button>
-      </div>
-      <div class="sec-head" style="align-items:center">
-        <h2>원장님 추천 스타일 <span class="cnt" id="style-cnt">0 / 20 등록됨</span></h2>
-      </div>
-      <p class="sub-note">직접 예약을 넣을 때 고르는 매장 메뉴예요. 여기 적은 이름·가격·소요시간이 예약과 고객이력에 그대로 쓰입니다.<br>사진을 올린 스타일은 <b>AI 시연 → 우리 매장 샘플</b>에도 같이 뜹니다.</p>
-      <div id="style-list"></div>
-    </section>
-
-    <!-- ============ 4 · AI 시연 ============ -->
-    <section class="view" id="view-home">
-      <div class="hero">
-        <div class="eyebrow" id="eyebrow">STUDIO · AI</div>
-        <h1 class="h1" id="h1">AI 미리보기</h1>
-        <p class="desc" id="desc"></p>
-      </div>
-
-      <div class="seg-src" id="seg-src">
-        <button class="src-btn on" data-src="sample">샘플 스타일</button>
-        <button class="src-btn" data-src="ref">내 참고 사진</button>
-      </div>
-
-      <!-- ---- 샘플 스타일 ---- -->
-      <div id="pane-sample">
-        <!-- 추천20에서 사진과 함께 등록한 '우리 매장 샘플' (원장님 스타일) -->
-        <div class="sec shop-sec" id="shop-sec" hidden>
-          <div class="sec-head">
-            <h2 class="h2">우리 매장 샘플</h2>
-            <span class="sec-sub" id="shop-cnt"></span>
-          </div>
-          <div class="grid" id="shop-grid"></div>
-          <p class="grid-note">추천20에 사진으로 올린 스타일이에요 · 누르면 바로 손님 사진 화면으로 넘어갑니다.</p>
-        </div>
-
-        <div class="sec">
-          <div class="sec-head styles-head">
-            <h2 class="h2" id="sec-styles-title">스타일</h2>
-            <span class="sec-sub" id="sec-styles-sub">마음에 드는 스타일을 눌러 주세요</span>
-          </div>
-
-          <div class="seg-gender" id="seg-gender" hidden>
-            <button class="sg on" data-gender="f">여성</button>
-            <button class="sg" data-gender="m">남성</button>
-          </div>
-
-          <div class="chips" id="chips"></div>
-          <div class="grid" id="grid"></div>
-          <p class="grid-note">스타일을 누르면 바로 손님 사진을 찍는 화면으로 넘어갑니다.</p>
-        </div>
-
-        <div class="hero-demo">
-          <div class="hero-demo-head">
-            <span class="tag-sample">샘플</span>
-            <span class="hd-name" id="hero-demo-name">AI 시안</span>
-          </div>
-          <div class="cmp" id="hero-cmp" data-ar="1"></div>
-          <div class="cmp-hint">가운데 손잡이를 움직여 전 · 후를 비교해 보세요</div>
-        </div>
-      </div>
-
-      <!-- ---- 내 참고 사진 ---- -->
-      <div id="pane-ref" hidden>
-        <label class="ref-drop" for="file-ref">
-          <div class="ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
-          </div>
-          <b id="ref-title">내 참고 사진 올리기</b>
-          <span id="ref-sub">저장해 둔 원하는 디자인 사진으로 합성</span>
-        </label>
-
-        <div class="ref-on" id="ref-on" hidden>
-          <img id="ref-thumb" alt="내 참고 사진">
-          <div class="ref-on-tx"><b>내 참고 사진 사용 중</b><span>이 디자인으로 손님 사진에 합성합니다</span></div>
-          <button class="mini-btn" id="ref-clear">해제</button>
-        </div>
-
-        <div class="ref-actions" id="ref-actions" hidden>
-          <button class="pill solid" id="btn-ref-go">이 참고 사진으로 계속</button>
-          <label class="ghost" for="file-ref">다른 사진 고르기</label>
-        </div>
-
-        <div class="tips" id="tips-ref"></div>
-      </div>
-    </section>
-
-    <!-- ============ AI 시연 · 사진 준비 ============ -->
-    <section class="view" id="view-prepare">
-      <button class="back" id="btn-back-home">← AI 시연</button>
-      <div class="eyebrow" id="prep-eyebrow">STEP 1 · 사진 준비</div>
-      <h1 class="h1 sm" id="prep-title">사진 준비</h1>
-      <p class="desc" id="prep-desc"></p>
-
-      <div class="picked" id="picked-style">
-        <img id="picked-img" alt="">
-        <div class="picked-tx"><span class="picked-lb">선택한 스타일</span><b id="picked-name">—</b></div>
-        <button class="mini-btn" id="picked-change">변경</button>
-      </div>
-
-      <div class="shot-area" id="shot-area">
-        <label class="shot" id="btn-camera" for="file-camera">
-          <div class="shot-ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.4-2.2h7.2L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg>
-          </div>
-          <b>카메라로 촬영</b>
-          <span>지금 바로 찍습니다</span>
-        </label>
-        <label class="shot" id="btn-gallery" for="file-gallery">
-          <div class="shot-ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.6-4.3 3.4 3.1 2.6-2.4 4.4 3.6"/></svg>
-          </div>
-          <b>갤러리에서 선택</b>
-          <span>찍어 둔 사진을 고릅니다</span>
-        </label>
-      </div>
-
-      <div class="photo-picked" id="photo-picked" hidden>
-        <img id="photo-thumb" alt="내 사진">
-        <div class="pp-tx"><b>사진이 준비됐어요</b><span>다시 찍으려면 아래에서 바꿀 수 있어요</span></div>
-        <label class="mini-btn" id="photo-change" for="file-gallery">바꾸기</label>
-      </div>
-
-      <div class="tips" id="tips"></div>
-
-      <div class="err" id="err" hidden>
-        <b id="err-t">오류</b>
-        <span id="err-d"></span>
-        <button class="mini-btn" id="err-close">닫기</button>
-      </div>
-
-      <div class="prep-cta">
-        <button class="pill solid" id="btn-generate">AI로 미리보기</button>
-        <button class="ghost" id="btn-demo" hidden>사진 없이 샘플로 체험하기</button>
-        <div class="prep-note" id="prep-note"></div>
-      </div>
-    </section>
-
-    <!-- ============ AI 시연 · 결과 ============ -->
-    <section class="view" id="view-result">
-      <button class="back" id="btn-back-prep">← 다시 하기</button>
-      <div class="eyebrow" id="res-eyebrow">RESULT · AI 시안</div>
-      <h1 class="h1 sm">미리보기 결과</h1>
-      <div class="res-meta" id="res-meta"></div>
-
-      <div class="seg-mode">
-        <button class="sm on" data-mode="slide">겹쳐보기</button>
-        <button class="sm" data-mode="side">나란히 보기</button>
-      </div>
-
-      <div class="cmp big" id="res-cmp"></div>
-      <div class="res-note" id="res-note"></div>
-      <div class="res-alert" id="res-alert" hidden>
-        <span id="res-alert-t"></span>
-        <button class="mini-btn pink" id="res-alert-key" type="button">⚙️ 키 입력하기</button>
-      </div>
-
-      <div class="res-actions">
-        <button class="pill solid" id="btn-save">PNG로 저장</button>
-        <div class="row">
-          <button class="ghost" id="btn-again">다시 생성</button>
-          <button class="ghost" id="btn-other">다른 스타일</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ============ BOTTOM TAB BAR (원장님 4탭) ============ -->
-  <nav class="tabbar" id="tabbar">
-    <button class="tab on" data-tab="today">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-      오늘 예약
-      <span class="badge" id="tab-badge" hidden>0</span>
-    </button>
-    <button class="tab" data-tab="customers">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.2 20c.8-3.6 3.5-5.6 6.8-5.6s6 2 6.8 5.6"/></svg>
-      고객이력
-    </button>
-    <button class="tab" data-tab="styles">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17.5l4.4-4.2a2 2 0 012.7 0l4.9 4.7"/></svg>
-      추천20
-    </button>
-    <button class="tab" data-tab="ai">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/></svg>
-      AI 시연
-    </button>
-  </nav>
-
-  <!-- ============ SHEET: 매장 설정 / 추가 폼 ============ -->
-  <div class="ovl" id="ovl" hidden></div>
-  <section class="sheet" id="sheet" hidden aria-label="매장 설정">
-    <div class="sheet-grab"></div>
-    <div class="sheet-head">
-      <h3 id="sheet-title">매장 설정</h3>
-      <button class="icon-btn" id="sheet-close" aria-label="닫기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+      <label class="fld"><span>원장님 PIN · 숫자 4자리</span>
+        <input id="onb-pin" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      </label>
+      <label class="fld"><span>PIN 확인</span>
+        <input id="onb-pin2" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      </label>
+      <div class="onb-err" id="onb-err" hidden></div>
+      <button class="pill" id="onb-start">내 매장 시작하기</button>
+      <p class="onb-note">이 PIN이 예약·고객 정보의 잠금번호가 됩니다. 잊지 않게 적어 두세요.</p>
     </div>
-    <div class="sheet-body">
-      <div id="sheet-form"></div>
-
-      <div class="grp">
-        <div class="grp-t">AI 연결</div>
-        <div class="grp-s">내 Gemini API 키로 생성합니다. 키는 이 브라우저에만 저장되고 서버로 보내지 않습니다.</div>
-        <label class="fld">
-          <span>Gemini API 키</span>
-          <div class="fld-row">
-            <input id="f-key" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza...">
-            <button class="mini-btn" id="key-eye" type="button">보기</button>
-          </div>
-        </label>
-        <div class="key-status" id="key-status"></div>
-        <div class="sheet-row">
-          <button class="mini-btn pink" id="key-save">키 저장</button>
-          <button class="mini-btn" id="key-test">연결 테스트</button>
-          <button class="mini-btn danger" id="key-del">삭제</button>
-        </div>
-        <div class="hint">
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 키 발급 →</a>
-          <p>키 발급은 30초면 됩니다. 다만 구글 정책상 <b>무료 등급 키는 이미지 생성 한도가 0</b>이라 실제 생성이 되지 않습니다. Google Cloud에서 <b>결제 사용 설정(Billing)</b>이 된 키를 넣어 주세요.</p>
-        </div>
-      </div>
-
-      <div class="grp">
-        <div class="grp-t">매장 정보</div>
-        <div class="grp-s">앱 상단에 보이는 매장 이름입니다.</div>
-        <label class="fld"><span>매장명</span><input id="f-shop" type="text" maxlength="24" placeholder="매장 이름"></label>
-        <div class="sheet-row"><button class="mini-btn pink" id="shop-save">저장</button></div>
-      </div>
-
-      <div class="grp">
-        <div class="grp-t">매장 코드</div>
-        <div class="grp-s">이 기기의 예약·고객·스타일이 저장되는 구분 코드입니다. 매장마다 하나씩 쓰세요.</div>
-        <div class="code-row">
-          <input id="shop-code-input" type="text" readonly>
-          <button class="pink" id="btn-code-rand">이 기기 전용 코드 발급</button>
-        </div>
-      </div>
-
-      <div class="grp">
-        <div class="grp-t">고급</div>
-        <label class="fld"><span>이미지 모델</span>
-          <select id="f-model">
-            <option value="auto">자동 (권장)</option>
-            <option value="gemini-3.1-flash-image">gemini-3.1-flash-image</option>
-            <option value="gemini-2.5-flash-image">gemini-2.5-flash-image</option>
-          </select>
-        </label>
-        <div class="sheet-row"><button class="mini-btn" id="model-save">저장</button></div>
-      </div>
-
-      <div class="grp">
-        <button class="mini-btn danger wide" id="all-reset">설정 초기화</button>
-        <div class="ver" id="ver"></div>
-      </div>
+    <div class="onb-foot">
+      <button class="pv" id="onb-preview" type="button">미리보기 체험 — 데모 매장 둘러보기</button>
+      <div class="lic">1구매 1매장 한정 · 재판매·재배포 금지</div>
     </div>
   </section>
 
-  <div class="toast" id="toast" hidden></div>
-</div>
+  <!-- ══════════════ 본체 ══════════════ -->
+  <div id="shell" hidden>
 
-<!-- ============ APP CAMERA · 프로 카메라 구도 가이드 HUD + 실시간 AI 추적 (v2.5) ============ -->
-<div class="cam" id="cam" hidden>
-  <video id="cam-video" playsinline autoplay muted></video>
-  <canvas class="cam-track" id="cam-track" aria-hidden="true"></canvas>
-  <div class="cam-hud" id="cam-hud"></div>
-  <div class="cam-detect" id="cam-detect" hidden><i></i><span id="cam-detect-t"></span></div>
-  <div class="cam-top">
-    <button class="cam-ico" id="cam-close" aria-label="카메라 닫기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <div class="cam-bar" role="group" aria-label="카메라 보조 표시">
-      <button class="cam-tgl on" id="cam-guide-toggle" aria-pressed="true"><i></i>가이드</button>
-      <span class="cam-bar-line"></span>
-      <button class="cam-tgl on" id="cam-grid-toggle" aria-pressed="true"><i></i>격자</button>
+    <div class="notice" id="notice"><b>[TODAY]</b><span id="nt-a">오늘 예약 확인 중</span><i>·</i><span id="nt-b">AI 시연 준비됨</span></div>
+
+    <header class="hdr hdr2" id="hdr">
+      <div class="brand">
+        <div class="wordmark"><span class="wm-main" id="wm-main">BAMSOON</span><span class="wm-kind" id="wm-kind">NAIL</span></div>
+        <div class="shop" id="shop-line">밤순이 샵 · NAIL STUDIO</div>
+      </div>
+      <div class="hdr-right">
+        <span class="owner" id="owner-chip">원장님</span>
+        <span class="hdr-bar"></span>
+        <button class="icon-btn" id="btn-settings" aria-label="매장 설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 13.5a7.6 7.6 0 000-3l1.7-1.3-1.9-3.3-2 .8a7.6 7.6 0 00-2.6-1.5L14.2 3h-3.8l-.4 2.2a7.6 7.6 0 00-2.6 1.5l-2-.8-1.9 3.3 1.7 1.3a7.6 7.6 0 000 3l-1.7 1.3 1.9 3.3 2-.8a7.6 7.6 0 002.6 1.5l.4 2.2h3.8l.4-2.2a7.6 7.6 0 002.6-1.5l2 .8 1.9-3.3-1.7-1.3z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ═══════════ 0 · 홈 대문 ═══════════ -->
+      <section class="view xview on" id="view-dash">
+        <div class="home-hero">
+          <img class="hero-img" id="hero-img" src="img/bandi-hero.jpg" alt="">
+          <div class="hero-shade"></div>
+          <div class="hero-copy">
+            <h1 class="h-title" id="hero-title">NAIL<br>STUDIO</h1>
+            <div class="h-meta"><span class="num" id="hero-date">—</span><span class="rule"></span><span class="num" id="hero-open">OPEN 10:00</span></div>
+            <p class="h-sub">오늘의 스타일을<br>먼저 보여주세요</p>
+            <a class="h-cta" href="#" id="hero-cta">AI 시연 바로가기
+              <svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 5h12M8.5 1l4 4-4 4"/></svg>
+            </a>
+          </div>
+          <div class="dots" aria-hidden="true"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+        </div>
+
+        <div class="menu-head"><span class="l">QUICK MENU</span><span class="r num">01 — 04</span></div>
+
+        <div class="qgrid">
+          <button class="qcard" data-go="today" type="button">
+            <span class="qtop"><span class="qno num">01</span>
+              <svg class="qic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+            </span>
+            <span class="qnm">오늘 예약</span>
+            <span class="qfoot"><span class="qmt num" id="q-today">오늘 0건 · 다음 —</span><span class="qgo"><svg viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 4h8M5.5 1l3 3-3 3"/></svg></span></span>
+          </button>
+
+          <button class="qcard" data-go="customers" type="button">
+            <span class="qtop"><span class="qno num">02</span>
+              <svg class="qic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.2 20c.8-3.6 3.5-5.6 6.8-5.6s6 2 6.8 5.6"/></svg>
+            </span>
+            <span class="qnm">고객이력</span>
+            <span class="qfoot"><span class="qmt num" id="q-cust">고객 0명 · 시술 기록</span><span class="qgo"><svg viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 4h8M5.5 1l3 3-3 3"/></svg></span></span>
+          </button>
+
+          <button class="qcard" data-go="styles" type="button">
+            <span class="qtop"><span class="qno num">03</span>
+              <svg class="qic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17.5l4.4-4.2a2 2 0 012.7 0l4.9 4.7"/></svg>
+            </span>
+            <span class="qnm">추천20</span>
+            <span class="qfoot"><span class="qmt num" id="q-style">메뉴 0 / 20 등록</span><span class="qgo"><svg viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 4h8M5.5 1l3 3-3 3"/></svg></span></span>
+          </button>
+
+          <button class="qcard ai" data-go="ai" type="button">
+            <span class="qtop"><span class="qno num">04</span>
+              <svg class="qic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/></svg>
+            </span>
+            <span class="qnm">AI 시연</span>
+            <span class="qfoot"><span class="qmt num" id="q-ai">샘플 25종 준비됨</span><span class="qgo"><svg viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 4h8M5.5 1l3 3-3 3"/></svg></span></span>
+          </button>
+        </div>
+
+        <div class="installbar" id="installbar" hidden>
+          <div class="ib-tx"><b>바탕화면 앱</b>으로 설치하면 전체화면으로 열려요</div>
+          <button class="mini-btn pink" id="install-go" type="button">📲 설치</button>
+          <button class="ib-x" id="install-x" aria-label="설치 안내 닫기" type="button">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ═══════════ 1 · 오늘 예약 ═══════════ -->
+      <section class="view xview" id="view-today">
+        <div class="titlebar">
+          <h1 class="h1">오늘 예약</h1>
+          <button class="ghost-btn" id="btn-direct" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            직접 예약
+          </button>
+        </div>
+        <div class="datebar">
+          <div class="datenav">
+            <button class="ar" id="day-prev" aria-label="이전 날" type="button">‹</button>
+            <div class="d" id="day-label">—</div>
+            <button class="ar" id="day-next" aria-label="다음 날" type="button">›</button>
+          </div>
+          <button class="cal-btn" id="btn-cal" type="button" aria-expanded="false" aria-controls="cal" aria-label="월간 달력 보기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+            달력
+          </button>
+        </div>
+
+        <div class="cal" id="cal" hidden>
+          <div class="cal-head">
+            <button class="cal-ar" id="cal-prev" aria-label="이전 달" type="button">‹</button>
+            <div class="cal-ym" id="cal-ym">—</div>
+            <button class="cal-ar" id="cal-next" aria-label="다음 달" type="button">›</button>
+            <button class="cal-today" id="cal-today" type="button">오늘</button>
+          </div>
+          <div class="cal-sum" id="cal-sum"></div>
+          <div class="cal-dow" aria-hidden="true"><i class="sun">일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i class="sat">토</i></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-legend">
+            <span><u class="u"></u>예정</span>
+            <span><u class="c"></u>완료</span>
+            <span><u class="o"></u>취소·노쇼</span>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+        <div class="listhead"><h2>시간순 예약 <span id="cnt">0건</span></h2><span class="sub" id="cnt-sub"></span></div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <!-- ═══════════ 2 · 고객이력 ═══════════ -->
+      <section class="view xview" id="view-customers">
+        <div class="titlebar">
+          <h1 class="h1">고객이력</h1>
+          <span class="sub" id="cust-cnt"></span>
+        </div>
+        <label class="searchbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+          <input id="cust-search" type="search" placeholder="고객 이름 · 연락처로 검색">
+        </label>
+        <div id="cust-list"></div>
+      </section>
+
+      <!-- ═══════════ 3 · 추천20 ═══════════ -->
+      <section class="view xview" id="view-styles">
+        <div class="titlebar">
+          <h1 class="h1">추천 스타일</h1>
+          <button class="ghost-btn" id="btn-style-add" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            스타일 추가
+          </button>
+        </div>
+        <div class="sec-head" style="align-items:center">
+          <h2>원장님 추천 스타일 <span class="cnt" id="style-cnt">0 / 20 등록됨</span></h2>
+        </div>
+        <p class="sub-note">직접 예약을 넣을 때 고르는 매장 메뉴입니다. 여기 적은 이름·가격·소요시간이 예약과 고객이력에 그대로 쓰입니다.<br>사진을 올린 스타일은 <b>AI 시연 → 우리 매장 샘플</b>에도 같이 뜹니다.</p>
+        <div id="style-list"></div>
+      </section>
+
+      <!-- ═══════════ 4 · AI 시연 ═══════════ -->
+      <section class="view" id="view-home">
+        <div class="hero">
+          <div class="eyebrow" id="eyebrow">NAIL STUDIO · 상담용 AI 시연</div>
+          <h1 class="h1" id="h1">AI 네일</h1>
+          <p class="desc" id="desc"></p>
+        </div>
+
+        <div class="seg-src" id="seg-src">
+          <button class="src-btn on" data-src="sample" type="button">샘플 스타일</button>
+          <button class="src-btn" data-src="ref" type="button">내 참고 사진</button>
+        </div>
+
+        <div id="pane-sample">
+          <div class="sec shop-sec" id="shop-sec" hidden>
+            <div class="sec-head">
+              <h2 class="h2">우리 매장 샘플</h2>
+              <span class="sec-sub" id="shop-cnt"></span>
+            </div>
+            <div class="grid" id="shop-grid"></div>
+            <p class="grid-note">추천20에 사진으로 올린 스타일입니다 · 누르면 바로 손님 사진 화면으로 넘어갑니다.</p>
+          </div>
+
+          <div class="sec">
+            <div class="sec-head styles-head">
+              <h2 class="h2" id="sec-styles-title">스타일</h2>
+              <span class="sec-sub" id="sec-styles-sub">마음에 드는 스타일을 눌러 주세요</span>
+            </div>
+
+            <div class="seg-gender" id="seg-gender" hidden>
+              <button class="sg on" data-gender="f" type="button">여성</button>
+              <button class="sg" data-gender="m" type="button">남성</button>
+            </div>
+
+            <div class="chips" id="chips"></div>
+            <div class="grid" id="grid"></div>
+            <p class="grid-note">스타일을 누르면 바로 손님 사진을 찍는 화면으로 넘어갑니다.</p>
+          </div>
+
+          <div class="hero-demo">
+            <div class="hero-demo-head">
+              <span class="tag-sample">SAMPLE</span>
+              <span class="hd-name" id="hero-demo-name">AI 시안</span>
+            </div>
+            <div class="cmp" id="hero-cmp" data-ar="1"></div>
+            <div class="cmp-hint">가운데 손잡이를 움직여 전 · 후를 비교해 보세요</div>
+          </div>
+        </div>
+
+        <div id="pane-ref" hidden>
+          <label class="ref-drop" for="file-ref">
+            <div class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            </div>
+            <b id="ref-title">내 참고 사진 올리기</b>
+            <span id="ref-sub">저장해 둔 원하는 디자인 사진으로 합성</span>
+          </label>
+
+          <div class="ref-on" id="ref-on" hidden>
+            <img id="ref-thumb" alt="내 참고 사진">
+            <div class="ref-on-tx"><b>내 참고 사진 사용 중</b><span>이 디자인으로 손님 사진에 합성합니다</span></div>
+            <button class="mini-btn" id="ref-clear" type="button">해제</button>
+          </div>
+
+          <div class="ref-actions" id="ref-actions" hidden>
+            <button class="pill solid" id="btn-ref-go" type="button">이 참고 사진으로 계속</button>
+            <label class="ghost" for="file-ref">다른 사진 고르기</label>
+          </div>
+
+          <div class="tips" id="tips-ref"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════ AI 시연 · 사진 준비 ═══════════ -->
+      <section class="view" id="view-prepare">
+        <button class="back" id="btn-back-home" type="button">← AI 시연</button>
+        <div class="eyebrow" id="prep-eyebrow">STEP 1 · 손님 손 사진 준비</div>
+        <h1 class="h1 sm" id="prep-title">손님 손 사진 준비</h1>
+        <p class="desc" id="prep-desc"></p>
+
+        <div class="picked" id="picked-style">
+          <img id="picked-img" alt="">
+          <div class="picked-tx"><span class="picked-lb">선택한 스타일</span><b id="picked-name">—</b></div>
+          <button class="mini-btn" id="picked-change" type="button">변경</button>
+        </div>
+
+        <div class="shot-area" id="shot-area">
+          <label class="shot" id="btn-camera" for="file-camera">
+            <div class="shot-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.4-2.2h7.2L17 8.5h3v10.2H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg>
+            </div>
+            <b>카메라로 촬영</b>
+            <span>지금 바로 찍습니다</span>
+          </label>
+          <label class="shot" id="btn-gallery" for="file-gallery">
+            <div class="shot-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.6-4.3 3.4 3.1 2.6-2.4 4.4 3.6"/></svg>
+            </div>
+            <b>갤러리에서 선택</b>
+            <span>찍어 둔 사진을 고릅니다</span>
+          </label>
+        </div>
+
+        <div class="photo-picked" id="photo-picked" hidden>
+          <img id="photo-thumb" alt="내 사진">
+          <div class="pp-tx"><b>사진이 준비됐어요</b><span>다시 찍으려면 아래에서 바꿀 수 있어요</span></div>
+          <label class="mini-btn" id="photo-change" for="file-gallery">바꾸기</label>
+        </div>
+
+        <div class="tips" id="tips"></div>
+
+        <div class="err" id="err" hidden>
+          <b id="err-t">오류</b>
+          <span id="err-d"></span>
+          <button class="mini-btn" id="err-close" type="button">닫기</button>
+        </div>
+
+        <div class="prep-cta">
+          <button class="pill solid" id="btn-generate" type="button">AI로 미리보기</button>
+          <button class="ghost" id="btn-demo" type="button" hidden>사진 없이 샘플 전/후만 보기</button>
+          <div class="prep-note" id="prep-note"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════ AI 시연 · 결과 ═══════════ -->
+      <section class="view" id="view-result">
+        <button class="back" id="btn-back-prep" type="button">← 다시 하기</button>
+        <div class="eyebrow" id="res-eyebrow">RESULT · AI 시안</div>
+        <h1 class="h1 sm">미리보기 결과</h1>
+        <div class="res-meta" id="res-meta"></div>
+
+        <div class="seg-mode">
+          <button class="sm on" data-mode="slide" type="button">겹쳐보기</button>
+          <button class="sm" data-mode="side" type="button">나란히 보기</button>
+        </div>
+
+        <div class="cmp big" id="res-cmp"></div>
+        <div class="res-note" id="res-note"></div>
+        <div class="res-alert" id="res-alert" hidden>
+          <span id="res-alert-t"></span>
+          <button class="mini-btn pink" id="res-alert-key" type="button">⚙️ 설정 열기</button>
+        </div>
+
+        <div class="res-actions">
+          <button class="pill solid" id="btn-save" type="button">PNG로 저장</button>
+          <div class="row">
+            <button class="ghost" id="btn-again" type="button">다시 생성</button>
+            <button class="ghost" id="btn-other" type="button">다른 스타일</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════════ 하단 5탭 ═══════════ -->
+    <nav class="tabbar" id="tabbar">
+      <button class="tab on" data-tab="dash" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1z"/></svg>
+        <span>홈</span>
+      </button>
+      <button class="tab" data-tab="today" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+        <span>오늘 예약</span>
+        <span class="badge" id="tab-badge" hidden>0</span>
+      </button>
+      <button class="tab" data-tab="customers" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.2 20c.8-3.6 3.5-5.6 6.8-5.6s6 2 6.8 5.6"/></svg>
+        <span>고객이력</span>
+      </button>
+      <button class="tab" data-tab="styles" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17.5l4.4-4.2a2 2 0 012.7 0l4.9 4.7"/></svg>
+        <span>추천20</span>
+      </button>
+      <button class="tab" data-tab="ai" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/></svg>
+        <span>AI 시연</span>
+      </button>
+    </nav>
+
+    <!-- ═══════════ 매장 설정 시트 ═══════════ -->
+    <div class="ovl" id="ovl" hidden></div>
+    <section class="sheet" id="sheet" hidden aria-label="매장 설정">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <h3 id="sheet-title">매장 설정</h3>
+        <button class="icon-btn" id="sheet-close" aria-label="닫기" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div id="sheet-form"></div>
+
+        <div class="grp">
+          <div class="grp-t">AI 연결 · 내 Gemini 키</div>
+          <div class="grp-s">이미지 합성은 <b>원장님 본인 Gemini API 키</b>로 돌아갑니다. 키는 이 브라우저에만 저장되고 서버로 보내지 않습니다.</div>
+          <label class="fld">
+            <span>Gemini API 키</span>
+            <div class="fld-row">
+              <input id="f-key" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza...">
+              <button class="mini-btn" id="key-eye" type="button">보기</button>
+            </div>
+          </label>
+          <div class="key-status" id="key-status"></div>
+          <div class="sheet-row">
+            <button class="mini-btn pink" id="key-save" type="button">키 저장</button>
+            <button class="mini-btn" id="key-test" type="button">연결 테스트</button>
+            <button class="mini-btn danger" id="key-del" type="button">삭제</button>
+          </div>
+          <div class="hint">
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 키 발급 →</a>
+            <p>발급은 30초면 됩니다. 구글 정책상 <b>무료 등급 키는 이미지 생성 한도가 0</b>이라 실제 합성이 되지 않습니다. Google Cloud에서 <b>결제 사용 설정(Billing)</b>이 된 키를 넣어 주세요. (이미지 1장당 몇십 원, 월 고정비 없음)</p>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-t">원장님 PIN</div>
+          <div class="grp-s">예약·고객 정보를 여는 4자리 잠금번호입니다. 이 기기에서는 한 번 열면 자동으로 열립니다.</div>
+          <div class="key-status" id="pin-status"></div>
+          <div class="fld-row" style="margin-top:10px">
+            <label class="fld" style="flex:1;margin-top:0"><span>새 PIN</span><input id="pin-new" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리"></label>
+            <label class="fld" style="flex:1;margin-top:0"><span>한 번 더</span><input id="pin-new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리"></label>
+          </div>
+          <div class="sheet-row"><button class="mini-btn pink" id="pin-save" type="button">PIN 바꾸기</button></div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-t">매장 정보</div>
+          <div class="grp-s">홈 대문과 확정 문자에 쓰이는 상호입니다.</div>
+          <label class="fld"><span>매장명</span><input id="f-shop" type="text" maxlength="24" placeholder="매장 이름"></label>
+          <div class="sheet-row"><button class="mini-btn pink" id="shop-save" type="button">저장</button></div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-t">매장 코드</div>
+          <div class="grp-s">이 매장의 예약·고객·스타일이 저장되는 고유 코드입니다. 기기를 바꿀 때 이 코드와 PIN으로 그대로 이어서 쓸 수 있습니다.</div>
+          <div class="code-row">
+            <input id="shop-code-input" type="text" readonly>
+            <button class="pink" id="btn-code-rand" type="button">새 코드 발급</button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-t">바탕화면 앱 설치</div>
+          <div class="grp-s">홈 화면에 앱처럼 설치하면 주소창 없이 전체화면으로 열립니다.</div>
+          <div class="sheet-row">
+            <button class="mini-btn pink" id="install-btn2" type="button">📲 바탕화면 앱 설치</button>
+          </div>
+          <div class="hint" id="install-help">아이폰은 사파리 하단 <b>공유 → 홈 화면에 추가</b>, 안드로이드는 크롬 우측 상단 <b>⋮ → 홈 화면에 추가</b>로도 설치할 수 있어요.</div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-t">고급</div>
+          <label class="fld"><span>이미지 모델</span>
+            <select id="f-model">
+              <option value="auto">자동 (권장)</option>
+              <option value="gemini-3.1-flash-image">gemini-3.1-flash-image</option>
+              <option value="gemini-2.5-flash-image">gemini-2.5-flash-image</option>
+            </select>
+          </label>
+          <div class="sheet-row"><button class="mini-btn" id="model-save" type="button">저장</button></div>
+        </div>
+
+        <div class="grp">
+          <button class="mini-btn danger wide" id="all-reset" type="button">설정 초기화</button>
+          <div class="ver" id="ver"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <!-- ══════════════ 원장님 PIN 잠금 ══════════════ -->
+  <div class="pinwrap" id="pinwrap" hidden>
+    <div class="pincard" role="dialog" aria-modal="true" aria-label="원장님 PIN">
+      <div class="pk">OWNER LOCK</div>
+      <h3>원장님 PIN</h3>
+      <p id="pin-sub">이 매장의 예약·고객 정보를 열려면 4자리 PIN이 필요합니다.</p>
+      <input id="pin-in" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      <div class="pin-err" id="pin-err"></div>
+      <div class="sheet-row">
+        <button class="mini-btn pink" id="pin-ok" type="button">열기</button>
+        <button class="mini-btn" id="pin-cancel" type="button">닫기</button>
+      </div>
+      <div class="lic">PIN은 이 기기에 저장되어 다음부터 자동으로 열립니다.</div>
     </div>
-    <button class="cam-ico" id="cam-flip" aria-label="전·후면 카메라 전환">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5A8 8 0 0 1 18.5 6M20 4.5V9h-4.5"/><path d="M20 14.5A8 8 0 0 1 5.5 18M4 19.5V15h4.5"/></svg>
-    </button>
   </div>
-  <div class="cam-bottom">
-    <p class="cam-tip" id="cam-tip"></p>
-    <button class="cam-shoot" id="cam-shoot" aria-label="촬영"></button>
-  </div>
-  <div class="cam-err" id="cam-err" hidden>
-    <b id="cam-err-t">카메라를 열지 못했어요</b>
-    <span id="cam-err-d">아래 버튼으로 기기 카메라를 열거나, 닫고 갤러리에서 사진을 골라 주세요.</span>
-    <div class="cam-err-btns">
-      <button class="mini-btn pink" id="cam-fallback">기기 카메라로 찍기</button>
-      <button class="mini-btn" id="cam-err-close">닫기</button>
+
+  <!-- ══════════════ 앱 카메라 · 프로 구도 가이드 HUD ══════════════ -->
+  <div class="cam" id="cam" hidden>
+    <video id="cam-video" playsinline autoplay muted></video>
+    <canvas class="cam-track" id="cam-track" aria-hidden="true"></canvas>
+    <div class="cam-hud" id="cam-hud"></div>
+    <div class="cam-detect" id="cam-detect" hidden><i></i><span id="cam-detect-t"></span></div>
+    <div class="cam-top">
+      <button class="cam-ico" id="cam-close" aria-label="카메라 닫기" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="cam-bar" role="group" aria-label="카메라 보조 표시">
+        <button class="cam-tgl on" id="cam-guide-toggle" aria-pressed="true" type="button"><i></i>가이드</button>
+        <span class="cam-bar-line"></span>
+        <button class="cam-tgl on" id="cam-grid-toggle" aria-pressed="true" type="button"><i></i>격자</button>
+      </div>
+      <button class="cam-ico" id="cam-flip" aria-label="전·후면 카메라 전환" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5A8 8 0 0 1 18.5 6M20 4.5V9h-4.5"/><path d="M20 14.5A8 8 0 0 1 5.5 18M4 19.5V15h4.5"/></svg>
+      </button>
+    </div>
+    <div class="cam-bottom">
+      <p class="cam-tip" id="cam-tip"></p>
+      <button class="cam-shoot" id="cam-shoot" aria-label="촬영" type="button"></button>
+    </div>
+    <div class="cam-err" id="cam-err" hidden>
+      <b id="cam-err-t">카메라를 열지 못했어요</b>
+      <span id="cam-err-d">아래 버튼으로 기기 카메라를 열거나, 닫고 갤러리에서 사진을 골라 주세요.</span>
+      <div class="cam-err-btns">
+        <button class="mini-btn pink" id="cam-fallback" type="button">기기 카메라로 찍기</button>
+        <button class="mini-btn" id="cam-err-close" type="button">닫기</button>
+      </div>
     </div>
   </div>
 </div>
@@ -386,9 +526,9 @@
 <input type="file" id="file-gallery" class="sr-file" accept="image/*">
 <input type="file" id="file-ref" class="sr-file" accept="image/*">
 
-<script src="data.js?v=2.9a"></script>
+<script src="data.js?v=3.0"></script>
 <script src="track.js?v=2.9a"></script>
-<script src="app.js?v=2.9a"></script>
-<script src="salon.js?v=2.9a"></script>
+<script src="app.js?v=3.0"></script>
+<script src="salon.js?v=3.0"></script>
 </body>
 </html>
