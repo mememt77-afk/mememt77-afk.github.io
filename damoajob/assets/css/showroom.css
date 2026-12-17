@@ -934,8 +934,9 @@ body.sh-body {
   box-shadow: var(--sh-shadow-sm);
 }
 .sn-tile.is-na {
-  background: #f7f8fa;
+  background: rgba(255, 255, 255, 0.55);
   box-shadow: none;
+  border: 1px dashed var(--line-strong);
 }
 .sn-k {
   font-size: 11px;
