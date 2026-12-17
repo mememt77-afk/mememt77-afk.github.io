@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-17T21:14:27.205Z",
+ "updatedAt": "2026-12-17T21:20:40.916Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,7 +23,7 @@
    "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "27편 조광조와 기묘사화 공개 발행",
+   "task": "28편 황산대첩 공개 발행",
    "since": "2026-12-07T20:13:58.494Z",
    "schedule": [
     "05:00"
@@ -74,9 +74,9 @@
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-16T20:28:07.101Z",
-     "task": "27편 조광조와 기묘사화 공개 발행",
-     "title": "27편 조광조와 기묘사화 공개 발행",
+     "time": "2026-12-17T21:20:39.312Z",
+     "task": "28편 황산대첩 공개 발행",
+     "title": "28편 황산대첩 공개 발행",
      "url": ""
     }
    ],
@@ -95,7 +95,7 @@
     },
     {
      "label": "영상",
-     "value": 28,
+     "value": 29,
      "unit": "개",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:13:48.157Z",
+   "metricsUpdatedAt": "2026-12-17T21:20:31.754Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:13:48.157Z",
+   "metricsUpdatedAt": "2026-12-17T21:20:31.754Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:13:48.157Z",
+   "metricsUpdatedAt": "2026-12-17T21:20:31.754Z",
    "metricsNote": ""
   },
   {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T21:14:26.504Z",
+   "metricsUpdatedAt": "2026-12-17T21:20:40.022Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
