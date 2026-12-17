@@ -14,28 +14,35 @@
   var f = document.getElementById('f');
   f.src = u + '?v=2.8b&shot=1';
   f.onload = function () {
-    try {
-      var d = f.contentDocument, w = f.contentWindow;
-      var st = d.createElement('style');
-      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0}';
-      d.head.appendChild(st);
-      if (q.get('view') === 'tryon') {
-        var b = d.querySelector('nav button:nth-child(4)') || d.querySelectorAll('nav button')[3];
-        if (b) b.click();
-      }
-      var sel = q.get('sel'), off = parseInt(q.get('off') || '90', 10);
-      if (sel) {
-        [400, 1000, 1800, 2600].forEach(function (t) {
-          setTimeout(function () {
-            var el = d.querySelector(sel);
-            if (el) w.scrollTo(0, el.getBoundingClientRect().top + d.documentElement.scrollTop - off);
-          }, t);
-        });
-      } else {
-        var y = parseInt(q.get('y') || '0', 10);
-        setTimeout(function () { w.scrollTo(0, y); }, 250);
-      }
-    } catch (e) {}
+    var d, w;
+    try { d = f.contentDocument; w = f.contentWindow; } catch (e) { return; }
+    var st = d.createElement('style');
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0}';
+    d.head.appendChild(st);
+
+    var sel = q.get('sel'), off = parseInt(q.get('off') || '90', 10);
+    var wantView = q.get('view') === 'tryon' ? 'pane-sample' : null;
+    var n = 0;
+    var timer = setInterval(function () {
+      n++;
+      try {
+        if (wantView) {
+          var pane = d.getElementById(wantView);
+          if (pane && pane.hidden) {
+            var btns = d.querySelectorAll('nav button');
+            if (btns.length >= 4) btns[3].click();
+          }
+        }
+        if (sel) {
+          var el = d.querySelector(sel);
+          var pane2 = wantView ? d.getElementById(wantView) : null;
+          if (el && (!pane2 || !pane2.hidden) && el.getBoundingClientRect().height > 0) {
+            w.scrollTo(0, el.getBoundingClientRect().top + d.documentElement.scrollTop - off);
+          }
+        }
+      } catch (e) {}
+      if (n > 16) clearInterval(timer);
+    }, 300);
   };
 </script>
 </html>
