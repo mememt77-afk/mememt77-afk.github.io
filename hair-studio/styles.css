@@ -38,6 +38,9 @@ label.mini-btn{display:inline-flex; align-items:center; justify-content:center}
     var(--bg);
   padding-bottom:calc(108px + var(--safe));
   overflow-x:hidden;
+  /* clip: 스크롤 컨테이너를 만들지 않아 .hdr·.chips 의 position:sticky 가 살아난다
+     (hidden 이면 overflow-y 가 auto 로 계산돼 앱 전체가 스크롤 컨테이너가 되고 sticky 가 죽는다) */
+  overflow-x:clip;
 }
 
 /* header */
