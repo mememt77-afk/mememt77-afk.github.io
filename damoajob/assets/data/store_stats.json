@@ -7,7 +7,7 @@
     "handle": "damoastudio",
     "url": "https://smartstore.naver.com/damoastudio",
     "sellerUrl": "https://sell.smartstore.naver.com/",
-    "products": 2,
+    "products": 3,
     "status": "입점·KYC 심사완료(정산 가능)"
   },
   "sellerCenter": {
@@ -80,6 +80,25 @@
       "productNo": "13951672505",
       "title": "2027 부동산·세무·청약 실전 계산 키트",
       "url": "https://smartstore.naver.com/damoastudio/products/13951672505"
+    },
+    "S3": {
+      "no": "S3",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "visits": 0,
+          "orders": 0,
+          "revenue": 0,
+          "refunds": 0,
+          "conversion": null,
+          "views": null,
+          "clicks": null,
+          "capturedAtKst": "2026-12-17 10:20"
+        }
+      ],
+      "productNo": "13956773272",
+      "title": "영수증 자동 정리 웹앱 영수증톡톡",
+      "url": "https://smartstore.naver.com/damoastudio/products/13956773272"
     }
   }
 }

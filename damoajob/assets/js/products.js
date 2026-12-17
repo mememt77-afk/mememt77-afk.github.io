@@ -648,7 +648,8 @@ window.DAMOAJOB_PRODUCTS = [
 
 /* 스마트스토어 「다모아 스튜디오」 진열 상품
    https://smartstore.naver.com/damoastudio — 2026-12-17 입점·KYC 심사완료(정산 가능).
-   2026-12-15 14:05 S1·S2 실제 등록 상품 URL 연결 → 2026-12-17 판매중. */
+   2026-12-15 14:05 S1·S2 실제 등록 상품 URL 연결 → 2026-12-17 판매중.
+   2026-12-17 10:12 S3 영수증톡톡 4,900원 등록(상품번호 13956773272, 판매중) 연결. */
 window.DAMOAJOB_STORE = [
   {
     no: "S1",
@@ -682,13 +683,14 @@ window.DAMOAJOB_STORE = [
   },
   {
     no: "S3",
-    title: "영수증톡톡 — 팀 영수증 → 세무사용 엑셀",
+    title: "영수증 자동 정리 웹앱 영수증톡톡",
     price: "4,900원",
     kind: "웹앱 파일",
     desc:
-      "팀원이 폰으로 올린 영수증을 AI가 정리해 세무사 전달용 엑셀로 내려받는 웹앱입니다. 아래 데모로 먼저 확인하세요.",
-    items: ["웹앱 파일", "사용설명서 PDF"],
+      "팀원이 폰으로 올린 영수증을 AI가 읽어 상호·날짜·금액·부가세를 채우고, 세무사에게 넘길 .xlsx 3시트로 내려받는 웹앱입니다. 1구매 1매장 한정.",
+    items: ["웹앱 파일(zip)", "사용설명서 PDF", "1구매 1매장 한정"],
+    status: "판매중",
     demo: "https://damoajob.replit.app",
-    url: null
+    url: "https://smartstore.naver.com/damoastudio/products/13956773272"
   }
 ];

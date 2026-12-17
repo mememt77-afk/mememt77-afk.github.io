@@ -10,16 +10,16 @@
 
   var DATA_URL = "assets/data/store_stats.json";
 
-  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-17 09:20 기준 */
+  /* JSON을 못 읽었을 때만 쓰는 사본 — 2026-12-17 10:20 기준(3호 등록 반영) */
   var FALLBACK = {
-    updatedAtKst: "2026-12-17 09:20",
+    updatedAtKst: "2026-12-17 10:20",
     sourceLabel: "스마트스토어센터 데이터분석 · 공개 스토어 카운터",
     store: {
       name: "다모아 스튜디오",
       handle: "damoastudio",
       url: "https://smartstore.naver.com/damoastudio",
       sellerUrl: "https://sell.smartstore.naver.com/",
-      products: 2,
+      products: 3,
       status: "입점·KYC 심사완료(정산 가능)"
     },
     sellerCenter: {
@@ -40,6 +40,9 @@
       ] },
       S2: { no: "S2", productNo: "13951672505", history: [
         { date: "2026-12-16", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 09:31" }
+      ] },
+      S3: { no: "S3", productNo: "13956773272", history: [
+        { date: "2026-12-17", visits: 0, views: null, clicks: null, orders: 0, revenue: 0, conversion: null, refunds: 0, capturedAtKst: "2026-12-17 10:20" }
       ] }
     }
   };
