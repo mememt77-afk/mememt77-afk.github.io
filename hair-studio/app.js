@@ -238,6 +238,7 @@
 
   /* ---------- nav ---------- */
   function go(view) {
+    if (cam.open) closeCam();
     S.view = view;
     ['home', 'prepare', 'result'].forEach(function (v) {
       $('#view-' + v).classList.toggle('on', v === view);
@@ -363,6 +364,157 @@
       onOk(d);
       if (okMsg) toast(okMsg);
     });
+  }
+
+  /* 손님 사진 반영 (갤러리·네이티브 촬영·앱 카메라 공통) */
+  function setPhoto(d) {
+    S.photoData = d;
+    var th = $('#photo-thumb'); if (th) th.src = d;
+    var pp = $('#photo-picked'); if (pp) pp.hidden = false;
+    var er = $('#err'); if (er) er.hidden = true;
+  }
+
+  /* ============================================================
+     v2.3 · 앱 카메라 (WebRTC) + 구도 가이드 오버레이
+     - [카메라로 촬영]을 누르면 앱 안에서 카메라를 열고, 전문 카메라처럼
+       구도 가이드(SVG)를 화면 위에 겹쳐 보여 준다.
+     - 권한 거부·미지원이면 기존 <input capture> 네이티브 촬영으로 넘긴다.
+     ============================================================ */
+  var cam = { open: false, stream: null, facing: null, mirror: false };
+
+  function camInfo() {
+    return A.kind === 'nail'
+      ? { face: 'environment', tip: '가이드 안에 손등과 손톱이 또렷하게 들어오게 맞춰 주세요' }
+      : { face: 'user', tip: '원 안에 얼굴과 머리카락 전체가 들어오게 맞춰 주세요' };
+  }
+  function canCam() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  /* 구도 가이드 SVG — 헤어: 얼굴·정수리 타원 / 네일: 손·손톱 5개 */
+  function guideSvg() {
+    var W = 'stroke="#ffffff" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+    var bracket = 'opacity=".92" stroke-width="3"';
+    var base =
+      '<path d="M18 46V22h24" ' + W + ' ' + bracket + '/>' +
+      '<path d="M282 46V22h-24" ' + W + ' ' + bracket + '/>' +
+      '<path d="M282 334v24h-24" ' + W + ' ' + bracket + '/>' +
+      '<path d="M18 334v24h24" ' + W + ' ' + bracket + '/>' +
+      '<path d="M150 6v18M150 356v18M6 190h18M276 190h18" stroke="rgba(255,255,255,.42)" stroke-width="2" stroke-linecap="round"/>';
+
+    if (A.kind === 'nail') {
+      var nail = 'stroke="rgba(255,42,122,.92)" stroke-width="2.4" stroke-dasharray="5 5"';
+      return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" fill="none">' +
+        base +
+        /* 손바닥 */
+        '<rect x="74" y="150" width="152" height="184" rx="44" ' + W + ' stroke-width="2.4" stroke-dasharray="9 9" opacity=".9"/>' +
+        /* 네 손가락 */
+        '<rect x="84" y="96" width="30" height="66" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
+        '<rect x="122" y="70" width="30" height="92" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
+        '<rect x="160" y="76" width="30" height="86" rx="15" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
+        '<rect x="198" y="100" width="28" height="62" rx="14" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
+        /* 엄지 */
+        '<rect x="26" y="186" width="56" height="28" rx="14" transform="rotate(-20 54 200)" ' + W + ' stroke-width="2.2" stroke-dasharray="8 8" opacity=".8"/>' +
+        /* 손톱 위치 5곳 */
+        '<circle cx="99" cy="110" r="9" ' + nail + '/>' +
+        '<circle cx="137" cy="84" r="9" ' + nail + '/>' +
+        '<circle cx="175" cy="90" r="9" ' + nail + '/>' +
+        '<circle cx="212" cy="114" r="8" ' + nail + '/>' +
+        '<circle cx="45" cy="196" r="9" ' + nail + '/>' +
+        '</svg>';
+    }
+    return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" fill="none">' +
+      base +
+      /* 얼굴·머리 타원 */
+      '<ellipse cx="150" cy="180" rx="86" ry="118" ' + W + ' stroke-width="2.6" opacity=".95"/>' +
+      /* 헤어라인 */
+      '<path d="M88 118q62-50 124 0" stroke="rgba(255,42,122,.75)" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>' +
+      /* 어깨선 */
+      '<path d="M22 352q128-100 256 0" ' + W + ' stroke-width="2.2" stroke-dasharray="8 10" opacity=".55"/>' +
+      '</svg>';
+  }
+
+  function openCam() {
+    if (!canCam()) return false;
+    var info = camInfo();
+    cam.facing = info.face;
+    var tip = $('#cam-tip'); if (tip) tip.textContent = info.tip;
+    var g = $('#cam-guide'); if (g) g.innerHTML = guideSvg();
+    var er = $('#cam-err'); if (er) er.hidden = true;
+    $('#cam').hidden = false;
+    cam.open = true;
+    startCam();
+    return true;
+  }
+
+  function startCam() {
+    stopCam();
+    var v = $('#cam-video');
+    if (!v) return;
+    cam.mirror = cam.facing === 'user';
+    v.classList.toggle('mirror', cam.mirror);
+    var want = cam.facing === 'user' ? 'user' : 'environment';
+    camTry({ audio: false, video: { facingMode: want, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .catch(function () { return camTry({ audio: false, video: true }); })
+      .catch(function (e) { camFail(e); });
+  }
+  function camTry(constraints) {
+    return navigator.mediaDevices.getUserMedia(constraints).then(function (st) {
+      cam.stream = st;
+      var v = $('#cam-video');
+      if (!v) { st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); return; }
+      v.srcObject = st;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+      var er = $('#cam-err'); if (er) er.hidden = true;
+    });
+  }
+  function camFail(e) {
+    stopCam();
+    var name = (e && e.name) || '';
+    var msg = name === 'NotAllowedError' || name === 'SecurityError'
+      ? '카메라 권한이 꺼져 있어요. 브라우저 주소창의 자물쇠에서 카메라를 허용한 뒤 다시 열어 주세요.'
+      : (name === 'NotFoundError' || name === 'OverconstrainedError')
+        ? '이 기기에서 카메라를 찾지 못했어요.'
+        : '카메라를 열지 못했어요.' + (name ? ' (' + name + ')' : '');
+    var t = $('#cam-err-t'); if (t) t.textContent = msg;
+    var er = $('#cam-err'); if (er) er.hidden = false;
+    var v = $('#cam-video'); if (v) v.classList.remove('mirror');
+  }
+
+  function stopCam() {
+    if (cam.stream) {
+      try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      cam.stream = null;
+    }
+    var v = $('#cam-video');
+    if (v) { try { v.srcObject = null; } catch (e) {} }
+  }
+  function closeCam() {
+    stopCam();
+    cam.open = false;
+    var m = $('#cam'); if (m) m.hidden = true;
+  }
+
+  /* 지금 보이는 화면 그대로(가이드는 빼고) 한 장 캡처 → 1024px 이하 JPEG */
+  function shootCam() {
+    var v = $('#cam-video');
+    if (!cam.stream || !v || !v.videoWidth) { toast('카메라 화면이 아직 준비되지 않았어요 · 잠시 후 다시 눌러 주세요'); return; }
+    var d = null;
+    try {
+      var w = v.videoWidth, h = v.videoHeight;
+      var s = Math.min(1, 1024 / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      var ctx = c.getContext('2d');
+      if (cam.mirror) { ctx.translate(cw, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(v, 0, 0, cw, ch);
+      d = c.toDataURL('image/jpeg', 0.92);
+    } catch (e) { d = null; }
+    closeCam();
+    if (!d) { toast(PHOTO_ERR); return; }
+    setPhoto(d);
+    toast('사진이 준비됐어요');
   }
   function fetchDataURL(url) {
     if (/^data:image\//.test(url)) return Promise.resolve(url);
@@ -829,15 +981,32 @@
         var f = this.files && this.files[0];
         try { this.value = ''; } catch (e) {}
         if (!f) return;
-        pickPhoto(f, function (d) {
-          S.photoData = d;
-          $('#photo-thumb').src = d;
-          $('#photo-picked').hidden = false;
-          $('#err').hidden = true;
-        }, '사진이 준비됐어요');
+        pickPhoto(f, function (d) { setPhoto(d); }, '사진이 준비됐어요');
       });
     }
     onPhoto($('#file-camera')); onPhoto($('#file-gallery'));
+
+    /* [카메라로 촬영] → 앱 카메라 + 구도 가이드.
+       앱 카메라를 못 쓰는 환경에서는 <label for=file-camera> 기본 동작(네이티브 촬영)을 그대로 둔다. */
+    var camBtn = $('#btn-camera');
+    if (camBtn) camBtn.addEventListener('click', function (e) {
+      if (!canCam()) return;
+      e.preventDefault();
+      openCam();
+    });
+    var camClose = $('#cam-close'); if (camClose) camClose.addEventListener('click', closeCam);
+    var camShoot = $('#cam-shoot'); if (camShoot) camShoot.addEventListener('click', shootCam);
+    var camFlip = $('#cam-flip'); if (camFlip) camFlip.addEventListener('click', function () {
+      cam.facing = cam.facing === 'user' ? 'environment' : 'user';
+      var er = $('#cam-err'); if (er) er.hidden = true;
+      startCam();
+    });
+    var camFb = $('#cam-fallback'); if (camFb) camFb.addEventListener('click', function () {
+      closeCam();
+      var i = $('#file-camera');
+      if (i) { try { i.click(); } catch (e) {} }
+    });
+    var camEc = $('#cam-err-close'); if (camEc) camEc.addEventListener('click', closeCam);
 
     $('#btn-generate').addEventListener('click', generate);
     $('#btn-demo').addEventListener('click', demoResult);
@@ -939,6 +1108,9 @@
     wire();
     setSrc('sample');
     refreshTrial(true);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' && cam.open) closeCam();
+    });
     if (A.titles) $('#h1').textContent = A.titles[S.gender];
     go('home');
   }

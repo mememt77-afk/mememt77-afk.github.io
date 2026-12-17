@@ -1,10 +1,11 @@
 /* ============================================================================
-   밤순이 샵 · v2.2 예약관리 (원장님 전용)
+   밤순이 샵 · v2.3 예약관리 (원장님 전용)
    app.js(AI 시연 엔진) 위에 얹는 예약·고객·스타일 레이어.
    - 하단 4탭: 오늘 예약 → 고객이력 → 추천20 → AI 시연
    - 앱을 열면 오늘 예약이 첫 화면.
    - 손님용 QR·회원가입·예약 화면은 v2.1에서 제거했다. 이 앱은 원장님만 쓴다.
    - v2.2: 추천20에서 폰 사진으로 스타일을 추가하고, 그 샘플이 AI 시연 '우리 매장 샘플'에 자동으로 뜬다.
+   - v2.3: 카메라로 촬영할 때 앱 안에서 구도 가이드(헤어 타원·네일 손)를 겹쳐 보여 준다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -496,7 +497,7 @@
       .then(function (d) {
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.2');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.3');
         toast('매장 코드를 "' + S.shopId + '"로 바꿨어요');
         loadAdmin();
       })
@@ -510,7 +511,7 @@
         toast(d.message || '이 기기에는 이미 발급된 코드가 있어요');
         S.shopId = d.shopId;
         try { localStorage.setItem(LSO, S.shopId); } catch (e) {}
-        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.2');
+        history.replaceState(null, '', '?owner=' + S.shopId + '&v=2.3');
         loadAdmin();
       } else {
         toast('이미 이 기기 전용 코드를 쓰고 있어요 · ' + S.shopId);

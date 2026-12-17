@@ -1,7 +1,7 @@
 window.APP = {
   id: 'nail-studio',
   kind: 'nail',
-  ver: 'nail-studio v2.1 · 원장님 전용',
+  ver: 'nail-studio v2.3 · 원장님 직접 스타일·촬영 가이드',
   proxy: 'https://damoajob.replit.app/api/beauty-tryon',
   api: 'https://damoajob.replit.app/api/salon',
   shopId: 'nail-bamsoon',
