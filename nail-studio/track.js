@@ -187,6 +187,7 @@
       w: 0, h: 0, dpr: 1, mx: 0, my: 0, scale: 1, vw: 0, vh: 0, mirror: false
     };
     chip('load');
+    tipText('load');
     /* 20초 넘게 준비 중이면 배지를 조용히 숨긴다(카메라는 그대로). 늦게라도 준비되면 다시 켠다. */
     var slow = setTimeout(function () {
       if (state && !state.ready) chip('off');
@@ -197,13 +198,26 @@
       state.landmarker = r.landmarker;
       state.ready = true;
       chip('ready');
+      tipText('base');
       state.raf = requestAnimationFrame(loop);
     }).catch(function (e) {
       clearTimeout(slow);
       if (window.console) console.warn('[BSTrack] 추적을 켜지 못했어요 · 정적 가이드로 동작:', e && e.message);
       if (!state) return;
       chip('off');
+      tipText('base');
     });
+  }
+
+  /* v2.7 · 하단 안내 문구 — 모델을 올리는 동안에는 준비 중임을 알린다 */
+  function tipText(mode) {
+    var st = state;
+    if (!st || !st.tip) return;
+    if (mode === 'load') {
+      st.tip.textContent = st.kind === 'hair' ? '얼굴 인식 모델 준비 중…' : '손 인식 모델 준비 중…';
+      return;
+    }
+    if (!st.shown) st.tip.textContent = st.baseTip;
   }
 
   function stop() {
@@ -231,7 +245,7 @@
     if (state.chipText) {
       state.chipText.textContent =
         mode === 'live' ? (kind === 'hair' ? '얼굴 인식 중' : '손 인식 중')
-          : mode === 'load' ? 'AI 추적 준비 중'
+          : mode === 'load' ? (kind === 'hair' ? '얼굴 인식 준비 중' : '손 인식 준비 중')
             : (kind === 'hair' ? '얼굴 찾는 중' : '손 찾는 중');
     }
   }

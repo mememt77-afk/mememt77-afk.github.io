@@ -705,7 +705,11 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 /* ============================================================
    v2.4 · 프로 카메라 HUD — 비네트 마스크 · 구도 가이드 · 격자
    ============================================================ */
-.cam{position:fixed; inset:0; z-index:90; background:#000; overflow:hidden}
+/* v2.7 · 안드로이드 Chrome Custom Tab의 실제 가시 영역에 정확히 맞춘다.
+   vh(=가장 큰 뷰포트)로 잡으면 주소창·내비게이션 바에 상단 ✕·하단 셔터가 잘리므로
+   동적 뷰포트(dvh)로 잡고, app.js가 visualViewport 실측값(--cam-*)으로 다시 맞춘다. */
+.cam{position:fixed; top:0; left:0; z-index:90; background:#000; overflow:hidden; box-sizing:border-box;
+  width:100%; height:100vh; height:100dvh; max-height:100dvh}
 .cam[hidden]{display:none !important}
 .cam video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#08080A}
 .cam video.mirror{transform:scaleX(-1)}
@@ -727,9 +731,9 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 }
 
 /* 상단 글래스 바 — 닫기 · 가이드/격자 토글 · 전환 */
-.cam-top{position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
-  padding:calc(14px + var(--tb)) 14px 14px; pointer-events:none;
-  background:linear-gradient(180deg, rgba(0,0,0,.58) 0%, rgba(0,0,0,.26) 55%, rgba(0,0,0,0) 100%)}
+.cam-top{position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:calc(12px + var(--tb) + var(--cam-guard-t,0px)) 14px 18px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 58%, rgba(0,0,0,0) 100%)}
 .cam-top > *{pointer-events:auto}
 .cam-ico{flex:0 0 42px; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; color:#fff;
   background:rgba(16,16,20,.52); border:1px solid rgba(255,255,255,.16);
@@ -752,17 +756,15 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 .cam-bar-line{width:1px; height:16px; background:rgba(255,255,255,.14)}
 
 /* 하단 — 유리 안내 배지 + 이중 링 셔터 */
-.cam-bottom{position:absolute; left:0; right:0; bottom:0; display:grid; justify-items:center; gap:18px;
-  padding:34px 22px calc(26px + var(--safe)); pointer-events:none;
-  background:linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.38) 46%, rgba(0,0,0,0) 100%)}
+.cam-bottom{position:absolute; left:0; right:0; bottom:0; display:grid; justify-items:center; gap:16px;
+  padding:30px 16px calc(max(20px, var(--safe)) + var(--cam-guard-b,0px)); pointer-events:none;
+  background:linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.34) 48%, rgba(0,0,0,0) 100%)}
 .cam-bottom > *{pointer-events:auto}
-.cam-tip{margin:0; max-width:100%; display:inline-flex; align-items:center; gap:8px; padding:9px 15px 9px 13px; border-radius:999px;
-  font-size:12.5px; font-weight:600; line-height:1.35; letter-spacing:-.01em; color:#F4F4F7; text-align:center;
-  background:rgba(14,14,18,.6); border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4);
-  box-shadow:0 6px 22px rgba(0,0,0,.4)}
-.cam-tip::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--pink);
-  box-shadow:0 0 9px rgba(255,42,122,.9); flex:0 0 auto}
+/* v2.7 · 안내 문구는 배경 없이 흰 텍스트 + 미세 그림자만 */
+.cam-tip{margin:0; max-width:100%; display:block; padding:0 4px;
+  font-size:13px; font-weight:700; line-height:1.45; letter-spacing:-.01em; color:#fff; text-align:center;
+  background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 2px 10px rgba(0,0,0,.72)}
 .cam-tip:empty{display:none}
 .cam-shoot{position:relative; width:84px; height:84px; padding:0; border-radius:50%; display:grid; place-items:center;
   background:transparent; border:3px solid rgba(255,255,255,.96);
@@ -790,7 +792,9 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 .cam-hud.tracking #g-guide{opacity:.3}
 .cam-hud.tracking #g-grid{opacity:.5}
 
-.cam-detect{position:absolute; top:calc(62px + var(--tb)); right:14px; display:inline-flex; align-items:center; gap:6px;
+.cam-detect{position:absolute; top:calc(62px + var(--tb) + var(--cam-guard-t,0px)); left:50%; transform:translateX(-50%);
+  max-width:calc(100% - 28px); white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px;
   padding:6px 11px 6px 9px; border-radius:999px;
   font-size:10.5px; font-weight:800; letter-spacing:.01em; color:rgba(255,255,255,.86);
   background:rgba(16,16,20,.55); border:1px solid rgba(255,255,255,.16);
@@ -801,9 +805,6 @@ a.mini-btn{display:inline-flex; align-items:center; justify-content:center; text
 .cam-detect.on{color:#fff; background:rgba(255,42,122,.88); border-color:rgba(255,255,255,.3); box-shadow:0 4px 16px rgba(255,42,122,.42)}
 .cam-detect.on i{background:#fff; box-shadow:0 0 8px rgba(255,255,255,.95)}
 
-/* 손/얼굴 인식됨 안내 배지 */
-.cam-tip.live{color:#fff; background:rgba(255,42,122,.9); border-color:rgba(255,255,255,.26);
-  box-shadow:0 6px 22px rgba(255,42,122,.42)}
-.cam-tip.live::before{background:#fff; box-shadow:0 0 10px rgba(255,255,255,.95); animation:camPulse 1.15s ease-in-out infinite}
-@keyframes camPulse{0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(.5); opacity:.55}}
-@media (prefers-reduced-motion: reduce){.cam-tip.live::before{animation:none}}
+/* 손/얼굴 인식됨 안내 — 배경 없이 핑크 글로우만 더한다 */
+.cam-tip.live{color:#fff; font-weight:800;
+  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 0 14px rgba(255,42,122,.9), 0 2px 10px rgba(0,0,0,.72)}

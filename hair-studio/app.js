@@ -386,11 +386,58 @@
 
   function camInfo() {
     return A.kind === 'nail'
-      ? { face: 'environment', tip: '가이드 안에 손등을 가볍게 맞춰 주세요' }
-      : { face: 'user', tip: '프레임 안에 얼굴과 헤어라인을 맞춰 주세요' };
+      ? { face: 'environment', tip: '손을 라인에 최대한 맞춰 주세요' }
+      : { face: 'user', tip: '얼굴을 라인에 최대한 맞춰 주세요' };
   }
   function canCam() {
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  /* v2.7 · 카메라 모달을 지금 실제로 보이는 영역에 맞춘다.
+     안드로이드 Chrome Custom Tab·삼성 인터넷은 주소창과 내비게이션 바가 화면을 덮은 채로
+     fixed 레이아웃 뷰포트를 잡는다. 그래서 inset:0 / 100vh로 열면 상단 ✕·가이드 토글,
+     추적 배지, 하단 셔터 버튼이 화면 밖으로 잘렸다.
+     visualViewport의 실측 사각형으로 상자를 잡고, 브라우저 UI가 겹치는 경우에는
+     컨트롤 바를 그만큼 안쪽으로 밀어 1px도 잘리지 않게 한다. */
+  var camFit = { timer: 0, sig: '' };
+
+  function fitCamBox() {
+    var el = $('#cam'); if (!el || el.hidden) return;
+    var de = document.documentElement;
+    var vv = window.visualViewport;
+    var ok = !!(vv && vv.width > 120 && vv.height > 120);
+    var vw = ok ? vv.width : (window.innerWidth || de.clientWidth);
+    var vh = ok ? vv.height : (window.innerHeight || de.clientHeight);
+    var vt = ok ? (vv.offsetTop || 0) : 0;
+    var vl = ok ? (vv.offsetLeft || 0) : 0;
+    var layH = de.clientHeight || vh;
+    /* 오프셋 없이 레이아웃 뷰포트만 더 크다 = 브라우저 UI가 위아래를 덮고 있다.
+       어느 쪽이 얼마나 가리는지 알 수 없으니 절반씩 안쪽으로 밀어 둔다. */
+    var guard = (!vt && layH - vh > 24) ? Math.min(56, Math.round((layH - vh) / 2) + 2) : 0;
+    var sig = [Math.round(vw), Math.round(vh), Math.round(vt), Math.round(vl), guard].join('|');
+    if (sig === camFit.sig) return;
+    camFit.sig = sig;
+    el.style.width = Math.round(vw) + 'px';
+    el.style.height = Math.round(vh) + 'px';
+    el.style.top = Math.round(vt) + 'px';
+    el.style.left = Math.round(vl) + 'px';
+    el.style.setProperty('--cam-guard-t', guard + 'px');
+    el.style.setProperty('--cam-guard-b', guard + 'px');
+  }
+  function watchCamBox(on) {
+    if (camFit.timer) { clearInterval(camFit.timer); camFit.timer = 0; }
+    camFit.sig = '';
+    var el = $('#cam');
+    if (!on) {
+      if (el) {
+        el.style.width = ''; el.style.height = ''; el.style.top = ''; el.style.left = '';
+        el.style.removeProperty('--cam-guard-t'); el.style.removeProperty('--cam-guard-b');
+      }
+      return;
+    }
+    fitCamBox();
+    /* 주소창이 접히고 펴질 때·회전할 때·핀치줌할 때를 계속 따라간다(카메라가 열린 동안만) */
+    camFit.timer = setInterval(fitCamBox, 250);
   }
 
   /* v2.5 · 실시간 AI 추적 (track.js) — 카메라가 열리면 같이 켠다.
@@ -505,6 +552,7 @@
     var er = $('#cam-err'); if (er) er.hidden = true;
     $('#cam').hidden = false;
     cam.open = true;
+    watchCamBox(true);
     startCam();
     return true;
   }
@@ -557,6 +605,7 @@
   function closeCam() {
     stopCam();
     cam.open = false;
+    watchCamBox(false);
     var m = $('#cam'); if (m) m.hidden = true;
   }
 
