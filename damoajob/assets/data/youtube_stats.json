@@ -1,20 +1,20 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-17T22:15:05Z",
-  "updatedAtKst": "2026-12-18 07:15",
+  "updatedAt": "2026-12-17T23:32:03Z",
+  "updatedAtKst": "2026-12-18 08:32",
   "baselineDate": "2026-12-17",
   "totals": {
     "subscribers": 192,
     "views": 73139,
     "comments": 46,
-    "videos": 115,
+    "videos": 116,
     "channels": 4,
     "delta": {
       "subscribers": 3,
       "views": 755,
       "comments": 1,
-      "videos": 3
+      "videos": 4
     }
   },
   "channels": [
@@ -86,12 +86,12 @@
       "subscribers": 68,
       "views": 24061,
       "comments": 3,
-      "videos": 36,
+      "videos": 37,
       "delta": {
         "subscribers": 0,
         "views": 33,
         "comments": 0,
-        "videos": 0
+        "videos": 1
       }
     }
   ]
