@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-17T23:32:35.518Z",
+ "updatedAt": "2026-12-18T20:24:37.058Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -23,12 +23,17 @@
    "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
    "avatar": "/img/team/gocheol.jpg?v=3",
    "status": "done",
-   "task": "28편 황산대첩 공개 발행",
+   "task": "29편 정몽주 하여가·단심가 공개 발행",
    "since": "2026-12-07T20:13:58.494Z",
    "schedule": [
     "05:00"
    ],
    "results": [
+    {
+     "title": "29편 정몽주 하여가·단심가 공개 발행",
+     "url": "https://www.youtube.com/shorts/4mlaMs-c_38",
+     "at": "2026-12-18T20:24:34.800Z"
+    },
     {
      "title": "이놈아! 무신정변이 그냥 무신들 권력욕인 줄 아느냐?",
      "url": "https://youtube.com/shorts/xt4TfF3FLzw",
@@ -63,27 +68,22 @@
      "title": "7편 황산벌 전투 그날",
      "url": "https://www.youtube.com/shorts/HudkCYxJ5jg",
      "at": "2026-12-02T20:26:35.249Z"
-    },
-    {
-     "title": "오늘은 워렌 버핏 님을 애도하며… 평생 모은 200조 재산, 누구에게 갈까? #Shorts",
-     "url": "https://youtube.com/shorts/Z9cWzeo0ww4",
-     "at": "2026-12-02T14:37:06.915Z"
     }
    ],
    "person": "서연",
    "short": "고철 할아버지",
    "todayHistory": [
     {
-     "time": "2026-12-17T21:20:39.312Z",
-     "task": "28편 황산대첩 공개 발행",
-     "title": "28편 황산대첩 공개 발행",
-     "url": ""
+     "time": "2026-12-18T20:24:34.801Z",
+     "task": "29편 정몽주 하여가·단심가 공개 발행",
+     "title": "29편 정몽주 하여가·단심가 공개 발행",
+     "url": "https://www.youtube.com/shorts/4mlaMs-c_38"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17669,
+     "value": 17756,
      "unit": "회",
      "note": ""
     },
@@ -95,7 +95,7 @@
     },
     {
      "label": "영상",
-     "value": 29,
+     "value": 30,
      "unit": "개",
      "note": ""
     },
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T23:32:08.958Z",
+   "metricsUpdatedAt": "2026-12-18T20:24:05.431Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -178,13 +178,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 12616,
+     "value": 12928,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 19,
+     "value": 20,
      "unit": "명",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T23:32:08.958Z",
+   "metricsUpdatedAt": "2026-12-18T20:24:05.431Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -276,13 +276,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 24061,
+     "value": 24482,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 68,
+     "value": 70,
      "unit": "명",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T23:32:08.958Z",
+   "metricsUpdatedAt": "2026-12-18T20:24:05.431Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T23:32:12Z",
+   "metricsUpdatedAt": "2026-12-18T20:24:18Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-17T23:32:34.562Z",
+   "metricsUpdatedAt": "2026-12-18T20:24:36.131Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
