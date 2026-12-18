@@ -1,17 +1,17 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-17T23:32:03Z",
-  "updatedAtKst": "2026-12-18 08:32",
+  "updatedAt": "2026-12-18T00:52:52Z",
+  "updatedAtKst": "2026-12-18 09:52",
   "baselineDate": "2026-12-17",
   "totals": {
-    "subscribers": 192,
+    "subscribers": 193,
     "views": 73139,
     "comments": 46,
     "videos": 116,
     "channels": 4,
     "delta": {
-      "subscribers": 3,
+      "subscribers": 4,
       "views": 755,
       "comments": 1,
       "videos": 4
@@ -45,12 +45,12 @@
       "badge": "주말 롱폼",
       "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
-      "subscribers": 19,
+      "subscribers": 20,
       "views": 12616,
       "comments": 6,
       "videos": 31,
       "delta": {
-        "subscribers": 1,
+        "subscribers": 2,
         "views": 392,
         "comments": 1,
         "videos": 1
