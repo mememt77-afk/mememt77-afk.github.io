@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-18T21:00:34.554Z",
+ "updatedAt": "2026-12-18T23:34:09.410Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T21:00:23.703Z",
+   "metricsUpdatedAt": "2026-12-18T23:33:54.370Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T21:00:23.703Z",
+   "metricsUpdatedAt": "2026-12-18T23:33:54.370Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -221,6 +221,11 @@
     "20:00"
    ],
    "results": [
+    {
+     "title": "감기인 줄 알았는데 독감? 38℃ 고열·몸살엔 이틀 안에 진료 | 3가지",
+     "url": "https://youtube.com/shorts/nQ1Lv46KnYM",
+     "at": "2026-12-18T23:34:06.919Z"
+    },
     {
      "title": "공복혈당 100 넘었다면? 당뇨 전단계 41% | 지금 되돌리는 3가지",
      "url": "https://youtube.com/shorts/PjftOtAfaWw",
@@ -255,11 +260,6 @@
      "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
      "url": "https://youtube.com/shorts/HKJZh9a6u50",
      "at": "2026-12-12T23:28:39.186Z"
-    },
-    {
-     "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/HKJZh9a6u50",
-     "at": "2026-12-12T23:28:29.217Z"
     }
    ],
    "startedAt": "2026-12-06T23:22:19.820Z",
@@ -267,10 +267,10 @@
    "short": "크림월드",
    "todayHistory": [
     {
-     "time": "2026-12-17T23:32:33.842Z",
+     "time": "2026-12-18T23:34:06.920Z",
      "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
-     "title": "공복혈당 100 넘었다면? 당뇨 전단계 41% | 지금 되돌리는 3가지",
-     "url": "https://youtube.com/shorts/PjftOtAfaWw"
+     "title": "감기인 줄 알았는데 독감? 38℃ 고열·몸살엔 이틀 안에 진료 | 3가지",
+     "url": "https://youtube.com/shorts/nQ1Lv46KnYM"
     }
    ],
    "metrics": [
@@ -288,7 +288,7 @@
     },
     {
      "label": "영상",
-     "value": 37,
+     "value": 38,
      "unit": "개",
      "note": ""
     },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T21:00:23.703Z",
+   "metricsUpdatedAt": "2026-12-18T23:33:54.370Z",
    "metricsNote": ""
   },
   {
@@ -549,7 +549,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T21:00:28Z",
+   "metricsUpdatedAt": "2026-12-18T23:33:58Z",
    "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
    "todayHistory": [
     {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T21:00:33.846Z",
+   "metricsUpdatedAt": "2026-12-18T23:34:08.804Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
