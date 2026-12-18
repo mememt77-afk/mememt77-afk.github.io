@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-18T20:24:37.058Z",
+ "updatedAt": "2026-12-18T20:51:48.265Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -106,7 +106,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T20:24:05.431Z",
+   "metricsUpdatedAt": "2026-12-18T20:51:31.643Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T20:13:58.494Z"
   },
@@ -118,12 +118,17 @@
    "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
    "avatar": "/img/team/medical.jpg?v=3",
    "status": "done",
-   "task": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
+   "task": "EP33 허리 통증 롱폼 공개 발행",
    "since": "2026-12-07T21:27:07.302Z",
    "schedule": [
     "06:00"
    ],
    "results": [
+    {
+     "title": "EP33 허리 통증 롱폼 공개 발행",
+     "url": "https://youtu.be/VYUHlCJMDhg",
+     "at": "2026-12-18T20:51:46.217Z"
+    },
     {
      "title": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/na9ThfPtoSk",
@@ -158,21 +163,16 @@
      "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
      "url": "https://youtu.be/yxBKv9KIyMs",
      "at": "2026-12-12T21:12:20.101Z"
-    },
-    {
-     "title": "술 한 잔 안 마시는데 지방간이 나오는 이유 | 성인 30%, 범인은 기름이 아니다",
-     "url": "https://youtu.be/xryHjv6KQys",
-     "at": "2026-12-12T20:55:15.531Z"
     }
    ],
    "person": "지민",
    "short": "메디컬 아카이브",
    "todayHistory": [
     {
-     "time": "2026-12-17T21:10:14.915Z",
-     "task": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/na9ThfPtoSk"
+     "time": "2026-12-18T20:51:46.217Z",
+     "task": "EP33 허리 통증 롱폼 공개 발행",
+     "title": "EP33 허리 통증 롱폼 공개 발행",
+     "url": "https://youtu.be/VYUHlCJMDhg"
     }
    ],
    "metrics": [
@@ -190,7 +190,7 @@
     },
     {
      "label": "영상",
-     "value": 31,
+     "value": 32,
      "unit": "개",
      "note": ""
     },
@@ -201,7 +201,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T20:24:05.431Z",
+   "metricsUpdatedAt": "2026-12-18T20:51:31.643Z",
    "metricsNote": "",
    "startedAt": "2026-12-07T21:27:07.302Z"
   },
@@ -299,7 +299,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T20:24:05.431Z",
+   "metricsUpdatedAt": "2026-12-18T20:51:31.643Z",
    "metricsNote": ""
   },
   {
@@ -717,7 +717,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T20:24:36.131Z",
+   "metricsUpdatedAt": "2026-12-18T20:51:47.282Z",
    "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
    "title": "부장"
   },
@@ -731,9 +731,9 @@
    "role": "팀원",
    "desc": "호르무즈 유조선 8척 피격 → 국제유가 이틀 연속 급등(브렌트 89.66달러 +4.04%). 51.63초·1080×1920, 공개 발행 완료.",
    "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "done",
-   "task": "오늘의 이슈 1분 19편 제작·발행 (12/18 오전)",
-   "since": "2026-12-16T20:45:41.002Z",
+   "status": "working",
+   "task": "오늘의 이슈 1분 20편 제작·발행 (12-19)",
+   "since": "2026-12-18T20:46:48.464Z",
    "schedule": [
     "07:30"
    ],
@@ -791,7 +791,7 @@
    "metricsUpdatedAt": "",
    "metricsNote": "",
    "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-16T20:45:41.002Z"
+   "startedAt": "2026-12-18T20:46:48.464Z"
   }
  ],
  "retired": [
