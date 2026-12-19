@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T21:17:28.003Z",
+ "updatedAt": "2026-12-19T23:02:10.859Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:17:09.609Z",
+   "metricsUpdatedAt": "2026-12-19T22:18:58.624Z",
    "metricsNote": ""
   },
   {
@@ -203,7 +203,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:17:09.609Z",
+   "metricsUpdatedAt": "2026-12-19T22:18:58.624Z",
    "metricsNote": "",
    "startedAt": "2026-12-19T20:43:10.215Z"
   },
@@ -296,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:17:09.609Z",
+   "metricsUpdatedAt": "2026-12-19T22:18:58.624Z",
    "metricsNote": ""
   },
   {
@@ -308,11 +308,16 @@
    "role": "Gemini Flash · 스레드·인스타·페북·댓글 응대",
    "desc": "스레드·인스타·페북·댓글 응대",
    "avatar": "/img/team/affiliate.jpg?v=20261220bikiniv2",
-   "status": "idle",
-   "task": "",
+   "status": "done",
+   "task": "12-20 멍냥템 릴스 3채널 발행",
    "since": "",
    "schedule": [],
    "results": [
+    {
+     "title": "12-20 멍냥템 릴스 3채널 발행",
+     "url": "https://www.instagram.com/memem.t77/reel/DhJcYJ3pQpt/",
+     "at": "2026-12-19T23:02:08.195Z"
+    },
     {
      "title": "No.009 파우치 & No.012 노즈워크",
      "url": "https://www.instagram.com/memem.t77/reel/DgemF5rhCgM/",
@@ -336,10 +341,10 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-07T02:06:55.349Z",
-     "task": "16시 유입 꿀팁 릴스",
-     "title": "16시 유입 꿀팁 릴스",
-     "url": ""
+     "time": "2026-12-19T23:02:08.196Z",
+     "task": "12-20 멍냥템 릴스 3채널 발행",
+     "title": "12-20 멍냥템 릴스 3채널 발행",
+     "url": "https://www.instagram.com/memem.t77/reel/DhJcYJ3pQpt/"
     }
    ],
    "metrics": [
@@ -350,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:00:21Z",
+   "metricsUpdatedAt": "2026-12-19T23:02:09Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
