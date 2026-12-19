@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T23:02:10.859Z",
+ "updatedAt": "2026-12-19T23:41:35.005Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T22:18:58.624Z",
+   "metricsUpdatedAt": "2026-12-19T23:41:16.116Z",
    "metricsNote": ""
   },
   {
@@ -203,7 +203,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T22:18:58.624Z",
+   "metricsUpdatedAt": "2026-12-19T23:41:16.116Z",
    "metricsNote": "",
    "startedAt": "2026-12-19T20:43:10.215Z"
   },
@@ -214,13 +214,18 @@
    "short": "이미지·디자인",
    "emoji": "🎨",
    "role": "Gemini Image + Playwright · 썸네일·UI 시안·상품 컷",
-   "desc": "썸네일·UI 시안·상품 컷",
+   "desc": "크림월드 12/20 일요 건강 쇼츠 공개 발행",
    "avatar": "/img/team/creamworld.jpg?v=20261220bikiniv2",
-   "status": "idle",
-   "task": "",
+   "status": "done",
+   "task": "크림월드 일요 건강 쇼츠 (스트레칭·족저근막염)",
    "since": "",
    "schedule": [],
    "results": [
+    {
+     "title": "아침 첫발이 찌릿하다면? 족저근막염 스트레칭 3가지 | 10초×10회 #Shorts",
+     "url": "https://youtube.com/shorts/z0QrIp7ojws",
+     "at": "2026-12-19T23:41:32.749Z"
+    },
     {
      "title": "감기인 줄 알았는데 독감? 38℃ 고열·몸살엔 이틀 안에 진료 | 3가지",
      "url": "https://youtube.com/shorts/nQ1Lv46KnYM",
@@ -255,19 +260,14 @@
      "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
      "url": "https://youtube.com/shorts/Y-Rckeyow24",
      "at": "2026-12-13T23:26:12.986Z"
-    },
-    {
-     "title": "어깨 뭉쳐 팔 안 올라갈 때, 억지로 돌리지 마세요 | 오십견 스트레칭 3가지 #Shorts",
-     "url": "https://youtube.com/shorts/HKJZh9a6u50",
-     "at": "2026-12-12T23:28:39.186Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-18T23:34:06.920Z",
-     "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
-     "title": "감기인 줄 알았는데 독감? 38℃ 고열·몸살엔 이틀 안에 진료 | 3가지",
-     "url": "https://youtube.com/shorts/nQ1Lv46KnYM"
+     "time": "2026-12-19T23:41:32.750Z",
+     "task": "크림월드 일요 건강 쇼츠 (스트레칭·족저근막염)",
+     "title": "아침 첫발이 찌릿하다면? 족저근막염 스트레칭 3가지 | 10초×10회 #Shorts",
+     "url": "https://youtube.com/shorts/z0QrIp7ojws"
     }
    ],
    "metrics": [
@@ -285,7 +285,7 @@
     },
     {
      "label": "영상",
-     "value": 38,
+     "value": 39,
      "unit": "개",
      "note": ""
     },
@@ -296,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T22:18:58.624Z",
+   "metricsUpdatedAt": "2026-12-19T23:41:16.116Z",
    "metricsNote": ""
   },
   {
@@ -355,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T23:02:09Z",
+   "metricsUpdatedAt": "2026-12-19T23:41:19Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
