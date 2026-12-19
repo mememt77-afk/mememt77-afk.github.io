@@ -1,20 +1,20 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-19T11:44:24Z",
-  "updatedAtKst": "2026-12-19 20:44",
-  "baselineDate": "2026-12-18",
+  "updatedAt": "2026-12-19T16:17:32Z",
+  "updatedAtKst": "2026-12-20 01:17",
+  "baselineDate": "2026-12-19",
   "totals": {
     "subscribers": 197,
-    "views": 75489,
+    "views": 76677,
     "comments": 46,
     "videos": 120,
     "channels": 4,
     "delta": {
-      "subscribers": 4,
-      "views": 2139,
+      "subscribers": 0,
+      "views": 1188,
       "comments": 0,
-      "videos": 4
+      "videos": 0
     }
   },
   "channels": [
@@ -32,9 +32,9 @@
       "videos": 30,
       "delta": {
         "subscribers": 0,
-        "views": 91,
+        "views": 0,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -46,14 +46,14 @@
       "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
       "subscribers": 20,
-      "views": 12994,
+      "views": 13016,
       "comments": 6,
       "videos": 32,
       "delta": {
         "subscribers": 0,
-        "views": 177,
+        "views": 22,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -70,9 +70,9 @@
       "videos": 20,
       "delta": {
         "subscribers": 0,
-        "views": 1416,
+        "views": 0,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -84,14 +84,14 @@
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 72,
-      "views": 24517,
+      "views": 25683,
       "comments": 3,
       "videos": 38,
       "delta": {
-        "subscribers": 4,
-        "views": 455,
+        "subscribers": 0,
+        "views": 1166,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     }
   ]
