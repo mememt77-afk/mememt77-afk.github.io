@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T20:24:32.027Z",
+ "updatedAt": "2026-12-19T20:43:12.271Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -117,9 +117,9 @@
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
-   "status": "idle",
-   "task": "",
-   "since": "",
+   "status": "working",
+   "task": "12-20 오늘의 이슈 1분 쇼츠 제작·업로드",
+   "since": "2026-12-19T20:43:10.215Z",
    "schedule": [],
    "results": [
     {
@@ -198,7 +198,8 @@
     }
    ],
    "metricsUpdatedAt": "2026-12-19T20:24:12.011Z",
-   "metricsNote": ""
+   "metricsNote": "",
+   "startedAt": "2026-12-19T20:43:10.215Z"
   },
   {
    "id": "haeun",
