@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T04:27:06.827Z",
+ "updatedAt": "2026-12-19T04:27:27.481Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -343,7 +343,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "Z",
+   "metricsUpdatedAt": "2026-12-19T04:17:43Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
