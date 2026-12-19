@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T21:00:57.741Z",
+ "updatedAt": "2026-12-19T21:17:23.842Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:00:18.554Z",
+   "metricsUpdatedAt": "2026-12-19T21:17:09.609Z",
    "metricsNote": ""
   },
   {
@@ -118,10 +118,15 @@
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "12-20 오늘의 이슈 1분 쇼츠 발행",
+   "task": "EP34 운동 후 근육통 롱폼 공개 발행",
    "since": "2026-12-19T20:43:10.215Z",
    "schedule": [],
    "results": [
+    {
+     "title": "EP34 운동 후 근육통 롱폼 공개 발행",
+     "url": "https://youtu.be/UmBXzCH5UzE",
+     "at": "2026-12-19T21:17:22.414Z"
+    },
     {
      "title": "마러라고 2시간 한미회담…핵잠 협의 재개, 트럼프 '주한미군 철수' 압박 #Shorts",
      "url": "https://youtube.com/shorts/BdJHitabaKc",
@@ -156,14 +161,15 @@
      "title": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
      "url": "https://youtu.be/DK88baB_Sqs",
      "at": "2026-12-14T20:35:09.523Z"
-    },
-    {
-     "title": "무릎 아픈데 움직이면 연골 닳을까? | 40대부터 꼭 알아야 할 무릎 운동의 진실 #Shorts",
-     "url": "https://youtu.be/rTinFnCXVsU",
-     "at": "2026-12-13T20:33:51.513Z"
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-19T21:17:22.414Z",
+     "task": "EP34 운동 후 근육통 롱폼 공개 발행",
+     "title": "EP34 운동 후 근육통 롱폼 공개 발행",
+     "url": "https://youtu.be/UmBXzCH5UzE"
+    },
     {
      "time": "2026-12-19T21:00:55.821Z",
      "task": "12-20 오늘의 이슈 1분 쇼츠 발행",
@@ -186,7 +192,7 @@
     },
     {
      "label": "영상",
-     "value": 32,
+     "value": 33,
      "unit": "개",
      "note": ""
     },
@@ -197,7 +203,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:00:18.554Z",
+   "metricsUpdatedAt": "2026-12-19T21:17:09.609Z",
    "metricsNote": "",
    "startedAt": "2026-12-19T20:43:10.215Z"
   },
@@ -290,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T21:00:18.554Z",
+   "metricsUpdatedAt": "2026-12-19T21:17:09.609Z",
    "metricsNote": ""
   },
   {
