@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T04:27:38.705Z",
+ "updatedAt": "2026-12-19T04:29:07.292Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -439,7 +439,7 @@
    "metricsNote": ""
   },
   {
-   "id": "jiwoo",
+   "id": "dev",
    "person": "지우",
    "title": "개발부장",
    "name": "웹개발",
