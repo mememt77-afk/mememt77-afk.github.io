@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T06:21:39.357Z",
+ "updatedAt": "2026-12-19T12:25:06.452Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,7 +82,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17756,
+     "value": 17769,
      "unit": "회",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T04:17:51.570Z",
+   "metricsUpdatedAt": "2026-12-19T11:44:25.999Z",
    "metricsNote": ""
   },
   {
@@ -174,7 +174,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 12928,
+     "value": 12994,
      "unit": "회",
      "note": ""
     },
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T04:17:51.570Z",
+   "metricsUpdatedAt": "2026-12-19T11:44:25.999Z",
    "metricsNote": ""
   },
   {
@@ -266,7 +266,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 24482,
+     "value": 24517,
      "unit": "회",
      "note": ""
     },
@@ -289,7 +289,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T04:17:51.570Z",
+   "metricsUpdatedAt": "2026-12-19T11:44:25.999Z",
    "metricsNote": ""
   },
   {
@@ -343,7 +343,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T06:21:31Z",
+   "metricsUpdatedAt": "2026-12-19T12:20:43Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -501,18 +501,26 @@
    "role": "1시간마다 내 글 답글 + 하루 30개 집사 소통·팔로우",
    "desc": "1시간마다 내 글 답글 · 하루 30개 집사 소통·팔로우",
    "avatar": "https://mememt77-afk.github.io/office/daon.jpg?v=1",
-   "status": "idle",
-   "task": "",
-   "since": "",
+   "status": "done",
+   "task": "스레드 소통 오늘 0/30 · 팔로워 0명 (사람 확인·활동 제한)",
+   "since": "2026-12-19T12:20:42.247Z",
    "schedule": [
     "hourly"
    ],
    "results": [],
-   "todayHistory": [],
+   "todayHistory": [
+    {
+     "time": "2026-12-19T12:25:05.067Z",
+     "task": "스레드 소통 오늘 0/30 · 팔로워 0명 (사람 확인·활동 제한)",
+     "title": "스레드 소통 오늘 0/30 · 팔로워 0명 (사람 확인·활동 제한)",
+     "url": ""
+    }
+   ],
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": "",
-   "hiredAt": "2026-12-19T06:21:29.880Z"
+   "hiredAt": "2026-12-19T06:21:29.880Z",
+   "startedAt": "2026-12-19T12:20:42.247Z"
   }
  ],
  "retired": [
