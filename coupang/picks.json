@@ -1,12 +1,12 @@
 {
  "ok": true,
- "count": 40,
- "total": 40,
+ "count": 42,
+ "total": 42,
  "limit": 50,
  "channels": {
   "drive": 1,
-  "memem": 16,
-  "owl": 19,
+  "memem": 17,
+  "owl": 20,
   "ytshop": 4
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
@@ -28,6 +28,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/715492802850655-38ca9a7e-1e18-4134-b273-ee6812d126a8.jpg",
    "date": "2026-12-01",
    "createdAt": "2026-12-02T00:06:26.696Z"
+  },
+  {
+   "id": "pick-1797721040842",
+   "itemNo": "017",
+   "channel": "memem",
+   "category": "스마트홈·생활",
+   "title": "코멧 펫 고양이 쇼파 스크래쳐 (타원형, 1개)",
+   "price": "5,690원 (로켓배송)",
+   "listPrice": null,
+   "salePrice": 5690,
+   "discount": null,
+   "couponNote": "",
+   "badge": "No.017 · 일요일 멍냥 스크래쳐",
+   "summary": "촘촘한 골판지에 발톱 긁기 · 등을 대고 뒹굴기·낮잠까지 쇼파처럼 · 타원형 디자인 · 리뷰 27,455개 · 평점 4.7 · 로켓배송",
+   "url": "https://link.coupang.com/re/AFFSDP?lptag=AF9716922&pageKey=335833200&itemId=17982326014&vendorItemId=85139110125&traceid=V0-153-4ac5b356d1c3f791&requestid=20261220073234602311480022&token=31850C%7CMIXED&pt=0&slot=1&subId=memem",
+   "imageUrl": "https://ads-partners.coupang.com/image1/W9KSHBu7C-NZwkBYW1HztMCvEM9BCr7MZxnsBi8KkxDnxQxU8jR96EKwbtuADQVn37o_0gkOYCBAdbEedUkYlNv8m2LCb0ecAbYr3BowWXSYcdSRLLMr_P_Qt3V5T_EDLDMAN_0aK2qhJiXtCd1S-nIdJ8ovJ2OY04upv1cqHW1lPEjmITB1PWL4KO_WBf5wFBK_yHBuPYWT1-G64irwaK-ye6m0tulGMwbgVOKQzsZd8MjMU_RAlLcuJxnxIFDorQXembIOicKuFlj5B12ANJEj6d9OmsS5JDt9ivJFh0DpSZlxngzY14zU43jGdlTDarp-9h_yKAm6ZXU8L_NGgF72e-09uAwWPQf4DwCnezJRxQ--L8UVsSOFbQB7vF08ubWKkUJbGtm0dEeWXdzVPHHoTpA_Qz5pt_yQ_8Pbtms6AzYqzyJCoWTc9iwza75e47rnSciDw1WD",
+   "date": "2026-12-20",
+   "createdAt": "2026-12-19T22:57:20.842Z"
   },
   {
    "id": "pick-1797635127250",
@@ -316,6 +334,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1797721041336",
+   "itemNo": "020",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "코멧 펫 고양이 쇼파 스크래쳐 (타원형, 1개)",
+   "price": "5,690원 (로켓배송)",
+   "listPrice": null,
+   "salePrice": 5690,
+   "discount": null,
+   "couponNote": "",
+   "badge": "No.020 · 일요일 멍냥 스크래쳐",
+   "summary": "촘촘한 골판지에 발톱 긁기 · 등을 대고 뒹굴기·낮잠까지 쇼파처럼 · 타원형 디자인 · 리뷰 27,455개 · 평점 4.7 · 로켓배송",
+   "url": "https://link.coupang.com/re/AFFSDP?lptag=AF9716922&pageKey=335833200&itemId=17982326014&vendorItemId=85139110125&traceid=V0-153-4ac5b356d1c3f791&requestid=20261220073234602311480022&token=31850C%7CMIXED&pt=0&slot=1&subId=owl",
+   "imageUrl": "https://ads-partners.coupang.com/image1/W9KSHBu7C-NZwkBYW1HztMCvEM9BCr7MZxnsBi8KkxDnxQxU8jR96EKwbtuADQVn37o_0gkOYCBAdbEedUkYlNv8m2LCb0ecAbYr3BowWXSYcdSRLLMr_P_Qt3V5T_EDLDMAN_0aK2qhJiXtCd1S-nIdJ8ovJ2OY04upv1cqHW1lPEjmITB1PWL4KO_WBf5wFBK_yHBuPYWT1-G64irwaK-ye6m0tulGMwbgVOKQzsZd8MjMU_RAlLcuJxnxIFDorQXembIOicKuFlj5B12ANJEj6d9OmsS5JDt9ivJFh0DpSZlxngzY14zU43jGdlTDarp-9h_yKAm6ZXU8L_NGgF72e-09uAwWPQf4DwCnezJRxQ--L8UVsSOFbQB7vF08ubWKkUJbGtm0dEeWXdzVPHHoTpA_Qz5pt_yQ_8Pbtms6AzYqzyJCoWTc9iwza75e47rnSciDw1WD",
+   "date": "2026-12-20",
+   "createdAt": "2026-12-19T22:57:21.336Z"
   },
   {
    "id": "pick-1797635127889",
