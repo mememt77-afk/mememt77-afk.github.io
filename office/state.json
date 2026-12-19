@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T12:25:06.452Z",
+ "updatedAt": "2026-12-19T16:55:51.774Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -24,7 +24,7 @@
    "emoji": "🧠",
    "role": "Gemini Flash + 실시간 웹검색 · 대본·SEO 초안",
    "desc": "대본·SEO 초안 · 실시간 웹검색 리서치",
-   "avatar": "/img/team/gocheol.jpg?v=3",
+   "avatar": "/img/team/gocheol.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T11:44:25.999Z",
+   "metricsUpdatedAt": "2026-12-19T16:17:34.623Z",
    "metricsNote": ""
   },
   {
@@ -116,7 +116,7 @@
    "emoji": "🎬",
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
-   "avatar": "/img/team/medical.jpg?v=3",
+   "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -174,7 +174,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 12994,
+     "value": 13016,
      "unit": "회",
      "note": ""
     },
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T11:44:25.999Z",
+   "metricsUpdatedAt": "2026-12-19T16:17:34.623Z",
    "metricsNote": ""
   },
   {
@@ -208,7 +208,7 @@
    "emoji": "🎨",
    "role": "Gemini Image + Playwright · 썸네일·UI 시안·상품 컷",
    "desc": "썸네일·UI 시안·상품 컷",
-   "avatar": "/img/team/creamworld.jpg?v=3",
+   "avatar": "/img/team/creamworld.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -266,7 +266,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 24517,
+     "value": 25683,
      "unit": "회",
      "note": ""
     },
@@ -289,7 +289,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T11:44:25.999Z",
+   "metricsUpdatedAt": "2026-12-19T16:17:34.623Z",
    "metricsNote": ""
   },
   {
@@ -300,7 +300,7 @@
    "emoji": "📱",
    "role": "Gemini Flash · 스레드·인스타·페북·댓글 응대",
    "desc": "스레드·인스타·페북·댓글 응대",
-   "avatar": "/img/team/affiliate.jpg?v=3",
+   "avatar": "/img/team/affiliate.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -343,7 +343,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T12:20:43Z",
+   "metricsUpdatedAt": "2026-12-19T16:55:50Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -354,7 +354,7 @@
    "emoji": "🔍",
    "role": "Gemini Pro + 자동 규칙 검사 · 글자수·링크·팩트 교차 검수",
    "desc": "글자수·링크·팩트 교차 검수 · 자동 규칙 검사",
-   "avatar": "/img/team/comments.jpg?v=3",
+   "avatar": "/img/team/comments.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -380,7 +380,7 @@
    "emoji": "📊",
    "role": "자동 파이프라인 · 스마트스토어·크몽·3시간 동기화",
    "desc": "스마트스토어·크몽·쇼룸 · 3시간 자동 동기화",
-   "avatar": "/img/team/revenue.jpg?v=3",
+   "avatar": "/img/team/revenue.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -447,7 +447,7 @@
    "emoji": "💻",
    "role": "피클 메인 + GitHub Pages/Replit",
    "desc": "앱·UI·배포 · 피클 메인 + GitHub Pages/Replit",
-   "avatar": "/img/team/dev.jpg?v=3",
+   "avatar": "/img/team/dev.jpg?v=20261220bikiniv2",
    "status": "idle",
    "task": "",
    "since": "",
@@ -500,7 +500,7 @@
    "emoji": "💬",
    "role": "1시간마다 내 글 답글 + 하루 30개 집사 소통·팔로우",
    "desc": "1시간마다 내 글 답글 · 하루 30개 집사 소통·팔로우",
-   "avatar": "https://mememt77-afk.github.io/office/daon.jpg?v=1",
+   "avatar": "https://mememt77-afk.github.io/office/daon.jpg?v=20261220bikiniv2",
    "status": "done",
    "task": "스레드 소통 오늘 0/30 · 팔로워 0명 (사람 확인·활동 제한)",
    "since": "2026-12-19T12:20:42.247Z",
