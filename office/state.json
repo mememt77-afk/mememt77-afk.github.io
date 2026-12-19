@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-19T04:29:07.292Z",
+ "updatedAt": "2026-12-19T06:21:32.672Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -343,7 +343,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-19T04:17:43Z",
+   "metricsUpdatedAt": "2026-12-19T06:21:31Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -490,6 +490,29 @@
    "metrics": [],
    "metricsUpdatedAt": "",
    "metricsNote": ""
+  },
+  {
+   "id": "threads_comment",
+   "name": "스레드·댓글전담",
+   "person": "다온",
+   "title": "",
+   "short": "스레드·댓글전담",
+   "emoji": "💬",
+   "role": "1시간마다 내 글 답글 + 하루 30개 집사 소통·팔로우",
+   "desc": "1시간마다 내 글 답글 · 하루 30개 집사 소통·팔로우",
+   "avatar": "https://mememt77-afk.github.io/office/daon.jpg?v=1",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [
+    "hourly"
+   ],
+   "results": [],
+   "todayHistory": [],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-19T06:21:29.880Z"
   }
  ],
  "retired": [
