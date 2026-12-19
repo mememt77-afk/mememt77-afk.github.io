@@ -1,18 +1,18 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-19T01:18:11Z",
-  "updatedAtKst": "2026-12-19 10:18",
+  "updatedAt": "2026-12-19T11:44:24Z",
+  "updatedAtKst": "2026-12-19 20:44",
   "baselineDate": "2026-12-18",
   "totals": {
     "subscribers": 197,
-    "views": 75381,
+    "views": 75489,
     "comments": 46,
     "videos": 120,
     "channels": 4,
     "delta": {
       "subscribers": 4,
-      "views": 2031,
+      "views": 2139,
       "comments": 0,
       "videos": 4
     }
@@ -27,12 +27,12 @@
       "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
       "subscribers": 61,
-      "views": 17756,
+      "views": 17769,
       "comments": 20,
       "videos": 30,
       "delta": {
         "subscribers": 0,
-        "views": 78,
+        "views": 91,
         "comments": 0,
         "videos": 1
       }
@@ -46,12 +46,12 @@
       "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
       "subscribers": 20,
-      "views": 12928,
+      "views": 12994,
       "comments": 6,
       "videos": 32,
       "delta": {
         "subscribers": 0,
-        "views": 111,
+        "views": 177,
         "comments": 0,
         "videos": 1
       }
@@ -65,12 +65,12 @@
       "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
       "subscribers": 44,
-      "views": 20215,
+      "views": 20209,
       "comments": 17,
       "videos": 20,
       "delta": {
         "subscribers": 0,
-        "views": 1422,
+        "views": 1416,
         "comments": 0,
         "videos": 1
       }
@@ -84,12 +84,12 @@
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 72,
-      "views": 24482,
+      "views": 24517,
       "comments": 3,
       "videos": 38,
       "delta": {
         "subscribers": 4,
-        "views": 420,
+        "views": 455,
         "comments": 0,
         "videos": 1
       }
