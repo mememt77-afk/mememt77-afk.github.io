@@ -1,33 +1,34 @@
 {
  "version": 3,
- "updatedAt": "2026-12-18T23:34:09.410Z",
+ "updatedAt": "2026-12-19T04:26:55.434Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
   "name": "밤순이 이사님",
-  "role": "총괄 · 오빠 비서",
+  "role": "총괄 · 지시 분배·병렬 실행·최종 보고",
   "emoji": "🌙",
   "avatar": "/img/director.jpg",
-  "status": "working",
-  "task": "팀 지휘 · 크림월드 08시 완료",
+  "status": "done",
+  "task": "오피스 v2 드림팀 재편 완료 · 7명 + 이사 1",
   "since": "2026-12-01T23:39:16.509Z",
   "fixed": true,
-  "startedAt": "2026-12-01T23:39:16.510Z"
+  "startedAt": "2026-12-01T23:39:16.510Z",
+  "desc": "7명 드림팀 총괄 · 지시 분배 · 병렬 실행 · 최종 보고"
  },
  "members": [
   {
-   "id": "gocheol",
-   "name": "고철 할아버지",
-   "emoji": "🍶",
-   "role": "한국사 쇼츠",
-   "desc": "감자탕·고철소주(6편 컷) · 92.10초 · 공개 발행 완료",
+   "id": "seoyeon",
+   "person": "서연",
+   "name": "기획·리서치",
+   "short": "기획·리서치",
+   "emoji": "🧠",
+   "role": "Gemini Flash + 실시간 웹검색 · 대본·SEO 초안",
+   "desc": "대본·SEO 초안 · 실시간 웹검색 리서치",
    "avatar": "/img/team/gocheol.jpg?v=3",
-   "status": "done",
-   "task": "29편 정몽주 하여가·단심가 공개 발행",
-   "since": "2026-12-07T20:13:58.494Z",
-   "schedule": [
-    "05:00"
-   ],
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
    "results": [
     {
      "title": "29편 정몽주 하여가·단심가 공개 발행",
@@ -70,8 +71,6 @@
      "at": "2026-12-02T20:26:35.249Z"
     }
    ],
-   "person": "서연",
-   "short": "고철 할아버지",
    "todayHistory": [
     {
      "time": "2026-12-18T20:24:34.801Z",
@@ -106,23 +105,22 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T23:33:54.370Z",
-   "metricsNote": "",
-   "startedAt": "2026-12-07T20:13:58.494Z"
+   "metricsUpdatedAt": "2026-12-19T04:17:51.570Z",
+   "metricsNote": ""
   },
   {
-   "id": "medical",
-   "name": "메디컬 아카이브",
+   "id": "jimin",
+   "person": "지민",
+   "name": "영상·성우",
+   "short": "영상·성우",
    "emoji": "🎬",
-   "role": "5분 건강 다큐",
-   "desc": "주말 5분 롱폼 · 새벽 현상(dawn phenomenon) · 5:34 · 1920x1080 · 썸네일 적용",
+   "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
+   "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=3",
-   "status": "done",
-   "task": "EP33 허리 통증 롱폼 공개 발행",
-   "since": "2026-12-07T21:27:07.302Z",
-   "schedule": [
-    "06:00"
-   ],
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
    "results": [
     {
      "title": "EP33 허리 통증 롱폼 공개 발행",
@@ -165,8 +163,6 @@
      "at": "2026-12-12T21:12:20.101Z"
     }
    ],
-   "person": "지민",
-   "short": "메디컬 아카이브",
    "todayHistory": [
     {
      "time": "2026-12-18T20:51:46.217Z",
@@ -201,25 +197,22 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T23:33:54.370Z",
-   "metricsNote": "",
-   "startedAt": "2026-12-07T21:27:07.302Z"
+   "metricsUpdatedAt": "2026-12-19T04:17:51.570Z",
+   "metricsNote": ""
   },
   {
-   "id": "creamworld",
-   "name": "크림월드 쇼츠",
-   "emoji": "📺",
-   "role": "유튜브 쇼츠",
-   "desc": "금요일 건강 쇼츠 · 56.7초 · 민트 스튜디오 · 1부 제목 오버레이",
+   "id": "haeun",
+   "person": "하은",
+   "name": "이미지·디자인",
+   "short": "이미지·디자인",
+   "emoji": "🎨",
+   "role": "Gemini Image + Playwright · 썸네일·UI 시안·상품 컷",
+   "desc": "썸네일·UI 시안·상품 컷",
    "avatar": "/img/team/creamworld.jpg?v=3",
-   "status": "done",
-   "task": "크림월드 2026-12-17 건강 쇼츠 (목·눈·노안·백내장)",
-   "since": "2026-12-06T23:22:19.820Z",
-   "schedule": [
-    "08:00",
-    "15:00",
-    "20:00"
-   ],
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
    "results": [
     {
      "title": "감기인 줄 알았는데 독감? 38℃ 고열·몸살엔 이틀 안에 진료 | 3가지",
@@ -262,9 +255,6 @@
      "at": "2026-12-12T23:28:39.186Z"
     }
    ],
-   "startedAt": "2026-12-06T23:22:19.820Z",
-   "person": "하은",
-   "short": "크림월드",
    "todayHistory": [
     {
      "time": "2026-12-18T23:34:06.920Z",
@@ -282,7 +272,7 @@
     },
     {
      "label": "구독자",
-     "value": 70,
+     "value": 72,
      "unit": "명",
      "note": ""
     },
@@ -299,22 +289,22 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-18T23:33:54.370Z",
+   "metricsUpdatedAt": "2026-12-19T04:17:51.570Z",
    "metricsNote": ""
   },
   {
-   "id": "affiliate",
-   "name": "제휴 4채널",
-   "emoji": "📣",
-   "role": "인스타2 · 블로그2",
-   "desc": "싱크대 배수구 냄새·물때 3가지 / 겨울 패딩·기모 보온력 지키는 세탁·보관 3가지 · 판매 링크 0",
+   "id": "yuna",
+   "person": "유나",
+   "name": "SNS·소통",
+   "short": "SNS·소통",
+   "emoji": "📱",
+   "role": "Gemini Flash · 스레드·인스타·페북·댓글 응대",
+   "desc": "스레드·인스타·페북·댓글 응대",
    "avatar": "/img/team/affiliate.jpg?v=3",
-   "status": "done",
-   "task": "16시 유입 꿀팁 릴스",
-   "since": "2026-12-04T00:05:05.351Z",
-   "schedule": [
-    "16:00"
-   ],
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
    "results": [
     {
      "title": "No.009 파우치 & No.012 노즈워크",
@@ -337,25 +327,6 @@
      "at": "2026-12-02T01:05:46.754Z"
     }
    ],
-   "person": "유나",
-   "short": "제휴 4채널",
-   "startedAt": "2026-12-04T00:05:05.351Z",
-   "metrics": [
-    {
-     "label": "쿠팡 7일 클릭",
-     "value": 5,
-     "unit": "회",
-     "note": ""
-    },
-    {
-     "label": "쿠팡 7일 수익",
-     "value": 865,
-     "unit": "원",
-     "note": ""
-    }
-   ],
-   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
-   "metricsNote": "인스타는 마지막 로그인 확인값 · 쿠팡은 최근 7일",
    "todayHistory": [
     {
      "time": "2026-12-07T02:06:55.349Z",
@@ -363,7 +334,311 @@
      "title": "16시 유입 꿀팁 릴스",
      "url": ""
     }
-   ]
+   ],
+   "metrics": [
+    {
+     "label": "유튜브 댓글",
+     "value": 29,
+     "unit": "개",
+     "note": "3채널 합"
+    }
+   ],
+   "metricsUpdatedAt": "Z",
+   "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
+  },
+  {
+   "id": "yerin",
+   "person": "예린",
+   "name": "QA·팩트검수",
+   "short": "QA·팩트검수",
+   "emoji": "🔍",
+   "role": "Gemini Pro + 자동 규칙 검사 · 글자수·링크·팩트 교차 검수",
+   "desc": "글자수·링크·팩트 교차 검수 · 자동 규칙 검사",
+   "avatar": "/img/team/comments.jpg?v=3",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
+   "results": [],
+   "todayHistory": [
+    {
+     "time": "2026-12-03T10:46:26.084Z",
+     "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
+     "title": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
+     "url": ""
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": ""
+  },
+  {
+   "id": "chaewon",
+   "person": "채원",
+   "name": "스토어·쇼룸",
+   "short": "스토어·쇼룸",
+   "emoji": "📊",
+   "role": "자동 파이프라인 · 스마트스토어·크몽·3시간 동기화",
+   "desc": "스마트스토어·크몽·쇼룸 · 3시간 자동 동기화",
+   "avatar": "/img/team/revenue.jpg?v=3",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
+   "results": [
+    {
+     "title": "애드픽 3시간 리포트 확인",
+     "url": "https://www.adpick.co.kr/?ac=report",
+     "at": "2026-12-02T02:44:39.911Z"
+    },
+    {
+     "title": "애드픽 리포트 확인 (08:43)",
+     "url": "https://adpick.co.kr",
+     "at": "2026-12-01T23:19:03.743Z"
+    },
+    {
+     "title": "애드픽 리포트 변동 확인 (05:45)",
+     "url": "https://adpick.co.kr",
+     "at": "2026-12-02T05:45:00+09:00"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-02T14:45:07.206Z",
+     "task": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
+     "title": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
+     "url": ""
+    },
+    {
+     "time": "2026-12-02T11:45:45.639Z",
+     "task": "클릭 3 · 0원 (17:45 점검 완료)",
+     "title": "클릭 3 · 0원 (17:45 점검 완료)",
+     "url": ""
+    },
+    {
+     "time": "2026-12-02T08:45:00+09:00",
+     "task": "08:45 애드픽 확인",
+     "title": "애드픽 리포트 확인 (08:45 · 변동 없음)",
+     "url": "https://adpick.co.kr"
+    },
+    {
+     "time": "2026-12-02T05:45:00+09:00",
+     "task": "05:45 애드픽 확인",
+     "title": "애드픽 리포트 변동 확인 (05:45)",
+     "url": "https://adpick.co.kr"
+    },
+    {
+     "time": "2026-12-02T02:44:39.911Z",
+     "task": "11:45 애드픽 확인 (변동 없음)",
+     "title": "애드픽 3시간 리포트 확인",
+     "url": "https://www.adpick.co.kr/?ac=report"
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": ""
+  },
+  {
+   "id": "jiwoo",
+   "person": "지우",
+   "title": "개발부장",
+   "name": "웹개발",
+   "short": "앱·UI·배포",
+   "emoji": "💻",
+   "role": "피클 메인 + GitHub Pages/Replit",
+   "desc": "앱·UI·배포 · 피클 메인 + GitHub Pages/Replit",
+   "avatar": "/img/team/dev.jpg?v=3",
+   "status": "idle",
+   "task": "",
+   "since": "",
+   "schedule": [],
+   "results": [
+    {
+     "title": "밤순이 2D 오피스 v12",
+     "url": "https://night-office.replit.app",
+     "at": "2026-12-02T07:35:30.393Z"
+    },
+    {
+     "title": "밤순이 2D 가상 오피스 v10",
+     "url": "https://night-office.replit.app",
+     "at": "2026-12-02T06:14:57.523Z"
+    },
+    {
+     "title": "EUNMIN 연락처 자동삽입 완료",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
+     "at": "2026-12-02T01:30:14.045Z"
+    },
+    {
+     "title": "EUNMIN 연락처 연동 완료",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
+     "at": "2026-12-01T23:46:49.456Z"
+    },
+    {
+     "title": "EUNMIN 다중사진 수정",
+     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
+     "at": "2026-12-01T23:20:04.216Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-03T06:40:28.625Z",
+     "task": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
+     "title": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
+     "url": ""
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": ""
+  }
+ ],
+ "retired": [
+  {
+   "id": "hotissue",
+   "name": "핫이슈 쇼츠",
+   "person": "소연",
+   "title": "",
+   "short": "핫이슈 쇼츠",
+   "emoji": "📰",
+   "role": "팀원",
+   "desc": "호르무즈 유조선 8척 피격 → 국제유가 이틀 연속 급등(브렌트 89.66달러 +4.04%). 51.63초·1080×1920, 공개 발행 완료.",
+   "avatar": "/img/team/hotissue.jpg?v=3",
+   "status": "retired",
+   "task": "오늘의 이슈 1분 20편 발행 (고려대 탄핵 규탄 학생총회)",
+   "since": "2026-12-18T20:46:48.464Z",
+   "schedule": [
+    "07:30"
+   ],
+   "results": [
+    {
+     "title": "고려대 98.4% '탄핵 규탄'…서울대·연세대도 학생총회 연다 #Shorts",
+     "url": "https://youtube.com/shorts/LK2V-MOAXZs",
+     "at": "2026-12-18T21:00:32.975Z"
+    },
+    {
+     "title": "유조선 8척 피격에 브렌트 4% 급등…기름값 2~3주 뒤 온다 #Shorts",
+     "url": "https://youtube.com/shorts/sadmr54kvKU",
+     "at": "2026-12-17T21:14:25.856Z"
+    },
+    {
+     "title": "아시아나 38년 마지막 비행…오늘 통합 대한항공 출범 #Shorts",
+     "url": "https://youtube.com/shorts/l9FSWHVwx7M",
+     "at": "2026-12-16T21:03:39.814Z"
+    },
+    {
+     "title": "납품대금 60일→30일 단축…51년 만에 절반, 건설업도 예외 없다 #Shorts",
+     "url": "https://youtube.com/shorts/fJNBfMEBmH0",
+     "at": "2026-12-15T21:12:34.680Z"
+    },
+    {
+     "title": "이상민 징역 9년 확정…실행 안 됐어도 '12·3 내란' 첫 유죄",
+     "url": "https://youtube.com/shorts/c9crEYawTVM",
+     "at": "2026-12-14T21:16:57.458Z"
+    },
+    {
+     "title": "15편 한국 재산세 OECD 1위 발행",
+     "url": "https://youtube.com/shorts/kqwoOHdgLpI",
+     "at": "2026-12-13T21:05:05.844Z"
+    },
+    {
+     "title": "15편 한국 재산세 OECD 1위 발행",
+     "url": "https://youtube.com/shorts/kqwoOHdgLpI",
+     "at": "2026-12-13T21:04:50.995Z"
+    },
+    {
+     "title": "풀무원 57만 명 개인정보 유출…공동현관 비밀번호까지 털렸다 #Shorts",
+     "url": "https://youtube.com/shorts/cO2gPn4v75I",
+     "at": "2026-12-12T21:15:59.078Z"
+    }
+   ],
+   "todayHistory": [
+    {
+     "time": "2026-12-18T21:00:32.976Z",
+     "task": "오늘의 이슈 1분 20편 발행 (고려대 탄핵 규탄 학생총회)",
+     "title": "고려대 98.4% '탄핵 규탄'…서울대·연세대도 학생총회 연다 #Shorts",
+     "url": "https://youtube.com/shorts/LK2V-MOAXZs"
+    }
+   ],
+   "metrics": [],
+   "metricsUpdatedAt": "",
+   "metricsNote": "",
+   "hiredAt": "2026-12-03T01:54:34.689Z",
+   "startedAt": "2026-12-18T20:46:48.464Z",
+   "retiredAt": "2026-12-19T04:26:19.624Z",
+   "prevStatus": "done"
+  },
+  {
+   "id": "facebook",
+   "name": "페북 페이지",
+   "emoji": "📘",
+   "role": "생활꿀팁 · 차량",
+   "desc": "매일 11:00 · 13:00 · 정보글/릴스",
+   "avatar": "/img/team/facebook.jpg?v=3",
+   "status": "retired",
+   "task": "워렌 버핏 v3 추모 릴스 전체 공개 발행",
+   "since": "2026-12-02T14:07:08.819Z",
+   "schedule": [
+    "11:00",
+    "13:00"
+   ],
+   "results": [
+    {
+     "title": "오늘은 워렌 버핏 님을 애도하는 마음에… 하지만 그의 200조 재산은 누구에게 갈까?",
+     "url": "https://www.facebook.com/reel/2571954316633279",
+     "at": "2026-12-02T14:25:04.663Z"
+    },
+    {
+     "title": "이번 달 난방비 계산기",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02yAk5HSgDDP41TcUBJzRxbjVGcY1awBwPnTwdah44ESgdruXHd6VJkFiCqAEnguPLl&id=61596873128400",
+     "at": "2026-12-02T04:10:08.214Z"
+    },
+    {
+     "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400",
+     "at": "2026-12-02T02:11:46.886Z"
+    }
+   ],
+   "person": "수빈",
+   "short": "페북",
+   "metrics": [
+    {
+     "label": "차량 페이지 팔로워",
+     "value": 0,
+     "unit": "명",
+     "note": ""
+    },
+    {
+     "label": "차량 페이지 게시물",
+     "value": 1,
+     "unit": "개",
+     "note": ""
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
+   "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
+   "startedAt": "2026-12-02T14:07:08.819Z",
+   "todayHistory": [
+    {
+     "time": "2026-12-02T14:25:04.663Z",
+     "task": "워렌 버핏 v3 추모 릴스 전체 공개 발행",
+     "title": "오늘은 워렌 버핏 님을 애도하는 마음에… 하지만 그의 200조 재산은 누구에게 갈까?",
+     "url": "https://www.facebook.com/reel/2571954316633279"
+    },
+    {
+     "time": "2026-12-02T04:10:08.214Z",
+     "task": "13:00 페북 난방비 계산기 발행",
+     "title": "이번 달 난방비 계산기",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02yAk5HSgDDP41TcUBJzRxbjVGcY1awBwPnTwdah44ESgdruXHd6VJkFiCqAEnguPLl&id=61596873128400"
+    },
+    {
+     "time": "2026-12-02T02:11:46.886Z",
+     "task": "11:00 생활 지혜 발행",
+     "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
+     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400"
+    }
+   ],
+   "retiredAt": "2026-12-19T04:26:17.165Z",
+   "prevStatus": "done"
   },
   {
    "id": "cafe",
@@ -372,7 +647,7 @@
    "role": "무료 생활도구 연구소",
    "desc": "매일 10:00 · 14:00 · 카페 글",
    "avatar": "/img/team/cafe.jpg?v=3",
-   "status": "idle",
+   "status": "retired",
    "task": "네이버 로그인 대기 (워렌 버핏 v3)",
    "since": "2026-12-02T14:07:05.195Z",
    "schedule": [
@@ -451,350 +726,10 @@
      "url": "https://cafe.naver.com/f-e/cafes/31006734/articles/30030"
     }
    ],
-   "startedAt": "2026-12-02T14:07:05.195Z"
+   "startedAt": "2026-12-02T14:07:05.195Z",
+   "retiredAt": "2026-12-19T04:26:14.662Z",
+   "prevStatus": "idle"
   },
-  {
-   "id": "facebook",
-   "name": "페북 페이지",
-   "emoji": "📘",
-   "role": "생활꿀팁 · 차량",
-   "desc": "매일 11:00 · 13:00 · 정보글/릴스",
-   "avatar": "/img/team/facebook.jpg?v=3",
-   "status": "done",
-   "task": "워렌 버핏 v3 추모 릴스 전체 공개 발행",
-   "since": "2026-12-02T14:07:08.819Z",
-   "schedule": [
-    "11:00",
-    "13:00"
-   ],
-   "results": [
-    {
-     "title": "오늘은 워렌 버핏 님을 애도하는 마음에… 하지만 그의 200조 재산은 누구에게 갈까?",
-     "url": "https://www.facebook.com/reel/2571954316633279",
-     "at": "2026-12-02T14:25:04.663Z"
-    },
-    {
-     "title": "이번 달 난방비 계산기",
-     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02yAk5HSgDDP41TcUBJzRxbjVGcY1awBwPnTwdah44ESgdruXHd6VJkFiCqAEnguPLl&id=61596873128400",
-     "at": "2026-12-02T04:10:08.214Z"
-    },
-    {
-     "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
-     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400",
-     "at": "2026-12-02T02:11:46.886Z"
-    }
-   ],
-   "person": "수빈",
-   "short": "페북",
-   "metrics": [
-    {
-     "label": "차량 페이지 팔로워",
-     "value": 0,
-     "unit": "명",
-     "note": ""
-    },
-    {
-     "label": "차량 페이지 게시물",
-     "value": 1,
-     "unit": "개",
-     "note": ""
-    }
-   ],
-   "metricsUpdatedAt": "2026-12-01T13:07:40.566Z",
-   "metricsNote": "생활꿀팁 페이지 수치는 아직 수집 전",
-   "startedAt": "2026-12-02T14:07:08.819Z",
-   "todayHistory": [
-    {
-     "time": "2026-12-02T14:25:04.663Z",
-     "task": "워렌 버핏 v3 추모 릴스 전체 공개 발행",
-     "title": "오늘은 워렌 버핏 님을 애도하는 마음에… 하지만 그의 200조 재산은 누구에게 갈까?",
-     "url": "https://www.facebook.com/reel/2571954316633279"
-    },
-    {
-     "time": "2026-12-02T04:10:08.214Z",
-     "task": "13:00 페북 난방비 계산기 발행",
-     "title": "이번 달 난방비 계산기",
-     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02yAk5HSgDDP41TcUBJzRxbjVGcY1awBwPnTwdah44ESgdruXHd6VJkFiCqAEnguPLl&id=61596873128400"
-    },
-    {
-     "time": "2026-12-02T02:11:46.886Z",
-     "task": "11:00 생활 지혜 발행",
-     "title": "「창문에 물방울 맺히기 전에 — 결로·외풍 3원칙」",
-     "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02TUcHqaG7kpQfsMY9VKtamrVHeEr5axXBD2FhVG32hsm6DhzonyKLxdnVcx2udurgl&id=61596873128400"
-    }
-   ]
-  },
-  {
-   "id": "comments",
-   "name": "전 채널 댓글",
-   "emoji": "💬",
-   "role": "댓글 확인 · 답글",
-   "desc": "매일 12:30 · 19:30 · 전 채널 댓글",
-   "avatar": "/img/team/comments.jpg?v=3",
-   "status": "done",
-   "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
-   "since": "2026-12-03T10:36:02.033Z",
-   "schedule": [
-    "12:30",
-    "19:30"
-   ],
-   "results": [],
-   "person": "예린",
-   "short": "댓글",
-   "metrics": [
-    {
-     "label": "유튜브 댓글",
-     "value": 29,
-     "unit": "개",
-     "note": "3채널 합"
-    }
-   ],
-   "metricsUpdatedAt": "2026-12-18T23:33:58Z",
-   "metricsNote": "유튜브 3채널 영상들의 댓글 수 합계",
-   "todayHistory": [
-    {
-     "time": "2026-12-03T10:46:26.084Z",
-     "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
-     "title": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
-     "url": ""
-    }
-   ],
-   "startedAt": "2026-12-03T10:36:02.033Z"
-  },
-  {
-   "id": "revenue",
-   "name": "수익·애드픽 감시",
-   "emoji": "💰",
-   "role": "쿠팡 · 애드픽 변동",
-   "desc": "클릭 3 · 0원 (20:45 점검 완료)",
-   "avatar": "/img/team/revenue.jpg?v=3",
-   "status": "done",
-   "task": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
-   "since": "2026-12-02T05:43:00+09:00",
-   "schedule": [
-    "hourly"
-   ],
-   "results": [
-    {
-     "title": "애드픽 3시간 리포트 확인",
-     "url": "https://www.adpick.co.kr/?ac=report",
-     "at": "2026-12-02T02:44:39.911Z"
-    },
-    {
-     "title": "애드픽 리포트 확인 (08:43)",
-     "url": "https://adpick.co.kr",
-     "at": "2026-12-01T23:19:03.743Z"
-    },
-    {
-     "title": "애드픽 리포트 변동 확인 (05:45)",
-     "url": "https://adpick.co.kr",
-     "at": "2026-12-02T05:45:00+09:00"
-    }
-   ],
-   "person": "채원",
-   "short": "수익 감시",
-   "todayHistory": [
-    {
-     "time": "2026-12-02T14:45:07.206Z",
-     "task": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
-     "title": "애드픽 클릭 +1 (총 4클릭 · 김보성의 차고 첫 클릭)",
-     "url": ""
-    },
-    {
-     "time": "2026-12-02T11:45:45.639Z",
-     "task": "클릭 3 · 0원 (17:45 점검 완료)",
-     "title": "클릭 3 · 0원 (17:45 점검 완료)",
-     "url": ""
-    },
-    {
-     "time": "2026-12-02T08:45:00+09:00",
-     "task": "08:45 애드픽 확인",
-     "title": "애드픽 리포트 확인 (08:45 · 변동 없음)",
-     "url": "https://adpick.co.kr"
-    },
-    {
-     "time": "2026-12-02T05:45:00+09:00",
-     "task": "05:45 애드픽 확인",
-     "title": "애드픽 리포트 변동 확인 (05:45)",
-     "url": "https://adpick.co.kr"
-    },
-    {
-     "time": "2026-12-02T02:44:39.911Z",
-     "task": "11:45 애드픽 확인 (변동 없음)",
-     "title": "애드픽 3시간 리포트 확인",
-     "url": "https://www.adpick.co.kr/?ac=report"
-    }
-   ],
-   "metrics": [
-    {
-     "label": "쿠팡 7일 클릭",
-     "value": 5,
-     "unit": "회",
-     "note": ""
-    },
-    {
-     "label": "쿠팡 7일 주문",
-     "value": 0,
-     "unit": "건",
-     "note": ""
-    },
-    {
-     "label": "쿠팡 7일 수익",
-     "value": 865,
-     "unit": "원",
-     "note": ""
-    },
-    {
-     "label": "애드픽 클릭",
-     "value": 3,
-     "unit": "회",
-     "note": ""
-    },
-    {
-     "label": "애드픽 수익",
-     "value": 0,
-     "unit": "원",
-     "note": ""
-    }
-   ],
-   "metricsUpdatedAt": "2026-12-07T23:29:39.746Z",
-   "metricsNote": "쿠팡 7일 누적 · 애드픽은 마지막 확인값"
-  },
-  {
-   "id": "dev",
-   "name": "앱·웹툴 개발",
-   "emoji": "🛠️",
-   "role": "EUNMIN · 무료 웹툴",
-   "desc": "연락처 자동삽입·예시수정",
-   "avatar": "/img/team/dev.jpg?v=3",
-   "status": "done",
-   "task": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
-   "since": "2026-12-03T06:08:03.361Z",
-   "schedule": [],
-   "results": [
-    {
-     "title": "밤순이 2D 오피스 v12",
-     "url": "https://night-office.replit.app",
-     "at": "2026-12-02T07:35:30.393Z"
-    },
-    {
-     "title": "밤순이 2D 가상 오피스 v10",
-     "url": "https://night-office.replit.app",
-     "at": "2026-12-02T06:14:57.523Z"
-    },
-    {
-     "title": "EUNMIN 연락처 자동삽입 완료",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
-     "at": "2026-12-02T01:30:14.045Z"
-    },
-    {
-     "title": "EUNMIN 연락처 연동 완료",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
-     "at": "2026-12-01T23:46:49.456Z"
-    },
-    {
-     "title": "EUNMIN 다중사진 수정",
-     "url": "https://weary-ruddy-computergraphics.replit.app/voice",
-     "at": "2026-12-01T23:20:04.216Z"
-    }
-   ],
-   "startedAt": "2026-12-03T06:08:03.361Z",
-   "person": "지우",
-   "short": "웹툴 개발",
-   "todayHistory": [
-    {
-     "time": "2026-12-03T06:40:28.625Z",
-     "task": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
-     "title": "오피스 카드 상반신 UI + 섹시 룩 아바타 개편 완료",
-     "url": ""
-    }
-   ],
-   "metrics": [
-    {
-     "label": "오늘 배포",
-     "value": 1,
-     "unit": "건",
-     "note": ""
-    }
-   ],
-   "metricsUpdatedAt": "2026-12-18T23:34:08.804Z",
-   "metricsNote": "웹툴 수는 수익 허브 카드 · 배포 건수는 오피스 오늘 이력",
-   "title": "부장"
-  },
-  {
-   "id": "hotissue",
-   "name": "핫이슈 쇼츠",
-   "person": "소연",
-   "title": "",
-   "short": "핫이슈 쇼츠",
-   "emoji": "📰",
-   "role": "팀원",
-   "desc": "호르무즈 유조선 8척 피격 → 국제유가 이틀 연속 급등(브렌트 89.66달러 +4.04%). 51.63초·1080×1920, 공개 발행 완료.",
-   "avatar": "/img/team/hotissue.jpg?v=3",
-   "status": "done",
-   "task": "오늘의 이슈 1분 20편 발행 (고려대 탄핵 규탄 학생총회)",
-   "since": "2026-12-18T20:46:48.464Z",
-   "schedule": [
-    "07:30"
-   ],
-   "results": [
-    {
-     "title": "고려대 98.4% '탄핵 규탄'…서울대·연세대도 학생총회 연다 #Shorts",
-     "url": "https://youtube.com/shorts/LK2V-MOAXZs",
-     "at": "2026-12-18T21:00:32.975Z"
-    },
-    {
-     "title": "유조선 8척 피격에 브렌트 4% 급등…기름값 2~3주 뒤 온다 #Shorts",
-     "url": "https://youtube.com/shorts/sadmr54kvKU",
-     "at": "2026-12-17T21:14:25.856Z"
-    },
-    {
-     "title": "아시아나 38년 마지막 비행…오늘 통합 대한항공 출범 #Shorts",
-     "url": "https://youtube.com/shorts/l9FSWHVwx7M",
-     "at": "2026-12-16T21:03:39.814Z"
-    },
-    {
-     "title": "납품대금 60일→30일 단축…51년 만에 절반, 건설업도 예외 없다 #Shorts",
-     "url": "https://youtube.com/shorts/fJNBfMEBmH0",
-     "at": "2026-12-15T21:12:34.680Z"
-    },
-    {
-     "title": "이상민 징역 9년 확정…실행 안 됐어도 '12·3 내란' 첫 유죄",
-     "url": "https://youtube.com/shorts/c9crEYawTVM",
-     "at": "2026-12-14T21:16:57.458Z"
-    },
-    {
-     "title": "15편 한국 재산세 OECD 1위 발행",
-     "url": "https://youtube.com/shorts/kqwoOHdgLpI",
-     "at": "2026-12-13T21:05:05.844Z"
-    },
-    {
-     "title": "15편 한국 재산세 OECD 1위 발행",
-     "url": "https://youtube.com/shorts/kqwoOHdgLpI",
-     "at": "2026-12-13T21:04:50.995Z"
-    },
-    {
-     "title": "풀무원 57만 명 개인정보 유출…공동현관 비밀번호까지 털렸다 #Shorts",
-     "url": "https://youtube.com/shorts/cO2gPn4v75I",
-     "at": "2026-12-12T21:15:59.078Z"
-    }
-   ],
-   "todayHistory": [
-    {
-     "time": "2026-12-18T21:00:32.976Z",
-     "task": "오늘의 이슈 1분 20편 발행 (고려대 탄핵 규탄 학생총회)",
-     "title": "고려대 98.4% '탄핵 규탄'…서울대·연세대도 학생총회 연다 #Shorts",
-     "url": "https://youtube.com/shorts/LK2V-MOAXZs"
-    }
-   ],
-   "metrics": [],
-   "metricsUpdatedAt": "",
-   "metricsNote": "",
-   "hiredAt": "2026-12-03T01:54:34.689Z",
-   "startedAt": "2026-12-18T20:46:48.464Z"
-  }
- ],
- "retired": [
   {
    "id": "mindarchive",
    "name": "마음 아카이브",
@@ -914,49 +849,6 @@
    "startedAt": "2026-12-04T04:14:27.337Z",
    "retiredAt": "2026-12-04T04:14:39.267Z",
    "prevStatus": "working"
-  },
-  {
-   "id": "hotissue",
-   "name": "오늘의 이슈 1분",
-   "person": "소연",
-   "title": "",
-   "short": "핫이슈",
-   "emoji": "📰",
-   "role": "핫이슈 쇼츠",
-   "desc": "매일 아침 1분 핫이슈 브리핑 쇼츠",
-   "avatar": "https://mememt77-afk.github.io/office/hotissue.jpg",
-   "status": "retired",
-   "task": "1편 '정년 65세 법안' 공개 업로드 완료",
-   "since": "2026-12-02T23:49:00.270Z",
-   "schedule": [],
-   "results": [
-    {
-     "title": "정년 65세 법안, 오늘 국회 발의! 1년 8개월 회의 결론은? #Shorts",
-     "url": "https://youtube.com/shorts/O7d69fqO4Ts",
-     "at": "2026-12-03T00:33:39.691Z"
-    }
-   ],
-   "todayHistory": [
-    {
-     "time": "2026-12-03T00:34:57.168Z",
-     "task": "1편 '정년 65세 법안' 공개 업로드 완료",
-     "title": "1편 '정년 65세 법안' 공개 업로드 완료",
-     "url": ""
-    },
-    {
-     "time": "2026-12-03T00:18:16.704Z",
-     "task": "1편 '정년 65세 법안' 공개 업로드 완료",
-     "title": "정년 65세 법안, 오늘 국회 발의! 1년 8개월 회의 결론은? #Shorts",
-     "url": "https://youtube.com/shorts/O7d69fqO4Ts"
-    }
-   ],
-   "metrics": [],
-   "metricsUpdatedAt": "",
-   "metricsNote": "",
-   "hiredAt": "2026-12-02T23:48:48.977Z",
-   "startedAt": "2026-12-02T23:49:00.270Z",
-   "retiredAt": "2026-12-03T01:54:34.157Z",
-   "prevStatus": "done"
   }
  ],
  "commands": [
