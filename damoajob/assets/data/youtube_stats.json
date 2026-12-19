@@ -1,18 +1,18 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-19T16:17:32Z",
-  "updatedAtKst": "2026-12-20 01:17",
+  "updatedAt": "2026-12-19T19:18:02Z",
+  "updatedAtKst": "2026-12-20 04:18",
   "baselineDate": "2026-12-19",
   "totals": {
     "subscribers": 197,
-    "views": 76677,
+    "views": 76783,
     "comments": 46,
     "videos": 120,
     "channels": 4,
     "delta": {
       "subscribers": 0,
-      "views": 1188,
+      "views": 1294,
       "comments": 0,
       "videos": 0
     }
@@ -27,12 +27,12 @@
       "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
       "subscribers": 61,
-      "views": 17769,
+      "views": 17866,
       "comments": 20,
       "videos": 30,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 97,
         "comments": 0,
         "videos": 0
       }
@@ -65,12 +65,12 @@
       "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
       "subscribers": 44,
-      "views": 20209,
+      "views": 20218,
       "comments": 17,
       "videos": 20,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 9,
         "comments": 0,
         "videos": 0
       }
