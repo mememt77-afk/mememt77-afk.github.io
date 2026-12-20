@@ -1,19 +1,19 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-20T20:59:40Z",
-  "updatedAtKst": "2026-12-21 05:59",
+  "updatedAt": "2026-12-20T22:18:02Z",
+  "updatedAtKst": "2026-12-21 07:18",
   "baselineDate": "2026-12-20",
   "totals": {
-    "subscribers": 201,
+    "subscribers": 204,
     "views": 78946,
-    "comments": 51,
+    "comments": 53,
     "videos": 127,
     "channels": 4,
     "delta": {
-      "subscribers": 1,
+      "subscribers": 4,
       "views": 2137,
-      "comments": 0,
+      "comments": 2,
       "videos": 3
     }
   },
@@ -45,12 +45,12 @@
       "badge": "주말 롱폼",
       "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
-      "subscribers": 20,
+      "subscribers": 21,
       "views": 13044,
       "comments": 6,
       "videos": 34,
       "delta": {
-        "subscribers": 0,
+        "subscribers": 1,
         "views": 21,
         "comments": 0,
         "videos": 1
@@ -64,14 +64,14 @@
       "badge": "1일 1편",
       "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
-      "subscribers": 46,
+      "subscribers": 48,
       "views": 21595,
-      "comments": 22,
+      "comments": 24,
       "videos": 22,
       "delta": {
-        "subscribers": 0,
+        "subscribers": 2,
         "views": 1366,
-        "comments": 0,
+        "comments": 2,
         "videos": 1
       }
     },
