@@ -17,7 +17,7 @@
       "metricType": "youtube",
       "order": 8,
       "title": "유튜브 메디컬 아카이브",
-      "updatedAt": "2026-12-20T20:19:03.567Z",
+      "updatedAt": "2026-12-20T20:48:13.229Z",
       "url": "https://www.youtube.com/@medicalarchives_kr"
     },
     {
@@ -27,7 +27,7 @@
       "metricType": "youtube",
       "order": 9,
       "title": "유튜브 고철 할아버지",
-      "updatedAt": "2026-12-20T20:30:07.251Z",
+      "updatedAt": "2026-12-20T20:48:13.229Z",
       "url": "https://www.youtube.com/@gocheol_grandpa"
     },
     {
@@ -92,20 +92,6 @@
     }
   ],
   "events": [
-    {
-      "ack": true,
-      "cardId": "blog2",
-      "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
-      "createdAt": "2026-11-29T12:09:37.996Z",
-      "delta": 1,
-      "id": 1,
-      "metricKey": "today",
-      "metricLabel": "오늘 방문",
-      "newValue": 7,
-      "oldValue": 6,
-      "source": "myhub-all",
-      "unit": "명"
-    },
     {
       "ack": true,
       "cardId": "blog2",
@@ -7077,6 +7063,34 @@
       "oldValue": 31,
       "source": "myhub-all",
       "unit": "개"
+    },
+    {
+      "ack": false,
+      "cardId": "yt2",
+      "cardTitle": "유튜브 메디컬 아카이브",
+      "createdAt": "2026-12-20T20:48:13.229Z",
+      "delta": 1,
+      "id": 500,
+      "metricKey": "videos",
+      "metricLabel": "영상",
+      "newValue": 34,
+      "oldValue": 33,
+      "source": "myhub-all",
+      "unit": "개"
+    },
+    {
+      "ack": false,
+      "cardId": "yt3",
+      "cardTitle": "유튜브 고철 할아버지",
+      "createdAt": "2026-12-20T20:48:13.229Z",
+      "delta": 1,
+      "id": 501,
+      "metricKey": "subscribers",
+      "metricLabel": "구독자",
+      "newValue": 62,
+      "oldValue": 61,
+      "source": "myhub-all",
+      "unit": "명"
     }
   ],
   "lastCoupang": null,
@@ -7084,90 +7098,90 @@
     "yt1": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 73
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 39
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 25998
       }
     },
     "yt2": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 20
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
-        "value": 33
+        "updatedAt": "2026-12-20T20:48:13.229Z",
+        "value": 34
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 13044
       }
     },
     "yt3": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
-        "value": 61
+        "updatedAt": "2026-12-20T20:48:13.229Z",
+        "value": 62
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 32
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 18309
       }
     },
     "yt4": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 46
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 21
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 21595
       }
     },
     "yt6": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 1
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 5
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-20T20:30:18.174Z",
+        "updatedAt": "2026-12-20T20:48:13.229Z",
         "value": 2704
       }
     }
   },
-  "savedAt": "2026-12-20T20:30:18.550Z",
+  "savedAt": "2026-12-20T20:48:13.553Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
