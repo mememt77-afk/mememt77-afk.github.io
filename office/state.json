@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-20T20:30:37.690Z",
+ "updatedAt": "2026-12-20T20:49:02.621Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -88,7 +88,7 @@
     },
     {
      "label": "구독자",
-     "value": 61,
+     "value": 62,
      "unit": "명",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:30:18.174Z",
+   "metricsUpdatedAt": "2026-12-20T20:48:26.863Z",
    "metricsNote": ""
   },
   {
@@ -118,10 +118,15 @@
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "EP34 운동 후 근육통 롱폼 공개 발행",
-   "since": "2026-12-19T20:43:10.215Z",
+   "task": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
+   "since": "2026-12-20T20:47:11.887Z",
    "schedule": [],
    "results": [
+    {
+     "title": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/BHsb8crlL7A",
+     "at": "2026-12-20T20:49:01.097Z"
+    },
     {
      "title": "EP34 운동 후 근육통 롱폼 공개 발행",
      "url": "https://youtu.be/UmBXzCH5UzE",
@@ -156,25 +161,14 @@
      "title": "찬 바람에 눈물 줄줄, 사실은 눈이 마른 신호 | 40대부터 겨울마다 흐르는 눈물의 정체 #Shorts",
      "url": "https://youtu.be/ldgXJenlirA",
      "at": "2026-12-15T20:43:10.403Z"
-    },
-    {
-     "title": "EP28 양치 헹굼·불소 쇼츠 공개 발행",
-     "url": "https://youtu.be/DK88baB_Sqs",
-     "at": "2026-12-14T20:35:09.523Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-19T21:17:22.414Z",
-     "task": "EP34 운동 후 근육통 롱폼 공개 발행",
-     "title": "EP34 운동 후 근육통 롱폼 공개 발행",
-     "url": "https://youtu.be/UmBXzCH5UzE"
-    },
-    {
-     "time": "2026-12-19T21:00:55.821Z",
-     "task": "12-20 오늘의 이슈 1분 쇼츠 발행",
-     "title": "마러라고 2시간 한미회담…핵잠 협의 재개, 트럼프 '주한미군 철수' 압박 #Shorts",
-     "url": "https://youtube.com/shorts/BdJHitabaKc"
+     "time": "2026-12-20T20:49:01.097Z",
+     "task": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
+     "title": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/BHsb8crlL7A"
     }
    ],
    "metrics": [
@@ -192,7 +186,7 @@
     },
     {
      "label": "영상",
-     "value": 33,
+     "value": 34,
      "unit": "개",
      "note": ""
     },
@@ -203,9 +197,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:30:18.174Z",
+   "metricsUpdatedAt": "2026-12-20T20:48:26.863Z",
    "metricsNote": "",
-   "startedAt": "2026-12-19T20:43:10.215Z"
+   "startedAt": "2026-12-20T20:47:11.887Z"
   },
   {
    "id": "haeun",
@@ -296,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:30:18.174Z",
+   "metricsUpdatedAt": "2026-12-20T20:48:26.863Z",
    "metricsNote": ""
   },
   {
