@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-20T20:59:33.612Z",
+ "updatedAt": "2026-12-20T22:42:40.096Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:48:26.863Z",
+   "metricsUpdatedAt": "2026-12-20T22:18:05.368Z",
    "metricsNote": ""
   },
   {
@@ -186,7 +186,7 @@
     },
     {
      "label": "구독자",
-     "value": 20,
+     "value": 21,
      "unit": "명",
      "note": ""
     },
@@ -203,7 +203,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:48:26.863Z",
+   "metricsUpdatedAt": "2026-12-20T22:18:05.368Z",
    "metricsNote": "",
    "startedAt": "2026-12-20T20:47:11.887Z"
   },
@@ -296,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:48:26.863Z",
+   "metricsUpdatedAt": "2026-12-20T22:18:05.368Z",
    "metricsNote": ""
   },
   {
@@ -355,34 +355,66 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T20:30:10Z",
+   "metricsUpdatedAt": "2026-12-20T22:18:12Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
    "id": "yerin",
-   "person": "예린",
+   "person": "감시자",
    "name": "QA·팩트검수",
-   "short": "QA·팩트검수",
+   "short": "유튜브·릴스·스레드 품질 감시",
    "emoji": "🔍",
    "role": "Gemini Pro + 자동 규칙 검사 · 글자수·링크·팩트 교차 검수",
-   "desc": "글자수·링크·팩트 교차 검수 · 자동 규칙 검사",
+   "desc": "유튜브 4채널 쇼츠·롱폼 + 인스타·페북 릴스 + 스레드 발행물을 매시간 감시(썸네일·영상 어색함·공개 상태)",
    "avatar": "/img/team/comments.jpg?v=20261220bikiniv2",
-   "status": "idle",
-   "task": "",
+   "status": "done",
+   "task": "유튜브 4채널·릴스·스레드 점검 완료",
    "since": "",
    "schedule": [],
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-03T10:46:26.084Z",
-     "task": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
-     "title": "12:30 댓글 확인 (답글 1건·인스타 인증 대기)",
+     "time": "2026-12-20T22:42:25.840Z",
+     "task": "유튜브 4채널·릴스·스레드 점검 완료",
+     "title": "유튜브 4채널·릴스·스레드 점검 완료",
+     "url": ""
+    },
+    {
+     "time": "2026-12-20T22:42:25.840Z",
+     "task": "유튜브 4채널·릴스·스레드 점검 완료",
+     "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
     }
    ],
-   "metrics": [],
-   "metricsUpdatedAt": "",
-   "metricsNote": ""
+   "metrics": [
+    {
+     "label": "유튜브 4채널",
+     "value": "정상",
+     "unit": "",
+     "note": "쇼츠 썸네일·공개상태·길이·Shorts 탭"
+    },
+    {
+     "label": "릴스",
+     "value": "정상",
+     "unit": "",
+     "note": "인스타 2계정·페북"
+    },
+    {
+     "label": "스레드",
+     "value": "대기",
+     "unit": "",
+     "note": "오늘 발행 예정 시각 전"
+    },
+    {
+     "label": "오늘 점검",
+     "value": "07:42",
+     "unit": "",
+     "note": "매시간 자동 감시"
+    }
+   ],
+   "metricsUpdatedAt": "2026-12-20T22:42:25Z",
+   "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
+   "title": "품질 감시"
   },
   {
    "id": "chaewon",
