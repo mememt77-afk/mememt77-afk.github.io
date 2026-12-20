@@ -1,17 +1,17 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-19T23:41:15Z",
-  "updatedAtKst": "2026-12-20 08:41",
+  "updatedAt": "2026-12-20T01:17:44Z",
+  "updatedAtKst": "2026-12-20 10:17",
   "baselineDate": "2026-12-19",
   "totals": {
-    "subscribers": 199,
+    "subscribers": 200,
     "views": 76783,
     "comments": 50,
     "videos": 124,
     "channels": 4,
     "delta": {
-      "subscribers": 2,
+      "subscribers": 3,
       "views": 1294,
       "comments": 4,
       "videos": 4
@@ -83,12 +83,12 @@
       "badge": "1일 1편",
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
-      "subscribers": 72,
+      "subscribers": 73,
       "views": 25683,
       "comments": 3,
       "videos": 39,
       "delta": {
-        "subscribers": 0,
+        "subscribers": 1,
         "views": 1166,
         "comments": 0,
         "videos": 1
