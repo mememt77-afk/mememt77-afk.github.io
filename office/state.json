@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-20T22:42:40.096Z",
+ "updatedAt": "2026-12-20T22:56:05.611Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -341,10 +341,10 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-19T23:02:08.196Z",
+     "time": "2026-12-20T22:56:03.056Z",
      "task": "12-20 멍냥템 릴스 3채널 발행",
      "title": "12-20 멍냥템 릴스 3채널 발행",
-     "url": "https://www.instagram.com/memem.t77/reel/DhJcYJ3pQpt/"
+     "url": ""
     }
    ],
    "metrics": [
@@ -355,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:18:12Z",
+   "metricsUpdatedAt": "2026-12-20T22:56:04Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -407,12 +407,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "07:42",
+     "value": "07:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:42:25Z",
+   "metricsUpdatedAt": "2026-12-20T22:43:40Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
