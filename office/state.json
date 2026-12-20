@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-20T20:49:02.621Z",
+ "updatedAt": "2026-12-20T20:59:33.612Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -118,10 +118,15 @@
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
+   "task": "12-21 오늘의 이슈 1분 쇼츠 발행",
    "since": "2026-12-20T20:47:11.887Z",
    "schedule": [],
    "results": [
+    {
+     "title": "이 대통령 \"한은 대구·세종 이전\"…한은 반발 \"1조원·8년 걸린다\" #Shorts",
+     "url": "https://youtube.com/shorts/GPzFD75zQhM",
+     "at": "2026-12-20T20:59:32.196Z"
+    },
     {
      "title": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/BHsb8crlL7A",
@@ -156,14 +161,15 @@
      "title": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
      "url": "https://youtu.be/4V5TfIKBTAI",
      "at": "2026-12-16T07:38:35.546Z"
-    },
-    {
-     "title": "찬 바람에 눈물 줄줄, 사실은 눈이 마른 신호 | 40대부터 겨울마다 흐르는 눈물의 정체 #Shorts",
-     "url": "https://youtu.be/ldgXJenlirA",
-     "at": "2026-12-15T20:43:10.403Z"
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-20T20:59:32.196Z",
+     "task": "12-21 오늘의 이슈 1분 쇼츠 발행",
+     "title": "이 대통령 \"한은 대구·세종 이전\"…한은 반발 \"1조원·8년 걸린다\" #Shorts",
+     "url": "https://youtube.com/shorts/GPzFD75zQhM"
+    },
     {
      "time": "2026-12-20T20:49:01.097Z",
      "task": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
