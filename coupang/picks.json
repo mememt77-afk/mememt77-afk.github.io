@@ -1,12 +1,12 @@
 {
  "ok": true,
- "count": 42,
- "total": 42,
+ "count": 44,
+ "total": 44,
  "limit": 50,
  "channels": {
   "drive": 1,
-  "memem": 17,
-  "owl": 20,
+  "memem": 18,
+  "owl": 21,
   "ytshop": 4
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
@@ -28,6 +28,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/715492802850655-38ca9a7e-1e18-4134-b273-ee6812d126a8.jpg",
    "date": "2026-12-01",
    "createdAt": "2026-12-02T00:06:26.696Z"
+  },
+  {
+   "id": "pick-1797807234054",
+   "itemNo": "018",
+   "channel": "memem",
+   "category": "스마트홈·생활",
+   "title": "도담펫 강아지 원형 노즈워크 장난감 (핑크, 1개)",
+   "price": "4,830원 (로켓배송)",
+   "listPrice": null,
+   "salePrice": 4830,
+   "discount": null,
+   "couponNote": "",
+   "badge": "No.018 · 월요일 멍냥 노즈워크",
+   "summary": "간식 숨기고 슬라이드 퍼즐 밀어 찾아 먹기 · 지름 24cm · 미끄럼 방지 패드 · 강아지·고양이 사용 가능 · 리뷰 3,100개+ · 평점 4.6 · 로켓배송",
+   "url": "https://link.coupang.com/a/jEeSCaZbHw",
+   "imageUrl": "https://ads-partners.coupang.com/image1/nhibaGQmSZrZVUvvnuM4HDukGJvwF4xK-vn9iqAdBVRYMLMSxQR9Y6sGysvgC1JjIVf98wN_gzZFuP_4A5-Tv5PRtcnpsyn5tFkfhyxwOlB-uhDgJltGD5a9HzxFSHp64CdwVuzDgdskQQ48FuaT3dgkZOvfWwQbhGhBxEEqr6xBOyTSLLdVWloVq0A2QFfgWKvDwSee2Kc-xfen3mqbBUJLiXzZ9Sgn4Dc6Nof49ApRdAKxcpm8H3qEAnsC5mTEBw7ccuHMAoHz27Oxyeyador_2JnpevWLZVGnjXSps2E9MObVjdlvfs-2HhbgDcXqZ4oQfzHkxekbBhQtA-YOGcJlKLdxpW6COVrk7OUPLuHgfrKJGiGsEcRB_YnL_KNrZZTnR0vZ4y7zRjSGL6NPZ2gC-G1iSO5GXMFfMWxDRf9tniliKh8ro0EOkhEk8MGOruaq4Yvsp8bd",
+   "date": "2026-12-21",
+   "createdAt": "2026-12-20T22:53:54.376Z"
   },
   {
    "id": "pick-1797721040842",
@@ -334,6 +352,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1797807234055",
+   "itemNo": "021",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "도담펫 강아지 원형 노즈워크 장난감 (핑크, 1개)",
+   "price": "4,830원 (로켓배송)",
+   "listPrice": null,
+   "salePrice": 4830,
+   "discount": null,
+   "couponNote": "",
+   "badge": "No.021 · 월요일 멍냥 노즈워크",
+   "summary": "간식 숨기고 슬라이드 퍼즐 밀어 찾아 먹기 · 지름 24cm · 미끄럼 방지 패드 · 강아지·고양이 사용 가능 · 리뷰 3,100개+ · 평점 4.6 · 로켓배송",
+   "url": "https://link.coupang.com/a/jEeSGj07zw",
+   "imageUrl": "https://ads-partners.coupang.com/image1/nhibaGQmSZrZVUvvnuM4HDukGJvwF4xK-vn9iqAdBVRYMLMSxQR9Y6sGysvgC1JjIVf98wN_gzZFuP_4A5-Tv5PRtcnpsyn5tFkfhyxwOlB-uhDgJltGD5a9HzxFSHp64CdwVuzDgdskQQ48FuaT3dgkZOvfWwQbhGhBxEEqr6xBOyTSLLdVWloVq0A2QFfgWKvDwSee2Kc-xfen3mqbBUJLiXzZ9Sgn4Dc6Nof49ApRdAKxcpm8H3qEAnsC5mTEBw7ccuHMAoHz27Oxyeyador_2JnpevWLZVGnjXSps2E9MObVjdlvfs-2HhbgDcXqZ4oQfzHkxekbBhQtA-YOGcJlKLdxpW6COVrk7OUPLuHgfrKJGiGsEcRB_YnL_KNrZZTnR0vZ4y7zRjSGL6NPZ2gC-G1iSO5GXMFfMWxDRf9tniliKh8ro0EOkhEk8MGOruaq4Yvsp8bd",
+   "date": "2026-12-21",
+   "createdAt": "2026-12-20T22:53:54.784Z"
   },
   {
    "id": "pick-1797721041336",
@@ -736,26 +772,6 @@
    "videoUrl": "https://www.youtube.com/shorts/D3mOMMmNJbk"
   },
   {
-   "id": "pick-2026-12-03-ytshop-ep01",
-   "itemNo": "001",
-   "channel": "ytshop",
-   "category": "주방·생활가전",
-   "title": "홈플래닛 폴더블 핸디 스팀다리미 (YPZ-146, 화이트)",
-   "price": "20,990원",
-   "listPrice": null,
-   "salePrice": 20990,
-   "discount": null,
-   "couponNote": "로켓배송 · 무료배송/무료반품 · 오늘 도착",
-   "badge": "No.001 · 꿀템 1분 리뷰 EP.01",
-   "ep": "EP.01",
-   "summary": "150ml 분리형 물통 · 드라이기처럼 접히는 폴더블 · 유선 다기능 스팀 · 상품평 931개(만족도 최고 81%)",
-   "url": "https://link.coupang.com/a/japOtqJc9Q",
-   "imageUrl": "https://mememt77-afk.github.io/coupang/ep01-steam.jpg",
-   "date": "2026-12-03",
-   "createdAt": "2026-12-03T06:25:00.000Z",
-   "videoUrl": "https://www.youtube.com/shorts/h3wO4QLc0N0"
-  },
-  {
    "id": "pick-2026-12-03-ytshop-1",
    "itemNo": "002",
    "channel": "ytshop",
@@ -774,6 +790,26 @@
    "createdAt": "2026-12-03T06:12:40.193Z",
    "ep": "EP.02",
    "videoUrl": "https://www.youtube.com/shorts/uDJHUVaSi5o"
+  },
+  {
+   "id": "pick-2026-12-03-ytshop-ep01",
+   "itemNo": "001",
+   "channel": "ytshop",
+   "category": "주방·생활가전",
+   "title": "홈플래닛 폴더블 핸디 스팀다리미 (YPZ-146, 화이트)",
+   "price": "20,990원",
+   "listPrice": null,
+   "salePrice": 20990,
+   "discount": null,
+   "couponNote": "로켓배송 · 무료배송/무료반품 · 오늘 도착",
+   "badge": "No.001 · 꿀템 1분 리뷰 EP.01",
+   "ep": "EP.01",
+   "summary": "150ml 분리형 물통 · 드라이기처럼 접히는 폴더블 · 유선 다기능 스팀 · 상품평 931개(만족도 최고 81%)",
+   "url": "https://link.coupang.com/a/japOtqJc9Q",
+   "imageUrl": "https://mememt77-afk.github.io/coupang/ep01-steam.jpg",
+   "date": "2026-12-03",
+   "createdAt": "2026-12-03T06:25:00.000Z",
+   "videoUrl": "https://www.youtube.com/shorts/h3wO4QLc0N0"
   }
  ],
  "storage": {
