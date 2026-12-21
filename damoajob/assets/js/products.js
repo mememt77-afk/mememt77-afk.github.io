@@ -634,15 +634,13 @@ window.DAMOAJOB_PRODUCTS = [
     status: "live",
     title: "밤순이 샵 · 네일 스튜디오 — AI 네일 시연 · 예약관리 웹앱",
     price: "59,000원~",
-    /* 2026-12-18 등록: 스마트스토어 13959192898(전시중·59,000원) · 크몽 #941993(승인 대기 중 · 59,000/100,000/149,000원).
-       크몽 승인 전까지 links.kmong은 null → 「크몽 심사 중」 안내 모달. 승인되면 https://kmong.com/gig/941993 연결. */
+    /* 2026-12-18 등록: 스마트스토어 13959192898(전시중·59,000원) · 크몽 #941993(59,000/100,000/149,000원).
+       2026-12-21 14:24 크몽 승인 완료 → 판매중. links.kmong = https://kmong.com/gig/941993 */
     summary:
       "네일 매장 원장님 한 분을 위한 매장 전용 웹앱. 손님 손 사진에 AI로 디자인을 미리 입혀 보여 주고, 오늘 예약·월간 달력·고객이력·추천20 메뉴까지 한 흐름으로 관리합니다.",
     keywords: "네일숍 네일샵 예약관리 AI 네일 시연 고객관리 웹앱 1인샵 예약프로그램 상담",
     demoNote: "AI 네일 시연 25종 + 예약·고객관리 (무료 시연 5회)",
     demoIcon: "💅",
-    kmongNo: "941993",
-    kmongStatus: "승인 대기 중",
     featured: {
       shots: [
         "assets/img/nail-01-thumb.png",
@@ -756,8 +754,7 @@ window.DAMOAJOB_PRODUCTS = [
       demo: "https://mememt77-afk.github.io/nail-studio/?preview=1&v=3.4c",
       video: null,
       pdf: null,
-      kmong: null,
-      kmongUrl: "https://kmong.com/gig/941993",
+      kmong: "https://kmong.com/gig/941993",
       store: "https://smartstore.naver.com/damoastudio/products/13959192898"
     }
   },
@@ -769,15 +766,13 @@ window.DAMOAJOB_PRODUCTS = [
     status: "live",
     title: "밤순이 샵 · 헤어 스튜디오 — AI 헤어 시연 · 예약관리 웹앱",
     price: "59,000원~",
-    /* 2026-12-18 등록: 스마트스토어 13959203189(전시중·59,000원) · 크몽 #942064(승인 대기 중 · 59,000/100,000/149,000원).
-       크몽 승인 전까지 links.kmong은 null → 「크몽 심사 중」 안내 모달. 승인되면 https://kmong.com/gig/942064 연결. */
+    /* 2026-12-18 등록: 스마트스토어 13959203189(전시중·59,000원) · 크몽 #942064(59,000/100,000/149,000원).
+       2026-12-21 14:24 크몽 승인 완료 → 판매중. links.kmong = https://kmong.com/gig/942064 */
     summary:
       "미용실 원장님 한 분을 위한 매장 전용 웹앱. 손님 얼굴은 그대로 두고 머리만 바꿔 보여 주는 AI 헤어 시연과 오늘 예약·월간 달력·고객이력·추천20 메뉴를 한 흐름으로 관리합니다.",
     keywords: "미용실 헤어샵 예약관리 AI 헤어 시연 고객관리 웹앱 1인샵 예약프로그램 상담",
     demoNote: "AI 헤어 시연 23종(여성 14·남성 9) + 예약·고객관리 (무료 시연 5회)",
     demoIcon: "✂️",
-    kmongNo: "942064",
-    kmongStatus: "승인 대기 중",
     featured: {
       shots: [
         "assets/img/hair-01-thumb.png",
@@ -891,8 +886,7 @@ window.DAMOAJOB_PRODUCTS = [
       demo: "https://mememt77-afk.github.io/hair-studio/?preview=1&v=3.4c",
       video: null,
       pdf: null,
-      kmong: null,
-      kmongUrl: "https://kmong.com/gig/942064",
+      kmong: "https://kmong.com/gig/942064",
       store: "https://smartstore.naver.com/damoastudio/products/13959203189"
     }
   },
