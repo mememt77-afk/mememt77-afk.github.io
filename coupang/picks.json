@@ -1,12 +1,12 @@
 {
  "ok": true,
- "count": 44,
- "total": 44,
+ "count": 46,
+ "total": 46,
  "limit": 50,
  "channels": {
   "drive": 1,
-  "memem": 18,
-  "owl": 21,
+  "memem": 19,
+  "owl": 22,
   "ytshop": 4
  },
  "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
@@ -28,6 +28,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/715492802850655-38ca9a7e-1e18-4134-b273-ee6812d126a8.jpg",
    "date": "2026-12-01",
    "createdAt": "2026-12-02T00:06:26.696Z"
+  },
+  {
+   "id": "pick-1797893755966",
+   "itemNo": "019",
+   "channel": "memem",
+   "category": "스마트홈·생활",
+   "title": "파스텔펫 반려동물 곰돌이 하네스 + 리드줄 세트 (베이지, 1세트)",
+   "price": "5,690원 (로켓배송)",
+   "listPrice": null,
+   "salePrice": 5690,
+   "discount": null,
+   "couponNote": "",
+   "badge": "No.019 · 화요일 멍냥 곰돌이 하네스",
+   "summary": "하네스 + 리드줄 한 세트 · 가슴에 곰돌이 얼굴 포인트 · 끈으로 크기 조절 · 리뷰 2,500개+ · 평점 4.5 · 로켓배송",
+   "url": "https://link.coupang.com/a/jFTLns4ZJ6",
+   "imageUrl": "https://ads-partners.coupang.com/image1/k8g60Uxkxso8cQ98k9wN3WCQDAG83V7Sii8U0vOcNS9zMKiFw8BUCw82iEucZT7hJQvtR6N4aE9KEduyMNFLCvly5D3ydLHu9DtrTFszfmWO1n3KM3Y3nkZvqOCLtIkrqh1wLBCVriv6tWtHU1pnuiZcT24Wgm3pNYLajOaKf3EbgsJtoSY50QaV-e_21NhFlOKgFKZCfE5cYspCa3N9pL4TKvLzfUPiNGXYzNYjaC9_MdG87zfhHYKmPU5g-IajCzcoRi754hdMtwMZkXB4SAEkoddzhLcB1OrY622Re-fUcJ_NF3Py69nZ6oxl7rmJGXvKkjq8L0EBZeIifP-m8MRAm7cmVAmcFIetTGEODgQwlS-Ow1VLG1T2f2kzFLA26rUoTf-iuZzOpzNPiXVGlSXh-qqrrrIT8s0ZDmevZViHUm9I_jlEgKlSdMxyG4pYkhfwMfPYuUMQ",
+   "date": "2026-12-22",
+   "createdAt": "2026-12-21T22:55:58.598Z"
   },
   {
    "id": "pick-1797807234054",
@@ -352,6 +370,24 @@
    "imageUrl": "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/1025_amir_coupang_oct_80k/ea41/80af072177f812780bf43270c85a8f26ba1f68cab7dad793f4ab969b63a9.jpg",
    "date": "2026-11-28",
    "createdAt": "2026-11-28T12:27:19.428Z"
+  },
+  {
+   "id": "pick-1797893755967",
+   "itemNo": "022",
+   "channel": "owl",
+   "category": "반려동물",
+   "title": "파스텔펫 반려동물 곰돌이 하네스 + 리드줄 세트 (베이지, 1세트)",
+   "price": "5,690원 (로켓배송)",
+   "listPrice": null,
+   "salePrice": 5690,
+   "discount": null,
+   "couponNote": "",
+   "badge": "No.022 · 화요일 멍냥 곰돌이 하네스",
+   "summary": "하네스 + 리드줄 한 세트 · 가슴에 곰돌이 얼굴 포인트 · 끈으로 크기 조절 · 리뷰 2,500개+ · 평점 4.5 · 로켓배송",
+   "url": "https://link.coupang.com/a/jFTLtGAjbo",
+   "imageUrl": "https://ads-partners.coupang.com/image1/k8g60Uxkxso8cQ98k9wN3WCQDAG83V7Sii8U0vOcNS9zMKiFw8BUCw82iEucZT7hJQvtR6N4aE9KEduyMNFLCvly5D3ydLHu9DtrTFszfmWO1n3KM3Y3nkZvqOCLtIkrqh1wLBCVriv6tWtHU1pnuiZcT24Wgm3pNYLajOaKf3EbgsJtoSY50QaV-e_21NhFlOKgFKZCfE5cYspCa3N9pL4TKvLzfUPiNGXYzNYjaC9_MdG87zfhHYKmPU5g-IajCzcoRi754hdMtwMZkXB4SAEkoddzhLcB1OrY622Re-fUcJ_NF3Py69nZ6oxl7rmJGXvKkjq8L0EBZeIifP-m8MRAm7cmVAmcFIetTGEODgQwlS-Ow1VLG1T2f2kzFLA26rUoTf-iuZzOpzNPiXVGlSXh-qqrrrIT8s0ZDmevZViHUm9I_jlEgKlSdMxyG4pYkhfwMfPYuUMQ",
+   "date": "2026-12-22",
+   "createdAt": "2026-12-21T22:55:59.073Z"
   },
   {
    "id": "pick-1797807234055",
