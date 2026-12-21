@@ -1,19 +1,19 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-21T07:17:33Z",
-  "updatedAtKst": "2026-12-21 16:17",
+  "updatedAt": "2026-12-21T10:17:43Z",
+  "updatedAtKst": "2026-12-21 19:17",
   "baselineDate": "2026-12-20",
   "totals": {
-    "subscribers": 206,
+    "subscribers": 209,
     "views": 79745,
-    "comments": 62,
+    "comments": 64,
     "videos": 128,
     "channels": 4,
     "delta": {
-      "subscribers": 6,
+      "subscribers": 9,
       "views": 2936,
-      "comments": 11,
+      "comments": 13,
       "videos": 4
     }
   },
@@ -64,14 +64,14 @@
       "badge": "1일 1편",
       "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
-      "subscribers": 50,
+      "subscribers": 53,
       "views": 21598,
-      "comments": 32,
+      "comments": 34,
       "videos": 22,
       "delta": {
-        "subscribers": 4,
+        "subscribers": 7,
         "views": 1369,
-        "comments": 10,
+        "comments": 12,
         "videos": 1
       }
     },
