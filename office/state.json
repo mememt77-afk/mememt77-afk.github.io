@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-20T22:56:05.611Z",
+ "updatedAt": "2026-12-21T20:22:18.695Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -26,7 +26,7 @@
    "desc": "대본·SEO 초안 · 실시간 웹검색 리서치",
    "avatar": "/img/team/gocheol.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "31편 암행어사 박문수 공개 발행",
+   "task": "32편 정도전 왕자의 난 공개 발행",
    "since": "",
    "schedule": [],
    "results": [
@@ -73,16 +73,16 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-20T20:30:36.260Z",
-     "task": "31편 암행어사 박문수 공개 발행",
-     "title": "31편 암행어사 박문수 공개 발행",
+     "time": "2026-12-21T20:22:17.133Z",
+     "task": "32편 정도전 왕자의 난 공개 발행",
+     "title": "32편 정도전 왕자의 난 공개 발행",
      "url": ""
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18309,
+     "value": 18775,
      "unit": "회",
      "note": ""
     },
@@ -94,7 +94,7 @@
     },
     {
      "label": "영상",
-     "value": 32,
+     "value": 33,
      "unit": "개",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:18:05.368Z",
+   "metricsUpdatedAt": "2026-12-21T20:21:03.584Z",
    "metricsNote": ""
   },
   {
@@ -180,13 +180,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 13044,
+     "value": 15298,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 21,
+     "value": 22,
      "unit": "명",
      "note": ""
     },
@@ -198,12 +198,12 @@
     },
     {
      "label": "댓글",
-     "value": 6,
+     "value": 8,
      "unit": "개",
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:18:05.368Z",
+   "metricsUpdatedAt": "2026-12-21T20:21:03.584Z",
    "metricsNote": "",
    "startedAt": "2026-12-20T20:47:11.887Z"
   },
@@ -273,7 +273,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 25998,
+     "value": 26339,
      "unit": "회",
      "note": ""
     },
@@ -285,7 +285,7 @@
     },
     {
      "label": "영상",
-     "value": 39,
+     "value": 40,
      "unit": "개",
      "note": ""
     },
@@ -296,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:18:05.368Z",
+   "metricsUpdatedAt": "2026-12-21T20:21:03.584Z",
    "metricsNote": ""
   },
   {
@@ -350,12 +350,12 @@
    "metrics": [
     {
      "label": "유튜브 댓글",
-     "value": 29,
+     "value": 31,
      "unit": "개",
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:56:04Z",
+   "metricsUpdatedAt": "2026-12-21T20:20:51Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -374,13 +374,7 @@
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-20T22:42:25.840Z",
-     "task": "유튜브 4채널·릴스·스레드 점검 완료",
-     "title": "유튜브 4채널·릴스·스레드 점검 완료",
-     "url": ""
-    },
-    {
-     "time": "2026-12-20T22:42:25.840Z",
+     "time": "2026-12-21T19:43:53.723Z",
      "task": "유튜브 4채널·릴스·스레드 점검 완료",
      "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
@@ -407,12 +401,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "07:43",
+     "value": "04:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-20T22:43:40Z",
+   "metricsUpdatedAt": "2026-12-21T19:43:53Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
