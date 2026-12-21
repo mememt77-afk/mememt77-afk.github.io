@@ -1,7 +1,7 @@
 /* 다모아잡 — 홈 화면 앱(service worker)
    HTML·JS·CSS는 네트워크 우선(항상 최신), 이미지·폰트만 캐시 우선.
    새로 배포하면 VERSION을 올려 예전 캐시를 지운다. */
-const VERSION = "showroom-20261221g";
+const VERSION = "showroom-20261221h";
 const CORE = [
   "./",
   "./index.html",
