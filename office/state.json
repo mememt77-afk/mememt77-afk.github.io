@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-21T20:22:18.695Z",
+ "updatedAt": "2026-12-21T20:56:02.671Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:21:03.584Z",
+   "metricsUpdatedAt": "2026-12-21T20:55:32.686Z",
    "metricsNote": ""
   },
   {
@@ -118,10 +118,15 @@
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "12-21 오늘의 이슈 1분 쇼츠 발행",
+   "task": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
    "since": "2026-12-20T20:47:11.887Z",
    "schedule": [],
    "results": [
+    {
+     "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/h2bjNoXg3Tk",
+     "at": "2026-12-21T20:56:00.328Z"
+    },
     {
      "title": "이 대통령 \"한은 대구·세종 이전\"…한은 반발 \"1조원·8년 걸린다\" #Shorts",
      "url": "https://youtube.com/shorts/GPzFD75zQhM",
@@ -156,25 +161,14 @@
      "title": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/_U-yYcHhEWQ",
      "at": "2026-12-16T20:53:46.224Z"
-    },
-    {
-     "title": "EP30 야간뇨 TV포맷 쇼츠 공개 발행",
-     "url": "https://youtu.be/4V5TfIKBTAI",
-     "at": "2026-12-16T07:38:35.546Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-20T20:59:32.196Z",
-     "task": "12-21 오늘의 이슈 1분 쇼츠 발행",
-     "title": "이 대통령 \"한은 대구·세종 이전\"…한은 반발 \"1조원·8년 걸린다\" #Shorts",
-     "url": "https://youtube.com/shorts/GPzFD75zQhM"
-    },
-    {
-     "time": "2026-12-20T20:49:01.097Z",
-     "task": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/BHsb8crlL7A"
+     "time": "2026-12-21T20:56:00.328Z",
+     "task": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
+     "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/h2bjNoXg3Tk"
     }
    ],
    "metrics": [
@@ -192,7 +186,7 @@
     },
     {
      "label": "영상",
-     "value": 34,
+     "value": 35,
      "unit": "개",
      "note": ""
     },
@@ -203,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:21:03.584Z",
+   "metricsUpdatedAt": "2026-12-21T20:55:32.686Z",
    "metricsNote": "",
    "startedAt": "2026-12-20T20:47:11.887Z"
   },
@@ -296,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:21:03.584Z",
+   "metricsUpdatedAt": "2026-12-21T20:55:32.685Z",
    "metricsNote": ""
   },
   {
@@ -355,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:20:51Z",
+   "metricsUpdatedAt": "2026-12-21T20:55:35Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -401,12 +395,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "04:43",
+     "value": "05:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T19:43:53Z",
+   "metricsUpdatedAt": "2026-12-21T20:43:41Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
