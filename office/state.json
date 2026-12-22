@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-21T21:11:02.337Z",
+ "updatedAt": "2026-12-22T05:00:14.955Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:55:32.686Z",
+   "metricsUpdatedAt": "2026-12-21T22:18:27.933Z",
    "metricsNote": ""
   },
   {
@@ -186,7 +186,7 @@
     },
     {
      "label": "구독자",
-     "value": 22,
+     "value": 21,
      "unit": "명",
      "note": ""
     },
@@ -203,7 +203,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:55:32.686Z",
+   "metricsUpdatedAt": "2026-12-21T22:18:27.933Z",
    "metricsNote": "",
    "startedAt": "2026-12-20T20:47:11.887Z"
   },
@@ -217,10 +217,15 @@
    "desc": "크림월드 12/20 일요 건강 쇼츠 공개 발행",
    "avatar": "/img/team/creamworld.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "크림월드 일요 건강 쇼츠 (스트레칭·족저근막염)",
+   "task": "크림월드 화요 수면 쇼츠 (하지불안증후군)",
    "since": "",
    "schedule": [],
    "results": [
+    {
+     "title": "밤마다 다리가 근질거리나요? 하지불안증후군 4가지 기준 | 저녁 카페인·술 #Shorts",
+     "url": "https://youtube.com/shorts/rnsUtMihJnU",
+     "at": "2026-12-22T05:00:12.132Z"
+    },
     {
      "title": "아침 첫발이 찌릿하다면? 족저근막염 스트레칭 3가지 | 10초×10회 #Shorts",
      "url": "https://youtube.com/shorts/z0QrIp7ojws",
@@ -255,19 +260,14 @@
      "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
      "url": "https://youtube.com/shorts/Y-Rckeyow24",
      "at": "2026-12-13T23:26:43.939Z"
-    },
-    {
-     "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
-     "url": "https://youtube.com/shorts/Y-Rckeyow24",
-     "at": "2026-12-13T23:26:12.986Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-19T23:41:32.750Z",
-     "task": "크림월드 일요 건강 쇼츠 (스트레칭·족저근막염)",
-     "title": "아침 첫발이 찌릿하다면? 족저근막염 스트레칭 3가지 | 10초×10회 #Shorts",
-     "url": "https://youtube.com/shorts/z0QrIp7ojws"
+     "time": "2026-12-22T05:00:12.132Z",
+     "task": "크림월드 화요 수면 쇼츠 (하지불안증후군)",
+     "title": "밤마다 다리가 근질거리나요? 하지불안증후군 4가지 기준 | 저녁 카페인·술 #Shorts",
+     "url": "https://youtube.com/shorts/rnsUtMihJnU"
     }
    ],
    "metrics": [
@@ -279,7 +279,7 @@
     },
     {
      "label": "구독자",
-     "value": 73,
+     "value": 74,
      "unit": "명",
      "note": ""
     },
@@ -296,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:55:32.685Z",
+   "metricsUpdatedAt": "2026-12-21T22:18:27.932Z",
    "metricsNote": ""
   },
   {
@@ -341,7 +341,7 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-20T22:56:03.056Z",
+     "time": "2026-12-21T23:00:47.809Z",
      "task": "12-20 멍냥템 릴스 3채널 발행",
      "title": "12-20 멍냥템 릴스 3채널 발행",
      "url": ""
@@ -355,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:55:35Z",
+   "metricsUpdatedAt": "2026-12-22T05:00:13Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -368,7 +368,7 @@
    "desc": "유튜브 4채널 쇼츠·롱폼 + 인스타·페북 릴스 + 스레드 발행물을 매시간 감시(썸네일·영상 어색함·공개 상태)",
    "avatar": "/img/team/comments.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "유튜브 4채널·릴스·스레드 점검 완료",
+   "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 2건 — 오늘(2026-12-22) 발행물 없음 — 최신은 2026-12-21 (화장실이 뜸하신가요? 변비, 약보다 생활습관 3가지 | 4~6주 ); 썸네일 이상 — Sh",
    "since": "",
    "schedule": [],
    "results": [],
@@ -383,7 +383,7 @@
    "metrics": [
     {
      "label": "유튜브 4채널",
-     "value": "정상",
+     "value": "이상 2건",
      "unit": "",
      "note": "쇼츠 썸네일·공개상태·길이·Shorts 탭"
     },
@@ -395,18 +395,18 @@
     },
     {
      "label": "스레드",
-     "value": "대기",
+     "value": "중단",
      "unit": "",
-     "note": "오늘 발행 예정 시각 전"
+     "note": "오늘 발행 없음(마지막 기록 2026-12-19) — "
     },
     {
      "label": "오늘 점검",
-     "value": "05:43",
+     "value": "13:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-21T20:43:41Z",
+   "metricsUpdatedAt": "2026-12-22T04:43:41Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
