@@ -1,20 +1,20 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-22T13:17:28Z",
-  "updatedAtKst": "2026-12-22 22:17",
-  "baselineDate": "2026-12-21",
+  "updatedAt": "2026-12-22T19:17:58Z",
+  "updatedAtKst": "2026-12-23 04:17",
+  "baselineDate": "2026-12-22",
   "totals": {
     "subscribers": 220,
-    "views": 89550,
+    "views": 91587,
     "comments": 77,
     "videos": 132,
     "channels": 4,
     "delta": {
-      "subscribers": 7,
-      "views": 9805,
-      "comments": 6,
-      "videos": 4
+      "subscribers": 0,
+      "views": 2037,
+      "comments": 0,
+      "videos": 0
     }
   },
   "channels": [
@@ -27,14 +27,14 @@
       "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
       "subscribers": 62,
-      "views": 18799,
+      "views": 18871,
       "comments": 20,
       "videos": 33,
       "delta": {
         "subscribers": 0,
-        "views": 489,
+        "views": 72,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -50,10 +50,10 @@
       "comments": 8,
       "videos": 35,
       "delta": {
-        "subscribers": -1,
-        "views": 2637,
+        "subscribers": 0,
+        "views": 0,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     },
     {
@@ -65,14 +65,14 @@
       "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
       "subscribers": 63,
-      "views": 27958,
+      "views": 29895,
       "comments": 46,
       "videos": 23,
       "delta": {
-        "subscribers": 7,
-        "views": 6360,
-        "comments": 6,
-        "videos": 1
+        "subscribers": 0,
+        "views": 1937,
+        "comments": 0,
+        "videos": 0
       }
     },
     {
@@ -84,14 +84,14 @@
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 74,
-      "views": 26514,
+      "views": 26542,
       "comments": 3,
       "videos": 41,
       "delta": {
-        "subscribers": 1,
-        "views": 319,
+        "subscribers": 0,
+        "views": 28,
         "comments": 0,
-        "videos": 1
+        "videos": 0
       }
     }
   ]
