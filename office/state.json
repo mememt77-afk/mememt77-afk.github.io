@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-22T20:44:19.434Z",
+ "updatedAt": "2026-12-22T20:53:18.498Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T19:18:03.339Z",
+   "metricsUpdatedAt": "2026-12-22T20:52:07.451Z",
    "metricsNote": ""
   },
   {
@@ -117,11 +117,16 @@
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
-   "status": "working",
-   "task": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
+   "status": "done",
+   "task": "오늘의 이슈 1분 24편 공개 발행",
    "since": "2026-12-22T20:43:47.024Z",
    "schedule": [],
    "results": [
+    {
+     "title": "투표 끝나고 나흘 뒤 선관위가 투표록 조작…3급 부이사관 구속, 영장 14건 중 2건 #Shorts",
+     "url": "https://youtube.com/shorts/SrlnYPI1PK4",
+     "at": "2026-12-22T20:53:16.996Z"
+    },
     {
      "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/h2bjNoXg3Tk",
@@ -156,31 +161,20 @@
      "title": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/na9ThfPtoSk",
      "at": "2026-12-17T21:10:14.915Z"
-    },
-    {
-     "title": "EP31 당뇨병 전단계 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/_U-yYcHhEWQ",
-     "at": "2026-12-16T20:53:46.224Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-21T21:10:47.857Z",
-     "task": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
-     "url": ""
-    },
-    {
-     "time": "2026-12-21T20:56:00.328Z",
-     "task": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/h2bjNoXg3Tk"
+     "time": "2026-12-22T20:53:16.996Z",
+     "task": "오늘의 이슈 1분 24편 공개 발행",
+     "title": "투표 끝나고 나흘 뒤 선관위가 투표록 조작…3급 부이사관 구속, 영장 14건 중 2건 #Shorts",
+     "url": "https://youtube.com/shorts/SrlnYPI1PK4"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 16279,
+     "value": 16510,
      "unit": "회",
      "note": ""
     },
@@ -203,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T19:18:03.339Z",
+   "metricsUpdatedAt": "2026-12-22T20:52:07.451Z",
    "metricsNote": "",
    "startedAt": "2026-12-22T20:43:47.024Z"
   },
@@ -296,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T19:18:03.339Z",
+   "metricsUpdatedAt": "2026-12-22T20:52:07.451Z",
    "metricsNote": ""
   },
   {
