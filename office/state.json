@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-22T20:53:18.498Z",
+ "updatedAt": "2026-12-22T23:14:41.493Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T20:52:07.451Z",
+   "metricsUpdatedAt": "2026-12-22T22:18:28.761Z",
    "metricsNote": ""
   },
   {
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T20:52:07.451Z",
+   "metricsUpdatedAt": "2026-12-22T22:18:28.761Z",
    "metricsNote": "",
    "startedAt": "2026-12-22T20:43:47.024Z"
   },
@@ -211,10 +211,15 @@
    "desc": "크림월드 12/20 일요 건강 쇼츠 공개 발행",
    "avatar": "/img/team/creamworld.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "크림월드 화요 수면 쇼츠 (하지불안증후군)",
+   "task": "크림월드 수요일 건강 쇼츠 (무릎 골관절염)",
    "since": "",
    "schedule": [],
    "results": [
+    {
+     "title": "계단 내려갈 때 무릎 시큰? 무릎 관절염 3가지 | 체중 1kg=4kg #Shorts",
+     "url": "https://youtube.com/shorts/XyiS5LmEZWE",
+     "at": "2026-12-22T23:14:38.308Z"
+    },
     {
      "title": "밤마다 다리가 근질거리나요? 하지불안증후군 4가지 기준 | 저녁 카페인·술 #Shorts",
      "url": "https://youtube.com/shorts/rnsUtMihJnU",
@@ -249,19 +254,14 @@
      "title": "단순 코골이인 줄 알았는데, 뇌졸중 위험 50% 높아져요 | 옆으로 자기 #Shorts",
      "url": "https://youtube.com/shorts/jZe21FtmV1Y",
      "at": "2026-12-14T23:58:17.150Z"
-    },
-    {
-     "title": "단백질 한 끼에 몰아 드세요? 40대부터 근육이 먼저 빠집니다 | 세 끼 20g",
-     "url": "https://youtube.com/shorts/Y-Rckeyow24",
-     "at": "2026-12-13T23:26:43.939Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-22T05:00:12.132Z",
-     "task": "크림월드 화요 수면 쇼츠 (하지불안증후군)",
-     "title": "밤마다 다리가 근질거리나요? 하지불안증후군 4가지 기준 | 저녁 카페인·술 #Shorts",
-     "url": "https://youtube.com/shorts/rnsUtMihJnU"
+     "time": "2026-12-22T23:14:38.308Z",
+     "task": "크림월드 수요일 건강 쇼츠 (무릎 골관절염)",
+     "title": "계단 내려갈 때 무릎 시큰? 무릎 관절염 3가지 | 체중 1kg=4kg #Shorts",
+     "url": "https://youtube.com/shorts/XyiS5LmEZWE"
     }
    ],
    "metrics": [
@@ -290,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T20:52:07.451Z",
+   "metricsUpdatedAt": "2026-12-22T22:18:28.761Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T20:43:49Z",
+   "metricsUpdatedAt": "2026-12-22T23:14:40Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
