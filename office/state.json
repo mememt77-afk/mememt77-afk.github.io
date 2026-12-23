@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-22T23:14:41.493Z",
+ "updatedAt": "2026-12-23T20:18:47.843Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -26,7 +26,7 @@
    "desc": "대본·SEO 초안 · 실시간 웹검색 리서치",
    "avatar": "/img/team/gocheol.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "32편 정도전 왕자의 난 공개 발행",
+   "task": "33편 동학농민운동 공개 발행",
    "since": "",
    "schedule": [],
    "results": [
@@ -73,16 +73,16 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-21T20:22:17.133Z",
-     "task": "32편 정도전 왕자의 난 공개 발행",
-     "title": "32편 정도전 왕자의 난 공개 발행",
+     "time": "2026-12-23T20:18:45.851Z",
+     "task": "33편 동학농민운동 공개 발행",
+     "title": "33편 동학농민운동 공개 발행",
      "url": ""
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18871,
+     "value": 18885,
      "unit": "회",
      "note": ""
     },
@@ -94,7 +94,7 @@
     },
     {
      "label": "영상",
-     "value": 33,
+     "value": 34,
      "unit": "개",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T22:18:28.761Z",
+   "metricsUpdatedAt": "2026-12-23T20:18:30.983Z",
    "metricsNote": ""
   },
   {
@@ -174,7 +174,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 16510,
+     "value": 17117,
      "unit": "회",
      "note": ""
     },
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T22:18:28.761Z",
+   "metricsUpdatedAt": "2026-12-23T20:18:30.982Z",
    "metricsNote": "",
    "startedAt": "2026-12-22T20:43:47.024Z"
   },
@@ -267,7 +267,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 26542,
+     "value": 26575,
      "unit": "회",
      "note": ""
     },
@@ -279,7 +279,7 @@
     },
     {
      "label": "영상",
-     "value": 41,
+     "value": 42,
      "unit": "개",
      "note": ""
     },
@@ -290,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T22:18:28.761Z",
+   "metricsUpdatedAt": "2026-12-23T20:18:30.982Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T23:14:40Z",
+   "metricsUpdatedAt": "2026-12-23T20:18:41Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -362,14 +362,14 @@
    "desc": "유튜브 4채널 쇼츠·롱폼 + 인스타·페북 릴스 + 스레드 발행물을 매시간 감시(썸네일·영상 어색함·공개 상태)",
    "avatar": "/img/team/comments.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.32) — 중간 카드 프레임 노출 의심",
+   "task": "유튜브 4채널·릴스·스레드 점검 완료",
    "since": "",
    "schedule": [],
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-22T20:43:41.462Z",
-     "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.32) — 중간 카드 프레임 노출 의심",
+     "time": "2026-12-23T19:43:53.076Z",
+     "task": "유튜브 4채널·릴스·스레드 점검 완료",
      "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
     }
@@ -377,7 +377,7 @@
    "metrics": [
     {
      "label": "유튜브 4채널",
-     "value": "이상 1건",
+     "value": "정상",
      "unit": "",
      "note": "쇼츠 썸네일·공개상태·길이·Shorts 탭"
     },
@@ -395,12 +395,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "05:43",
+     "value": "04:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-22T20:43:40Z",
+   "metricsUpdatedAt": "2026-12-23T19:43:52Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
