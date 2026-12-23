@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-23T20:44:30.126Z",
+ "updatedAt": "2026-12-23T21:09:52.472Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -115,13 +115,18 @@
    "short": "영상·성우",
    "emoji": "🎬",
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
-   "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
+   "desc": "KSOI 정기조사: 이 대통령 긍정 28.1%·부정 68.4%, 민주당 28.5%·국민의힘 41.1% — 첫 '20%대 동반', 호남도 부정 첫 과반(51.4%). 51.63초 · −14.00 LUFS · 공개 게시",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
    "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
    "since": "2026-12-23T20:41:54.784Z",
    "schedule": [],
    "results": [
+    {
+     "title": "오늘의 이슈 1분 25편 — KSOI 여론조사 (이 대통령 28.1%·민주당 28.5% 첫 20%대)",
+     "url": "https://youtube.com/shorts/z6y4l8ik9II",
+     "at": "2026-12-23T21:09:46.193Z"
+    },
     {
      "title": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/96sY1MsuxHg",
@@ -156,14 +161,15 @@
      "title": "마러라고 2시간 한미회담…핵잠 협의 재개, 트럼프 '주한미군 철수' 압박 #Shorts",
      "url": "https://youtube.com/shorts/BdJHitabaKc",
      "at": "2026-12-19T21:00:55.821Z"
-    },
-    {
-     "title": "EP33 허리 통증 롱폼 공개 발행",
-     "url": "https://youtu.be/VYUHlCJMDhg",
-     "at": "2026-12-18T20:51:46.217Z"
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-23T21:09:46.193Z",
+     "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
+     "title": "오늘의 이슈 1분 25편 — KSOI 여론조사 (이 대통령 28.1%·민주당 28.5% 첫 20%대)",
+     "url": "https://youtube.com/shorts/z6y4l8ik9II"
+    },
     {
      "time": "2026-12-23T20:44:28.365Z",
      "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
@@ -349,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:18:41Z",
+   "metricsUpdatedAt": "2026-12-23T21:09:48Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
