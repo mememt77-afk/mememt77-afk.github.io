@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-23T20:41:58.453Z",
+ "updatedAt": "2026-12-23T20:44:30.126Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:18:30.983Z",
+   "metricsUpdatedAt": "2026-12-23T20:44:01.078Z",
    "metricsNote": ""
   },
   {
@@ -117,11 +117,16 @@
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
    "desc": "쇼츠·롱폼·릴스 조립 · 성우 ElevenLabs v4",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
-   "status": "working",
-   "task": "오늘의 이슈 1분 24편 공개 발행",
+   "status": "done",
+   "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
    "since": "2026-12-23T20:41:54.784Z",
    "schedule": [],
    "results": [
+    {
+     "title": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/96sY1MsuxHg",
+     "at": "2026-12-23T20:44:28.365Z"
+    },
     {
      "title": "투표 끝나고 나흘 뒤 선관위가 투표록 조작…3급 부이사관 구속, 영장 14건 중 2건 #Shorts",
      "url": "https://youtube.com/shorts/SrlnYPI1PK4",
@@ -156,19 +161,14 @@
      "title": "EP33 허리 통증 롱폼 공개 발행",
      "url": "https://youtu.be/VYUHlCJMDhg",
      "at": "2026-12-18T20:51:46.217Z"
-    },
-    {
-     "title": "EP32 중성지방 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/na9ThfPtoSk",
-     "at": "2026-12-17T21:10:14.915Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-22T20:53:16.996Z",
-     "task": "오늘의 이슈 1분 24편 공개 발행",
-     "title": "투표 끝나고 나흘 뒤 선관위가 투표록 조작…3급 부이사관 구속, 영장 14건 중 2건 #Shorts",
-     "url": "https://youtube.com/shorts/SrlnYPI1PK4"
+     "time": "2026-12-23T20:44:28.365Z",
+     "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
+     "title": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
+     "url": "https://youtu.be/96sY1MsuxHg"
     }
    ],
    "metrics": [
@@ -186,7 +186,7 @@
     },
     {
      "label": "영상",
-     "value": 35,
+     "value": 36,
      "unit": "개",
      "note": ""
     },
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:18:30.982Z",
+   "metricsUpdatedAt": "2026-12-23T20:44:01.078Z",
    "metricsNote": "",
    "startedAt": "2026-12-23T20:41:54.784Z"
   },
@@ -290,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:18:30.982Z",
+   "metricsUpdatedAt": "2026-12-23T20:44:01.078Z",
    "metricsNote": ""
   },
   {
@@ -362,7 +362,7 @@
    "desc": "유튜브 4채널 쇼츠·롱폼 + 인스타·페북 릴스 + 스레드 발행물을 매시간 감시(썸네일·영상 어색함·공개 상태)",
    "avatar": "/img/team/comments.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "유튜브 4채널·릴스·스레드 점검 완료",
+   "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.21) — 중간 카드 프레임 노출 의심",
    "since": "",
    "schedule": [],
    "results": [],
@@ -377,7 +377,7 @@
    "metrics": [
     {
      "label": "유튜브 4채널",
-     "value": "정상",
+     "value": "이상 1건",
      "unit": "",
      "note": "쇼츠 썸네일·공개상태·길이·Shorts 탭"
     },
@@ -395,12 +395,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "04:43",
+     "value": "05:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T19:43:52Z",
+   "metricsUpdatedAt": "2026-12-23T20:43:41Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
