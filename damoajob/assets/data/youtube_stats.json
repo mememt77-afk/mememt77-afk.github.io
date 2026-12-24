@@ -1,20 +1,20 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-24T15:32:40Z",
-  "updatedAtKst": "2026-12-25 00:32",
+  "updatedAt": "2026-12-24T20:56:51Z",
+  "updatedAtKst": "2026-12-25 05:56",
   "baselineDate": "2026-12-24",
   "totals": {
     "subscribers": 229,
-    "views": 94161,
+    "views": 95946,
     "comments": 85,
-    "videos": 137,
+    "videos": 138,
     "channels": 4,
     "delta": {
       "subscribers": 0,
-      "views": 0,
+      "views": 1785,
       "comments": 2,
-      "videos": 0
+      "videos": 1
     }
   },
   "channels": [
@@ -27,12 +27,12 @@
       "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠",
       "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA",
       "subscribers": 62,
-      "views": 18888,
+      "views": 18929,
       "comments": 20,
       "videos": 34,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 41,
         "comments": 0,
         "videos": 0
       }
@@ -46,12 +46,12 @@
       "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
       "subscribers": 21,
-      "views": 17117,
+      "views": 17234,
       "comments": 8,
       "videos": 36,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 117,
         "comments": 0,
         "videos": 0
       }
@@ -65,14 +65,14 @@
       "desc": "매일 05:40 · 시사 핫이슈 1분 정리",
       "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw",
       "subscribers": 72,
-      "views": 31574,
+      "views": 33201,
       "comments": 54,
-      "videos": 25,
+      "videos": 26,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 1627,
         "comments": 2,
-        "videos": 0
+        "videos": 1
       }
     },
     {
