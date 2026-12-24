@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-23T21:09:52.472Z",
+ "updatedAt": "2026-12-24T20:57:23.785Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,7 +82,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18885,
+     "value": 18929,
      "unit": "회",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:44:01.078Z",
+   "metricsUpdatedAt": "2026-12-24T20:56:53.679Z",
    "metricsNote": ""
   },
   {
@@ -115,13 +115,18 @@
    "short": "영상·성우",
    "emoji": "🎬",
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
-   "desc": "KSOI 정기조사: 이 대통령 긍정 28.1%·부정 68.4%, 민주당 28.5%·국민의힘 41.1% — 첫 '20%대 동반', 호남도 부정 첫 과반(51.4%). 51.63초 · −14.00 LUFS · 공개 게시",
+   "desc": "SK회장 최태원·노소영 9,440억 전액 현금 재상고 기각 — 05:55 공개, Shorts 26편",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
    "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
-   "since": "2026-12-23T20:41:54.784Z",
+   "since": "2026-12-24T20:51:02.012Z",
    "schedule": [],
    "results": [
+    {
+     "title": "오늘의 이슈 1분 26편 공개 발행",
+     "url": "https://youtube.com/shorts/IIz2WfXJgws",
+     "at": "2026-12-24T20:57:22.288Z"
+    },
     {
      "title": "오늘의 이슈 1분 25편 — KSOI 여론조사 (이 대통령 28.1%·민주당 28.5% 첫 20%대)",
      "url": "https://youtube.com/shorts/z6y4l8ik9II",
@@ -156,31 +161,20 @@
      "title": "EP34 운동 후 근육통 롱폼 공개 발행",
      "url": "https://youtu.be/UmBXzCH5UzE",
      "at": "2026-12-19T21:17:22.414Z"
-    },
-    {
-     "title": "마러라고 2시간 한미회담…핵잠 협의 재개, 트럼프 '주한미군 철수' 압박 #Shorts",
-     "url": "https://youtube.com/shorts/BdJHitabaKc",
-     "at": "2026-12-19T21:00:55.821Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-23T21:09:46.193Z",
+     "time": "2026-12-24T20:57:22.288Z",
      "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "오늘의 이슈 1분 25편 — KSOI 여론조사 (이 대통령 28.1%·민주당 28.5% 첫 20%대)",
-     "url": "https://youtube.com/shorts/z6y4l8ik9II"
-    },
-    {
-     "time": "2026-12-23T20:44:28.365Z",
-     "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/96sY1MsuxHg"
+     "title": "오늘의 이슈 1분 26편 공개 발행",
+     "url": "https://youtube.com/shorts/IIz2WfXJgws"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17117,
+     "value": 17234,
      "unit": "회",
      "note": ""
     },
@@ -203,9 +197,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:44:01.078Z",
+   "metricsUpdatedAt": "2026-12-24T20:56:53.678Z",
    "metricsNote": "",
-   "startedAt": "2026-12-23T20:41:54.784Z"
+   "startedAt": "2026-12-24T20:51:02.012Z"
   },
   {
    "id": "haeun",
@@ -273,7 +267,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 26575,
+     "value": 26582,
      "unit": "회",
      "note": ""
     },
@@ -296,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:44:01.078Z",
+   "metricsUpdatedAt": "2026-12-24T20:56:53.678Z",
    "metricsNote": ""
   },
   {
@@ -355,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T21:09:48Z",
+   "metricsUpdatedAt": "2026-12-24T20:51:03Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -374,8 +368,8 @@
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-23T19:43:53.076Z",
-     "task": "유튜브 4채널·릴스·스레드 점검 완료",
+     "time": "2026-12-24T20:43:45.065Z",
+     "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.21) — 중간 카드 프레임 노출 의심",
      "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
     }
@@ -406,7 +400,7 @@
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-23T20:43:41Z",
+   "metricsUpdatedAt": "2026-12-24T20:43:44Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
