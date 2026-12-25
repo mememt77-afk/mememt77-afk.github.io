@@ -12,12 +12,30 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.2.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
-const NEWS = buildNews(NOW0);
-const HIGHLIGHTS = buildHighlights();
+// 뉴스·하이라이트는 실시간 JSON(./data/live_news.json)으로 교체된다. 실패·오프라인 시 아래 모의 데이터로 조용히 폴백.
+let NEWS = buildNews(NOW0);
+let HIGHLIGHTS = buildHighlights();
+const LIVE_NEWS = {
+  url: './data/live_news.json',
+  loaded: false,
+  updatedAt: null,
+  counts: null,
+  error: false,
+  bucketMs: 10 * 60 * 1000,
+};
+// 뉴스 탭 5개 종목 카테고리 (마지막 해외 포함)
+const NEWS_CATS = [
+  { id: 'football', name: '축구', sub: 'K리그' },
+  { id: 'basketball', name: '농구', sub: 'KBL / WKBL' },
+  { id: 'volleyball', name: '배구', sub: 'V리그' },
+  { id: 'baseball', name: '야구', sub: 'KBO' },
+  { id: 'world', name: '해외', sub: 'EPL / NBA / MLB / 해외파' },
+];
+const SPORT_NAME_EXT = { football: '축구', basketball: '농구', volleyball: '배구', baseball: '야구', world: '해외' };
 const MATCH_MAP = Object.fromEntries(MATCHES.map((m) => [m.id, m]));
 const TEAM_MATCHES = {};
 for (const m of MATCHES) {
@@ -87,9 +105,153 @@ function relTime(ts) {
   return `${Math.floor(h / 24)}일 전`;
 }
 function newsTime(n) {
-  if (n.minutesAgo < 60) return `${n.minutesAgo}분 전`;
-  return `${Math.floor(n.minutesAgo / 60)}시간 전`;
+  if (n && n.publishedAt) return pubRelTime(n.publishedAt);
+  if (Number.isFinite(n && n.minutesAgo)) {
+    if (n.minutesAgo < 60) return `${n.minutesAgo}분 전`;
+    return `${Math.floor(n.minutesAgo / 60)}시간 전`;
+  }
+  return '';
 }
+function sportLabel(sportId) {
+  return SPORT_NAME[sportId] || SPORT_NAME_EXT[sportId] || String(sportId || '');
+}
+function fmtDateTimeShort(isoStr) {
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function fmtFullDateTime(isoStr) {
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} (${WD[d.getDay()]}) ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+// 발행 상대시각: 방금 전 / N분 전 / N시간 전 / MM.DD HH:mm
+function pubRelTime(isoStr) {
+  const t = new Date(isoStr).getTime();
+  if (!Number.isFinite(t)) return '';
+  const diff = Date.now() - t;
+  if (diff < 60000) return '방금 전';
+  const min = Math.floor(diff / 60000);
+  if (min < 60) return `${min}분 전`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h}시간 전`;
+  return fmtDateTimeShort(isoStr);
+}
+function newsSummaryLines(n) {
+  if (!n) return [];
+  if (Array.isArray(n.summary)) return n.summary.filter((x) => typeof x === 'string' && x.trim());
+  if (typeof n.summary === 'string' && n.summary.trim()) return [n.summary.trim()];
+  return [];
+}
+// 실시간 데이터 방어용 필터 — 사행성 단어가 섞인 항목은 화면에 올리지 않는다.
+// (소스에 단어를 직접 쓰지 않도록 유니코드 이스케이프로 만든 패턴)
+const BANNED_NEWS_RE = new RegExp(
+  '\\uD1A0\\uD1A0|\\uBCA0\\uD305|\\uBC30\\uD305|\\uBC30\\uB2F9|\\uD504\\uB85C\\uD1A0|\\uC2B9\\uBD80\\uC2DD|\\uC0AC\\uC124|\\uB3C4\\uBC15|\\uCE74\\uC9C0\\uB178|\\uBC14\\uCE74\\uB77C|\\uBA39\\uD2C0|\\uC591\\uBC29|\\uC5B8\\uC624\\uBC84|\\uBC30\\uD2B8\\uB9E8|\\uD53D\\uC2A4\\uD130|\\uC2B9\\uBB34\\uD328|\\uC801\\uC911\\uB960|\\uC801\\uC911|\\uD575\\uB514|\\uD53D',
+  'i'
+);
+function bannedNewsText(text) {
+  return BANNED_NEWS_RE.test(String(text || ''));
+}
+
+// -----------------------------------------------------------------------------
+// 1-b. 실시간 뉴스·하이라이트 (data/live_news.json → 실패 시 모의 NEWS 폴백)
+// -----------------------------------------------------------------------------
+function normalizeLiveItem(it) {
+  if (!it || typeof it !== 'object') return null;
+  const sport = NEWS_CATS.some((c) => c.id === it.sport) ? it.sport : 'football';
+  const url = typeof it.url === 'string' ? it.url.trim() : '';
+  if (!/^https:\/\//.test(url)) return null; // https 외부 링크만 허용
+  const title = String(it.title || '').trim();
+  const source = String(it.source || '').trim();
+  const publishedAt = String(it.publishedAt || '').trim();
+  if (!title || !source) return null; // 출처 없는 항목은 표시하지 않는다
+  if (!publishedAt || Number.isNaN(new Date(publishedAt).getTime())) return null;
+  if (bannedNewsText(title) || bannedNewsText(source)) return null;
+  const id = String(it.id || `${it.type === 'highlight' ? 'hl' : 'news'}-${hashStr(url)}`);
+  if (it.type === 'highlight') {
+    const thumb = typeof it.thumb === 'string' && /^https:\/\/i\.ytimg\.com\//.test(it.thumb) ? it.thumb : '';
+    return {
+      id,
+      kind: 'highlight',
+      live: true,
+      sport,
+      title,
+      source,
+      channel: source,
+      leagueName: source,
+      publishedAt,
+      url,
+      thumb,
+    };
+  }
+  const summary = typeof it.summary === 'string' && it.summary.trim() && !bannedNewsText(it.summary) ? it.summary.trim() : '';
+  return {
+    id,
+    kind: 'news',
+    live: true,
+    sport,
+    title,
+    source,
+    publishedAt,
+    url,
+    summary: summary ? [summary] : [],
+  };
+}
+
+function computeLiveCounts() {
+  const counts = { news: 0, highlight: 0, total: 0, bySport: {} };
+  for (const c of NEWS_CATS) counts.bySport[c.id] = { news: 0, highlight: 0 };
+  for (const n of NEWS) {
+    counts.news += 1;
+    if (counts.bySport[n.sport]) counts.bySport[n.sport].news += 1;
+  }
+  for (const h of HIGHLIGHTS) {
+    counts.highlight += 1;
+    if (counts.bySport[h.sport]) counts.bySport[h.sport].highlight += 1;
+  }
+  counts.total = counts.news + counts.highlight;
+  return counts;
+}
+
+async function loadLiveNews() {
+  shell.dataset.liveNews = 'loading';
+  try {
+    const bucket = Math.floor(Date.now() / LIVE_NEWS.bucketMs);
+    const res = await fetch(`${LIVE_NEWS.url}?t=${bucket}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`http ${res.status}`);
+    const data = await res.json();
+    const raw = Array.isArray(data && data.items) ? data.items : [];
+    const news = [];
+    const hls = [];
+    const seen = new Set();
+    for (const it of raw) {
+      const n = normalizeLiveItem(it);
+      if (!n || seen.has(n.id)) continue;
+      seen.add(n.id);
+      (n.kind === 'highlight' ? hls : news).push(n);
+    }
+    const byNewest = (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt);
+    news.sort(byNewest);
+    hls.sort(byNewest);
+    if (!news.length) throw new Error('no live news');
+    NEWS = news;
+    if (hls.length) HIGHLIGHTS = hls;
+    LIVE_NEWS.loaded = true;
+    LIVE_NEWS.error = false;
+    LIVE_NEWS.updatedAt = data.updatedAt && !Number.isNaN(new Date(data.updatedAt).getTime()) ? data.updatedAt : new Date().toISOString();
+    LIVE_NEWS.counts = computeLiveCounts();
+    shell.dataset.liveNews = 'live';
+    if (!ui.sheet && ui.route && ['home', 'news', 'search'].includes(ui.route.name)) render();
+  } catch (err) {
+    // 실패·오프라인 → 기존 모의 NEWS로 조용히 폴백
+    LIVE_NEWS.loaded = false;
+    LIVE_NEWS.error = true;
+    LIVE_NEWS.counts = computeLiveCounts();
+    shell.dataset.liveNews = 'fallback';
+    render();
+  }
+}
+
 function countdownText(isoStr) {
   const ms = new Date(isoStr).getTime() - Date.now();
   if (ms <= 0) return '곧 시작';
@@ -845,8 +1007,8 @@ function installBannerHtml() {
 }
 
 function newsMiniCard(n) {
-  return `<button class="news-mini" type="button" data-act="open-news" data-id="${n.id}" data-testid="home-news-${n.id}">
-    <span class="news-meta"><span class="news-sport">${SPORT_NAME[n.sport]}</span><span>${esc(n.source)}</span><span>·</span><span>${newsTime(n)}</span></span>
+  return `<button class="news-mini" type="button" data-act="open-news" data-id="${esc(n.id)}" data-testid="home-news-${esc(n.id)}">
+    <span class="news-meta"><span class="news-sport">${esc(sportLabel(n.sport))}</span>${n.source ? `<span class="news-source" data-testid="home-news-source-${esc(n.id)}">출처 · ${esc(n.source)}</span>` : ''}<span class="news-time">· ${esc(newsTime(n))}</span></span>
     <strong>${esc(n.title)}</strong>
   </button>`;
 }
@@ -923,6 +1085,9 @@ function homeKoreans() {
 function renderHome() {
   const slides = bigMatchSlides();
   const news = NEWS.slice(0, 2);
+  const footText = LIVE_NEWS.loaded
+    ? `TEAMLOOK SPORTS · 뉴스·영상 실시간 업데이트 (Google 뉴스 RSS · 공식 YouTube) · 경기 데이터는 데모`
+    : `TEAMLOOK SPORTS · 데모 데이터 · 12/30 실데이터 연결 예정`;
   return `
     ${installBannerHtml()}
     <section class="fd-carousel" data-testid="hero" aria-label="오늘의 빅매치">
@@ -938,7 +1103,7 @@ function renderHome() {
       <div class="fd-sec-head"><h2>최신 주요 소식</h2><a class="more-link" href="#/news" data-testid="home-news-more">뉴스 더보기 ${ico('chevron', 14)}</a></div>
       <div class="news-mini-list">${news.map(newsMiniCard).join('')}</div>
     </section>
-    <div class="home-footer">TEAMLOOK SPORTS · 데모 데이터 · 12/30 실데이터 연결 예정</div>
+    <div class="home-footer">${footText}</div>
   `;
 }
 
@@ -1061,8 +1226,51 @@ function courtArt(sport) {
   return `<svg class="court" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M160 26 250 90 160 154 70 90Z" ${c}/><circle cx="160" cy="90" r="14" ${c}/><path d="M14 168h292" ${c}/></svg>`;
 }
 
+function newsItemTs(n) {
+  if (n && n.publishedAt) {
+    const t = new Date(n.publishedAt).getTime();
+    if (Number.isFinite(t)) return t;
+  }
+  if (n && Number.isFinite(n.minutesAgo)) return NOW0.getTime() - n.minutesAgo * 60000;
+  if (n && n.date) {
+    const t = new Date(n.date).getTime();
+    if (Number.isFinite(t)) return t;
+  }
+  return 0;
+}
+function sortNewest(list) {
+  return [...list].sort((a, b) => newsItemTs(b) - newsItemTs(a));
+}
+function newsForSport(sport) {
+  return sortNewest(NEWS.filter((n) => n.sport === sport));
+}
+function hlForSport(sport) {
+  return sortNewest(HIGHLIGHTS.filter((h) => h.sport === sport));
+}
+function newsTabCount(tab, sport) {
+  const sportOk = (x) => sport === 'all' || x.sport === sport;
+  const n = tab === 'highlight' ? 0 : NEWS.filter(sportOk).length;
+  const h = tab === 'news' ? 0 : HIGHLIGHTS.filter(sportOk).length;
+  return n + h;
+}
+
 function highlightCard(h) {
-  return `<button class="hl-card" type="button" data-act="open-highlight" data-id="${h.id}" data-testid="highlight-${h.id}">
+  if (h.live) {
+    return `<button class="hl-card hl-live" type="button" data-act="open-highlight" data-id="${esc(h.id)}" data-testid="highlight-${esc(h.id)}" data-sport="${esc(h.sport)}" data-kind="highlight">
+      <div class="hl-thumb hl-${esc(h.sport)}">
+        ${courtArt(h.sport)}
+        ${h.thumb ? `<img class="hl-thumb-img" src="${esc(h.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-testid="hl-thumb-${esc(h.id)}">` : ''}
+        <span class="hl-badge">하이라이트</span>
+        <span class="hl-play">${ico('play', 20)}</span>
+      </div>
+      <div class="hl-body">
+        <span class="hl-league hl-source" data-testid="hl-source-${esc(h.id)}">공식 채널 · ${esc(h.channel)}</span>
+        <strong class="hl-title">${esc(h.title)}</strong>
+        <span class="hl-meta"><span class="hl-time">${esc(newsTime(h))}</span> · YouTube</span>
+      </div>
+    </button>`;
+  }
+  return `<button class="hl-card" type="button" data-act="open-highlight" data-id="${h.id}" data-testid="highlight-${h.id}" data-sport="${esc(h.sport)}" data-kind="highlight">
     <div class="hl-thumb hl-${h.sport}">
       ${courtArt(h.sport)}
       <span class="hl-badge">하이라이트</span>
@@ -1078,41 +1286,111 @@ function highlightCard(h) {
 }
 
 function newsCard(n) {
-  return `<button class="news-card" type="button" data-act="open-news" data-id="${n.id}" data-testid="news-${n.id}">
-    <div class="news-meta"><span class="news-sport">${SPORT_NAME[n.sport]}</span><span>${esc(n.source)}</span><span>·</span><span>${newsTime(n)}</span></div>
+  const lines = newsSummaryLines(n);
+  const lead = lines.length ? `<p class="news-lead">${esc(lines[0])}</p>` : '';
+  return `<button class="news-card" type="button" data-act="open-news" data-id="${esc(n.id)}" data-testid="news-${esc(n.id)}" data-sport="${esc(n.sport)}" data-kind="news">
+    <div class="news-meta"><span class="news-sport">${esc(sportLabel(n.sport))}</span>${n.source ? `<span class="news-source" data-testid="news-source-${esc(n.id)}">출처 · ${esc(n.source)}</span>` : ''}<span class="news-time">· ${esc(newsTime(n))}</span></div>
     <strong class="news-title">${esc(n.title)}</strong>
-    <p class="news-lead">${esc(n.summary[0])}</p>
-    <span class="news-more">3줄 요약 · 원문 보기 ${ico('chevron', 14)}</span>
+    ${lead}
+    <span class="news-more">${n.live ? '원문 기사 보기' : '3줄 요약 · 원문 보기'} ${ico('chevron', 14)}</span>
   </button>`;
+}
+
+function newsLiveBarHtml() {
+  const counts = LIVE_NEWS.counts || computeLiveCounts();
+  if (LIVE_NEWS.loaded) {
+    return `<div class="live-bar" data-testid="news-live-bar"><span class="live-dot"></span><span><b>실시간 업데이트</b> · ${esc(pubRelTime(LIVE_NEWS.updatedAt) || '방금 전')} · 뉴스 <b data-testid="news-live-count">${counts.news}</b> / 하이라이트 <b data-testid="highlight-live-count">${counts.highlight}</b></span></div>`;
+  }
+  const label = LIVE_NEWS.error ? '오프라인 데모 모드' : '실시간 연결 중…';
+  return `<div class="live-bar is-fallback" data-testid="news-live-bar"><span class="live-dot"></span><span><b>${esc(label)}</b> · 뉴스 <b data-testid="news-live-count">${counts.news}</b> / 하이라이트 <b data-testid="highlight-live-count">${counts.highlight}</b></span></div>`;
+}
+
+function newsCatChips(current, tab) {
+  const cats = [{ id: 'all', name: '전체' }, ...NEWS_CATS];
+  return `<div class="chips news-cat-chips" data-testid="news-cat-chips">${cats
+    .map((c) => {
+      const cnt = c.id === 'all' ? newsTabCount(tab, 'all') : newsTabCount(tab, c.id);
+      return `<button class="chip news-chip ${current === c.id ? 'active' : ''}" type="button" data-act="news-sport" data-value="${c.id}" aria-pressed="${current === c.id}" data-testid="news-sport-${c.id}">${esc(c.name)} <b class="chip-count">${cnt}</b></button>`;
+    })
+    .join('')}</div>`;
+}
+
+function newsCatHead(cat, total) {
+  return `<div class="cat-head">
+    <div class="cat-title"><h2>${esc(cat.name)} <span class="cat-sub">· ${esc(cat.sub)}</span></h2><span class="count">${total}</span></div>
+    <button class="more-link" type="button" data-act="news-more" data-value="${cat.id}" data-testid="news-cat-more-${cat.id}">더보기 ${ico('chevron', 14)}</button>
+  </div>`;
+}
+
+function newsEmptyText(cat, tab) {
+  if (cat.id === 'world' && tab === 'highlight') return '해외 리그 공식 하이라이트 채널은 준비 중이에요. 해외 뉴스에서 최신 소식을 확인하세요.';
+  if (tab === 'highlight') return '이 종목의 하이라이트가 없어요.';
+  return '이 종목의 뉴스가 없어요.';
+}
+
+function renderNewsCatSection(cat, tab) {
+  const newsAll = newsForSport(cat.id);
+  const hlAll = hlForSport(cat.id);
+  const total = newsTabCount(tab, cat.id);
+  const open = `<section class="news-section news-cat-section" data-testid="news-cat-${cat.id}" data-cat="${cat.id}">`;
+  const empty = `${open}${newsCatHead(cat, 0)}<div class="empty-card" data-testid="news-empty-${cat.id}">${esc(newsEmptyText(cat, tab))}</div></section>`;
+  if (tab === 'highlight') {
+    if (!hlAll.length) return empty;
+    return `${open}${newsCatHead(cat, hlAll.length)}<div class="hl-grid">${hlAll.slice(0, 2).map(highlightCard).join('')}</div></section>`;
+  }
+  if (tab === 'news') {
+    if (!newsAll.length) return empty;
+    return `${open}${newsCatHead(cat, newsAll.length)}<div class="news-list">${newsAll.slice(0, 4).map(newsCard).join('')}</div></section>`;
+  }
+  // 보조 탭 '전체' → 종목별 최신 4건 (하이라이트 1 + 뉴스 3)
+  const hlPreview = hlAll.slice(0, 1);
+  const newsPreview = newsAll.slice(0, 4 - hlPreview.length);
+  if (!hlPreview.length && !newsPreview.length) return empty;
+  return `${open}${newsCatHead(cat, total)}<div class="news-cat-list">${newsPreview.map(newsCard).join('')}${hlPreview.map(highlightCard).join('')}</div></section>`;
+}
+
+function renderNewsSportView(cat, tab) {
+  const newsAll = newsForSport(cat.id);
+  const hlAll = hlForSport(cat.id);
+  const back = `<div class="news-sport-head"><button class="cat-back" type="button" data-act="news-sport" data-value="all" data-testid="news-sport-back">${ico('back', 15)} 전체 종목</button><span class="cat-crumb">${esc(cat.name)} <b>· ${esc(cat.sub)}</b></span></div>`;
+  if (tab === 'highlight') {
+    return `${back}<section class="news-section" data-testid="news-highlights"><div class="section-head"><h2>${esc(cat.name)} 공식 하이라이트 <span class="count">${hlAll.length}</span></h2></div>${hlAll.length ? `<div class="hl-grid">${hlAll.map(highlightCard).join('')}</div>` : `<div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div>`}</section>`;
+  }
+  if (tab === 'news') {
+    return `${back}<section class="news-section" data-testid="news-list"><div class="section-head"><h2>${esc(cat.name)} 뉴스 <span class="count">${newsAll.length}</span></h2></div>${newsAll.length ? `<div class="news-list">${newsAll.map(newsCard).join('')}</div>` : `<div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div>`}</section>`;
+  }
+  // 종목 탭 + 보조 탭 '전체' → 기사·하이라이트를 최신순으로 섞어 전체 노출
+  const mixed = sortNewest([...NEWS.filter((n) => n.sport === cat.id), ...HIGHLIGHTS.filter((h) => h.sport === cat.id)]);
+  const list = mixed.length ? `<div class="news-list news-mixed">${mixed.map((x) => (x.kind === 'highlight' ? highlightCard(x) : newsCard(x))).join('')}</div>` : `<div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div>`;
+  return `${back}<section class="news-section" data-testid="news-mixed"><div class="section-head"><h2>${esc(cat.name)} 뉴스·하이라이트 <span class="count">${mixed.length}</span></h2></div>${list}</section>`;
+}
+
+function renderNewsBody(sport, tab) {
+  if (sport === 'all') return NEWS_CATS.map((cat) => renderNewsCatSection(cat, tab)).join('');
+  const cat = NEWS_CATS.find((c) => c.id === sport) || NEWS_CATS[0];
+  return renderNewsSportView(cat, tab);
 }
 
 function renderNews() {
   const u = state.ui;
-  const sport = u.newsSport;
-  const tab = u.newsTab;
+  const sport = NEWS_CATS.some((c) => c.id === u.newsSport) ? u.newsSport : 'all';
+  const tab = ['all', 'news', 'highlight'].includes(u.newsTab) ? u.newsTab : 'all';
   const tabs = [
     { value: 'all', label: '전체' },
     { value: 'news', label: '뉴스' },
     { value: 'highlight', label: '하이라이트' },
   ];
-  const hls = HIGHLIGHTS.filter((h) => sport === 'all' || h.sport === sport);
-  const nws = NEWS.filter((n) => sport === 'all' || n.sport === sport);
-  let body = '';
-  if (tab === 'all' || tab === 'highlight') {
-    body += `<section class="news-section" data-testid="news-highlights"><div class="section-head"><h2>공식 하이라이트 <span class="count">${hls.length}</span></h2></div><div class="hl-grid">${hls.length ? hls.map(highlightCard).join('') : '<div class="empty-card">이 종목의 하이라이트가 없어요.</div>'}</div></section>`;
-  }
-  if (tab === 'all' || tab === 'news') {
-    body += `<section class="news-section" data-testid="news-list"><div class="section-head"><h2>뉴스 <span class="count">${nws.length}</span></h2></div><div class="news-list">${nws.length ? nws.map(newsCard).join('') : '<div class="empty-card">이 종목의 뉴스가 없어요.</div>'}</div></section>`;
-  }
+  const body = renderNewsBody(sport, tab);
   return `
     <section class="subhero" data-testid="news-hero">
       <div class="subhero-top"><span class="subhero-kicker">TEAMLOOK 편집부</span><span class="subhero-date">${esc(fmtDate(new Date().toISOString()))}</span></div>
       <h2 class="subhero-title">뉴스 · 영상</h2>
-      <div class="subhero-stats"><span>하이라이트 <b>${HIGHLIGHTS.length}</b></span><span>주요 소식 <b>${NEWS.length}</b></span></div>
+      ${newsLiveBarHtml()}
     </section>
-    <div class="seg-row seg-3">${tabs.map((t) => `<button class="seg ${tab === t.value ? 'active' : ''}" type="button" data-act="news-tab" data-value="${t.value}" data-testid="news-tab-${t.value}">${t.label}</button>`).join('')}</div>
-    ${chipRow('news-sport', sportChipItems(true), sport)}
+    ${newsCatChips(sport, tab)}
+    <div class="seg-row seg-3" data-testid="news-type-tabs">${tabs.map((t) => `<button class="seg ${tab === t.value ? 'active' : ''}" type="button" data-act="news-tab" data-value="${t.value}" data-testid="news-tab-${t.value}">${t.label}</button>`).join('')}</div>
     ${body}
+    <p class="news-credit" data-testid="news-credit">기사 제목·링크 및 공식 영상의 저작권은 각 언론사와 공식 채널에 있습니다. Google 뉴스 RSS 및 공식 YouTube RSS를 통해 자동 수집됩니다.</p>
   `;
 }
 
@@ -1247,7 +1525,7 @@ function searchAll(q) {
       a.short.toLowerCase().includes(query)
     );
   });
-  const news = [...NEWS, ...HIGHLIGHTS].filter((n) => n.title.toLowerCase().includes(query) || (n.summary ? n.summary.join(' ').toLowerCase().includes(query) : false));
+  const news = [...NEWS, ...HIGHLIGHTS].filter((n) => n.title.toLowerCase().includes(query) || newsSummaryLines(n).join(' ').toLowerCase().includes(query));
   return { teams: teams.slice(0, 6), players: players.slice(0, 8), leagues, matches: matches.slice(0, 8), news: news.slice(0, 6) };
 }
 
@@ -1316,7 +1594,7 @@ function renderSearchResults(q) {
   }
   if (res.news.length) {
     html += `<div class="search-empty-head">뉴스·영상 <span class="count">${res.news.length}</span></div><div class="sr-list">${res.news
-      .map((n) => searchResultButton(n.kind === 'highlight' ? 'highlight' : 'news', n.id, `<span class="sr-league">${ico(n.kind === 'highlight' ? 'play' : 'news', 18)}</span>`, n.title, n.kind === 'highlight' ? `${n.leagueName} · 하이라이트` : `${n.source} · ${newsTime(n)}`))
+      .map((n) => searchResultButton(n.kind === 'highlight' ? 'highlight' : 'news', n.id, `<span class="sr-league">${ico(n.kind === 'highlight' ? 'play' : 'news', 18)}</span>`, n.title, n.kind === 'highlight' ? `${n.live ? '공식 채널 · ' : ''}${n.source || n.leagueName} · 하이라이트` : `${n.source} · ${newsTime(n)}`))
       .join('')}</div>`;
   }
   box.innerHTML = html;
@@ -2235,11 +2513,15 @@ function renderSheet() {
       closeSheet();
       return;
     }
-    html = `${sheetHead('뉴스 요약')}
-      <div class="news-meta"><span class="news-sport">${SPORT_NAME[n.sport]}</span><span>${esc(n.source)}</span><span>·</span><span>${newsTime(n)}</span></div>
+    const lines = newsSummaryLines(n);
+    const srcName = n.source || '언론사';
+    const when = n.publishedAt ? fmtFullDateTime(n.publishedAt) : newsTime(n);
+    html = `${sheetHead(n.live ? '뉴스' : '뉴스 요약')}
+      <div class="sheet-source" data-testid="news-sheet-source">출처: ${esc(srcName)}${when ? ` · ${esc(when)}` : ''}</div>
+      <div class="news-meta"><span class="news-sport">${esc(sportLabel(n.sport))}</span>${n.source ? `<span class="news-source">출처 · ${esc(n.source)}</span>` : ''}<span class="news-time">· ${esc(newsTime(n))}</span></div>
       <h4 class="sheet-news-title">${esc(n.title)}</h4>
-      <ul class="news-summary">${n.summary.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-      <a class="btn navy wide" href="${esc(n.url)}" target="_blank" rel="noopener" data-testid="news-original-link">원문 보기 ${ico('external', 15)}</a>
+      ${lines.length ? `<ul class="news-summary">${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
+      <a class="btn navy wide" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-testid="news-original-link">${esc(srcName)} 원문 기사 보기 ${ico('external', 15)}</a>
       <div class="sheet-actions"><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
   } else if (s.type === 'highlight') {
     const h = HIGHLIGHTS.find((x) => x.id === s.id);
@@ -2247,12 +2529,23 @@ function renderSheet() {
       closeSheet();
       return;
     }
-    html = `${sheetHead('하이라이트')}
-      <div class="hl-thumb hl-${h.sport} hl-sheet-thumb">${courtArt(h.sport)}<span class="hl-badge">하이라이트</span><span class="hl-dur">${esc(h.duration)}</span><span class="hl-play">${ico('play', 22)}</span></div>
-      <h4 class="sheet-news-title">${esc(h.title)}</h4>
-      <p class="sheet-desc">${esc(h.leagueName)} · ${esc(h.channel)} · ${esc(fmtDate(h.date))}</p>
-      <a class="btn navy wide" href="${esc(h.url)}" target="_blank" rel="noopener" data-testid="highlight-official-link">YouTube 공식 채널에서 보기 ${ico('external', 15)}</a>
-      <div class="sheet-actions"><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
+    if (h.live) {
+      html = `${sheetHead('하이라이트')}
+        <div class="hl-thumb hl-${esc(h.sport)} hl-sheet-thumb">${courtArt(h.sport)}${h.thumb ? `<img class="hl-thumb-img" src="${esc(h.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="hl-badge">하이라이트</span><span class="hl-play">${ico('play', 22)}</span></div>
+        <div class="sheet-source" data-testid="highlight-sheet-source">출처: 공식 채널 · ${esc(h.channel)}${h.publishedAt ? ` · ${esc(fmtFullDateTime(h.publishedAt))}` : ''}</div>
+        <h4 class="sheet-news-title">${esc(h.title)}</h4>
+        <p class="sheet-desc">${esc(newsTime(h))} 공개 · YouTube 공식 채널</p>
+        <a class="btn navy wide" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer" data-testid="highlight-official-link">${esc(h.channel)} 공식 YouTube 보기 ${ico('external', 15)}</a>
+        <div class="sheet-actions"><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
+    } else {
+      html = `${sheetHead('하이라이트')}
+        <div class="hl-thumb hl-${h.sport} hl-sheet-thumb">${courtArt(h.sport)}<span class="hl-badge">하이라이트</span><span class="hl-dur">${esc(h.duration)}</span><span class="hl-play">${ico('play', 22)}</span></div>
+        <div class="sheet-source" data-testid="highlight-sheet-source">출처: ${esc(h.channel)} · ${esc(fmtDate(h.date))}</div>
+        <h4 class="sheet-news-title">${esc(h.title)}</h4>
+        <p class="sheet-desc">${esc(h.leagueName)} · ${esc(h.channel)} · ${esc(fmtDate(h.date))}</p>
+        <a class="btn navy wide" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer" data-testid="highlight-official-link">${esc(h.channel)} 공식 YouTube 보기 ${ico('external', 15)}</a>
+        <div class="sheet-actions"><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
+    }
   } else if (s.type === 'team') {
     const t = TEAMS[s.id];
     if (!t) {
@@ -2659,6 +2952,12 @@ const ACTIONS = {
     saveState();
     render();
   },
+  'news-more': (el) => {
+    state.ui.newsSport = el.dataset.value;
+    saveState();
+    render();
+    if (typeof viewEl !== 'undefined' && viewEl.scrollTo) viewEl.scrollTo(0, 0);
+  },
   'news-tab': (el) => {
     state.ui.newsTab = el.dataset.value;
     saveState();
@@ -2952,8 +3251,24 @@ if (!location.hash || location.hash === '#' || location.hash === '#/') {
     location.hash = '#/home';
   }
 }
+// 하이라이트 썸네일 로드 실패 → 기존 그라데이션(코트 아트) 폴백
+// (이미지가 깨지면 img를 숨기고 .hl-thumb에 hl-img-failed 클래스 부여)
+document.addEventListener(
+  'error',
+  (e) => {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.classList && img.classList.contains('hl-thumb-img')) {
+      const box = img.closest('.hl-thumb');
+      if (box) box.classList.add('hl-img-failed');
+      img.remove();
+    }
+  },
+  true
+);
+
 initNavDepth();
 render();
+loadLiveNews();
 
 window.__teamlook = {
   version: APP_VERSION,
@@ -2973,6 +3288,16 @@ window.__teamlook = {
   matchIds: () => MATCHES.map((m) => m.id),
   newsIds: () => NEWS.map((n) => n.id),
   highlightIds: () => HIGHLIGHTS.map((h) => h.id),
+  liveInfo: () => ({
+    loaded: LIVE_NEWS.loaded,
+    error: LIVE_NEWS.error,
+    source: LIVE_NEWS.loaded ? 'live' : 'mock',
+    updatedAt: LIVE_NEWS.updatedAt,
+    counts: LIVE_NEWS.counts || computeLiveCounts(),
+    cats: NEWS_CATS.map((c) => ({ id: c.id, name: c.name, sub: c.sub })),
+    news: NEWS.map((n) => ({ id: n.id, sport: n.sport, title: n.title, source: n.source, publishedAt: n.publishedAt || null, url: n.url, live: !!n.live, summary: newsSummaryLines(n) })),
+    highlights: HIGHLIGHTS.map((h) => ({ id: h.id, sport: h.sport, title: h.title, channel: h.channel || '', source: h.source || '', publishedAt: h.publishedAt || null, url: h.url, thumb: h.thumb || '', live: !!h.live })),
+  }),
   route: () => ui.route,
   fireTracker: (ev) => {
     const id = ui.route && ui.route.name === 'match' ? ui.route.id : '';

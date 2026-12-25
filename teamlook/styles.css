@@ -546,7 +546,7 @@ body[data-view="match"] .tabbar, body[data-view="search"] .tabbar { display: non
   box-shadow: var(--shadow);
 }
 .news-card:active { background: #FAFBFC; }
-.news-meta { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--sub); font-weight: 600; flex-wrap: wrap; }
+.news-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--sub); font-weight: 600; flex-wrap: wrap; }
 .news-sport { color: var(--navy); font-weight: 800; }
 .news-title { display: block; margin-top: 6px; font-size: 14.5px; font-weight: 800; line-height: 1.4; color: var(--ink); }
 .news-lead { margin-top: 5px; font-size: 12.5px; line-height: 1.55; color: var(--sub); }
@@ -1343,3 +1343,34 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   .tracker-bar { padding: 0 10px; }
   .fd-hot { padding: 11px 10px 11px 12px; }
 }
+
+/* ── v2.2 실시간 뉴스 · 종목 카테고리 ─────────────────────────── */
+.live-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.88); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.live-bar .live-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22); }
+.live-bar b { color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+.live-bar.is-fallback .live-dot { background: #FBBF24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2); }
+.live-bar.is-fallback b { color: #FDE68A; }
+
+.news-cat-chips { gap: 6px; padding: 2px 0; }
+.news-chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; height: 34px; }
+.chip-count { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 11px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.news-chip.active .chip-count { background: #fff; color: var(--navy); }
+
+.news-cat-section { margin-top: 18px; }
+.cat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 0 2px; }
+.cat-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.cat-title h2 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; word-break: keep-all; }
+.cat-sub { font-size: 12px; font-weight: 700; color: var(--sub); }
+.cat-head .more-link { flex: 0 0 auto; white-space: nowrap; padding: 4px 0; border: none; background: none; }
+.news-cat-list { display: flex; flex-direction: column; gap: 8px; }
+.news-sport-head { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.cat-back { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 9px 0 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cat-crumb { font-size: 12.5px; font-weight: 700; color: var(--sub); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-crumb b { color: var(--navy); font-weight: 800; }
+
+.news-source { color: var(--ink); font-weight: 800; }
+.hl-source { color: var(--navy); font-weight: 800; }
+.hl-thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hl-thumb.hl-img-failed .hl-thumb-img { display: none; }
+.sheet-source { display: inline-block; margin-top: 4px; padding: 6px 9px; border-radius: 8px; background: var(--navy-tint); color: var(--navy); font-size: 12px; font-weight: 700; line-height: 1.4; }
+.news-credit { margin: 6px 16px 26px; font-size: 10.5px; line-height: 1.55; color: var(--muted); text-align: center; word-break: keep-all; }
