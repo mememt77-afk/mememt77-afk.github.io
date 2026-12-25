@@ -13,7 +13,7 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.5.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -188,6 +188,7 @@ function normalizeLiveItem(it) {
     };
   }
   const summary = typeof it.summary === 'string' && it.summary.trim() && !bannedNewsText(it.summary) ? it.summary.trim() : '';
+  const image = typeof it.image === 'string' && /^https:\/\//.test(it.image.trim()) ? it.image.trim() : '';
   return {
     id,
     kind: 'news',
@@ -197,6 +198,7 @@ function normalizeLiveItem(it) {
     source,
     publishedAt,
     url,
+    image,
     summary: summary ? [summary] : [],
   };
 }
@@ -1307,14 +1309,43 @@ function highlightCard(h) {
   </button>`;
 }
 
-function newsCard(n) {
+// v2.5.1 — 뉴스 매거진 카드: 대표 사진(og:image URL) + 종목별 로컬 폴백(외부 차단 0%)
+//   · 사진 파일을 저장소에 복제하지 않고 언론사가 공개한 og:image 주소만 <img>로 참조한다.
+//   · 외부 사진이 없거나 로드 실패(차단·만료)하면 상자 바탕의 종목별 기본 이미지가 그대로 보인다.
+const NEWS_FALLBACK_SPORTS = ['football', 'basketball', 'volleyball', 'baseball', 'world'];
+function newsFallbackKey(sport) {
+  return NEWS_FALLBACK_SPORTS.includes(sport) ? sport : 'football';
+}
+function newsImageUrl(n) {
+  return n && typeof n.image === 'string' && /^https:\/\//.test(n.image) ? n.image : '';
+}
+function newsThumbHtml(n, variant) {
+  const fb = newsFallbackKey(n.sport);
+  const img = newsImageUrl(n);
+  const cls = variant === 'main' ? 'news-thumb news-main-thumb' : 'news-thumb news-row-thumb';
+  const badge = variant === 'main' ? `<span class="news-badge">${esc(sportLabel(n.sport))}</span>` : '';
+  return `<div class="${cls} nb-${fb}" data-testid="news-thumb-${esc(n.id)}" data-fallback="${fb}">${img ? `<img class="news-img" src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-testid="news-img-${esc(n.id)}">` : ''}${badge}</div>`;
+}
+function newsMainCard(n) {
   const lines = newsSummaryLines(n);
   const lead = lines.length ? `<p class="news-lead">${esc(lines[0])}</p>` : '';
-  return `<button class="news-card" type="button" data-act="open-news" data-id="${esc(n.id)}" data-testid="news-${esc(n.id)}" data-sport="${esc(n.sport)}" data-kind="news">
-    <div class="news-meta"><span class="news-sport">${esc(sportLabel(n.sport))}</span>${n.source ? `<span class="news-source" data-testid="news-source-${esc(n.id)}">출처 · ${esc(n.source)}</span>` : ''}<span class="news-time">· ${esc(newsTime(n))}</span></div>
-    <strong class="news-title">${esc(n.title)}</strong>
-    ${lead}
-    <span class="news-more">${n.live ? '원문 기사 보기' : '3줄 요약 · 원문 보기'} ${ico('chevron', 14)}</span>
+  return `<button class="news-card news-main" type="button" data-act="open-news" data-id="${esc(n.id)}" data-testid="news-main-${esc(n.id)}" data-sport="${esc(n.sport)}" data-kind="news">
+    ${newsThumbHtml(n, 'main')}
+    <div class="news-main-body">
+      <div class="news-meta">${n.source ? `<span class="news-source" data-testid="news-source-${esc(n.id)}">출처 · ${esc(n.source)}</span>` : ''}<span class="news-time">· ${esc(newsTime(n))}</span></div>
+      <strong class="news-main-title">${esc(n.title)}</strong>
+      ${lead}
+      <span class="news-more">${n.live ? '원문 기사 보기' : '3줄 요약 · 원문 보기'} ${ico('chevron', 14)}</span>
+    </div>
+  </button>`;
+}
+function newsRowCard(n) {
+  return `<button class="news-card news-row" type="button" data-act="open-news" data-id="${esc(n.id)}" data-testid="news-${esc(n.id)}" data-sport="${esc(n.sport)}" data-kind="news">
+    <div class="news-row-body">
+      <div class="news-meta">${n.source ? `<span class="news-source" data-testid="news-source-${esc(n.id)}">출처 · ${esc(n.source)}</span>` : ''}<span class="news-time">· ${esc(newsTime(n))}</span></div>
+      <strong class="news-title">${esc(n.title)}</strong>
+    </div>
+    ${newsThumbHtml(n, 'row')}
   </button>`;
 }
 
@@ -1350,7 +1381,7 @@ function newsEmptyText(cat, tab) {
   return '이 종목의 뉴스가 없어요.';
 }
 
-function renderNewsCatSection(cat, tab) {
+function renderNewsCatSection(cat, tab, excludeId = null) {
   const newsAll = newsForSport(cat.id);
   const hlAll = hlForSport(cat.id);
   const total = newsTabCount(tab, cat.id);
@@ -1360,15 +1391,17 @@ function renderNewsCatSection(cat, tab) {
     if (!hlAll.length) return empty;
     return `${open}${newsCatHead(cat, hlAll.length)}<div class="hl-grid">${hlAll.slice(0, 2).map(highlightCard).join('')}</div></section>`;
   }
+  // 전체 탭 맨 위 메인 카드(오늘의 헤드라인)와 같은 기사가 섹션에 또 나오지 않게 한다
+  const newsPick = excludeId ? newsAll.filter((n) => n.id !== excludeId) : newsAll;
   if (tab === 'news') {
-    if (!newsAll.length) return empty;
-    return `${open}${newsCatHead(cat, newsAll.length)}<div class="news-list">${newsAll.slice(0, 4).map(newsCard).join('')}</div></section>`;
+    if (!newsPick.length) return empty;
+    return `${open}${newsCatHead(cat, newsAll.length)}<div class="news-list">${newsPick.slice(0, 4).map(newsRowCard).join('')}</div></section>`;
   }
-  // 보조 탭 '전체' → 종목별 최신 4건 (하이라이트 1 + 뉴스 3)
+  // 보조 탭 '전체' → 종목별 최신 3건(썸네일 행) + 하이라이트 1건
   const hlPreview = hlAll.slice(0, 1);
-  const newsPreview = newsAll.slice(0, 4 - hlPreview.length);
+  const newsPreview = newsPick.slice(0, 4 - hlPreview.length);
   if (!hlPreview.length && !newsPreview.length) return empty;
-  return `${open}${newsCatHead(cat, total)}<div class="news-cat-list">${newsPreview.map(newsCard).join('')}${hlPreview.map(highlightCard).join('')}</div></section>`;
+  return `${open}${newsCatHead(cat, total)}<div class="news-cat-list">${newsPreview.map(newsRowCard).join('')}${hlPreview.map(highlightCard).join('')}</div></section>`;
 }
 
 function renderNewsSportView(cat, tab) {
@@ -1378,17 +1411,31 @@ function renderNewsSportView(cat, tab) {
   if (tab === 'highlight') {
     return `${back}<section class="news-section" data-testid="news-highlights"><div class="section-head"><h2>${esc(cat.name)} 공식 하이라이트 <span class="count">${hlAll.length}</span></h2></div>${hlAll.length ? `<div class="hl-grid">${hlAll.map(highlightCard).join('')}</div>` : `<div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div>`}</section>`;
   }
+  // 종목 탭 상단 첫 기사 = 큰 메인 매거진 카드(16:9), 나머지 = 썸네일 리스트
+  const hero = newsAll.length ? `<div class="news-top" data-testid="news-top-${esc(cat.id)}">${newsMainCard(newsAll[0])}</div>` : '';
   if (tab === 'news') {
-    return `${back}<section class="news-section" data-testid="news-list"><div class="section-head"><h2>${esc(cat.name)} 뉴스 <span class="count">${newsAll.length}</span></h2></div>${newsAll.length ? `<div class="news-list">${newsAll.map(newsCard).join('')}</div>` : `<div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div>`}</section>`;
+    if (!newsAll.length) return `${back}<section class="news-section" data-testid="news-list"><div class="section-head"><h2>${esc(cat.name)} 뉴스 <span class="count">0</span></h2></div><div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div></section>`;
+    const rows = newsAll.slice(1);
+    return `${back}<section class="news-section" data-testid="news-list"><div class="section-head"><h2>${esc(cat.name)} 뉴스 <span class="count">${newsAll.length}</span></h2></div>${hero}${rows.length ? `<div class="news-list">${rows.map(newsRowCard).join('')}</div>` : ''}</section>`;
   }
-  // 종목 탭 + 보조 탭 '전체' → 기사·하이라이트를 최신순으로 섞어 전체 노출
-  const mixed = sortNewest([...NEWS.filter((n) => n.sport === cat.id), ...HIGHLIGHTS.filter((h) => h.sport === cat.id)]);
-  const list = mixed.length ? `<div class="news-list news-mixed">${mixed.map((x) => (x.kind === 'highlight' ? highlightCard(x) : newsCard(x))).join('')}</div>` : `<div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div>`;
-  return `${back}<section class="news-section" data-testid="news-mixed"><div class="section-head"><h2>${esc(cat.name)} 뉴스·하이라이트 <span class="count">${mixed.length}</span></h2></div>${list}</section>`;
+  // 종목 탭 + 보조 탭 '전체' → 첫 기사는 메인 카드, 나머지 기사·하이라이트는 최신순 리스트
+  if (!newsAll.length && !hlAll.length) {
+    return `${back}<section class="news-section" data-testid="news-mixed"><div class="section-head"><h2>${esc(cat.name)} 뉴스·하이라이트 <span class="count">0</span></h2></div><div class="empty-card" data-testid="news-empty">${esc(newsEmptyText(cat, tab))}</div></section>`;
+  }
+  const rest = sortNewest([...newsAll.slice(1), ...hlAll]);
+  const list = `${hero}${rest.length ? `<div class="news-list news-mixed">${rest.map((x) => (x.kind === 'highlight' ? highlightCard(x) : newsRowCard(x))).join('')}</div>` : ''}`;
+  return `${back}<section class="news-section" data-testid="news-mixed"><div class="section-head"><h2>${esc(cat.name)} 뉴스·하이라이트 <span class="count">${newsAll.length + hlAll.length}</span></h2></div>${list}</section>`;
 }
 
 function renderNewsBody(sport, tab) {
-  if (sport === 'all') return NEWS_CATS.map((cat) => renderNewsCatSection(cat, tab)).join('');
+  if (sport === 'all') {
+    // 전체 탭 상단 = 가장 최신 기사 1장을 큰 메인 매거진 카드로
+    const top = tab === 'highlight' ? null : sortNewest(NEWS)[0];
+    const hero = top
+      ? `<section class="news-section news-top-section" data-testid="news-top"><div class="news-top-head"><span class="news-top-kicker">오늘의 헤드라인</span><span class="news-top-line"></span></div>${newsMainCard(top)}</section>`
+      : '';
+    return hero + NEWS_CATS.map((cat) => renderNewsCatSection(cat, tab, top ? top.id : null)).join('');
+  }
   const cat = NEWS_CATS.find((c) => c.id === sport) || NEWS_CATS[0];
   return renderNewsSportView(cat, tab);
 }
@@ -4117,14 +4164,18 @@ if (!location.hash || location.hash === '#' || location.hash === '#/') {
   }
 }
 // 하이라이트 썸네일 로드 실패 → 기존 그라데이션(코트 아트) 폴백
+// 뉴스 대표 사진 로드 실패 → img를 지워 상자 바탕의 종목별 기본 이미지가 그대로 보이게 한다 (깨진 이미지 아이콘 0)
 // (이미지가 깨지면 img를 숨기고 .hl-thumb에 hl-img-failed 클래스 부여)
 document.addEventListener(
   'error',
   (e) => {
     const img = e.target;
-    if (img && img.tagName === 'IMG' && img.classList && img.classList.contains('hl-thumb-img')) {
+    if (!img || img.tagName !== 'IMG' || !img.classList) return;
+    if (img.classList.contains('hl-thumb-img')) {
       const box = img.closest('.hl-thumb');
       if (box) box.classList.add('hl-img-failed');
+      img.remove();
+    } else if (img.classList.contains('news-img')) {
       img.remove();
     }
   },
@@ -4186,7 +4237,7 @@ window.__teamlook = {
     updatedAt: LIVE_NEWS.updatedAt,
     counts: LIVE_NEWS.counts || computeLiveCounts(),
     cats: NEWS_CATS.map((c) => ({ id: c.id, name: c.name, sub: c.sub })),
-    news: NEWS.map((n) => ({ id: n.id, sport: n.sport, title: n.title, source: n.source, publishedAt: n.publishedAt || null, url: n.url, live: !!n.live, summary: newsSummaryLines(n) })),
+    news: NEWS.map((n) => ({ id: n.id, sport: n.sport, title: n.title, source: n.source, publishedAt: n.publishedAt || null, url: n.url, image: n.image || '', live: !!n.live, summary: newsSummaryLines(n) })),
     highlights: HIGHLIGHTS.map((h) => ({ id: h.id, sport: h.sport, title: h.title, channel: h.channel || '', source: h.source || '', publishedAt: h.publishedAt || null, url: h.url, thumb: h.thumb || '', live: !!h.live })),
   }),
   route: () => ui.route,

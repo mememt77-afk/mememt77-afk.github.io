@@ -1,7 +1,7 @@
 // TEAMLOOK SPORTS — 서비스 워커 (스코프 /teamlook/ 전용)
 // 다른 앱(GitHub Pages 루트 및 하위 앱들) 캐시와 섞이지 않도록
 // 자기 스코프 안의 GET 요청만 다룬다. 네트워크 우선 + 오프라인 폴백 캐시.
-const CACHE_VERSION = 'teamlook-app-v2.5.0';
+const CACHE_VERSION = 'teamlook-app-v2.5.1';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 const PRECACHE = [
   './',
@@ -14,6 +14,11 @@ const PRECACHE = [
   './manifest.webmanifest',
   './data/live_news.json',
   './assets/stadium-bg.jpg',
+  './assets/news-fallback-football.jpg',
+  './assets/news-fallback-basketball.jpg',
+  './assets/news-fallback-volleyball.jpg',
+  './assets/news-fallback-baseball.jpg',
+  './assets/news-fallback-world.jpg',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
