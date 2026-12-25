@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T01:54:38Z",
+ "updatedAt": "2026-12-25T02:22:16Z",
  "sources": {
   "news": "Google News KR RSS",
   "highlight": "YouTube 공식 채널 RSS",
@@ -7,16 +7,16 @@
  },
  "counts": {
   "news": 40,
-  "highlight": 12,
-  "total": 52,
+  "highlight": 6,
+  "total": 46,
   "bySport": {
    "football": {
     "news": 8,
-    "highlight": 3
+    "highlight": 0
    },
    "basketball": {
     "news": 8,
-    "highlight": 3
+    "highlight": 0
    },
    "volleyball": {
     "news": 8,
@@ -33,6 +33,16 @@
   }
  },
  "items": [
+  {
+   "id": "news-bc935afcdf",
+   "sport": "football",
+   "type": "news",
+   "title": "K리그1 포항, 유스 출신 미드필더 황서웅과 재계약",
+   "source": "뉴스1",
+   "publishedAt": "2026-12-25T01:40:49Z",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBTUnlvODN4dEZpRVV4dnpZQ0R0WjZUbUJiOG5ZSkpaLWZCeWViRWhldzMxdXl0bkotRXYxM3ZlN01jbE50UWlmWVhrVVlicFNSWUppTw?oc=5",
+   "summary": ""
+  },
   {
    "id": "news-8df062811f",
    "sport": "football",
@@ -54,6 +64,16 @@
    "summary": ""
   },
   {
+   "id": "news-e79af04494",
+   "sport": "football",
+   "type": "news",
+   "title": "'20년 지기 K리그1 사령탑'…이영민-유병훈의 2027년이 기대되는 이유[초점]",
+   "source": "한국아이닷컴",
+   "publishedAt": "2026-12-24T23:47:51Z",
+   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBBenBCYXlZRzFxaDRocC15TjFVT3ZxMTRHdGpWNUZMZ3ZmcXBETWN3QVh6QTRleGJTSWpMelpaVDhxTngwNGowbDZsLWhLYjNTWmhnbk9MMUtuS0dITTloSXVRQ3JhUWZ3LVZnVGJDNNIBb0FVX3lxTFBBenBCYXlZRzFxaDRocC15TjFVT3ZxMTRHdGpWNUZMZ3ZmcXBETWN3QVh6QTRleGJTSWpMelpaVDhxTngwNGowbDZsLWhLYjNTWmhnbk9MMUtuS0dITTloSXVRQ3JhUWZ3LVZnVGJDNA?oc=5",
+   "summary": ""
+  },
+  {
    "id": "news-a85fdd3f52",
    "sport": "football",
    "type": "news",
@@ -61,16 +81,6 @@
    "source": "대구MBC",
    "publishedAt": "2026-12-24T22:40:00Z",
    "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE5BdWE0TEc0MWpOdkp0RFVtTjJBRVFGSk52X1VwOGExT2hiQTdoZmdtYUw3bHRPcVEtemNGNURjTmNRU0RDWGtTRGowMEQ?oc=5",
-   "summary": ""
-  },
-  {
-   "id": "news-cbf7ac13d2",
-   "sport": "football",
-   "type": "news",
-   "title": "'20년 지기 K리그1 사령탑'…이영민-유병훈의 2027년이 기대되는 이유[초점]",
-   "source": "네이트",
-   "publishedAt": "2026-12-24T21:31:00Z",
-   "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9Lb3Vjd3N0UU9HSUlvM2FpOW9yZ1llVUxXckVPbDRBMUlmZC1BM3Q3UURpa0ZGNFpuY2V3SEU3NTN3YkdpN0ZmR0twTUxhZHhNajFZUDNUekQ5a05SRWQ3dGRHa1U0c2x4VWpoV2JndHY0RDM5S2dkaQ?oc=5",
    "summary": ""
   },
   {
@@ -102,46 +112,6 @@
    "publishedAt": "2026-12-24T14:41:00Z",
    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE16Q3FrczBOMGEycmprajlOWURwOTkyZUUzNkp1bEUzUjhrd3dWV1Z2MTRUTHZGUHZsWmk0RDlqQ3Z6TU9nMW5CYmdOanBTSUhwRTVaVTk2UElPaDN5T0xXMjd4VzFTR28?oc=5",
    "summary": ""
-  },
-  {
-   "id": "news-e8d432b500",
-   "sport": "football",
-   "type": "news",
-   "title": "수원FC 1부 승격 이끈 박건하 감독과 연장 계약 체결…\"K리그1서 도전자의 마음으로 준비\"",
-   "source": "네이트",
-   "publishedAt": "2026-12-24T14:34:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1OVkd4YVh0TjFGRmxBc2JyQjhmaS1PTTZRNzlJNFBQYUtQZUtDQ283UXBOWW1kMjZmUG9FTjBXMTRZc3Z2aDRGVmNRTEFkaDJTSWFGUHVB?oc=5",
-   "summary": ""
-  },
-  {
-   "id": "hl-FidO4tU92a4",
-   "sport": "football",
-   "type": "highlight",
-   "title": "[하이라이트/KBS] 하나은행 K리그 2026 승강 PO 2차전 광주 vs 서울E | Gwangju vs SeoulE (26.12.12)",
-   "source": "K리그 하이라이트",
-   "publishedAt": "2026-12-12T09:30:24Z",
-   "url": "https://www.youtube.com/watch?v=FidO4tU92a4",
-   "thumb": "https://i.ytimg.com/vi/FidO4tU92a4/hqdefault.jpg"
-  },
-  {
-   "id": "hl-BylAl4_4bRw",
-   "sport": "football",
-   "type": "highlight",
-   "title": "[30분 하이라이트] 하나은행 K리그 2026 승강 PO 2차전 광주 vs 서울E | Gwangju vs SeoulE (26.12.12)",
-   "source": "K리그 하이라이트",
-   "publishedAt": "2026-12-12T09:30:00Z",
-   "url": "https://www.youtube.com/watch?v=BylAl4_4bRw",
-   "thumb": "https://i.ytimg.com/vi/BylAl4_4bRw/hqdefault.jpg"
-  },
-  {
-   "id": "hl-WugZAt0F4Yw",
-   "sport": "football",
-   "type": "highlight",
-   "title": "[30분 하이라이트] 하나은행 K리그 2026 승강 PO 1차전 서울E vs 광주 | SeoulE vs Gwangju (26.12.09)",
-   "source": "K리그 하이라이트",
-   "publishedAt": "2026-12-09T14:00:17Z",
-   "url": "https://www.youtube.com/watch?v=WugZAt0F4Yw",
-   "thumb": "https://i.ytimg.com/vi/WugZAt0F4Yw/hqdefault.jpg"
   },
   {
    "id": "news-ed5dfaa4dc",
@@ -224,36 +194,6 @@
    "summary": ""
   },
   {
-   "id": "hl-6hHo_6bTssI",
-   "sport": "basketball",
-   "type": "highlight",
-   "title": "네, 아주 좋아합니다. 이번엔 거짓이 아니라구요",
-   "source": "KBL TV",
-   "publishedAt": "2026-12-24T12:20:03Z",
-   "url": "https://www.youtube.com/watch?v=6hHo_6bTssI",
-   "thumb": "https://i.ytimg.com/vi/6hHo_6bTssI/hqdefault.jpg"
-  },
-  {
-   "id": "hl-j0nGDFzs9Ko",
-   "sport": "basketball",
-   "type": "highlight",
-   "title": "띵동-🚪저희 서울 SK인데요🕵️올스타 투표 받으러 왔어요~💌",
-   "source": "KBL TV",
-   "publishedAt": "2026-12-23T13:00:10Z",
-   "url": "https://www.youtube.com/watch?v=j0nGDFzs9Ko",
-   "thumb": "https://i.ytimg.com/vi/j0nGDFzs9Ko/hqdefault.jpg"
-  },
-  {
-   "id": "hl-gx8vzmAFjbQ",
-   "sport": "basketball",
-   "type": "highlight",
-   "title": "당신의 엔딩 요정에게 투표하세요!",
-   "source": "KBL TV",
-   "publishedAt": "2026-12-23T12:29:40Z",
-   "url": "https://www.youtube.com/watch?v=gx8vzmAFjbQ",
-   "thumb": "https://i.ytimg.com/vi/gx8vzmAFjbQ/hqdefault.jpg"
-  },
-  {
    "id": "news-3a236b7f06",
    "sport": "volleyball",
    "type": "news",
@@ -271,6 +211,16 @@
    "source": "한겨레",
    "publishedAt": "2026-12-25T00:46:00Z",
    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5IVFpMaTRDcUdYdGtQYVdxQktMd2p0RlYzdk1KVkhKZVdyZ2tNeFNxdWI5SVd5c2FMaEdOTmJLSzNkWVlMX1l0Yk1WZVNLUktRMHFCWENqenV5RFJwSWhMNk53VVVzNkkwaXc?oc=5",
+   "summary": ""
+  },
+  {
+   "id": "news-0dc01674a2",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "[메리 스포츠마스②] “받은 도움 돌려주고 싶었다”… ‘기부 천사’ 한성정의 따뜻한 나눔",
+   "source": "스포츠월드",
+   "publishedAt": "2026-12-24T22:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9SYWJLaWdLam1tWU1IdXlOVGUtN2xBOFlTTjluaV9YRGdhWHVGckxyT2VXNWFrWWZmbWM3YlFJaXc0aGxpcm9Va19NUmNiSU9RUXJfVzdIWW13Mk1ub0RjWUVrdUNZRXh0eFBFZ3R2YjVVeEg4Mmo5QUI1b1U?oc=5",
    "summary": ""
   },
   {
@@ -324,16 +274,6 @@
    "summary": ""
   },
   {
-   "id": "news-91e6a9f37f",
-   "sport": "volleyball",
-   "type": "news",
-   "title": "[V리그] ′조던·정지윤 47점 합작′ 현대건설, 기업은행 4연승 저지…연패 탈출",
-   "source": "SWTV",
-   "publishedAt": "2026-12-23T13:51:58Z",
-   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5XS1BJRElKX0dEZnhhUEE4Yk1xclpjNGNNblpWRHBBWHdGT1hBUTUtZ2EzcG5xd2UyY1dfenI1ZzZ0blk2a0NrV1I5cHVRcnZFbFNCd3Zub2xYMEszN0hmenV2Vi1kVDdiVC1R0gFrQVVfeXFMTldLUElESUpfR0RmeGFQQThiTXFyWmM0Y01uWlZEcEFYd0ZPWEFRNS1nYTNwbnF3ZTJjV196cjVnNnRuWTZrQ2tXUjlwdVFydkVsU0J3dm5vbFgwSzM3SGZ6dXZWLWRUN2JULVE?oc=5",
-   "summary": ""
-  },
-  {
    "id": "hl-3ENYVu-0nFA",
    "sport": "volleyball",
    "type": "highlight",
@@ -364,6 +304,16 @@
    "thumb": "https://i.ytimg.com/vi/rxOrLPRQ8LQ/hqdefault.jpg"
   },
   {
+   "id": "news-510267234e",
+   "sport": "baseball",
+   "type": "news",
+   "title": "200승·200홀드·200안타…새해 프로야구 달굴 '200'의 도전",
+   "source": "조선일보",
+   "publishedAt": "2026-12-25T02:03:39Z",
+   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9lUnQ3MTEwdEFaZTRtSWRteWZCQlVrN3lhVWdtaHNLSnhzUXdDZF84WC1yUjVXUTdzV2poeWJ1MHFSODYwd3ByZy1SMGxwOExpNXpIeXE1RzJNZWpfSDRMRXl6bTBJekpUcHRROVFpQVVfazZOSmI0?oc=5",
+   "summary": ""
+  },
+  {
    "id": "news-1611539f37",
    "sport": "baseball",
    "type": "news",
@@ -391,16 +341,6 @@
    "source": "뉴스핌",
    "publishedAt": "2026-12-25T00:08:00Z",
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBabFRmdUFSUnRXQ2NpMVR1anR5T0ZpRWFzalZDYXA4RkcwRElMVG5xOGZGWEZVXy1ZcGV3Y2w0TF8xa1JWbEFSb1hyMUtOdnVxLTA2VGFvRUhiV0Js?oc=5",
-   "summary": ""
-  },
-  {
-   "id": "news-3e97951d25",
-   "sport": "baseball",
-   "type": "news",
-   "title": "200승·200홀드·200안타 새해는 200을 향해 달린다",
-   "source": "동방일보",
-   "publishedAt": "2026-12-25T00:00:11Z",
-   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFB3WmtOZklaVEFLbGFQdFM3bEZ2bFNPalVoMTNfTFhvdjlzS2RVZmtfaTlKdWJ6OEdybExUM2RaM2l0X2EyXzRPMFhmV1NWcUdUZDB3dlg0MWNXN2hhUjFzcF9GaTVjcjFNVXhaVTZBVHFUZ1E?oc=5",
    "summary": ""
   },
   {
@@ -474,6 +414,16 @@
    "thumb": "https://i.ytimg.com/vi/093Luckn7JQ/hqdefault.jpg"
   },
   {
+   "id": "news-b66bf624d5",
+   "sport": "world",
+   "type": "news",
+   "title": "김민재 영입 관심 유럽 구단 9곳…뮌헨은 재계약 검토",
+   "source": "재경일보",
+   "publishedAt": "2026-12-25T02:03:21Z",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1qeWJoT1R4TEFqbHE3bmZMV0wxU2lFV2NuenpuQVNMSDJrSUhCdFBXbzRRNDhEdEFUMXJ0eXlHUmRLZFIyYUViNjdrdw?oc=5",
+   "summary": ""
+  },
+  {
    "id": "news-1f7723bb4d",
    "sport": "world",
    "type": "news",
@@ -541,16 +491,6 @@
    "source": "뉴스핌",
    "publishedAt": "2026-12-25T01:01:00Z",
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5hd2RvdkF0Ql9WRWZBc1hCQUVXaWdLX3gyZlQxN1NYU3VBclJrZWQtNlI0SVVDWWY0blJRczFFWWF5bTM2STNyaVVUT1pub2dHczRURld6XzlLVzdl?oc=5",
-   "summary": ""
-  },
-  {
-   "id": "news-bd59bbae81",
-   "sport": "world",
-   "type": "news",
-   "title": "‘손흥민 전 동료’ 히샬리송, 토트넘 떠나 트라브존스포르 이적",
-   "source": "데일리안",
-   "publishedAt": "2026-12-25T00:54:00Z",
-   "url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxQMmk3LVFnemF1Q1dOZlNPaGkzSTlCTmpHZUwwX0o3cEY2YlVIbVN5dDBDS0FpT3FGalVROFlxWmNMQ19vQXlsd3VESC1ReklfTnFNdUdGWHR1aGROakk1UEl1b0huLUkyQmRYdjRtMEZzbW5kSjlVSzZ3bzZRX2NnSDVEVlp1aU9lbFN5MjRubTk3eWcydTcxU3g1OC1iSlY4WHJtSmpkaW5jTl82dWNxV0xnSGpGOU5tVUt3NVVmZ21qazFvelp3MUdXQjMzTjMxZEF6UVpYQ3NRWUkwZVhZdkhoQnNPalh1akk3ZlMwU01haXBqRWI5anliNi0wSWwya3AzXzA4RDdGbXJXMnVoaTBDdDZxMkE?oc=5",
    "summary": ""
   }
  ]
