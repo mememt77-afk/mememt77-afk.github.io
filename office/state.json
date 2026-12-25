@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-24T20:57:23.785Z",
+ "updatedAt": "2026-12-25T21:08:39.180Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,7 +82,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18929,
+     "value": 18932,
      "unit": "회",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-24T20:56:53.679Z",
+   "metricsUpdatedAt": "2026-12-25T21:08:21.686Z",
    "metricsNote": ""
   },
   {
@@ -115,13 +115,18 @@
    "short": "영상·성우",
    "emoji": "🎬",
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
-   "desc": "SK회장 최태원·노소영 9,440억 전액 현금 재상고 기각 — 05:55 공개, Shorts 26편",
+   "desc": "27편 · 51.63초 · 1080×1920 · −14.02 LUFS · 썸네일 0초 후킹 프레임 · AI 사용 표시 예",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
    "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
    "since": "2026-12-24T20:51:02.012Z",
    "schedule": [],
    "results": [
+    {
+     "title": "미중 휴전 하루 만에 흔들…트럼프 \"반도체 통제법 서명\", 중국 \"희토류 보복\" 예고 #Shorts",
+     "url": "https://youtube.com/shorts/mVzfC9ku59s",
+     "at": "2026-12-25T21:08:37.647Z"
+    },
     {
      "title": "오늘의 이슈 1분 26편 공개 발행",
      "url": "https://youtube.com/shorts/IIz2WfXJgws",
@@ -156,25 +161,20 @@
      "title": "EP35 통풍 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/BHsb8crlL7A",
      "at": "2026-12-20T20:49:01.097Z"
-    },
-    {
-     "title": "EP34 운동 후 근육통 롱폼 공개 발행",
-     "url": "https://youtu.be/UmBXzCH5UzE",
-     "at": "2026-12-19T21:17:22.414Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-24T20:57:22.288Z",
+     "time": "2026-12-25T21:08:37.647Z",
      "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
-     "title": "오늘의 이슈 1분 26편 공개 발행",
-     "url": "https://youtube.com/shorts/IIz2WfXJgws"
+     "title": "미중 휴전 하루 만에 흔들…트럼프 \"반도체 통제법 서명\", 중국 \"희토류 보복\" 예고 #Shorts",
+     "url": "https://youtube.com/shorts/mVzfC9ku59s"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17234,
+     "value": 17269,
      "unit": "회",
      "note": ""
     },
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-24T20:56:53.678Z",
+   "metricsUpdatedAt": "2026-12-25T21:08:21.686Z",
    "metricsNote": "",
    "startedAt": "2026-12-24T20:51:02.012Z"
   },
@@ -267,7 +267,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 26582,
+     "value": 26587,
      "unit": "회",
      "note": ""
     },
@@ -290,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-24T20:56:53.678Z",
+   "metricsUpdatedAt": "2026-12-25T21:08:21.686Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-24T20:51:03Z",
+   "metricsUpdatedAt": "2026-12-25T20:50:08Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
