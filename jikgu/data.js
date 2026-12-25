@@ -41,14 +41,32 @@ window.JIKGU_DATA = {
       alertTitle: "98,000Pa 흡입력 표기, KC 인증 정보 없음",
       alertSub: "국내 판매 무선청소기도 20,000~40,000Pa 수준 · 가격비교 평점 3.4점",
       videos: [
-        { videoId: "agZFuEqqdug", title: "알리에서 14달러에 구매한 SZUK 무선 청소기 대실망 후기", channel: "고고!포스트잇!", kind: "불만 후기", url: "https://www.youtube.com/watch?v=agZFuEqqdug" },
-        { videoId: "N41eTfm2lJI", title: "강력한 자동차 무선 청소기 리뷰 | SZUK 985000PA · 998000PA 내돈내산 제품리뷰", channel: "3뷰리뷰", kind: "내돈내산 리뷰", url: "https://www.youtube.com/watch?v=N41eTfm2lJI" }
+        { videoId: "agZFuEqqdug", title: "알리에서 14달러에 구매한 SZUK 무선 청소기 대실망 후기", channel: "고고!포스트잇!", kind: "불만 후기", url: "https://www.youtube.com/watch?v=agZFuEqqdug" }
       ],
       keywords: [
         "szuk", "sz-c001", "sz c001", "szc001", "szc001pro", "98000", "98000pa", "985000", "985000pa",
         "szuk청소기", "szuk미니청소기", "szuk minivacuum", "szuk vacuum"
       ],
-      hazardTitle: "① 공공 유해성·KC·과장 스펙",
+      report: {
+        channels: ["다나와", "에누리", "11번가", "G마켓", "노써치", "유튜브", "블로그 후기", "커뮤니티", "리뷰 매체"],
+        topLead: "직접 써 본 분들이 가장 많이 짚은 건 이거예요.",
+        stats: {
+          rating: { kind: "score", score: 3.4, outOf: 5, count: 5, source: "에누리" },
+          sentiment: { goodPct: 68, badPct: 32, note: "에누리 평점 3.4 / 5.0 (5건)을 100% 기준으로 환산했어요. 개별 좋아요·싫어요 투표 수가 아니에요." },
+          channelBars: [
+            { label: "에누리 평점", pct: 32, detail: "3.4 / 5.0 (5건) · 5점 기준 아쉬움 32%" }
+          ],
+          tags: ["흡입력 약함", "소음 큼", "과장 스펙", "KC 인증 미확인", "배터리 표시 없음", "원산지 표기"],
+          safety: [
+            { key: "kc", label: "KC 인증", state: "issue", text: "인증 정보 없음", detail: "다나와 KC 인증란 비어 있음 · 노써치 “국내 인증 안 됨”" },
+            { key: "recall", label: "리콜", state: "none", text: "확인된 자료 없음", detail: "공개 자료 기준" },
+            { key: "hazard", label: "유해물질", state: "none", text: "공개 검사 자료 없음", detail: "공개 자료 기준" },
+            { key: "as", label: "A/S 보증", state: "none", text: "확인된 정보 없음", detail: "해외직구 · 공개 자료 기준" }
+          ],
+          summary: "98,000Pa라는 숫자에 끌리기 쉽지만, 국내에서 파는 무선청소기도 보통 20,000~40,000Pa 수준이에요. 실제 후기도 흡입력이 약하다는 말과 큰 소음·짧은 사용 시간을 짚고 있고, 무엇보다 본체와 배터리의 KC 인증이 확인되지 않아요. 차량 틈새를 가볍게 털 용도로만 생각해도, KC 인증번호와 실제 흡입력을 확인한 뒤에 결정하세요."
+        }
+      },
+      hazardTitle: "공공 유해성·KC·과장 스펙",
       hazardNote: "소비자24·한국소비자원 공개 자료와 가격비교·전문 리뷰의 인증·스펙 확인 내용을 대조했어요.",
       hazards: [
         {
@@ -80,7 +98,7 @@ window.JIKGU_DATA = {
           url: "https://ssmm9.tistory.com/7"
         }
       ],
-      complaintTitle: "② 실제 구매자 불만",
+      complaintTitle: "실제 구매자 불만",
       complaintNote: "사용자 후기 기반 요약이에요. 개별 후기의 표현은 원문에서 직접 확인하세요.",
       complaints: [
         {
@@ -99,7 +117,7 @@ window.JIKGU_DATA = {
         },
         {
           kind: "커뮤니티 후기",
-          text: "기본과 프로의 흡입력 차이가 별반 없다는 후기가 있어요. “딱 가격에 맞는 제품”이라는 3점 후기도 있어요.",
+          text: "기본과 프로의 흡입력 차이가 별반 없다는 후기가 있어요.",
           src: "커뮤니티 정리 글",
           date: "2026-11-02",
           url: "https://couponpin.co.kr/ali-car-handheld-vacuum/"
@@ -163,7 +181,27 @@ window.JIKGU_DATA = {
       keywords: [
         "헤드폰", "헤드셋", "headphone", "headphones", "headset", "어린이헤드폰", "키즈헤드폰", "kidsheadphones"
       ],
-      hazardTitle: "① 공공 유해성·KC·과장 스펙",
+      report: {
+        channels: ["한국소비자원", "연합뉴스", "매일경제", "한국경제", "헬스조선", "JTBC", "유튜브"],
+        topLead: "기관 조사에서 가장 문제로 꼽힌 건 이거예요.",
+        stats: {
+          rating: { kind: "agency", label: "기관 부적합 발표", detail: "한국소비자원 · 20개 중 7개 부적합 (35%)" },
+          sentiment: null,
+          channelBars: [
+            { label: "한국소비자원 조사", pct: 35, detail: "20개 중 7개 부적합" },
+            { label: "납 검출", pct: 57, detail: "부적합 7개 중 4개 · 기준 최대 39배" }
+          ],
+          tags: ["가소제 최대 200배", "납 최대 39배", "KC 인증 없이 유통", "부적합 35%", "사용시간 제한"],
+          safety: [
+            { key: "kc", label: "KC 인증", state: "issue", text: "KC 인증 없이 유통", detail: "어린이제품 안전특별법 · 직구는 인증 확인 없이 구매 가능" },
+            { key: "recall", label: "리콜", state: "check", text: "알리·테무 판매 중단", detail: "아마존은 따로 답하지 않음" },
+            { key: "hazard", label: "유해물질", state: "issue", text: "가소제 최대 200배 · 납 39배", detail: "7개 제품 가소제 5~200배 · 4개 제품 납 3~39배" },
+            { key: "as", label: "A/S 보증", state: "none", text: "확인된 정보 없음", detail: "공개 자료 기준" }
+          ],
+          summary: "알리·테무·아마존에서 파는 어린이 헤드폰 20개를 조사했더니 7개(35%)가 국내 기준에 맞지 않았어요. 케이블·헤어밴드·이어패드에서 환경호르몬(가소제)이 최대 200배, 납이 최대 39배 나왔고요. 아이가 입에 대거나 오래 끼는 물건이니 KC 인증 표시와 냄새부터 확인하고, 사용 시간도 짧게 정해 주세요."
+        }
+      },
+      hazardTitle: "공공 유해성·KC·과장 스펙",
       hazardNote: "한국소비자원 2026년 3월 조사와 언론 보도 내용을 그대로 정리했어요.",
       hazards: [
         {
@@ -195,7 +233,7 @@ window.JIKGU_DATA = {
           url: "https://www.hankyung.com/article/2026031931067"
         }
       ],
-      complaintTitle: "② 실제 구매자 불만 · 주의 신호",
+      complaintTitle: "실제 구매자 불만 · 주의 신호",
       complaintNote: "이 항목은 공식 조사 결과와 언론 보도에서 확인된 내용이에요. 개별 구매자 후기 수집은 순차적으로 늘릴 예정이에요.",
       complaints: [
         {
@@ -263,7 +301,26 @@ window.JIKGU_DATA = {
         "키링", "필통", "리코더", "리코더케이스", "멜로디언", "색연필", "학용품", "책가방", "연필깎이",
         "스티커", "keyring", "keychain", "pencilcase", "recorder", "schoolsupplies"
       ],
-      hazardTitle: "① 공공 유해성·KC·과장 스펙",
+      report: {
+        channels: ["서울시", "연합뉴스", "뉴시스", "국민일보", "KBS", "SBS", "유튜브"],
+        topLead: "기관 조사에서 가장 문제로 꼽힌 건 이거예요.",
+        stats: {
+          rating: { kind: "agency", label: "기관 부적합 발표", detail: "서울시 · 29개 중 10개 부적합 (34%)" },
+          sentiment: null,
+          channelBars: [
+            { label: "서울시 조사", pct: 34, detail: "29개 중 10개 부적합 · 판매 중단 요청" }
+          ],
+          tags: ["납 549배", "가소제 309.9배", "카드뮴 · pH 초과", "날카로운 칼날", "KC 표시 확인"],
+          safety: [
+            { key: "kc", label: "KC 인증", state: "check", text: "KC 표시 확인 필요", detail: "새 학기 학용품 KC 인증 표시부터 확인" },
+            { key: "recall", label: "리콜", state: "check", text: "부적합 10개 판매 중단 요청", detail: "서울시 요청 · 같은 판매글 재등록 가능" },
+            { key: "hazard", label: "유해물질", state: "issue", text: "납 549배 · 가소제 309.9배", detail: "키링 납 549배 · 리코더 케이스 가소제 309.9배" },
+            { key: "as", label: "A/S 보증", state: "none", text: "확인된 정보 없음", detail: "공개 자료 기준" }
+          ],
+          summary: "서울시가 알리·테무·쉬인 학용품 29개를 검사했더니 10개가 부적합이었어요. 키링에서는 납이 기준의 549배, 리코더 케이스에서는 가소제가 309.9배 나왔고요. 아이 손에 매일 닿는 물건이니 KC 표시부터 보고, 냄새가 나거나 고무처럼 늘어나는 장식·지퍼는 피하세요."
+        }
+      },
+      hazardTitle: "공공 유해성·KC·과장 스펙",
       hazardNote: "서울시 2026년 3월 26일 안전성 검사 결과 발표를 정리했어요.",
       hazards: [
         {
@@ -295,7 +352,7 @@ window.JIKGU_DATA = {
           url: "https://www.newsis.com/view/NISX20260325_0003563799"
         }
       ],
-      complaintTitle: "② 실제 구매자 불만 · 주의 신호",
+      complaintTitle: "실제 구매자 불만 · 주의 신호",
       complaintNote: "이 항목은 공식 조사 결과와 언론 보도에서 확인된 내용이에요. 개별 구매자 후기 수집은 순차적으로 늘릴 예정이에요.",
       complaints: [
         {
@@ -363,7 +420,26 @@ window.JIKGU_DATA = {
         "물안경", "수경", "튜브", "수영복", "수모", "물놀이", "물놀이용품", "물놀이기구", "수영",
         "goggles", "swim", "swimming", "tube"
       ],
-      hazardTitle: "① 공공 유해성·KC·과장 스펙",
+      report: {
+        channels: ["서울시", "소비자24", "중앙일보", "뉴시스", "KBS", "유튜브"],
+        topLead: "기관 조사에서 가장 문제로 꼽힌 건 이거예요.",
+        stats: {
+          rating: { kind: "agency", label: "기관 부적합 발표", detail: "서울시 · 20개 중 6개 부적합 (30%)" },
+          sentiment: null,
+          channelBars: [
+            { label: "서울시 조사", pct: 30, detail: "20개 중 6개 부적합 · 판매 중단 요청" }
+          ],
+          tags: ["가소제 325.1배", "납 17.3배", "튜브 두께 미달", "작은 부품 질식", "KC 인증 대상"],
+          safety: [
+            { key: "kc", label: "KC 인증", state: "check", text: "KC 인증 대상 · 직구 미인증 가능", detail: "물놀이용품은 KC 인증 대상" },
+            { key: "recall", label: "리콜", state: "check", text: "부적합 6개 판매 중단 요청", detail: "서울시 요청" },
+            { key: "hazard", label: "유해물질", state: "issue", text: "가소제 325.1배 · 납 17.3배", detail: "물안경 지퍼백 가소제 325.1배 · 신발 납 17.3배" },
+            { key: "as", label: "A/S 보증", state: "none", text: "확인된 정보 없음", detail: "공개 자료 기준" }
+          ],
+          summary: "서울시가 어린이 물놀이용품 20개를 검사했더니 6개가 기준에 못 미쳤어요. 물안경 포장 비닐에서 가소제가 325.1배, 신발 장식에서 납이 17.3배 나왔고 튜브 2개는 두께도 기준보다 얇았어요. 받자마자 포장 비닐은 버리고, 36개월 미만 아이라면 버클 같은 작은 부품부터 떼어 보세요."
+        }
+      },
+      hazardTitle: "공공 유해성·KC·과장 스펙",
       hazardNote: "서울시 2026년 8월 5일 안전성 검사 결과와 소비자24 공개 자료를 정리했어요.",
       hazards: [
         {
@@ -395,7 +471,7 @@ window.JIKGU_DATA = {
           url: "https://www.seoul.go.kr/news/news_report.do?nttNo=463354"
         }
       ],
-      complaintTitle: "② 실제 구매자 불만 · 주의 신호",
+      complaintTitle: "실제 구매자 불만 · 주의 신호",
       complaintNote: "이 항목은 공식 조사 결과와 언론 보도에서 확인된 내용이에요. 개별 구매자 후기 수집은 순차적으로 늘릴 예정이에요.",
       complaints: [
         {
@@ -470,7 +546,26 @@ window.JIKGU_DATA = {
         "샌들", "비눗방울", "비눗방울장난감", "모자", "여름샌들", "여름용신발", "여름용신발",
         "sandal", "sandals", "bubble", "hat", "kidssandals"
       ],
-      hazardTitle: "① 공공 유해성·KC·과장 스펙",
+      report: {
+        channels: ["서울시", "소비자24", "경기일보", "연합뉴스TV", "YTN", "유튜브"],
+        topLead: "기관 조사에서 가장 문제로 꼽힌 건 이거예요.",
+        stats: {
+          rating: { kind: "agency", label: "기관 부적합 발표", detail: "서울시 · 21개 중 5개 부적합 (24%)" },
+          sentiment: null,
+          channelBars: [
+            { label: "서울시 조사", pct: 24, detail: "21개 중 5개 부적합" }
+          ],
+          tags: ["가소제 284.6배", "pH 8.2", "작은 부품 질식", "날카로운 파손", "KC 표시 확인"],
+          safety: [
+            { key: "kc", label: "KC 인증", state: "check", text: "KC 표시 확인 필요", detail: "샌들·장난감 KC 인증 표시 확인" },
+            { key: "recall", label: "리콜", state: "none", text: "확인된 자료 없음", detail: "공개 자료 기준" },
+            { key: "hazard", label: "유해물질", state: "issue", text: "가소제 284.6배 · pH 8.2", detail: "샌들 가소제 최대 284.6배 · 모자 pH 8.2" },
+            { key: "as", label: "A/S 보증", state: "none", text: "확인된 정보 없음", detail: "공개 자료 기준" }
+          ],
+          summary: "서울시가 어린이 여름용품 21개를 검사했더니 5개가 부적합이었어요. 샌들 소재·깔창에서 가소제가 최대 284.6배, 모자에서는 pH 8.2가 나왔고 비눗방울 장난감은 떨어뜨리면 날카롭게 깨졌어요. 새 신발은 냄새와 KC 표시부터 확인하고, 깨진 장난감은 바로 버리세요."
+        }
+      },
+      hazardTitle: "공공 유해성·KC·과장 스펙",
       hazardNote: "서울시 2026년 6월 30일 안전성 검사 결과와 소비자24 공개 자료를 정리했어요.",
       hazards: [
         {
@@ -502,7 +597,7 @@ window.JIKGU_DATA = {
           url: "https://www.seoul.go.kr/news/news_report.do?nttNo=460624"
         }
       ],
-      complaintTitle: "② 실제 구매자 불만 · 주의 신호",
+      complaintTitle: "실제 구매자 불만 · 주의 신호",
       complaintNote: "이 항목은 공식 조사 결과와 언론 보도에서 확인된 내용이에요. 개별 구매자 후기 수집은 순차적으로 늘릴 예정이에요.",
       complaints: [
         {
@@ -570,14 +665,30 @@ window.JIKGU_DATA = {
       alertTitle: "테무 7,000원대 초소형 청소기, 리모컨보다 작은 크기",
       alertSub: "드라이기급 소음 · 부속 결합 헐거움 · AS 기대 어려움",
       videos: [
-        { videoId: "t4T56sxis8k", title: "테무 깡 휴대용 무선 청소기 내부 구조 분해 확인", channel: "처음처럼 DS5WIS", kind: "분해 리뷰", url: "https://www.youtube.com/watch?v=t4T56sxis8k" },
-        { videoId: "CBakZi4wG-0", title: "테무 에서 이거 꼭 사세요 12700 원 무선 청소기", channel: "즐거운최작가", kind: "구매 리뷰", url: "https://www.youtube.com/watch?v=CBakZi4wG-0" }
+        { videoId: "t4T56sxis8k", title: "테무 깡 휴대용 무선 청소기 내부 구조 분해 확인", channel: "처음처럼 DS5WIS", kind: "분해 리뷰", url: "https://www.youtube.com/watch?v=t4T56sxis8k" }
       ],
       keywords: [
         "as-228", "as228", "as228급", "테무청소기", "테무미니청소기", "초소형청소기", "7000원청소기",
         "7천원청소기", "7000원대청소기", "디에스가추몰", "차량용무선청소기", "테무vacuum", "temuvacuum"
       ],
-      hazardTitle: "① 공공 유해성·KC·과장 스펙",
+      report: {
+        channels: ["이데일리", "블로그 후기", "리뷰 매체", "커뮤니티", "유튜브"],
+        topLead: "직접 써 본 분들이 가장 많이 짚은 건 이거예요.",
+        stats: {
+          rating: { kind: "none", label: "별점 미확보", detail: "공개 후기·언론 체험기 기준" },
+          sentiment: null,
+          channelBars: [],
+          tags: ["크기 착시", "소음 큼", "부속 헐거움", "배터리 빨리 닳음", "AS 기대 어려움", "표기 엇갈림"],
+          safety: [
+            { key: "kc", label: "KC 인증", state: "check", text: "받은 제품 KC 표시·모델명 확인", detail: "같은 모델(AS-228) KC 번호 정리 있음 · 셀러마다 이름 같음" },
+            { key: "recall", label: "리콜", state: "none", text: "확인된 자료 없음", detail: "공개 자료 기준" },
+            { key: "hazard", label: "유해물질", state: "none", text: "공개 검사 자료 없음", detail: "공개 자료 기준" },
+            { key: "as", label: "A/S 보증", state: "check", text: "AS 기대 어려움", detail: "고장 나도 AS 기대 어려움 · 7,000~9,000원대 감안" }
+          ],
+          summary: "7,000원대 가격만 보고 크기를 기대하면 실망해요. 실물은 리모컨보다 작고 소리는 헤어드라이어만큼 크며, 부속 결합도 헐거워요. 차 시트 틈의 가벼운 먼지·부스러기를 잠깐 털 용도로만 보고, AS는 기대하지 마세요. 받으면 C타입 단자와 KC 표시·모델명(AS-228)부터 확인하세요."
+        }
+      },
+      hazardTitle: "공공 유해성·KC·과장 스펙",
       hazardNote: "공개된 제품 정보와 구매자·기자 체험기에서 확인된 표기·인증 내용을 정리했어요.",
       hazards: [
         {
@@ -609,7 +720,7 @@ window.JIKGU_DATA = {
           url: "https://gurate.vercel.app/c/gurate/vacuum-cleaner-3"
         }
       ],
-      complaintTitle: "② 실제 구매자 불만",
+      complaintTitle: "실제 구매자 불만",
       complaintNote: "사용자 후기 기반 요약이에요. 개별 후기의 표현은 원문에서 직접 확인하세요.",
       complaints: [
         {

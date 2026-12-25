@@ -1,8 +1,8 @@
-/* 쇼핑룩 v2.0 — 홈 화면 앱(service worker)
+/* 쇼핑룩 v2.1 — 홈 화면 앱(service worker)
    코드(HTML·JS·CSS·webmanifest)는 네트워크 우선(항상 최신), 이미지·아이콘은 캐시 우선.
    새로 배포하면 VERSION을 올려 예전 캐시를 지운다. */
-const APP_VERSION = "2.0";
-const CACHE_VERSION = "shoplook-v2.0";
+const APP_VERSION = "2.1";
+const CACHE_VERSION = "shoplook-v2.1";
 const VERSION = CACHE_VERSION;
 const CORE = [
   "./",

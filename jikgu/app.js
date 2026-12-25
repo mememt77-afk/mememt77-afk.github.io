@@ -1,12 +1,12 @@
-/* 쇼핑룩 v2 — 화면 코드 (app.js)
- * 컨슈머리포트 매거진 톤: 특집 카드 · 기관 발표 알림 · 증거 미디어(불만 카드 · 유튜브 영상 · 사진)
+/* 쇼핑룩 v2.1 — 화면 코드 (app.js)
+ * 컨슈머리포트 매거진 톤 유지 + 6블록 리뷰 분석 리포트(채널 · 통계 · 불만 TOP · 안전 신호등 · 제품평 · 증거 영상)
  */
 (function () {
   "use strict";
 
   var E = window.JikguEngine;
   var D = window.JIKGU_DATA;
-  var APP_VERSION = "2.0";
+  var APP_VERSION = "2.1";
 
   var UI = {
     tab: "scan",
@@ -183,6 +183,69 @@
     return null;
   }
 
+  /* ── 6블록 리포트 조각 ─────────────────────────────── */
+  function ratingBlockHtml(rating) {
+    rating = rating || { kind: "none", label: "별점 미확보", detail: "" };
+    if (rating.kind === "score") {
+      var outOf = Number(rating.outOf || 5).toFixed(1);
+      return '<div class="stat-rating-line">' +
+          '<span class="stat-rating-value">' + esc(Number(rating.score).toFixed(1)) + '<small> / ' + esc(outOf) + '</small></span>' +
+          '<span class="stat-rating-sub">' + esc(rating.source) + ' 평점 · ' + esc(rating.count) + '건</span>' +
+        '</div>';
+    }
+    return '<div class="stat-rating-line">' +
+        '<span class="stat-rating-agency">' + esc(rating.label || "별점 미확보") + '</span>' +
+      '</div>' +
+      (rating.detail ? '<div class="stat-rating-sub">' + esc(rating.detail) + '</div>' : '');
+  }
+
+  function sentimentBlockHtml(sent) {
+    if (sent && typeof sent.goodPct === "number" && typeof sent.badPct === "number") {
+      var g = Math.max(0, Math.min(100, Math.round(sent.goodPct)));
+      var b = Math.max(0, Math.min(100, Math.round(sent.badPct)));
+      return '<div class="sent-bar" role="img" aria-label="좋아요 ' + g + '% 나빠요 ' + b + '%">' +
+          '<div class="sent-good" style="width:' + g + '%"></div>' +
+          '<div class="sent-bad" style="width:' + b + '%"></div>' +
+        '</div>' +
+        '<div class="sent-legend">' +
+          '<span class="sent-good-label">좋아요 ' + g + '%</span>' +
+          '<span class="sent-bad-label">나빠요 ' + b + '%</span>' +
+        '</div>' +
+        (sent.note ? '<p class="stat-note">' + esc(sent.note) + '</p>' : '');
+    }
+    return '<div class="sent-bar is-empty" aria-hidden="true"><div class="sent-empty"></div></div>' +
+      '<div class="sent-legend is-empty"><span>집계 중</span><span>별점 미확보</span></div>' +
+      '<p class="stat-note">확인된 평점·표본이 아직 없어 비율을 만들지 않았어요.</p>';
+  }
+
+  function channelBarsHtml(bars) {
+    if (!bars || !bars.length) {
+      return '<p class="stats-empty">집계 중 · 표본(평점·조사 건수) 미확보</p>';
+    }
+    return '<ul class="bar-list">' + bars.map(function (b) {
+      var pct = Math.max(0, Math.min(100, Number(b.pct) || 0));
+      return '<li class="bar-row">' +
+        '<div class="bar-head"><span class="bar-label">' + esc(b.label) + '</span><span class="bar-pct">' + pct + '%</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        (b.detail ? '<div class="bar-detail">' + esc(b.detail) + '</div>' : '') +
+      '</li>';
+    }).join("") + '</ul>';
+  }
+
+  function videoCardHtml(v) {
+    return '<a class="video-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer" data-video="' + esc(v.videoId) + '">' +
+      '<span class="video-thumb">' +
+        '<img src="' + videoThumb(v) + '" alt="유튜브 영상 썸네일: ' + esc(v.title) + '" loading="lazy">' +
+        '<span class="video-play" aria-hidden="true">▶</span>' +
+      '</span>' +
+      '<span class="video-body">' +
+        '<span class="video-kind">유튜브 · ' + esc(v.kind || "영상") + '</span>' +
+        '<span class="video-title">' + esc(v.title) + '</span>' +
+        '<span class="video-meta">' + esc(v.channel) + ' · 영상 보기 ↗</span>' +
+      '</span>' +
+    '</a>';
+  }
+
   function renderReport() {
     var body = $("reportBody");
     var rep = UI.report;
@@ -204,6 +267,7 @@
     var hz = E.checkPublicHazards(p);
     var cm = E.summarizeComplaints(p);
     var videos = E.listVideos(p);
+    var stats = E.getReviewStats(p) || { channels: [], topLead: "", surveyCount: 0, rating: null, sentiment: null, channelBars: [], tags: [], safety: [], summary: p.verdictLine || "" };
     var saved = E.isSaved(p.id);
     var chip = chargeChip(rep.mode, rep.charged);
     var vc = verdictCls(p.verdict);
@@ -228,17 +292,107 @@
       '</div>' +
     '</div>';
 
-    // ── 대표 사진 ──
-    if (p.image) {
-      html += '<figure class="report-photo">' +
-        '<img src="' + esc(p.image) + '" alt="' + esc(p.imageAlt || p.title) + '" width="900" height="675">' +
-        '<figcaption>' + esc(D.photoNote || "대표 이미지") + '</figcaption>' +
-      '</figure>';
-    }
+    // ── ① 실제 확인한 채널 ──
+    html += '<div class="block block-main" id="blk-channels">' +
+      '<h3>① 실제 확인한 채널</h3>' +
+      '<div class="channel-bar">' +
+        '<span class="channel-bar-label">실제 확인 채널</span>' +
+        (stats.channels.length
+          ? stats.channels.map(function (c) { return '<span class="channel-chip">' + esc(c) + '</span>'; }).join("")
+          : '<span class="channel-chip">확인 채널 없음</span>') +
+      '</div>' +
+      '<p class="channel-meta">' + esc(stats.surveyCount) + '건 조사 · 데모 스냅샷</p>' +
+    '</div>';
 
-    // ── ① 공공 유해성·KC·과장 스펙 ──
-    html += '<div class="block">' +
-      '<h3>' + esc(hz.title) + '</h3>' +
+    // ── ② 한눈에 리뷰 분석 (통계 카드) ──
+    html += '<div class="block block-main block-stats" id="blk-stats">' +
+      '<h3>② 한눈에 리뷰 분석</h3>' +
+      '<div class="stats-card">' +
+        '<div class="stat-block stat-rating">' +
+          '<div class="stat-label">추천 별점</div>' +
+          ratingBlockHtml(stats.rating) +
+        '</div>' +
+        '<div class="stat-block stat-sentiment">' +
+          '<div class="stat-label">좋아요 / 나빠요</div>' +
+          sentimentBlockHtml(stats.sentiment) +
+        '</div>' +
+        '<div class="stats-sub">' +
+          '<h4 class="stats-h">채널별 불만족 · 부적합 비율</h4>' +
+          channelBarsHtml(stats.channelBars) +
+        '</div>' +
+        '<div class="stats-sub">' +
+          '<h4 class="stats-h">핵심 불만 태그</h4>' +
+          (stats.tags.length
+            ? '<div class="tag-cloud">' + stats.tags.map(function (t) { return '<span class="complaint-tag">' + esc(t) + '</span>'; }).join("") + '</div>'
+            : '<p class="stats-empty">집계 중</p>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // ── ③ 가장 많은 불만 리뷰 TOP ──
+    html += '<div class="block block-main" id="blk-top">' +
+      '<h3>③ 가장 많은 불만 리뷰 TOP</h3>' +
+      '<p class="block-lead">' + esc(stats.topLead) + '</p>' +
+      (cm.note ? '<p class="block-note">' + esc(cm.note) + '</p>' : '') +
+      '<ol class="top-list">' +
+      cm.items.map(function (it, i) {
+        return '<li class="quote-card top-item">' +
+          '<div class="top-head">' +
+            '<span class="top-rank">TOP ' + (i + 1) + '</span>' +
+            '<span class="quote-kind">' + esc(it.kind || "출처 유형 미상") + '</span>' +
+          '</div>' +
+          '<p class="quote-text">' + esc(it.text) + '</p>' +
+          '<div class="quote-foot">' +
+            '<a class="src-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>' +
+            (it.date ? '<span class="quote-date">' + esc(fmtDate(it.date)) + '</span>' : '') +
+          '</div>' +
+        '</li>';
+      }).join("") +
+      '</ol>' +
+      '<p class="privacy-note">개인 아이디·닉네임은 가리고, 출처 유형과 핵심 불만만 요약했어요.</p>' +
+    '</div>';
+
+    // ── ④ KS·KC 마크 및 안전 보증 자동 검색 신호등 ──
+    html += '<div class="block block-main" id="blk-safety">' +
+      '<h3>④ KS·KC 마크 및 안전 보증 자동 검색</h3>' +
+      '<p class="block-note">공개 자료로 자동 확인한 4가지 안전 표시예요. 자료가 없으면 ‘확인된 자료 없음’으로 정직하게 표시해요.</p>' +
+      '<div class="safety-grid">' +
+      stats.safety.map(function (s) {
+        return '<div class="safety-cell state-' + esc(s.state || "none") + '" data-key="' + esc(s.key || "") + '">' +
+          '<div class="safety-top"><span class="safety-dot" aria-hidden="true"></span><span class="safety-name">' + esc(s.label) + '</span></div>' +
+          '<strong class="safety-state">' + esc(s.text) + '</strong>' +
+          (s.detail ? '<span class="safety-detail">' + esc(s.detail) + '</span>' : '') +
+        '</div>';
+      }).join("") +
+      '</div>' +
+    '</div>';
+
+    // ── ⑤ 종합 제품평 ──
+    html += '<div class="block block-main" id="blk-summary">' +
+      '<h3>⑤ 종합 제품평</h3>' +
+      (p.image
+        ? '<figure class="report-photo">' +
+            '<img src="' + esc(p.image) + '" alt="' + esc(p.imageAlt || p.title) + '" width="900" height="675">' +
+            '<figcaption>' + esc(D.photoNote || "대표 이미지") + '</figcaption>' +
+          '</figure>'
+        : '') +
+      '<p class="editor-summary">' + esc(stats.summary) + '</p>' +
+      '<p class="editor-byline">쇼핑룩 편집부 · 공개 조사·후기 종합</p>' +
+    '</div>';
+
+    // ── ⑥ 증거 영상 (불만 · 분해 · 보도 100%) ──
+    html += '<div class="block block-main" id="blk-videos">' +
+      '<h3>⑥ 증거 영상</h3>' +
+      '<p class="block-note">불만 후기 · 분해 리뷰 · 뉴스 보도만 모았어요. 추천·홍보 영상은 넣지 않아요.</p>' +
+      (videos.length
+        ? '<div class="video-list">' + videos.map(videoCardHtml).join("") + '</div>'
+        : '<p class="stats-empty">확인된 영상이 없어요.</p>') +
+    '</div>';
+
+    // ── 판정 근거 상세 (공공 유해성·KC·과장 스펙) ──
+    html += '<div class="block block-extra" id="blk-detail">' +
+      '<h3>판정 근거 상세</h3>' +
+      (hz.title ? '<h4 class="detail-sub">' + esc(hz.title) + '</h4>' : '') +
       (hz.note ? '<p class="block-note">' + esc(hz.note) + '</p>' : '') +
       '<ul class="block-list">' +
       hz.items.map(function (it) {
@@ -250,46 +404,9 @@
       }).join("") +
       '</ul></div>';
 
-    // ── ② 실제 구매자 불만 + 증거 미디어 ──
-    html += '<div class="block">' +
-      '<h3>' + esc(cm.title) + '</h3>' +
-      (cm.note ? '<p class="block-note">' + esc(cm.note) + '</p>' : '') +
-      '<ul class="block-list">' +
-      cm.items.map(function (it) {
-        return '<li class="quote-card">' +
-          '<span class="quote-kind">' + esc(it.kind || "출처 유형 미상") + '</span>' +
-          '<p class="quote-text">' + esc(it.text) + '</p>' +
-          '<div class="quote-foot">' +
-            '<a class="src-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>' +
-            (it.date ? '<span class="quote-date">' + esc(fmtDate(it.date)) + '</span>' : '') +
-          '</div>' +
-          '</li>';
-      }).join("") +
-      '</ul>' +
-      '<p class="privacy-note">개인 아이디·닉네임은 가리고, 출처 유형과 핵심 불만만 요약했어요.</p>' +
-      (videos.length ?
-        '<h4 class="media-head">관련 영상 <span>· 유튜브에서 실제로 확인된 영상</span></h4>' +
-        '<div class="video-list">' +
-        videos.map(function (v) {
-          return '<a class="video-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer" data-video="' + esc(v.videoId) + '">' +
-            '<span class="video-thumb">' +
-              '<img src="' + videoThumb(v) + '" alt="유튜브 영상 썸네일: ' + esc(v.title) + '" loading="lazy">' +
-              '<span class="video-play" aria-hidden="true">▶</span>' +
-            '</span>' +
-            '<span class="video-body">' +
-              '<span class="video-kind">유튜브 · ' + esc(v.kind || "영상") + '</span>' +
-              '<span class="video-title">' + esc(v.title) + '</span>' +
-              '<span class="video-meta">' + esc(v.channel) + ' · 영상 보기 ↗</span>' +
-            '</span>' +
-          '</a>';
-        }).join("") +
-        '</div>'
-      : '') +
-      '</div>';
-
-    // ── ③ 중립 구매 전 체크 기준 ──
-    html += '<div class="block">' +
-      '<h3>③ 구매 전 체크 기준</h3>' +
+    // ── 구매 전 체크 기준 ──
+    html += '<div class="block block-extra" id="blk-checklist">' +
+      '<h3>구매 전 체크 기준</h3>' +
       '<p class="block-note">특정 상품을 권하지 않는 중립 기준이에요. 제휴 링크는 없어요.</p>' +
       '<ul class="check-list">' +
       (p.checklist || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") +

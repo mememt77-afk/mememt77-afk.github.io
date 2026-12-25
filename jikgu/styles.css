@@ -559,6 +559,109 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ── v2.1 6블록 리뷰 분석 리포트 ─────────────────────────────── */
+.block-extra { border-top: 1px solid var(--line); margin-top: 26px; }
+.block-extra h3 { font-size: 15px; }
+.block-lead {
+  margin-top: 6px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.5; color: var(--ink); overflow-wrap: anywhere;
+}
+.detail-sub { margin-top: 7px; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+
+/* ① 실제 확인한 채널 */
+.channel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 9px; }
+.channel-bar-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); margin-right: 2px; }
+.channel-chip {
+  display: inline-block; border: 1px solid #C4C0B5; border-radius: 2px;
+  padding: 2px 6px; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+  color: var(--ink-2); background: #FFFFFF; white-space: nowrap;
+}
+.channel-meta { margin-top: 8px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+/* ② 한눈에 리뷰 분석 통계 카드 */
+.stats-card {
+  margin-top: 10px; background: #FFFFFF; border: 1px solid var(--line);
+  border-top: 2px solid var(--ink); padding: 13px 13px 12px;
+}
+.stat-block { padding-bottom: 11px; }
+.stat-block + .stat-block { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--line); }
+.stat-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; color: var(--muted); }
+.stat-rating-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; }
+.stat-rating-value { font-size: 34px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; color: var(--ink); }
+.stat-rating-value small { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--muted); margin-left: 1px; }
+.stat-rating-agency { font-size: 22px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.2; color: var(--ink); }
+.stat-rating-sub { font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+.sent-bar { display: flex; height: 18px; margin-top: 8px; background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; }
+.sent-good { background: var(--safe); height: 100%; }
+.sent-bad { background: var(--danger); height: 100%; }
+.sent-bar.is-empty { border-style: dashed; background: var(--paper-2); }
+.sent-empty { width: 100%; height: 100%; }
+.sent-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12.5px; font-weight: 800; }
+.sent-legend .sent-good-label { color: var(--safe); }
+.sent-legend .sent-bad-label { color: var(--danger); }
+.sent-legend.is-empty { color: var(--muted); font-weight: 700; }
+.stat-note { margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.stats-sub { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--line); }
+.stats-h { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+.bar-list { list-style: none; margin: 9px 0 0; padding: 0; }
+.bar-row { margin-top: 11px; }
+.bar-row:first-child { margin-top: 0; }
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bar-label { font-size: 12.5px; font-weight: 800; color: var(--ink-2); overflow-wrap: anywhere; }
+.bar-pct { font-size: 16px; font-weight: 900; letter-spacing: -0.03em; color: var(--danger); white-space: nowrap; }
+.bar-track { height: 10px; margin-top: 4px; background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--danger); }
+.bar-detail { margin-top: 3px; font-size: 11px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.stats-empty {
+  margin-top: 7px; padding: 8px 10px; border: 1px dashed #B9B5A9; border-radius: 2px;
+  font-size: 12px; color: var(--muted); line-height: 1.5;
+}
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.complaint-tag {
+  display: inline-block; border: 1px solid var(--ink); border-radius: 2px;
+  padding: 3px 7px; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+  line-height: 1.4; color: var(--ink); background: transparent;
+}
+
+/* ③ 가장 많은 불만 리뷰 TOP */
+.top-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.top-item { margin-top: 14px; }
+.top-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.top-rank {
+  display: inline-block; border: 1px solid var(--ink); border-radius: 2px;
+  padding: 1px 5px; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em;
+  line-height: 1.4; color: var(--ink); background: var(--paper);
+}
+
+/* ④ KS·KC 마크 및 안전 보증 신호등 */
+.safety-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.safety-cell {
+  display: flex; flex-direction: column; min-width: 0; background: #FFFFFF;
+  border: 1px solid var(--line); border-left: 3px solid #A6A298; padding: 8px 9px 9px;
+}
+.safety-top { display: flex; align-items: center; gap: 5px; }
+.safety-dot { width: 8px; height: 8px; border-radius: 50%; background: #A6A298; flex: 0 0 auto; }
+.safety-name { font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--muted); }
+.safety-state {
+  margin-top: 5px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.025em;
+  line-height: 1.32; overflow-wrap: anywhere; color: var(--ink);
+}
+.safety-detail { margin-top: 3px; font-size: 10.5px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.safety-cell.state-issue { border-left-color: var(--danger); }
+.safety-cell.state-issue .safety-dot { background: var(--danger); }
+.safety-cell.state-issue .safety-state { color: var(--danger); }
+.safety-cell.state-check { border-left-color: #B4690E; }
+.safety-cell.state-check .safety-dot { background: #B4690E; }
+.safety-cell.state-check .safety-state { color: var(--caution); }
+.safety-cell.state-none .safety-state { color: var(--ink-2); }
+
+/* ⑤ 종합 제품평 */
+.editor-summary {
+  margin-top: 10px; font-size: 15.5px; font-weight: 600; line-height: 1.72;
+  color: var(--ink); letter-spacing: -0.015em; overflow-wrap: anywhere;
+}
+.editor-byline { margin-top: 8px; font-size: 11px; color: var(--muted); }
+
 /* ── 좁은 화면(320px) 대응 ─────────────────────────────── */
 @media (max-width: 359px) {
   .tab { padding-left: 12px; padding-right: 12px; }
@@ -580,6 +683,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .video-thumb { flex-basis: 96px; width: 96px; }
   .install-banner { flex-direction: column; align-items: stretch; }
   .install-actions { justify-content: flex-end; }
+  .stats-card { padding: 11px 10px 10px; }
+  .stat-rating-value { font-size: 29px; }
+  .stat-rating-agency { font-size: 19px; }
+  .safety-grid { gap: 6px; }
+  .safety-cell { padding: 7px 7px 8px; }
+  .safety-state { font-size: 12.5px; }
+  .editor-summary { font-size: 14.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

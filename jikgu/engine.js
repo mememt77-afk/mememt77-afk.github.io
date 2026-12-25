@@ -163,7 +163,7 @@ window.JikguEngine = (function () {
     return {
       verdict: product.verdict,
       label: product.verdictLabel,
-      title: product.hazardTitle || "① 공공 유해성·KC·과장 스펙",
+      title: product.hazardTitle || "공공 유해성·KC·과장 스펙",
       note: product.hazardNote || "",
       items: (product.hazards || []).map(function (h) {
         return { tag: h.tag, text: h.text, src: h.src, date: h.date, url: h.url };
@@ -177,11 +177,32 @@ window.JikguEngine = (function () {
   function summarizeComplaints(product) {
     if (!product) return { note: "", title: "② 실제 구매자 불만", items: [] };
     return {
-      title: product.complaintTitle || "② 실제 구매자 불만",
+      title: product.complaintTitle || "실제 구매자 불만",
       note: product.complaintNote || "사용자 후기 기반 요약이에요. 출처 원문에서 직접 확인하세요.",
       items: (product.complaints || []).map(function (c) {
         return { text: c.text, kind: c.kind, src: c.src, date: c.date, url: c.url };
       })
+    };
+  }
+
+  /* ── [교체 지점 C-3] 리뷰 분석 통계 (v2.1 6블록 리포트) ─────
+   * data.js의 report.stats 에 있는 "실제로 확인된 수치"만 그대로 돌려준다.
+   * 없는 값(별점·표본 등)은 비워 두고, 화면에서 '집계 중 / 별점 미확보'로 정직하게 표시한다.
+   */
+  function getReviewStats(product) {
+    if (!product) return null;
+    var rep = product.report || {};
+    var st = rep.stats || {};
+    return {
+      channels: rep.channels || [],
+      topLead: rep.topLead || "직접 써 본 분들이 가장 많이 짚은 건 이거예요.",
+      surveyCount: (product.sources || []).length + (product.complaints || []).length + (product.videos || []).length,
+      rating: st.rating || { kind: "none", label: "별점 미확보", detail: "" },
+      sentiment: st.sentiment || null,
+      channelBars: st.channelBars || [],
+      tags: st.tags || [],
+      safety: st.safety || [],
+      summary: st.summary || product.verdictLine || ""
     };
   }
 
@@ -354,6 +375,7 @@ window.JikguEngine = (function () {
     checkPublicHazards: checkPublicHazards,
     summarizeComplaints: summarizeComplaints,
     listVideos: listVideos,
+    getReviewStats: getReviewStats,
     getCachedReport: getCachedReport,
     isCached: isCached,
     consumePoint: consumePoint,
