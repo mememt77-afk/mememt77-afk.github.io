@@ -3,46 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>직구 거름망 — 사기 전에 사진 한 장</title>
-  <meta name="description" content="알리·테무 해외직구 상품 사진 한 장으로 공공 유해성·KC 경고, 실제 구매자 불만, 구매 전 체크 기준을 10초 안에 확인하세요. 제휴·협찬·광고 0%.">
-  <meta name="theme-color" content="#0E1F36">
+  <title>쇼핑룩 SHOPLOOK — 사기 전에 한 번 더 본다</title>
+  <meta name="description" content="쿠팡·네이버·알리·테무 등 모든 쇼핑 상품을 사기 전에 한 번 더 확인하는 독립 판독 매거진. 공공 유해성·KC 경고, 실제 구매자 불만, 유튜브 영상과 사진 증거로 판독해요. 제휴·협찬·광고 0%.">
+  <meta name="theme-color" content="#111111">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="직구 거름망">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="쇼핑룩">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div class="app">
 
-  <!-- 상단 바 -->
-  <header class="topbar">
-    <button class="brand" type="button" data-action="go-tab" data-tab="scan" aria-label="직구 거름망 홈으로">
-      <svg class="brand-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <path d="M16 2.5 27 6.8v8.4c0 6.6-4.4 11.9-11 14.3C9.4 27.1 5 21.8 5 15.2V6.8L16 2.5Z" fill="#FFFFFF"/>
-        <circle cx="14.6" cy="14.4" r="4.6" fill="none" stroke="#0E1F36" stroke-width="2.2"/>
-        <path d="M18.2 18 22.4 22.2" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-      <span class="brand-name">직구 거름망</span>
-    </button>
-    <button class="wallet-chip" id="walletChip" type="button" data-action="go-tab" data-tab="vault" aria-label="내 무료 체험과 포인트 보기">무료 5회 · 포인트 0</button>
+  <!-- 마스트헤드 -->
+  <header class="masthead">
+    <div class="masthead-top">
+      <button class="brand" type="button" data-action="go-tab" data-tab="scan" aria-label="쇼핑룩 판독 홈으로">
+        <span class="brand-name">쇼핑룩</span>
+        <span class="brand-en">SHOPLOOK</span>
+      </button>
+      <div class="masthead-meta">
+        <strong>제휴 0% 독립 판독</strong>
+        <span id="issueLine">제26-18호 · 실시간 위험 판독</span>
+      </div>
+    </div>
+    <div class="masthead-rule" aria-hidden="true"></div>
+    <div class="masthead-bottom">
+      <span class="trustbar" role="note">제휴·협찬·광고 0% · 독립 판독</span>
+      <button class="wallet-chip" id="walletChip" type="button" data-action="go-tab" data-tab="vault" aria-label="내 무료 체험과 포인트 보기">무료 5회 · 포인트 0회</button>
+    </div>
   </header>
-
-  <!-- 무제휴 고정 배지 -->
-  <div class="trustbar" role="note">
-    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 2 20 5v6.2c0 5-3.3 9-8 10.8-4.7-1.8-8-5.8-8-10.8V5l8-3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.6 12.1 2.3 2.3 4.5-4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>제휴·협찬·광고 0% · 독립 판독</span>
-  </div>
 
   <main id="main">
 
-    <!-- ═══════════ 1. 스캔 (홈) ═══════════ -->
+    <!-- ═══════════ 1. 판독 홈 ═══════════ -->
     <section id="tab-scan" class="tab" aria-labelledby="scanTitle">
+
+      <!-- 특집 카드 -->
+      <article class="feature">
+        <button type="button" class="feature-btn" data-action="sample" data-id="szuk-szc001" aria-label="특집 판독 — SZUK 미니 청소기 리포트 열기">
+          <span class="feature-media">
+            <img src="./images/szuk-szc001.jpg" alt="작업대 위에 놓인 회색 무선 핸디 청소기 대표 이미지" width="900" height="675">
+            <span class="feature-tag">주의</span>
+          </span>
+          <span class="feature-headline" id="scanTitle">98,000Pa 광고, 진짜일까?</span>
+          <span class="feature-deck">해외직구 사례 · 무선 청소기 흡입력 과장 의심 | 국내 판매 제품도 20,000~40,000Pa 수준, KC 인증 정보 없음</span>
+          <span class="feature-meta">검증팀 · 해외직구 사례 · 확인 2026.12.25</span>
+        </button>
+      </article>
+
+      <!-- 기관 발표 위험 알림 -->
+      <div class="section-head">
+        <h2>소비자원·서울시 발표 위험 제품 알림</h2>
+        <button type="button" class="link-btn" data-action="go-tab" data-tab="radar" aria-label="위험 경보 전체 보기">전체 보기 →</button>
+      </div>
+      <div id="alertsList" class="alerts-list"></div>
+
+      <!-- 큰 판독 버튼 -->
+      <button type="button" id="uploadBtn" class="btn-scan-big" data-action="pick-file">
+        <span class="scan-big-row">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.9l1.2-2h4.8l1.2 2h1.9A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
+          <span class="scan-big-main">사진 찍어 바로 판독</span>
+        </span>
+        <span class="scan-big-sub">상품 페이지나 패키지 촬영 시 실시간 안전성·함정 분석</span>
+      </button>
+      <input type="file" id="fileInput" accept="image/*" class="sr-only" aria-label="상품 사진 또는 캡처 올리기">
+
       <div id="installBanner" class="install-banner" hidden>
         <div class="install-copy">
-          <strong>홈 화면에 앱으로 설치</strong>
+          <strong>쇼핑룩을 홈 화면에 설치</strong>
           <span>한 번 설치하면 앱처럼 바로 열려요.</span>
         </div>
         <div class="install-actions">
@@ -50,27 +81,6 @@
           <button type="button" class="btn-text-light" data-action="dismiss-install">나중에</button>
         </div>
       </div>
-
-      <div class="hero">
-        <p class="eyebrow">사기 전에 사진 한 장</p>
-        <h1 id="scanTitle">알리·테무 직구,<br>사기 전에 먼저 거른다.</h1>
-        <p class="hero-sub">상품 사진이나 상세페이지 캡처를 올리면 공공 유해성·KC 경고, 실제 구매자 불만, 꼭 확인할 기준을 한 장에 정리해요.</p>
-      </div>
-
-      <!-- 사진 / 캡처 올리기 -->
-      <button type="button" id="uploadBtn" class="upload-zone" data-action="pick-file">
-        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.9l1.2-2h4.8l1.2 2h1.9A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        <span class="upload-main">사진 / 캡처 올리기</span>
-        <span class="upload-sub">상품 사진 · 상세페이지 스크린샷 1장</span>
-      </button>
-      <input type="file" id="fileInput" accept="image/*" class="sr-only" aria-label="상품 사진 또는 캡처 올리기">
-
-      <!-- 빠른 샘플 체험 -->
-      <div class="section-head">
-        <h2>빠른 샘플 체험</h2>
-        <span class="section-note">실제 확인된 6개 상품</span>
-      </div>
-      <div class="sample-grid" id="sampleGrid"></div>
 
       <!-- 검색 -->
       <div class="section-head">
@@ -82,32 +92,38 @@
       </div>
       <div id="searchResult" class="search-result" hidden></div>
 
-      <!-- 최근 적발 위험 직구 이슈 -->
+      <!-- 빠른 샘플 -->
       <div class="section-head">
-        <h2>최근 적발 위험 직구 이슈</h2>
-        <button type="button" class="link-btn" data-action="go-tab" data-tab="radar">전체 보기 →</button>
+        <h2>빠른 샘플 판독</h2>
+        <span class="section-note">확인된 6개 상품</span>
       </div>
-      <div id="recentIssues" class="issue-list"></div>
+      <div class="sample-list" id="sampleGrid"></div>
+
+      <p class="scope-note">쿠팡·네이버·알리·테무 등 모든 쇼핑 상품을 같은 기준으로 판독해요. 지금 수록된 6개 사례는 해외직구 제품의 공개 조사·후기예요.</p>
+
     </section>
 
-    <!-- ═══════════ 2. 리포트 ═══════════ -->
+    <!-- ═══════════ 2. 위험 경보 ═══════════ -->
+    <section id="tab-radar" class="tab" hidden aria-labelledby="radarTitle">
+      <p class="kicker">위험 경보</p>
+      <h1 id="radarTitle" class="page-title">위험 경보</h1>
+      <p class="page-sub">쿠팡·네이버·알리·테무 등 모든 쇼핑 상품을 대상으로 한 독립 판독 피드예요. 지금 수록된 6건은 모두 해외직구(알리·테무·쉬인·아마존) 제품의 공개 조사·후기 사례예요.</p>
+      <div class="chips" id="radarChips" role="group" aria-label="위험도 필터"></div>
+      <div id="radarList" class="feed-list"></div>
+      <p class="foot-note">출처: 서울시 · 한국소비자원 · 소비자24 공개 자료. 지금 수록된 사례는 해외직구 제품이고, 국내 쇼핑몰 제품 조사도 같은 기준으로 추가해요.</p>
+    </section>
+
+    <!-- ═══════════ 3. 리포트 ═══════════ -->
     <section id="tab-report" class="tab" hidden aria-labelledby="reportTitle">
+      <p class="kicker">판독 리포트</p>
       <h1 id="reportTitle" class="page-title">판독 리포트</h1>
       <div id="reportBody"></div>
     </section>
 
-    <!-- ═══════════ 3. 위험 레이더 ═══════════ -->
-    <section id="tab-radar" class="tab" hidden aria-labelledby="radarTitle">
-      <h1 id="radarTitle" class="page-title">위험 레이더</h1>
-      <p class="page-sub">소비자원·서울시 해외직구 안전성 조사와 공개 후기에서 확인된 부적합 사례예요.</p>
-      <div class="chips" id="radarChips" role="group" aria-label="위험도 필터"></div>
-      <div id="radarList" class="feed-list"></div>
-      <p class="foot-note">출처: 서울시 · 한국소비자원 · 소비자24 공개 자료. 새 조사 결과가 나오면 이 목록에 추가돼요.</p>
-    </section>
-
-    <!-- ═══════════ 4. 보관함 ═══════════ -->
+    <!-- ═══════════ 4. 내 보관함 ═══════════ -->
     <section id="tab-vault" class="tab" hidden aria-labelledby="vaultTitle">
-      <h1 id="vaultTitle" class="page-title">보관함</h1>
+      <p class="kicker">내 보관함</p>
+      <h1 id="vaultTitle" class="page-title">내 보관함</h1>
 
       <div class="wallet-card" id="walletCard"></div>
 
@@ -142,20 +158,20 @@
   <!-- 하단 고정 탭 바 -->
   <nav class="tabbar" aria-label="주요 메뉴">
     <button type="button" class="tab-btn is-active" data-action="go-tab" data-tab="scan" aria-current="page">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.9l1.2-2h4.8l1.2 2h1.9A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-      <span>스캔</span>
-    </button>
-    <button type="button" class="tab-btn" data-action="go-tab" data-tab="report">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>리포트</span>
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3 19.5 5.8v5.6c0 4.6-3 8.4-7.5 10.1-4.5-1.7-7.5-5.5-7.5-10.1V5.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12.2 2.2 2.2 4.3-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>판독 홈</span>
     </button>
     <button type="button" class="tab-btn" data-action="go-tab" data-tab="radar">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12 19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
-      <span>위험 레이더</span>
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4l1.6-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>위험 경보</span>
+    </button>
+    <button type="button" class="tab-btn" data-action="go-tab" data-tab="report">
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M9 11.5h6M9 15h3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.2" cy="17.2" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m18 19 2.2 2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>리포트</span>
     </button>
     <button type="button" class="tab-btn" data-action="go-tab" data-tab="vault">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>보관함</span>
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h7.5A1.5 1.5 0 0 1 20 9.5v8A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5l-.5-10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>내 보관함</span>
     </button>
   </nav>
 </div>

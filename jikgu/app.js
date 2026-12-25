@@ -1,9 +1,12 @@
-/* 직구 거름망 — 화면 코드 (app.js) */
+/* 쇼핑룩 v2 — 화면 코드 (app.js)
+ * 컨슈머리포트 매거진 톤: 특집 카드 · 기관 발표 알림 · 증거 미디어(불만 카드 · 유튜브 영상 · 사진)
+ */
 (function () {
   "use strict";
 
   var E = window.JikguEngine;
   var D = window.JIKGU_DATA;
+  var APP_VERSION = "2.0";
 
   var UI = {
     tab: "scan",
@@ -27,6 +30,7 @@
   }
   function verdictCls(v) { return v === "danger" ? "v-danger" : v === "caution" ? "v-caution" : "v-safe"; }
   function dotCls(v) { return v === "danger" ? "dot-danger" : v === "caution" ? "dot-caution" : "dot-safe"; }
+  function videoThumb(v) { return "https://i.ytimg.com/vi/" + encodeURIComponent(v.videoId) + "/hqdefault.jpg"; }
 
   /* ── 토스트 ─────────────────────────────── */
   function showToast(msg) {
@@ -65,28 +69,36 @@
     else chip.textContent = "무료 " + w.free + "회 · 포인트 " + w.points + "회";
   }
 
-  /* ── 스캔 홈 ─────────────────────────────── */
+  /* ── 판독 홈: 빠른 샘플 목록 ─────────────────────────────── */
   function renderSamples() {
     var grid = $("sampleGrid");
     var html = "";
-    D.quickSamples.forEach(function (id) {
-      var p = E.findProduct(id);
-      if (!p) return;
+    D.products.forEach(function (p) {
       html += '<button type="button" class="sample-btn" data-action="sample" data-id="' + esc(p.id) + '">' +
-        '<span class="sample-top"><span class="dot ' + dotCls(p.verdict) + '"></span>' + esc(p.verdictLabel) + ' · ' + esc(p.category) + '</span>' +
-        '<span class="sample-name">' + esc(p.shortTitle) + '</span></button>';
+        (p.image ? '<img class="sample-thumb" src="' + esc(p.image) + '" alt="" loading="lazy">' : '') +
+        '<span class="sample-text">' +
+          '<span class="sample-top"><span class="dot ' + dotCls(p.verdict) + '"></span> ' + esc(p.verdictLabel) + ' · ' + esc(p.category) + '</span>' +
+          '<span class="sample-name">' + esc(p.shortTitle) + '</span>' +
+        '</span>' +
+        '<span class="sample-arrow" aria-hidden="true">↗</span>' +
+        '</button>';
     });
     grid.innerHTML = html;
   }
 
-  function renderRecentIssues() {
-    var feed = E.getRadarFeed().filter(function (p) { return p.verdict === "danger"; }).slice(0, 3);
-    var box = $("recentIssues");
+  /* ── 판독 홈: 기관 발표 위험 알림 ─────────────────────────────── */
+  function renderAlerts() {
+    // 판독 홈에는 대표 기관 발표 2건만 (나머지는 전체 보기 → 위험 경보)
+    var feed = D.products.filter(function (p) { return p.verdict === "danger"; }).slice(0, 2);
+    var box = $("alertsList");
     box.innerHTML = feed.map(function (p) {
-      return '<button type="button" class="issue-row" data-action="open-feed" data-id="' + esc(p.id) + '">' +
-        '<span class="issue-meta"><span class="dot ' + dotCls(p.verdict) + '"></span>' + esc(p.verdictLabel) + ' · ' + esc(p.feedOrg) + ' · ' + esc(fmtDate(p.feedDate)) + '</span>' +
-        '<span class="issue-title" style="display:block">' + esc(p.title) + '</span>' +
-        '<span class="issue-stat" style="display:block">' + esc(p.feedStat) + '</span>' +
+      return '<button type="button" class="alert-row" data-action="open-feed" data-id="' + esc(p.id) + '">' +
+        (p.image ? '<img class="alert-thumb" src="' + esc(p.image) + '" alt="' + esc(p.imageAlt || p.title) + '" loading="lazy">' : '') +
+        '<span class="alert-body">' +
+          '<span class="alert-tag">위험 · 기관 발표</span>' +
+          '<span class="alert-title">' + esc(p.alertTitle || p.title) + '</span>' +
+          '<span class="alert-sub">' + esc(p.alertSub || p.feedStat) + '</span>' +
+        '</span>' +
         '</button>';
     }).join("");
   }
@@ -110,7 +122,7 @@
       hideSearchMessage();
       openPickSheet(r.candidates, null, null);
     } else {
-      showSearchMessage("아직 판독 목록에 없는 상품이에요", "지금은 실제로 확인한 6개 상품만 판독할 수 있어요. 이렇게 찾아보세요: SZUK, 헤드폰, 키링, 물안경, 샌들, AS-228");
+      showSearchMessage("아직 판독 목록에 없는 상품이에요", "지금은 실제로 확인한 6개 해외직구 사례만 판독할 수 있어요. 이렇게 찾아보세요: SZUK, 헤드폰, 키링, 물안경, 샌들, AS-228");
     }
   }
 
@@ -162,7 +174,7 @@
   }
 
   function chargeChip(mode, charged) {
-    if (mode === "feed") return { text: "레이더 공개 정보 · 차감 없음", cls: "" };
+    if (mode === "feed") return { text: "위험 경보 공개 정보 · 차감 없음", cls: "" };
     if (mode === "saved") return { text: "보관함에서 열기 · 차감 없음", cls: "" };
     if (charged === "cache") return { text: "캐시 판독 · 0회 차감", cls: "is-cache" };
     if (charged === "free") return { text: "무료 체험 1회 사용", cls: "" };
@@ -178,19 +190,20 @@
       body.innerHTML =
         '<div class="empty-state">' +
         '<strong>아직 판독한 상품이 없어요</strong>' +
-        '<p>스캔 탭에서 사진을 올리거나 샘플을 눌러 보세요.</p>' +
-        '<button type="button" class="btn btn-primary" data-action="go-tab" data-tab="scan">상품 스캔하러 가기</button>' +
+        '<p>판독 홈에서 사진을 올리거나 특집 카드를 눌러 보세요.</p>' +
+        '<button type="button" class="btn btn-primary" data-action="go-tab" data-tab="scan">판독 홈으로 가기</button>' +
         '</div>';
       return;
     }
     var p = E.findProduct(rep.id);
     if (!p) {
       body.innerHTML = '<div class="empty-state"><strong>리포트를 찾을 수 없어요</strong><p>다시 스캔해 주세요.</p>' +
-        '<button type="button" class="btn btn-primary" data-action="go-tab" data-tab="scan">상품 스캔하러 가기</button></div>';
+        '<button type="button" class="btn btn-primary" data-action="go-tab" data-tab="scan">판독 홈으로 가기</button></div>';
       return;
     }
     var hz = E.checkPublicHazards(p);
     var cm = E.summarizeComplaints(p);
+    var videos = E.listVideos(p);
     var saved = E.isSaved(p.id);
     var chip = chargeChip(rep.mode, rep.charged);
     var vc = verdictCls(p.verdict);
@@ -206,6 +219,7 @@
         (chip ? '<span class="meta-chip ' + chip.cls + '">' + esc(chip.text) + '</span>' : '') +
         '<span class="meta-chip">확인 ' + esc(fmtDate(D.updatedAt)) + '</span>' +
         '<span class="meta-chip">' + esc(p.category) + '</span>' +
+        '<span class="meta-chip">' + esc(p.scope || "해외직구 사례") + '</span>' +
       '</div>' +
       '<div class="signal-row" aria-label="신호등 판정 ' + esc(p.verdictLabel) + '">' +
         '<div class="signal-cell ' + (p.verdict === "danger" ? "on-danger" : "") + '"><span class="dot"></span>위험</div>' +
@@ -213,6 +227,14 @@
         '<div class="signal-cell ' + (p.verdict === "safe" ? "on-safe" : "") + '"><span class="dot"></span>안전</div>' +
       '</div>' +
     '</div>';
+
+    // ── 대표 사진 ──
+    if (p.image) {
+      html += '<figure class="report-photo">' +
+        '<img src="' + esc(p.image) + '" alt="' + esc(p.imageAlt || p.title) + '" width="900" height="675">' +
+        '<figcaption>' + esc(D.photoNote || "대표 이미지") + '</figcaption>' +
+      '</figure>';
+    }
 
     // ── ① 공공 유해성·KC·과장 스펙 ──
     html += '<div class="block">' +
@@ -228,18 +250,42 @@
       }).join("") +
       '</ul></div>';
 
-    // ── ② 실제 구매자 불만 ──
+    // ── ② 실제 구매자 불만 + 증거 미디어 ──
     html += '<div class="block">' +
       '<h3>' + esc(cm.title) + '</h3>' +
       (cm.note ? '<p class="block-note">' + esc(cm.note) + '</p>' : '') +
       '<ul class="block-list">' +
       cm.items.map(function (it) {
-        return '<li class="block-item">' +
-          '<p class="complaint-text">' + esc(it.text) + '</p>' +
-          '<a class="src-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">원문 보기 ↗ · ' + esc(it.src) + (it.date ? ' (' + esc(it.date) + ')' : '') + '</a>' +
+        return '<li class="quote-card">' +
+          '<span class="quote-kind">' + esc(it.kind || "출처 유형 미상") + '</span>' +
+          '<p class="quote-text">' + esc(it.text) + '</p>' +
+          '<div class="quote-foot">' +
+            '<a class="src-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>' +
+            (it.date ? '<span class="quote-date">' + esc(fmtDate(it.date)) + '</span>' : '') +
+          '</div>' +
           '</li>';
       }).join("") +
-      '</ul></div>';
+      '</ul>' +
+      '<p class="privacy-note">개인 아이디·닉네임은 가리고, 출처 유형과 핵심 불만만 요약했어요.</p>' +
+      (videos.length ?
+        '<h4 class="media-head">관련 영상 <span>· 유튜브에서 실제로 확인된 영상</span></h4>' +
+        '<div class="video-list">' +
+        videos.map(function (v) {
+          return '<a class="video-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer" data-video="' + esc(v.videoId) + '">' +
+            '<span class="video-thumb">' +
+              '<img src="' + videoThumb(v) + '" alt="유튜브 영상 썸네일: ' + esc(v.title) + '" loading="lazy">' +
+              '<span class="video-play" aria-hidden="true">▶</span>' +
+            '</span>' +
+            '<span class="video-body">' +
+              '<span class="video-kind">유튜브 · ' + esc(v.kind || "영상") + '</span>' +
+              '<span class="video-title">' + esc(v.title) + '</span>' +
+              '<span class="video-meta">' + esc(v.channel) + ' · 영상 보기 ↗</span>' +
+            '</span>' +
+          '</a>';
+        }).join("") +
+        '</div>'
+      : '') +
+      '</div>';
 
     // ── ③ 중립 구매 전 체크 기준 ──
     html += '<div class="block">' +
@@ -258,7 +304,7 @@
       }).join("") +
       '</ul></div>';
 
-    html += '<p class="disclaimer">이 리포트는 공개된 공식 조사 결과와 공개 후기를 정리한 참고 자료예요. 특정 판매자나 제품의 법적 책임을 단정하지 않아요. 직구 거름망은 어떤 쇼핑몰과도 제휴·협찬·광고 관계가 없어요.</p>';
+    html += '<p class="disclaimer">이 리포트는 공개된 공식 조사 결과와 공개 후기를 정리한 참고 자료예요. 특정 판매자나 제품의 법적 책임을 단정하지 않아요. 쇼핑룩은 어떤 쇼핑몰과도 제휴·협찬·광고 관계가 없어요.</p>';
 
     // ── 버튼 ──
     html += '<div class="report-actions">' +
@@ -269,7 +315,7 @@
     body.innerHTML = html;
   }
 
-  /* ── 위험 레이더 ─────────────────────────────── */
+  /* ── 위험 경보 ─────────────────────────────── */
   var RADAR_FILTERS = [
     { id: "all", label: "전체" },
     { id: "danger", label: "위험" },
@@ -292,19 +338,23 @@
     }
     box.innerHTML = list.map(function (p) {
       return '<button type="button" class="feed-card" data-action="open-feed" data-id="' + esc(p.id) + '">' +
-        '<span class="feed-top">' +
-          '<span>' + esc(fmtDate(p.feedDate)) + '</span>' +
-          '<span>· ' + esc(p.feedOrg) + '</span>' +
-          '<span class="feed-verdict ' + verdictCls(p.verdict) + '">' + esc(p.verdictLabel) + '</span>' +
+        (p.image ? '<img class="feed-thumb" src="' + esc(p.image) + '" alt="" loading="lazy">' : '') +
+        '<span class="feed-body">' +
+          '<span class="feed-top">' +
+            '<span>' + esc(fmtDate(p.feedDate)) + '</span>' +
+            '<span>· ' + esc(p.feedOrg) + '</span>' +
+            '<span>· ' + esc(p.scope || "해외직구 사례") + '</span>' +
+            '<span class="feed-verdict ' + verdictCls(p.verdict) + '">' + esc(p.verdictLabel) + '</span>' +
+          '</span>' +
+          '<span class="feed-title" style="display:block">' + esc(p.title) + '</span>' +
+          '<span class="feed-stat" style="display:block">' + esc(p.feedStat) + '</span>' +
+          '<span class="feed-more">리포트 보기 →</span>' +
         '</span>' +
-        '<span class="feed-title" style="display:block">' + esc(p.title) + '</span>' +
-        '<span class="feed-stat" style="display:block">' + esc(p.feedStat) + '</span>' +
-        '<span class="feed-more">리포트 보기 →</span>' +
         '</button>';
     }).join("");
   }
 
-  /* ── 보관함 ─────────────────────────────── */
+  /* ── 내 보관함 ─────────────────────────────── */
   function renderVault() {
     var w = E.getWallet();
     $("walletCard").innerHTML =
@@ -331,6 +381,7 @@
       var cm = p.complaints || [];
       return '<article class="saved-card ' + verdictCls(p.verdict) + '">' +
         '<button type="button" class="saved-del" data-action="unsave" data-id="' + esc(p.id) + '" aria-label="' + esc(p.shortTitle) + ' 삭제">×</button>' +
+        (p.image ? '<img class="saved-thumb" src="' + esc(p.image) + '" alt="" loading="lazy">' : '') +
         '<span class="saved-verdict ' + verdictCls(p.verdict) + '">' + esc(p.verdictLabel) + '</span>' +
         '<h3 class="saved-title">' + esc(p.shortTitle) + '</h3>' +
         '<p class="saved-line">' + esc(p.verdictLine) + '</p>' +
@@ -381,7 +432,7 @@
     var w = E.getWallet();
     $("chargeWallet").innerHTML = '지금 지갑 · 무료 체험 <b>' + w.free + '회</b> · 포인트 <b>' + w.points + '회</b>' +
       (w.monthlyActive ? ' · 월 무제한 <b>' + esc(w.monthlyLabel) + '</b>' : '');
-    if (message) $("chargeWallet").innerHTML += '<br><span style="font-weight:600;color:#5A6877">' + esc(message) + '</span>';
+    if (message) $("chargeWallet").innerHTML += '<br><span style="font-weight:600;color:#6E6B63">' + esc(message) + '</span>';
     $("planList").innerHTML = D.plans.map(function (pl) {
       return '<button type="button" class="plan-btn" data-action="buy-plan" data-plan="' + esc(pl.id) + '">' +
         '<span class="plan-left"><span class="plan-name" style="display:block">' + esc(pl.name) + '</span>' +
@@ -572,8 +623,12 @@
   function init() {
     var lr = E.getLastReport();
     if (lr) UI.report = { id: lr.product.id, mode: lr.mode, charged: lr.charged };
+    var issue = $("issueLine");
+    if (issue && D.issue) issue.textContent = D.issue + " · " + (D.issueSub || "실시간 위험 판독");
+    var db = $("dbNote");
+    if (db) db.textContent = "쇼핑룩 v" + APP_VERSION + " · 판독 데이터 " + D.dbCount + "개 해외직구 사례 · 최종 확인 " + fmtDate(D.updatedAt) + " · 공개 자료 기준";
     renderSamples();
-    renderRecentIssues();
+    renderAlerts();
     renderRadar();
     renderVault();
     renderReport();

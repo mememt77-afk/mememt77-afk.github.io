@@ -1,4 +1,4 @@
-/* 직구 거름망 — 판독 엔진 (engine.js)
+/* 쇼핑룩 — 판독 엔진 (engine.js)
  * ─────────────────────────────────────────────────────────────────────
  * 지금은 브라우저 안에서 도는 "뼈대 엔진"이다.
  * 나중에 서버(백엔드)를 붙일 때 바꿔 끼우는 자리는 세 곳뿐이다:
@@ -180,9 +180,20 @@ window.JikguEngine = (function () {
       title: product.complaintTitle || "② 실제 구매자 불만",
       note: product.complaintNote || "사용자 후기 기반 요약이에요. 출처 원문에서 직접 확인하세요.",
       items: (product.complaints || []).map(function (c) {
-        return { text: c.text, src: c.src, date: c.date, url: c.url };
+        return { text: c.text, kind: c.kind, src: c.src, date: c.date, url: c.url };
       })
     };
+  }
+
+  /* ── [교체 지점 C-2] 증거 영상 안내 ────────────────────────
+   * 유튜브 oEmbed로 실제 존재(Http 200)를 확인한 영상만 data.js에 넣는다.
+   * 썸네일은 https://i.ytimg.com/vi/{videoId}/hqdefault.jpg 규격을 쓴다.
+   */
+  function listVideos(product) {
+    if (!product || !product.videos) return [];
+    return product.videos.map(function (v) {
+      return { videoId: v.videoId, title: v.title, channel: v.channel, kind: v.kind, url: v.url };
+    });
   }
 
   /* ── 캐시: 이미 판독한 상품은 0포인트로 다시 열린다 ───────── */
@@ -342,6 +353,7 @@ window.JikguEngine = (function () {
     searchDb: function (text) { return identifyProduct({ type: "text", value: text }); },
     checkPublicHazards: checkPublicHazards,
     summarizeComplaints: summarizeComplaints,
+    listVideos: listVideos,
     getCachedReport: getCachedReport,
     isCached: isCached,
     consumePoint: consumePoint,

@@ -1,7 +1,7 @@
 {
-  "name": "직구 거름망 — 사기 전에 사진 한 장",
-  "short_name": "직구 거름망",
-  "description": "알리·테무 해외직구 상품 사진 한 장으로 공공 유해성·KC 경고, 실제 구매자 불만, 구매 전 체크 기준을 10초 안에 확인하는 무제휴 판독 앱. 제휴·협찬·광고 0%.",
+  "name": "쇼핑룩 SHOPLOOK — 사기 전에 한 번 더 본다",
+  "short_name": "쇼핑룩",
+  "description": "쿠팡·네이버·알리·테무 등 모든 쇼핑 상품을 사기 전에 한 번 더 확인하는 독립 판독 매거진. 공공 유해성·KC 경고, 실제 구매자 불만, 유튜브 영상과 사진 증거로 판독해요. 제휴·협찬·광고 0%.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#F4F5F7",
-  "theme_color": "#0E1F36",
+  "background_color": "#F8F7F3",
+  "theme_color": "#111111",
   "categories": ["shopping", "utilities", "lifestyle"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

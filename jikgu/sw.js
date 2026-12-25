@@ -1,7 +1,9 @@
-/* 직구 거름망 — 홈 화면 앱(service worker)
-   HTML·JS·CSS·webmanifest는 네트워크 우선(항상 최신), 아이콘만 캐시 우선.
+/* 쇼핑룩 v2.0 — 홈 화면 앱(service worker)
+   코드(HTML·JS·CSS·webmanifest)는 네트워크 우선(항상 최신), 이미지·아이콘은 캐시 우선.
    새로 배포하면 VERSION을 올려 예전 캐시를 지운다. */
-const VERSION = "jikgu-20261225a";
+const APP_VERSION = "2.0";
+const CACHE_VERSION = "shoplook-v2.0";
+const VERSION = CACHE_VERSION;
 const CORE = [
   "./",
   "./index.html",
@@ -12,7 +14,13 @@ const CORE = [
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./images/szuk-szc001.jpg",
+  "./images/kids-headphones.jpg",
+  "./images/kids-school-supplies.jpg",
+  "./images/kids-water-play.jpg",
+  "./images/kids-summer.jpg",
+  "./images/temu-as228.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -53,7 +61,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 아이콘 등 정적 파일: 캐시 우선, 없으면 네트워크
+  // 이미지·아이콘 등 정적 파일: 캐시 우선, 없으면 네트워크
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
