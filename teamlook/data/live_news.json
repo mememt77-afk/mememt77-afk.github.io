@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T09:18:20Z",
+ "updatedAt": "2026-12-25T16:45:14Z",
  "sources": {
   "news": "Google News KR RSS",
   "highlight": "YouTube 공식 채널 RSS",
@@ -9,8 +9,8 @@
   "news": 40,
   "highlight": 12,
   "total": 52,
-  "newsWithImage": 36,
-  "newsFallbackImage": 4,
+  "newsWithImage": 35,
+  "newsFallbackImage": 5,
   "bySport": {
    "football": {
     "news": 8,
@@ -36,6 +36,50 @@
  },
  "items": [
   {
+   "id": "news-6654737bb0",
+   "sport": "football",
+   "type": "news",
+   "title": "K리그 '트렌드 세터' 강원 정경호 감독 \"안주하는 순간 발전은 없다…전술·매니지먼트 능력 다 갖춘 감독이 목표\" [인터뷰]",
+   "source": "www.xportsnews.com",
+   "publishedAt": "2026-12-25T15:37:52Z",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBBUmVINWs1dno4S09JX05UUURFM0VzLVJwOGxndG9lVE15WjJ4VkpzUEN1VDNCZjRPMElFWm9hOHEyS1hqUTJKeDFRUVhoTjR3UGRpWQ?oc=5",
+   "summary": "",
+   "image": ""
+  },
+  {
+   "id": "news-e26c83f614",
+   "sport": "football",
+   "type": "news",
+   "title": "[오피셜] 성남, 'K리그2 특급 외인' 잡았다... 베니시오 재계약 성공",
+   "source": "머니투데이",
+   "publishedAt": "2026-12-25T10:57:13Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1TM3BINTRGdExBT05fTENJY3czY0xZZ0tEeXo4U2hSM0NjTDVJTnF2NnYxWGFGVEtoVUpXX2FhRV9GcWNRcnp0WVFMQlAzWmI2cDFiYmJWQUw0d2ZZbHl0VHY2VU9XUzBIbUHSAW9BVV95cUxPaElVTldmdW9kdENfclVSYVBKYV9OVlV0bWlQUEtpM0FIdHphU2JiLXA1TTdXTkdVbmVSUUdpbUpNWm83TDJmcmhnLVVBNXdDaFhkblFXVndMTUgxVTh0TWRrZzJ0aURUdVBLcVE5M0k?oc=5",
+   "summary": "",
+   "image": "https://thumb.mt.co.kr/cdn-cgi/image/f=avif/21/2026/12/2026122409080542353_1.jpg"
+  },
+  {
+   "id": "news-8a9a0a5810",
+   "sport": "football",
+   "type": "news",
+   "title": "K리그1 대전, 마사·디오고와 동행 이어간다",
+   "source": "충청신문",
+   "publishedAt": "2026-12-25T07:46:11Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5TZGt6c2VyT1kwU3hNLTlielJvTGNibmNZal9QQWlnbHZSUWpqcE40VkM1OTZhWEtGMWdLZlViZDF2bWNzOFYxbDd4X1BlN1l2b2hOaWVpTHFqUHZpZVMyX3l1SWxOTV9hS0HSAW5BVV95cUxOVmxpVk5HSjlxSHVzeVlWdndzb3pSWXZTaDh5MTV3RWxwdFBzeG5EVms4VE41VzR0ZGIzcTVmOTczMC0xUzIzZHJhcHZyRVduQ2s2UWxhcU9SempGQVNIN25rUTNydGItZUtlbTN3QQ?oc=5",
+   "summary": "",
+   "image": "https://cdn.dailycc.net/news/photo/202612/881224_801262_4628.jpg"
+  },
+  {
+   "id": "news-df4ad162dc",
+   "sport": "football",
+   "type": "news",
+   "title": "[인물탐구⑤] 끝나지 않은 대전의 낭만… 마사, 대전하나시티즌과 재계약",
+   "source": "유스연합",
+   "publishedAt": "2026-12-25T06:00:59Z",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE8wc293bkZDOVpWVXFXMW1GOHMwa1VPVHVoM2tPRl9UOEJXWU5JaGh2WElNUXF6cTBjdzlNd0d5ZTlmaEtIc01hY2hCOXF3ZkZvVEdn?oc=5",
+   "summary": "",
+   "image": "https://img.ehom.kr/news/2026/12/24/9ac507e070921ea468e2bd7b6843dd9d132659_thumb.jpg"
+  },
+  {
    "id": "news-2ae4ddfa0c",
    "sport": "football",
    "type": "news",
@@ -44,7 +88,7 @@
    "publishedAt": "2026-12-25T05:33:00Z",
    "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE0xVG9fdXJBMTJRb0daM0ZLUF9KYzQ1b0UybjJoUTNvVk1pV2tPQ1U2aTJ3MFNocTlGaWhCaUItcGc1UUQtbGd5QkJyRloxZ01DbW5nQUpucw?oc=5",
    "summary": "",
-   "image": ""
+   "image": "https://img1.qunliao.info/fastdfs7/M00/F2/F4/rBUC6Gst_4aAUqM5AAJc0ebTlvs076.jpg?imageMogr2/thumbnail/1200x/quality/90"
   },
   {
    "id": "news-938545e83e",
@@ -80,50 +124,6 @@
    "image": "https://cdn.jemin.com/news/thumbnail/202612/855109_443036_47_v150.jpg"
   },
   {
-   "id": "news-e26c83f614",
-   "sport": "football",
-   "type": "news",
-   "title": "[오피셜] 성남, 'K리그2 특급 외인' 잡았다... 베니시오 재계약 성공",
-   "source": "머니투데이",
-   "publishedAt": "2026-12-25T03:05:53Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1TM3BINTRGdExBT05fTENJY3czY0xZZ0tEeXo4U2hSM0NjTDVJTnF2NnYxWGFGVEtoVUpXX2FhRV9GcWNRcnp0WVFMQlAzWmI2cDFiYmJWQUw0d2ZZbHl0VHY2VU9XUzBIbUHSAW9BVV95cUxPaElVTldmdW9kdENfclVSYVBKYV9OVlV0bWlQUEtpM0FIdHphU2JiLXA1TTdXTkdVbmVSUUdpbUpNWm83TDJmcmhnLVVBNXdDaFhkblFXVndMTUgxVTh0TWRrZzJ0aURUdVBLcVE5M0k?oc=5",
-   "summary": "",
-   "image": "https://thumb.mt.co.kr/cdn-cgi/image/f=avif/21/2026/12/2026122409080542353_1.jpg"
-  },
-  {
-   "id": "news-bc935afcdf",
-   "sport": "football",
-   "type": "news",
-   "title": "K리그1 포항, 유스 출신 미드필더 황서웅과 재계약",
-   "source": "뉴스1",
-   "publishedAt": "2026-12-25T01:40:49Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBTUnlvODN4dEZpRVV4dnpZQ0R0WjZUbUJiOG5ZSkpaLWZCeWViRWhldzMxdXl0bkotRXYxM3ZlN01jbE50UWlmWVhrVVlicFNSWUppTw?oc=5",
-   "summary": "",
-   "image": ""
-  },
-  {
-   "id": "news-8df062811f",
-   "sport": "football",
-   "type": "news",
-   "title": "K리그1 포항, 2005년생 미드필더 황서웅과 재계약",
-   "source": "SBS 뉴스",
-   "publishedAt": "2026-12-25T01:00:27Z",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQVlVrZzVMMDdPQ3k4dEliNzF3U200UE9kVXJ5UERZT1FOcGJOdDlralJoT0Z5WHBfdlFGWmZkMzZ1OEExUjdMWDMwLW9KYkFmcWtZUEVaRVNlSVJnaERtMlVlUmwyN0dWLV9iSlRoeVdJZHRjemVTNTFGWEp1d2lySk9IdWkteFlzMTlZYUR3NA?oc=5",
-   "summary": "",
-   "image": "https://img.sbs.co.kr/newimg/news/20261225/202253418_1280.jpg"
-  },
-  {
-   "id": "news-6b37bfcef1",
-   "sport": "football",
-   "type": "news",
-   "title": "김기동·박건하 재계약…이정효·윤정환과 '심장 뛰는 수도권 전쟁' [박순규의 창]",
-   "source": "네이트",
-   "publishedAt": "2026-12-25T00:53:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE41N2FTV1o5b0tsTHluX1hEbzhDNmVhLTdjaUdOdzY0SDlMUmNpR0E4eTFWS0pNS1d6Q1lSa1d2bTFKSjU4c1dfSzlIYTU0R3BWXzhQeGxn?oc=5",
-   "summary": "",
-   "image": "https://news.nateimg.co.kr/orgImg/ss/2026/12/25/20261184179815973800.jpg"
-  },
-  {
    "id": "hl-FidO4tU92a4",
    "sport": "football",
    "type": "highlight",
@@ -154,11 +154,55 @@
    "thumb": "https://i.ytimg.com/vi/WugZAt0F4Yw/hqdefault.jpg"
   },
   {
+   "id": "news-9c9b0ac061",
+   "sport": "basketball",
+   "type": "news",
+   "title": "SK 워니, 통산 11호 트리플 더블...프로농구 역대 최다 기록",
+   "source": "조선일보",
+   "publishedAt": "2026-12-25T14:02:00Z",
+   "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPWkFJc0RwN1JucWlhMUtSZEFwVmR6SmJKbVh0aU1iMGxuYmwxX0NGT1BwU1NXNDVhbUpvZXB2OVBvSUE5RVlOMzRKOTZUSlhCTF9pQVR5SGo2RHBBZ2RTRl85dXF4ZmhQeWNoSHFacHFGa3VFSEZKVGRLOXVGWlZxYVhybS0xUQ?oc=5",
+   "summary": "",
+   "image": "https://www.chosun.com/resizer/v2/BCHOPDLKWJANTFS47MXNTXD444.jpg?auth=6661b31768430f22264b00a1e20d99359b6a06013813f0efffb54c241109b5d5&width=1200&height=630&smart=true"
+  },
+  {
+   "id": "news-a2d702873a",
+   "sport": "basketball",
+   "type": "news",
+   "title": "'공동 선두 복귀' 삼성 김상식 감독 \"악착같이 뛴 선수들 칭찬\"",
+   "source": "연합뉴스",
+   "publishedAt": "2026-12-25T10:29:06Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBONkdRZk9US0xRaFRCbTJBcnVDQVVrYkhZOEZUZWd0c25NNzQzT2pVLS1FWUFabHFkOFR5dDMwN3dhMVlnOXM1WVktOE1OWU03Rm82TV9tck91SEXSAWBBVV95cUxNRnZfbl9wVFgtM1Bsb3R1SW5PTGx4ZGpwSFJnUXJVT0s0WGNDQUJzd2pXRkNNVXNpMDc5ZG9UUlR1UlNNVnJsbGUzVDJjWmFMU2E3SU5WZWJPN1dxREFVcEI?oc=5",
+   "summary": "",
+   "image": "https://img5.yna.co.kr/photo/yna/YH/2026/12/20/PYH2026122009360001300_P4.jpg"
+  },
+  {
+   "id": "news-e6eef45aca",
+   "sport": "basketball",
+   "type": "news",
+   "title": "'S-더비 승리' 삼성 크리스마스 축포…정관장과 함께 공동 선두(종합2보)",
+   "source": "뉴시스",
+   "publishedAt": "2026-12-25T10:10:37Z",
+   "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBSeHZoWGhNdGtGU01QMHVnZmE1ZG50LXFRYk1vUzhMMXg0N1Z0aFdqVWFBSTFORVlDbmxSU3JldTVTWktBTHo5Wk9GTlozNnZicDF4bGxWTjRVcnZpRDlZRks3M0JkS3BSSzR5ZUFlOWFiUlQwVWZXUtIBeEFVX3lxTFBSeHZoWGhNdGtGU01QMHVnZmE1ZG50LXFRYk1vUzhMMXg0N1Z0aFdqVWFBSTFORVlDbmxSU3JldTVTWktBTHo5Wk9GTlozNnZicDF4bGxWTjRVcnZpRDlZRks3M0JkS3BSSzR5ZUFlOWFiUlQwVWZXUg?oc=5",
+   "summary": "",
+   "image": "https://img1.newsis.com/2026/12/25/NISI20261225_0021580073_web.jpg"
+  },
+  {
+   "id": "news-fe1db6eb8a",
+   "sport": "basketball",
+   "type": "news",
+   "title": "프로농구 삼성, SK 꺾고 선두 복귀…워니는 최다 트리플더블(종합)",
+   "source": "연합뉴스",
+   "publishedAt": "2026-12-25T09:49:42Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9ZX3pNcDZCaVlURVFCcWtnR0wzZWxoVzhYOTlSUnZXVEpxX2NfSEdMQXU2UlZhdlFqWVQzVnh6YkFzMzFUVUEydlpXZlVKaHF5ZUNMSjRYWDE4N0nSAWBBVV95cUxOeGdlTjNieHhhU2E3SUtOam5hazRCa0pObk5Fc0dOZkxoQmN4eEZCMUF6U0NtdlpPV055N1FHUFZPTGdKRVo4MEtxc2RSOVZrVGQ1LW9YM1F4aXRmRFNSWnU?oc=5",
+   "summary": "",
+   "image": "https://img7.yna.co.kr/etc/inner/KR/2026/12/25/AKR20261225045951007_01_i_P4.jpg"
+  },
+  {
    "id": "news-acdc39cd1f",
    "sport": "basketball",
    "type": "news",
-   "title": "브룩스, 소노의 성탄절 선물? 웃음꽃 핀 켐바오 [KBL]",
-   "source": "www.newsq.co.kr",
+   "title": "브룩스, 소노의 성탄절 선물? 웃음꽃 핀 켐바오 [프로농구]",
+   "source": "스포츠Q",
    "publishedAt": "2026-12-25T08:33:44Z",
    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFA5cjhmc0xCbloxU3FnYWk3cFNqc3pCc09QQkRXQ1AtZ0xOdnFYTHdHQ2NzTDh1ekVsS3JQMGZsMEFwNno2YmgyT2xVVng5bDJiMldsQ245MkM4NDgzdWZrM1lOQ19odkJMZ1E?oc=5",
    "summary": "",
@@ -198,78 +242,67 @@
    "image": "https://cdn.newsq.co.kr/news/photo/202612/501510_581375_246.jpg"
   },
   {
-   "id": "news-ed5dfaa4dc",
-   "sport": "basketball",
-   "type": "news",
-   "title": "여자프로농구 오늘(25일) 경기 일정…삼성생명 VS 신한은행",
-   "source": "톱스타뉴스",
-   "publishedAt": "2026-12-25T01:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1DaEN5ZEszMVNGNlVUS002Wk5vcE1rMlgzMDU3VXFIYTJTQnRtYm1mdEJkVVQ0UTFVT0xMa3lSOG1nRTZzTmVYemx4ZUtHZGZUWDlEV2d6SXhzUmxvcHllQjlMdjJpNEowaDZKZlFYVU5GUQ?oc=5",
-   "summary": "",
-   "image": "https://cdn.topstarnews.net/news/photo/202612/16308989_2127273_1419_crop.jpg"
-  },
-  {
-   "id": "news-65afb08275",
-   "sport": "basketball",
-   "type": "news",
-   "title": "프로농구 오늘(25일) 경기 일정…중계 채널→현재 순위?",
-   "source": "톱스타뉴스",
-   "publishedAt": "2026-12-25T01:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1ZOGxNMkRuX0NrYkk0SmVNYkxzS2RXRFNpZFhQVmtsdGUtWTJ2NUFJeE9DNHVMQ0JXVlNSWVZiNGs1QTc3WFlQUDM3OFZyRkdfRnU2Y2ZMdDV3b1NEYmgwNXdEN0ZLenJXMmhnaDF0b1NaUQ?oc=5",
-   "summary": "",
-   "image": "https://cdn.topstarnews.net/news/photo/202612/16308998_2127283_3028_crop.jpg"
-  },
-  {
-   "id": "news-2e15ad041a",
-   "sport": "basketball",
-   "type": "news",
-   "title": "[AI프리뷰] 25일 KBL 고양 소노-현대모비스전, 이정현과 스펠맨의 외곽 화력 대결",
-   "source": "뉴스핌",
-   "publishedAt": "2026-12-25T00:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1paF9qOGJ3XzZvUFNPNzZjUHhfeDA2N2Q1OGNHdWNIbmhXZm1VanRjLWVzMk9OeWMwYnp2a05XMmlCeVNRR2RlRUx0ZXNnSWcwdUpOckxSV2NfUkNx?oc=5",
-   "summary": "",
-   "image": "https://img.newspim.com/news/2026/12/23/2612232113272821_546_tc.jpg"
-  },
-  {
-   "id": "news-5703b69205",
-   "sport": "basketball",
-   "type": "news",
-   "title": "[AI프리뷰] 25일 KBL 잠실 SK-삼성전, '4승 4패' 크리스마스 S더비 승자는",
-   "source": "뉴스핌",
-   "publishedAt": "2026-12-25T00:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9kc1RRVHhsNE8za1ZfbWtqa3l5QVVtTTJWX0kwWnlKenhCV2FYUnlVNUs5OGxIdWZudGZ3aXkwbl96emlTUmJGNFRaaTlkcnRXU1ZWNGtpLVJwNW9R?oc=5",
-   "summary": "",
-   "image": "https://img.newspim.com/news/2026/12/13/2612131621311550_534_tc.jpg"
-  },
-  {
-   "id": "hl-6hHo_6bTssI",
+   "id": "hl-GCRB5FcVNcY",
    "sport": "basketball",
    "type": "highlight",
-   "title": "네, 아주 좋아합니다. 이번엔 거짓이 아니라구요",
+   "title": "잊을만하면 돌아오는 클겨 논쟁;;",
    "source": "KBL TV",
-   "publishedAt": "2026-12-24T12:20:03Z",
-   "url": "https://www.youtube.com/watch?v=6hHo_6bTssI",
-   "thumb": "https://i.ytimg.com/vi/6hHo_6bTssI/hqdefault.jpg"
+   "publishedAt": "2026-12-25T12:00:38Z",
+   "url": "https://www.youtube.com/watch?v=GCRB5FcVNcY",
+   "thumb": "https://i.ytimg.com/vi/GCRB5FcVNcY/hqdefault.jpg"
   },
   {
-   "id": "hl-j0nGDFzs9Ko",
+   "id": "hl-mJ3RcSRm-DU",
    "sport": "basketball",
    "type": "highlight",
-   "title": "띵동-🚪저희 서울 SK인데요🕵️올스타 투표 받으러 왔어요~💌",
+   "title": "점돌아 너 인물났다 너 오늘 밖에 나가지 마라~✨ | 코스모폴리탄 샤인 비하인드",
    "source": "KBL TV",
-   "publishedAt": "2026-12-23T13:00:10Z",
-   "url": "https://www.youtube.com/watch?v=j0nGDFzs9Ko",
-   "thumb": "https://i.ytimg.com/vi/j0nGDFzs9Ko/hqdefault.jpg"
+   "publishedAt": "2026-12-25T11:00:33Z",
+   "url": "https://www.youtube.com/watch?v=mJ3RcSRm-DU",
+   "thumb": "https://i.ytimg.com/vi/mJ3RcSRm-DU/hqdefault.jpg"
   },
   {
-   "id": "hl-gx8vzmAFjbQ",
+   "id": "hl-KIe5xfDY3Xo",
    "sport": "basketball",
    "type": "highlight",
-   "title": "당신의 엔딩 요정에게 투표하세요!",
+   "title": "안양 아이돌과 어디서 많이 본 하입보이 등장..",
    "source": "KBL TV",
-   "publishedAt": "2026-12-23T12:29:40Z",
-   "url": "https://www.youtube.com/watch?v=gx8vzmAFjbQ",
-   "thumb": "https://i.ytimg.com/vi/gx8vzmAFjbQ/hqdefault.jpg"
+   "publishedAt": "2026-12-25T11:00:32Z",
+   "url": "https://www.youtube.com/watch?v=KIe5xfDY3Xo",
+   "thumb": "https://i.ytimg.com/vi/KIe5xfDY3Xo/hqdefault.jpg"
+  },
+  {
+   "id": "news-80f0cf7de0",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "[V리그] ′블로킹 압도′ GS칼텍스, ′범실 자멸′ 정관장 완파…실바·타나차 30점 합작",
+   "source": "SWTV",
+   "publishedAt": "2026-12-25T10:55:31Z",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9LZE44cU5oR1Bsa0ZNUG9IWXpnLVoxOEExV2Vnb0lZNGZwVG56b3RHTEZmS0FzTEo2V1pzLUJIaHpnLV91MGNrWnFwWWQyOTYxRjJyY1NEeEV4LU9TZ1dTdU5oNU9lNzJNSXR30gFrQVVfeXFMT0tkTjhxTmhHUGxrRk1Qb0hZemctWjE4QTFXZWdvSVk0ZnBUbnpvdEdMRmZLQXNMSjZXWnMtQkhoemctX3UwY2tacXBZZDI5NjFGMnJjU0R4RXgtT1NnV1N1Tmg1T2U3Mk1JdHc?oc=5",
+   "summary": "",
+   "image": ""
+  },
+  {
+   "id": "news-8e2568e7c3",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "‘디펜딩 챔프’ 대한항공, 5연승 달리며 선두로",
+   "source": "동아일보",
+   "publishedAt": "2026-12-25T10:49:00Z",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9CeWJvVUpSdWdzSkFXX1d2SWRIWjFUVnU2b1ZFOFdNT0phd2JvMzI5dlVNTjFuTGdoUm9pczZiM0pWVlZQWE9DTDBMWk82MHR6ZzZ1dXB5OXl5X3NiczBOWnNYX0ZrVk93NGt3UGJkTzJxNldp0gFmQVVfeXFMT3NNRk9EZVRjMzNONVVjSzNDaUZuQnhwUGtVNS1jcTc0dWF3aXluNnpQbHRtVGhENm9JM3c0LXBaLUhCRkdpelU4TUtFaDhJSXR2MWkwVUw3TTVXbzhpRW5SRUowdlZR?oc=5",
+   "summary": "",
+   "image": "https://dimg.donga.com/wps/NEWS/IMAGE/2026/12/25/135268063.1.jpg"
+  },
+  {
+   "id": "news-3398efe07d",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "프로배구 대한항공, OK저축은행 3-1 꺾고 5연승 선두 등극...정지석 역대 300호 트리플크라운",
+   "source": "m.maniareport.com",
+   "publishedAt": "2026-12-25T10:03:32Z",
+   "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5GNkNiLVhGQVJEY1ZOcGltRGFXR0dDWHozYkVsdmtIbmVJUlJ1RlItbmNWYkhwQnpJR2k5RmhOdU1waFFwQnJFOWp2SFVyd0RIZlptMENSWGtTSVRqODFiYzQ0NzZ3aGI2N0NTMnZqY2pzRnJ6MmYwZlN4WQ?oc=5",
+   "summary": "",
+   "image": "https://cgeimage.commutil.kr/phpwas/restmb_allidxmake.php?pp=002&idx=999&simg=20261225185743086680dad9f33a29211213117128.jpg&nmt=19"
   },
   {
    "id": "news-7c547f786a",
@@ -283,6 +316,17 @@
    "image": "https://img.sbs.co.kr/newimg/news/20261225/202253460_1280.jpg"
   },
   {
+   "id": "news-7aa4ee8f6a",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "‘부상 딛고 선발, 트리플크라운으로 화답’ 정지석 날아오른 대한항공 1위 우뚝",
+   "source": "스포츠월드",
+   "publishedAt": "2026-12-25T07:37:37Z",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1scWJNQkJ6MzFuZVRMaDJYQm1FZUYxYnBoSGFyYXd6YkNOcFNUNC1aNmt0c3JXd18tbjgycUJVV0M0UTFlZ3Bmc1NKT3JRN3B5SXFkbjc5OGNDdw?oc=5",
+   "summary": "",
+   "image": "https://www.sportsworldi.com/content/image/2026/12/25/20261225504808.jpg"
+  },
+  {
    "id": "news-2b88b6bf45",
    "sport": "volleyball",
    "type": "news",
@@ -294,15 +338,15 @@
    "image": "https://image.edaily.co.kr/images/Photo/files/NP/S/2026/12/PS26122501003146900329591.jpg"
   },
   {
-   "id": "news-3a236b7f06",
+   "id": "news-79fca29a7f",
    "sport": "volleyball",
    "type": "news",
-   "title": "300번째 트리플 크라운 초읽기…관건은 블로킹? 서브? [발리볼 비키니]",
-   "source": "동아일보",
-   "publishedAt": "2026-12-25T01:12:40Z",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9FcGxLbFNwaHJxY0JOLWZ6VmJidGxkd1lNc0tJV0owSGtOYkVJRVo2UGx3OVM2RzhsWTFWQWt3YkxGVUpYYUs1YndWTTlmbnFPMV8wb3pZdmNhY2ZsZ00yX2ZGUTFaYTFVSkNnWkFwVUJWemJp0gFmQVVfeXFMUG05M3BMVVBmNFdJa3l1ZExxcEV5QmRIeldFRGw2WE5QVkdnMGNGZ0VuRmtXU01pRGp3Zk5FSDVyQ0REM1JpTzBwZHdqRGIyOTZrM2M4RHBNSXE2aWJFcGk5T2szMkZn?oc=5",
+   "title": "페이즈·최정민, V리그 올스타 투표 남녀 1위",
+   "source": "재경일보",
+   "publishedAt": "2026-12-25T06:03:50Z",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5DR1dLOW1rVEdtMnBrTVMwSDFlMFF5YldLZFZIWkhFRDRoNUNFYWt1eDdHVU5nVTNiYjV1ZXo3S2JhOEd5UlFHVTZGYw?oc=5",
    "summary": "",
-   "image": "https://dimg.donga.com/wps/NEWS/IMAGE/2026/12/25/135265445.1.jpg"
+   "image": ""
   },
   {
    "id": "news-2e9769094a",
@@ -316,89 +360,78 @@
    "image": "https://flexible.img.hani.co.kr/flexible/normal/1200/834/imgdb/original/2026/1224/20261224503477.webp"
   },
   {
-   "id": "news-12e0d70349",
-   "sport": "volleyball",
-   "type": "news",
-   "title": "[V리그] ′킨델란 27점 펄펄′ 흥국생명, 범실 쏟아낸 SOOP 꺾고 연패 탈출 ′5위 점프′",
-   "source": "SWTV",
-   "publishedAt": "2026-12-24T22:55:44Z",
-   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBCSGhVSlZWR0pYWTN2MmhscTZxQWRjZlZLU2tIbDR5eHR2anZsZUpfUVBmR1UzYUlheHRObUtkcHZCUUFZTVl1ZmJPT2FiZU5GclVZbGRERFgtN3duX3d6NXZ3QnNDNWU4MlRGLVdR0gFrQVVfeXFMTnlGUEMyQTZ3S21STV8xVGVMV1d6MnZJTk5HY3pJTzltc0pBeUNRUFlKblNzNGdaanRzUG4xaUNYMUxiSHZ0UzNsNmdtYm13WUNFVkt2aTZJWllCNU9EWVpBWFRLb0Rad3k2TTA?oc=5",
-   "summary": "",
-   "image": "https://swtvnews.com/news/data/20261225/p1065567334524495_334_thum.jpg"
-  },
-  {
-   "id": "news-0dc01674a2",
-   "sport": "volleyball",
-   "type": "news",
-   "title": "[메리 스포츠마스②] “받은 도움 돌려주고 싶었다”… ‘기부 천사’ 한성정의 따뜻한 나눔",
-   "source": "스포츠월드",
-   "publishedAt": "2026-12-24T22:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9SYWJLaWdLam1tWU1IdXlOVGUtN2xBOFlTTjluaV9YRGdhWHVGckxyT2VXNWFrWWZmbWM3YlFJaXc0aGxpcm9Va19NUmNiSU9RUXJfVzdIWW13Mk1ub0RjWUVrdUNZRXh0eFBFZ3R2YjVVeEg4Mmo5QUI1b1U?oc=5",
-   "summary": "",
-   "image": "https://www.sportsworldi.com/content/image/2026/12/24/20261224516360.jpg"
-  },
-  {
-   "id": "news-4454d0b1b7",
-   "sport": "volleyball",
-   "type": "news",
-   "title": "\"킨델란·자스티스 40점 합작\" 흥국생명 2연패 탈출, SOOP에 3-1 역전승...여자부 5위 도약",
-   "source": "발리볼코리아닷컴",
-   "publishedAt": "2026-12-24T19:24:24Z",
-   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1LbWJaUmlUN29jbGZ6OTd4NjFPQXRPM3Y0VmVIaVNmdXZjVjJ0alltRFNnbkdoQk0zRzgwT21ucVJ1UTRPbUY5ZHZSQnQ2Qm9lMmpHZERoa1F4Y3F1bE84eEtNZk1zaHYxZjVDQk1TSHhrZG_SAXZBVV95cUxPWEpIWl9NaVhYNXFnb2Y3ZmF6TUI1V1RESlpMNlRYdVQzLTE4bFlKNVdySFBfSHlDd2hnQWM5aDUtZ0Y2OWh3WTRuRG5XenhIMzMwYmVST05NbVhhWmtrem5aaHpTbUI5UjYtd0JITTNUNlBycER3?oc=5",
-   "summary": "",
-   "image": "https://cdn.volleyballkorea.com/news/thumbnail/202612/73878_99647_1836_v150.jpg"
-  },
-  {
-   "id": "news-64999ffff1",
-   "sport": "volleyball",
-   "type": "news",
-   "title": "\"아히 34점·트리플크라운 시즌 2호 달성\" KB손해보험 4연패 탈출, 삼성화재 3-1 제압",
-   "source": "발리볼코리아닷컴",
-   "publishedAt": "2026-12-24T18:21:28Z",
-   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5wNzRYMXlBT2FyNWRuUmdxWUJoMHBzWVBjU3JxRVN0RkNZMU84TDdKWGdTTU8yWHd1ekh0VkE2dHVVeW4ySWhiNk5KVXhnNEt1cDhKamFpLWJrWUo3N1llR2ZaOFkySUtVSHk3MWJxVHBsS1HSAXZBVV95cUxNbU42S0lZUXBXRUxxeU43YjAtNEhPdUFJZ2FtZmVwMkhMcC14dEpxS0NZRDdrczUxTVVaMVRBVjlDbC00czNEVE9Rd04zczRTVS1aZTJ5ZzBpdldKbldmRHpaSmRxQVhNcUNKRHNINWRzYUpuTUZB?oc=5",
-   "summary": "",
-   "image": "https://cdn.volleyballkorea.com/news/thumbnail/202612/73877_99640_1814_v150.jpg"
-  },
-  {
-   "id": "hl-3ENYVu-0nFA",
+   "id": "hl-yLL5EjKX-9M",
    "sport": "volleyball",
    "type": "highlight",
-   "title": "[TEAM KOVO] 메리 크리스마스🎄✨",
+   "title": "배구 안 보면 산타가 선물 안 준대",
    "source": "KOVO",
-   "publishedAt": "2026-12-24T23:30:21Z",
-   "url": "https://www.youtube.com/watch?v=3ENYVu-0nFA",
-   "thumb": "https://i.ytimg.com/vi/3ENYVu-0nFA/hqdefault.jpg"
+   "publishedAt": "2026-12-25T12:31:55Z",
+   "url": "https://www.youtube.com/watch?v=yLL5EjKX-9M",
+   "thumb": "https://i.ytimg.com/vi/yLL5EjKX-9M/hqdefault.jpg"
   },
   {
-   "id": "hl-wbHEi7T3TMA",
+   "id": "hl-xcjNrQZD3XY",
    "sport": "volleyball",
    "type": "highlight",
-   "title": "[HK흥국금융 2026~2027 V-리그] 스페셜V 46회",
+   "title": "고멘나사이🙏",
    "source": "KOVO",
-   "publishedAt": "2026-12-24T18:34:39Z",
-   "url": "https://www.youtube.com/watch?v=wbHEi7T3TMA",
-   "thumb": "https://i.ytimg.com/vi/wbHEi7T3TMA/hqdefault.jpg"
+   "publishedAt": "2026-12-25T12:08:44Z",
+   "url": "https://www.youtube.com/watch?v=xcjNrQZD3XY",
+   "thumb": "https://i.ytimg.com/vi/xcjNrQZD3XY/hqdefault.jpg"
   },
   {
-   "id": "hl-rxOrLPRQ8LQ",
+   "id": "hl-OVpUq-LdNDw",
    "sport": "volleyball",
    "type": "highlight",
-   "title": "가족 모두가 인정한 황택의라는 벽",
+   "title": "안 움직이는 것 처럼 다가오는 무회전 서브",
    "source": "KOVO",
-   "publishedAt": "2026-12-24T15:49:42Z",
-   "url": "https://www.youtube.com/watch?v=rxOrLPRQ8LQ",
-   "thumb": "https://i.ytimg.com/vi/rxOrLPRQ8LQ/hqdefault.jpg"
+   "publishedAt": "2026-12-25T11:54:21Z",
+   "url": "https://www.youtube.com/watch?v=OVpUq-LdNDw",
+   "thumb": "https://i.ytimg.com/vi/OVpUq-LdNDw/hqdefault.jpg"
   },
   {
-   "id": "news-a3b146681c",
+   "id": "news-ac16daf483",
    "sport": "baseball",
    "type": "news",
-   "title": "\"타이거스 위해 뛰겠다\" 위즈덤·월너 합류 한신, 사토 공백 메울 기대주 꼽아…팬들 '최고의 크리스마스 선물' 환영",
-   "source": "마이데일리",
-   "publishedAt": "2026-12-25T08:47:22Z",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE11a05DaThfa3VWQ2dKZXRCUFlzRG5nb3d0NHdCUHJ2LTl0bmItV25mQmY2d3BEU1lMNHRBN3VKVkI3ZkRDLUo0WlhFNDdEVjhJTjZ6aVpHamVHbkxsX25ZcnVnWDNFUQ?oc=5",
+   "title": "홍창기는 떠났지만… 야구 응원가는 못 잊어",
+   "source": "조선일보",
+   "publishedAt": "2026-12-25T15:33:00Z",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQd0VLYnhJeC1aMXBpTHRQVlplRENsWUQ3WllLX09xM21kUlRVZ3l1bzJGcURxTWVsSXR0STNTU3VQcTl0VVc1SVM2amxZUGltbU1FbnJfVFE5cVRjRzVHU2RlbzZ2bTJmTDN3QkZkSTFKZ1BRYkJtaDE0My1aYkJMRDJMOVRmVkVxOWZvd0NVb0k?oc=5",
    "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2025/06/04/2025060421015426485_x.jpg"
+   "image": "https://www.chosun.com/resizer/v2/XD5ADIDSBFJNZNLGXZVSH6XNPE.JPG?auth=946977753c89af6cf9c2e2aa32c77ced61cd823f12115ff930b14eb6dbf9f57e&width=1200&height=630&smart=true"
+  },
+  {
+   "id": "news-a0085de32e",
+   "sport": "baseball",
+   "type": "news",
+   "title": "구자욱·원태인·홍창기 603억원 독식…KBO FA 시장 쏠림 심화",
+   "source": "센머니",
+   "publishedAt": "2026-12-25T12:07:00Z",
+   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1YNVpUZjRySThXZ0N0WkZRM0ZyaVNGWXdTZDk4cUVmVXNsemx4TlZ0M1pLZGJRSzVRSDMxdzQwbVZQUlRyZGg2U2NPZkxieUdPX2tuWlAxOFdfNUVMWm1POHF4VHpYNmQydE9xRg?oc=5",
+   "summary": "",
+   "image": "https://cdn.senmoney.co.kr/news/thumbnail/202612/39859_41057_104_v150.jpg"
+  },
+  {
+   "id": "news-808a227c55",
+   "sport": "baseball",
+   "type": "news",
+   "title": "오타니가 일본 프로야구에서 뛴다고?…불가능해 보이지만 상상만으로도 설레는 일본, ML 직장 폐쇄가 만든 꿈",
+   "source": "MHN스포츠",
+   "publishedAt": "2026-12-25T10:37:11Z",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9ucExEV0k1YWhxNE5WVi1GWmdpSWM0M0YwNl9RRlEtZm1XQkVvLUlib041bl9nYTR6SVV4R25xejFESWJyN0NkMzR6MS1pNDFNcjJTRGFDQVdUWkFxVzRSRDRjVQ?oc=5",
+   "summary": "",
+   "image": ""
+  },
+  {
+   "id": "news-85c90769cd",
+   "sport": "baseball",
+   "type": "news",
+   "title": "KIA, 삼성 제치고 7주 만에 KBO리그 구단 관심도 1위",
+   "source": "한스경제",
+   "publishedAt": "2026-12-25T08:59:51Z",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9vazR2UE9BYndobzk5ZWZhSUJBeS1UYklFTWhyc2F6YVhySTJNRl90bzQ2VXNHU3Z5SExXTlhMdzE0TVdzLXZHdGNnbXZ2UHVlVFlvYXM0MmlXRlNfaG52R213NzVzYWNqTEFV0gFvQVVfeXFMTWpneVBseXdMeTRHcHYzb3JqMkhjS1BMWFQ3aVlSbkFJaWdmb3ZXZHcycGpIVHZqVDFNMjZoU2VZbU5LMnMyaWVnS2RiNl94R3dya19JblN0VUFIblczQ0l3QjFxd0FDYUxBenIwd2k0?oc=5",
+   "summary": "",
+   "image": "https://cdn.hansbiz.co.kr/news/thumbnail/202612/898427_926072_5354_v150.jpg"
   },
   {
    "id": "news-2e45a660f7",
@@ -445,39 +478,6 @@
    "image": "https://img.newspim.com/news/2026/03/07/2603071506253280_288_tc.jpg"
   },
   {
-   "id": "news-808a227c55",
-   "sport": "baseball",
-   "type": "news",
-   "title": "오타니가 일본 프로야구에서 뛴다고?…불가능해 보이지만 상상만으로도 설레는 일본, ML 직장 폐쇄가 만든 꿈",
-   "source": "mhnse.com",
-   "publishedAt": "2026-12-25T06:00:03Z",
-   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9ucExEV0k1YWhxNE5WVi1GWmdpSWM0M0YwNl9RRlEtZm1XQkVvLUlib041bl9nYTR6SVV4R25xejFESWJyN0NkMzR6MS1pNDFNcjJTRGFDQVdUWkFxVzRSRDRjVQ?oc=5",
-   "summary": "",
-   "image": ""
-  },
-  {
-   "id": "news-7c146cdbd4",
-   "sport": "baseball",
-   "type": "news",
-   "title": "\"한화와의 추억 간직하겠다\"...'KBO 첫 해 16홈런→트리플 A→韓 전격 복귀' 끝내 재계약 불발, 작별 인사 남겼다→대체자 영입 완료",
-   "source": "마이데일리",
-   "publishedAt": "2026-12-25T05:32:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE81eW5lbi10aTBwVnFMMkpYMWlQZmN5ZE9PZFRLMElfckR2N3pEem1aU252MkcxVmZpMVNjSjdUMmJtVW03UDF1Zm5mOUtSMVVzVEdveEFtb3poVTdyaGxJcg?oc=5",
-   "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2026/12/25/2026122511124697108_x.jpg"
-  },
-  {
-   "id": "news-e7c361d167",
-   "sport": "baseball",
-   "type": "news",
-   "title": "[기획] 똑같이 시속 145㎞를 던진 두 투수, 왜 훈련은 달라야 할까",
-   "source": "www.standingout.kr",
-   "publishedAt": "2026-12-25T04:09:29Z",
-   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1yMzhkdVV2dDBXNWtLTjM1bGdPSTYzN1YxLUI0cE5JaVp5U012OFlFbXR2LUdJYVFzay1YQlpiT05rREJWdWRzY0M1V1dUZFZ2OWl6bml6SlNrV0I4Z2hXaUJGazZNZlM5VW1Z?oc=5",
-   "summary": "",
-   "image": "https://cdn.standingout.kr/news/photo/202612/2266_5954_5556.jpg"
-  },
-  {
    "id": "hl-xkxYcwELQXk",
    "sport": "baseball",
    "type": "highlight",
@@ -508,92 +508,92 @@
    "thumb": "https://i.ytimg.com/vi/093Luckn7JQ/hqdefault.jpg"
   },
   {
-   "id": "news-15c901e972",
+   "id": "news-10283442a8",
    "sport": "world",
    "type": "news",
-   "title": "이강인, 해킹·AI 의심까지…동료들마저 당황하게 한 눈밭 질주 [★해시태그]",
-   "source": "엑스포츠뉴스",
-   "publishedAt": "2026-12-25T09:13:05Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE92aEtqakpQS3VaTUhSNndlLXRJdGQyU1kwdEt6UWVBTlJEOXlUZkZ6NVFua2NqYVFYc1BxMGFjMVNaOVN5MnhMM09nd0hmWUpOcHdDSg?oc=5",
+   "title": "이강인 충격의 크리스마스 성적표! 혹독한 악평 \"경기 중 사라지는 시간 너무 많아\"…충분한 출전 기회 '경기력으로 답해야'",
+   "source": "스포츠조선",
+   "publishedAt": "2026-12-25T16:35:00Z",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5ZeWRmNTA3VUg0amhWSnFabFJyZ3pYOGJOTzk1Y21JWDJQcEk4VEUyaEpNaVctOTlWWkZackI2anQ0Y1RIWGtTYzhxZ3hZTVRnTzB2SWo1RFJqWER4bFpmTnhuazl3b1g3UlRDWHNoVTdqTElPOUFxSFhuUFpzUQ?oc=5",
+   "summary": "",
+   "image": "https://www.sportschosun.com/article/html/2026/12/25/2026122601001484700111661_w.jpg"
+  },
+  {
+   "id": "news-64ae8f57a1",
+   "sport": "world",
+   "type": "news",
+   "title": "크리스마스에는 농구…미국의 연말 스포츠 전통 NBA",
+   "source": "VOA 한국어 홈페이지",
+   "publishedAt": "2026-12-25T16:05:41Z",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQTnA0NDBXdW9Sc0JxWnI1NTE3aWRsOUttWVIxZnQ5TmFIS21RQUhHNmVSS01FNFk5Mi00d2xkR1hKaTM0V0V3bHJWQ0hrSWdOLWdPZWFsUE5XeUZkdlNzUmx2X0xhZF9DbFZQbFE4ZGx1b0loX002Z0o0S1hIS2NoYjBLV0wyRGIzWWgyUFdLOFZ0ZGF5eGtHNGZXSksxTWljVWFJYUxFb9IBqgFBVV95cUxNZzZGYng1QVB5N3hHeTFLT1M0UU1rMWp0c1FOWUtqRkVMY0lYY21uVkEwU2Q4dHFzU3hwejFrUkdrWGR1Y0NoY0tnU1JmcG8xLWVJRTJnXzFEdzJ4NXZuQmNRTGlacFZSc0lEa1BqZlk1SHc0MUducUtENzJHaVhhQTNvRUQyOTlnTXBULUNKYmVscU50Wk1URGtFbm1xaVNjZzFCNlZKWVJkUQ?oc=5",
+   "summary": "",
+   "image": "https://gdb.voanews.com/b71046fb-5bf7-4ad1-bdca-5d208c2ca74f_cx0_cy3_cw0_w1200_h630.jpg"
+  },
+  {
+   "id": "news-dc9c19f47a",
+   "sport": "world",
+   "type": "news",
+   "title": "NBA 소셜미디어 영상 조회수 1위 ‘외계인’ 웸바냐마",
+   "source": "조선일보",
+   "publishedAt": "2026-12-25T15:33:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOamVHZ0VCajdOSmVKbU02bGZja3FwMm9vSFA5R0wzaXNsVHMycExSdENkb1hGeFZSalJqTktGSm5wcWpSZXJJRjJhUDVpTXlWRzJvSFNEMXlwNmU1dVZ6a3NaRHh0cmtGcWpYMXBQZUxGbVJVVElBdEhSbkJ5ekgwa2lIMzRlZU1sTFFV?oc=5",
+   "summary": "",
+   "image": "https://www.chosun.com/resizer/v2/VXJ6X25Z2NJ4LBZXMFVSZCBDHU.jpg?auth=5da7229c1d2419b082ca6368faa339bdc313af967300d398c02f5a672b6d1b20&width=1200&height=630&smart=true"
+  },
+  {
+   "id": "news-8ff81da2d1",
+   "sport": "world",
+   "type": "news",
+   "title": "[오피셜] 손흥민 깜짝 통계!…EPL 족적 여전히 대단하네→골·AS 아닌 이게 7위! 2009-2010시즌 이후 TOP10, SON 이름 딱 걸렸다",
+   "source": "www.xportsnews.com",
+   "publishedAt": "2026-12-25T15:20:05Z",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE14V05mazc5NjRzU0N5QnJ5NUhReUhnS25pckx2V2NXa3JFMGcxZXVoZHpqUDhxVElZeUxiQVYtYUFOY3daSzc4WHhydEVXZkpteVItcA?oc=5",
    "summary": "",
    "image": ""
   },
   {
-   "id": "news-a92917c98b",
+   "id": "news-cf93b55139",
    "sport": "world",
    "type": "news",
-   "title": "\"손흥민 동상 세워 달라\" 히샬리송, 작별 인사 전했다…토트넘 떠나 트라브존스포르행→\"UEL 우승 결코 잊지 못할 것\"",
-   "source": "Goal.com",
-   "publishedAt": "2026-12-25T09:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMijwtBVV95cUxPRTQ5RnY4VjBoT3J0WmVvZHhrblBkelZRMTN1eGFtMUxSSlAtWkN3SEhIajVWb1FjNFVvUWtfM2J1eWNBMU1oc0ZQdHlSYVJxSDZGRVB1M1pESmIyRU80dTVhRGtSeHUxVmp5Ny00eEhnVVJqRlpVQkVhU1dmcWJkSzQ0U01yREtYWDB5TS1DU0RfQVNMV2R2aW1VbEpLUGVWSWIwU090VnlVS21yWmJ5dGc0bFAySlVVQjV3OTQ5RjVqY1F5NmM1cFNCVW5FdWNKc2p1ZWFCNkUxZDhxOThzd0ljOWZ6UjlOX3JjVkMxaW1ZZks4YU1oVlJoM1RUbktBV09BR1JBeVhneFlPcXhVYmdGbG1abTVZczJVQVJ3M1Uxb2tyeXJ6X1lYQ2lIUVhBamppVmtXMkFUUVBBWkZaVlJSbzlFaDA2NmozYXZvZk9rR0JRMTZsSmlkajEtTDFJWTZ4Y05LMm9mNzlxV0sxY1F2OGpCY1Z3QTZkbjlrZVpsWDQ1bGMyckhRUkc0OXRnYWYydmVPbkNpQ0dWa3VPOHZpU1paZVh6MVd4Y01zMER2eXVPOENNOTB3MUJTR1JvWXpubnVyOUU0VE9sQnl1MVdqZWVEaldwYWFnS0lJa3EwUGhNY1E3RXQwNWRLeXJJWDZkZ21jSXliazZxZjdWRng2ZDRYeUpwV1NlNXFHSUFOdkFYMkVIZDVUNVlKOElmdUg1OWNkNG0yYWh2NDcyRTJSYTFmLTZ5MElIMmY5UUdoT3Btb3JjXy02SnhlUzFQdWxFcTJLUzJtUkc1MHlPamx4X1BQVTZZekh2a00xcVZGNjZTX3dwLUE3TkVMMEpnZ2pUYXdxdDBYaW1DRWp2YUdLVGJVVVB6bUZuMEZocm5WQ3RPb2FPVlVISVc2ZGExQlQtenZmNThZRHRLcElmMnVFRmhvUkxuVnEzQmFZOWdiS2pGUUZRbjM3WklSY2g5Y1FwTG9KS2Y0NlpaVWp0T0paeGpjOTdKT1FCX0xGVWdiOUtkTzdTem53Q0JYSWM5czdOMUFJbjRwcXFtYzFrQXgtdjBYeC1KekcwZUo4amtoemxyUXo2LVBkdEo4ME1mSGJsNC1wZXBkVl9tY01PbktQY25ZZ0tpOVFpUER2WWhpWnRRQlN1eEVhMWdtOERRdWFGbTNXQ0pyNkgxYkI5NDVCeDhsMTZibGpMWXU0ZVNjZkJkVmhxbGFhaDdJZEl1U3M0UFlUZ1RHNjBXdjZHTE5JOUpTX3BvVF96bE52d3dfU21JUVFfR0Rhd1JyZWR0TVg4NjJaUWdIV1lRSTF5RE1VS1F0cmFXUnZGeUZoOWpLbHBYbjlYSGZWdjJCMlFXUmJSNUNidENScERaeHFPUUItdVE2M0cwRGhpV3ZFQW12b2NtQzFsQWxnRTBvdjlkQXNfMXpjM2NLZkNaMnRlNzM4aTJfNmp4TEc2SW5XZERzbUVUUTF0TVE0SnBxQXltbGNxbG53TkJxUjJ0aFlOZV9OeEE0VGF6ZWF2LTZqTHl3enFtejJOMEFGZGhtemZPclMtQ3N2RHpYSUF4TWZMZGJyYnM5dVl5ZkdxMVlyYmtTdzNUN1E3Z1pWQmw1aUdCWDNPXzJubzNCSTJncWtxaUkzRmlPT3ZEd2tZaXlfZ24tRm5QbERkNUVHaXB2WnlfMmFxR2hGanFPRWVVak5XRy1KSUI2ck1BMmllWDluZnZxXzZGNURSclRDT1Rqc2pMSnRkYlVsQ1Y5MGF4V3AzcllObFA4eFF3d3IzR1RGZGhkRktaUkpZTGc3YTNfRi1raEp5TTVSOGtoTlBmN0o5bnFvcFFIRUJ6TEcxSUUzS3d4OFVYWXd1T0lzWnlYSkdXaEVPLVVSN2JrSE5nbUo0?oc=5",
+   "title": "총격으로 숨진 경찰서장 '장례비 전액 부담!' NBA 스타 라멜로 볼의 숨겨진 선행…\"당신이 우리 팀에 있어 자랑스럽다\"",
+   "source": "스포탈코리아",
+   "publishedAt": "2026-12-25T15:04:59Z",
+   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOcWlHaVRFRHVlVHZNUmdFemk0YjFCbGVGcWZmZUlWTnRYNVhjaUZiTWh6SlhtRkNVM01xVWh4MUhFSnMyRGJ3ZUZucklqX2hoQjIxSW5qRGR4eWZDeF95SXJLYlY2akFudzRaaXh5TnNEek1FaEY5YUFrTVFndENHazVB?oc=5",
    "summary": "",
-   "image": "https://assets.goal.com/images/v3/blt7299c52e658405f5/crop/MM5DGNBTGE5DCOJTGA5G433XMU5DAORRGYZA====/GettyImages-2216401979%20(1).jpg"
+   "image": "https://cdn.sportalkorea.com/news/photo/202612/2025052909553815057_2949900_218.jpg"
   },
   {
-   "id": "news-b2ce0a7c5b",
+   "id": "news-6763eeb91c",
    "sport": "world",
    "type": "news",
-   "title": "손흥민 위엄 제대로다! ‘파라오’ 살라도 손흥민을 의식했었다...‘손흥민 바라기’ 레전드 캐러거vs로버트슨 퀴즈쇼에서 “쏘니 득점이 살라에게 동기부여가 됐어”",
-   "source": "포포투",
-   "publishedAt": "2026-12-25T08:35:00Z",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE8ybDFtQXdVRi1xMUE5WWlFajNhX1lhQlBSUWZ4YWVhRjF4ZEFwaGgzTGcxZDFLNW8wUm9qSkZDdGdWWU1DSzJxYnVUOUpTcmIzUlM5eWxyQWlKOG50VHFKbnRuVDlneDNQQVgwcUpHYl9kQQ?oc=5",
-   "summary": "",
-   "image": "https://cdn.fourfourtwo.co.kr/news/thumbnail/202612/102793_284133_36_v150.jpg"
-  },
-  {
-   "id": "news-304a48af80",
-   "sport": "world",
-   "type": "news",
-   "title": "\"한국 무너뜨리고 영웅될 것\" 日 초신성 끝내 내보낸다...'이강인 스승' 아기레 결단, 류노스케 스페인 2부 엘덴세 임대 임박",
+   "title": "[오피셜]충격 '공식발표', 황희찬 돌아가야 할 수도 있는데...울버햄튼 EPL 승격 경쟁 깜짝 위기, 수비수 부상 이탈→히메네스도 공백 여전",
    "source": "스포츠조선",
-   "publishedAt": "2026-12-25T08:34:21Z",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE40R2x1VHJ6VEljVVpFZEdxRHJ1c1J6bmZQWjdnQWZlMTNDOWpaQVllaFVza2dEclF3Y0xyWTM1S2dYRGpET0lGOVZNRVJWSGhkTHVkdmVmeHpGdWZBQ003LVF6NENKTHdFVUJha1o3NWRkekZxUzFyOXloNVdkdw?oc=5",
+   "publishedAt": "2026-12-25T15:04:37Z",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE0xb1VuRndiRWM3NXhmekZxcXZRbVBWaGRPUVUzR1hOT3N2Z051SEd4RW91dEp3aDd0NlMxa2NfUFlJTU54SHJvY2RwcG9pbVY3QWxpS3M4VXVyMnVGNktDeFVvZXJUdVhDX3Q2RkZWUVRPaHdselRMODN3SGxOdw?oc=5",
    "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2026/12/25/2026122501001463900109991.jpg"
+   "image": "https://www.sportschosun.com/article/html/2026/12/25/2026122501001480900111432.jpg"
   },
   {
-   "id": "news-35156dfd07",
+   "id": "news-7958410370",
    "sport": "world",
    "type": "news",
-   "title": "빅리그 78승의 훈장… 류현진, MLB ‘평생 출입증’ 손에 넣었다",
-   "source": "스포츠월드",
-   "publishedAt": "2026-12-25T08:22:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9VSFVUTDdtME5QVjlRb0pzaXp6RUM0cGNzQXh6T0NqaGtzSVRodUl2VEU5dlBxZnlFQ3F4M3ZQYVRNcVdfc2lFR1NPcmxTU0R0TDdpaU12ZVhNX29ya3J5WVdB?oc=5",
+   "title": "또 SNS 설전! NBA에 대충격 안긴 슈퍼팀 GSW행... \"말도 안 돼\" 디스에 지구 1옵션 발끈→역대급 흑역사 조롱까지",
+   "source": "루키",
+   "publishedAt": "2026-12-25T15:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE42NTUwOHhxQ3pTM19KaFM5NjFqWFdOa0dIa2lqcmRaaHpNOXN0NHdjZW5vZ3V3NVdQSGtmOUZtMjIyRzVXTjdQR2t3MEpjWGoxeDB2eGlfOWZhdXhidVJoZ19GR0RQdTJnRVZN?oc=5",
    "summary": "",
-   "image": "https://www.sportsworldi.com/content/image/2026/12/25/20261225505003.jpg"
+   "image": "https://cdn.rookie.co.kr/news/thumbnail/202612/133198_174586_652_v150.jpg"
   },
   {
-   "id": "news-11b6ce5e5f",
+   "id": "news-297e6a59f7",
    "sport": "world",
    "type": "news",
-   "title": "\"127골·71도움이 전부가 아니었다\" 손흥민, '결정적 기회 99회' PL 7위…골잡이 넘어 플레이메이커였다",
-   "source": "데일리25",
-   "publishedAt": "2026-12-25T08:18:05Z",
-   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBHamdOUHpHaFRWSDVtbjJSai1iQVhNQzJ6cXFzOUR6SEJVUzYtMHMyNTRDQ0xBVUVvM1MtQjBSUElYT0xPSlcwWXgzcWREYkt0c0s0YnB2LTRia2U1UFh4N1V5X2Etb2Jia0oyUm5n?oc=5",
+   "title": "시메오네가 기회 많이 줬는데…이강인 향한 뼈아픈 전반기 평가 “경기에 거의 관여하지 않는 구간 지나치게 많다”",
+   "source": "인터풋볼",
+   "publishedAt": "2026-12-25T14:10:00Z",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE85VVBPQldYYml6WW1JWGJ1RHkyd2FlOXFrTlNXcVRmc05KLUtlMGVHdkNfTFlXSTNNLUJKOGl1eWRJZ0QwaGx0a0lmTFNqWElmbWFVU0dYbFdNUHYteEwzTGRkbnFhQkp4TFRBUFdaU0NaRENJ?oc=5",
    "summary": "",
-   "image": "https://cdn.daily25news.com/news/photo/202612/10780_14439_818.jpeg"
-  },
-  {
-   "id": "news-7d8b180326",
-   "sport": "world",
-   "type": "news",
-   "title": "‘금쪽이 스트라이커’ 루카쿠가 이강인 은사 품에 안기나...발렌시아가 영입 관심→페네르바체는 이적 승인...높은 연봉이 관건",
-   "source": "포포투",
-   "publishedAt": "2026-12-25T07:25:00Z",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5OYW5pTWNxM0I4bGhuOHNnRy1naGpRTHdRcVpubnI0RVRDX0ZDbGJlVFlDQVZQempxZ3NtYU5Kd09HVm5Jem8tSzR3cnFxaXNXbG4wUG5ISWFYbExGckY2STlBMEs5WDE3bG9wLWYzRlctZw?oc=5",
-   "summary": "",
-   "image": "https://cdn.fourfourtwo.co.kr/news/thumbnail/202612/102789_284130_743_v150.jpg"
-  },
-  {
-   "id": "news-4e3cb79832",
-   "sport": "world",
-   "type": "news",
-   "title": "'이강인이 문제라고?' 알바레스·루크먼·쇠를로트 다 합쳐야 이강인과 동률...ATM 최고 골잡이는 따로 있었다",
-   "source": "머니투데이",
-   "publishedAt": "2026-12-25T07:18:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFA3TXVjeGc2UjlRcFczQm1FUXpkeTdkczJ4bUR5bHZxWUxqNXdlNlNyN3A1b1JnaE1hZ09ZU1VxcUphM2lRc2x6NWQyZEFqTl9WRzJOMHZoSVlGQ0tYbDVkemwxRi1jdmlxQ2fSAW9BVV95cUxOZzNHQnJpTzRsUVp5al9kaGlHSGJyNkNlVm9yVE5xS3NiX2o4X0ZRWExsSmNma1BlY05HbUNhSi1QSkJyclAwNXlzeUdIaVlnTjdPNjJpX216MkpDbEVYS29KbHBkakhrODFiazR3SDQ?oc=5",
-   "summary": "",
-   "image": "https://menu.mt.co.kr/cdn-cgi/image/w=1200,h=1800,fit=cover,bg=white,f=auto,quality=high,sharpen=2,g=face/mobile/osen/data/2026/12/25/202612251516778818_1.jpg"
+   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202612/701469_838240_1939_v150.jpg"
   }
  ]
 }
