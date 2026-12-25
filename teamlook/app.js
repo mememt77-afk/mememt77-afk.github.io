@@ -7,11 +7,12 @@ import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock,
 } from './relay_engine.js';
+import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '2.0.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -138,10 +139,19 @@ const ICONS = {
   dot: '<circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0L5.5 12.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/>',
   lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  live: '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M7.9 7.9a5.8 5.8 0 0 0 0 8.2M16.1 16.1a5.8 5.8 0 0 0 0-8.2M4.7 4.7a10.4 10.4 0 0 0 0 14.6M19.3 19.3a10.4 10.4 0 0 0 0-14.6"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 2.8 3 14.2 0 17M12 3.5c-3 2.8-3 14.2 0 17"/>',
+  'sport-football': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.4l3.5 2.5-1.3 4.1h-4.4l-1.3-4.1L12 7.4Z"/><path d="M12 3.5v3.9M19.6 9.4l-4.1.5M17.1 18.6l-2.9-3.1M6.9 18.6l2.9-3.1M4.4 9.4l4.1.5"/>',
+  'sport-basketball': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 5.9c3.2 3.4 3.2 8.8 0 12.2M18 5.9c-3.2 3.4-3.2 8.8 0 12.2"/>',
+  'sport-volleyball': '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-2.8 4.7-2.8 12.3 0 17M19.3 7.7c-4.7-.4-9.7 1.3-13.1 4.5M5.3 16.4c2.7-3.8 7.7-5.7 13.2-2.9"/>',
+  'sport-baseball': '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 5.5c3.4 3.6 3.4 9.4 0 13M15.8 5.5c-3.4 3.6-3.4 9.4 0 13"/>',
 };
 function ico(name, size = 20, cls = '') {
   const p = ICONS[name] || ICONS.dot;
   return `<svg class="ico ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+function sportIcon(sportId, size = 22) {
+  return ico(`sport-${sportId}`, size, 'fd-sport-ico');
 }
 
 // 미니멀 엠블럼 (종목별 방패 / 라운드)
@@ -235,6 +245,8 @@ const ui = {
   lastTs: 0,
   feedRendered: 0,
   countdownTimer: 0,
+  carouselTimer: 0,
+  carouselIndex: 0,
   toastTimer: null,
   frozen: false,
   installedPrompt: null,
@@ -244,6 +256,14 @@ const ui = {
 // 4. 실시간 시뮬레이션 (LiveSim)
 // -----------------------------------------------------------------------------
 const simStore = {};
+const trackers = {};
+
+function trackerFor(m) {
+  if (!trackers[m.id]) {
+    trackers[m.id] = createTracker(m, { shortOf: (id) => (TEAMS[id] ? TEAMS[id].short : '') });
+  }
+  return trackers[m.id];
+}
 
 function liveScoreText(score, match) {
   return `${TEAMS[match.homeId].short} ${score.home} : ${score.away} ${TEAMS[match.awayId].short}`;
@@ -650,59 +670,82 @@ const TABS = [
 ];
 
 // -----------------------------------------------------------------------------
-// 7. 홈
+// 7. 홈 — 에디토리얼 대문 (Front Door · 시안 A)
 // -----------------------------------------------------------------------------
-function heroCard() {
-  const t = TEAMS[state.favoriteTeamId] || TEAMS.incheon;
-  const cands = TEAM_MATCHES[t.id] || [];
-  const liveM = cands.find((m) => effectiveStatus(m) === 'live');
-  const nextM =
-    liveM ||
-    cands.filter((m) => effectiveStatus(m) === 'upcoming').sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff))[0] ||
-    cands.filter((m) => effectiveStatus(m) === 'finished').sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff))[0];
-  if (!nextM) {
-    return `<section class="hero hero-no-match" data-testid="hero">
-      <div class="hero-top"><span class="hero-emblem">${emblem(t.id, 40)}</span><div class="hero-team"><span class="hero-kicker">관심팀</span><strong data-testid="hero-team-name">${esc(t.name)}</strong></div><span class="hero-league">${esc(LEAGUE_NAME[t.leagueId] || '')}</span></div>
-      <p class="hero-empty">이 팀의 예정된 경기가 아직 없어요.</p>
-      <div class="hero-actions"><a class="hero-btn ghost" href="#/my">관심팀 변경</a></div>
-    </section>`;
+const SLIDE_ACCENT = {
+  'fbl-incheon-fcseoul': '경인 더비 · 무고사 결승골',
+  'kbl-seoulsk-wonjudb': 'KBL 정규리그 · 3쿼터 승부처',
+  'vol-heungkuk-hyundaie': 'V리그 여자부 · 3세트 접전',
+  'kbo-lg-doosan': 'KBO 리그 · 7회말 승부처',
+  'fbl-ulsan-jeonbuk': 'K리그1 29라운드 · 문수 홈 2연승 도전',
+  'fbl-bayern-dortmund': '분데스리가 · 김민재 클린시트 도전',
+  'fbl-tottenham-arsenal': 'EPL 북런던 더비 · 손흥민 선발 예상',
+};
+
+function slideAccent(m) {
+  return SLIDE_ACCENT[m.id] || `${m.venue} · ${m.round}`;
+}
+
+function livePillLabel(m, snap) {
+  const clock = snap.clock || '';
+  if (m.sport === 'football') {
+    const min = parseInt(clock, 10);
+    return Number.isFinite(min) ? `LIVE ${min}'` : 'LIVE';
   }
-  const st = effectiveStatus(nextM);
-  const oppId = nextM.homeId === t.id ? nextM.awayId : nextM.homeId;
-  const opp = TEAMS[oppId];
-  const on = bellSubbed(nextM.id);
-  const snap = nextM.status === 'live' ? liveSnapshot(nextM) : null;
-  let mainLine = '';
+  if (m.sport === 'volleyball') return `LIVE ${clock.split('·')[0].trim()}`;
+  return `LIVE ${clock}`;
+}
+
+function bigMatchSlides() {
+  const favId = state.favoriteTeamId;
+  const live = MATCHES.filter((m) => effectiveStatus(m) === 'live');
+  const ups = MATCHES.filter((m) => effectiveStatus(m) === 'upcoming').sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
+  const picks = [];
+  const push = (m) => {
+    if (m && !picks.includes(m) && picks.length < 4) picks.push(m);
+  };
+  push(live.find((m) => m.homeId === favId || m.awayId === favId) || ups.find((m) => m.homeId === favId || m.awayId === favId));
+  live.forEach(push);
+  ups.filter((m) => m.leagueId === 'epl' || m.leagueId === 'bundesliga').forEach(push);
+  ups.forEach(push);
+  return picks;
+}
+
+function heroSlideHtml(m, idx) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const st = effectiveStatus(m);
+  let pill = '';
+  let center = '';
+  let cta = '경기방 입장';
   if (st === 'live') {
-    mainLine = `<span class="hero-score">${esc(TEAMS[nextM.homeId].short)} <b>${snap.home} : ${snap.away}</b> ${esc(TEAMS[nextM.awayId].short)}</span>`;
-  } else if (st === 'finished') {
-    const sc = nextM.status === 'finished' ? nextM.result.score : liveSnapshot(nextM);
-    mainLine = `<span class="hero-score">${esc(TEAMS[nextM.homeId].short)} <b>${sc.home} : ${sc.away}</b> ${esc(TEAMS[nextM.awayId].short)}</span>`;
+    const snap = liveSnapshot(m);
+    pill = `<span class="fd-live-pill"><i class="dot"></i>${esc(livePillLabel(m, snap))}</span>`;
+    center = `<div class="fd-score" data-testid="hero-score">${snap.home} <span>:</span> ${snap.away}</div>`;
+  } else if (st === 'upcoming') {
+    pill = `<span class="fd-time-pill">${esc(fmtKickoff(m.kickoff))}</span>`;
+    center = `<div class="fd-score fd-score-time" data-testid="hero-time">${esc(fmtTime(m.kickoff))}</div>`;
+    cta = '전력 프리뷰 보기';
   } else {
-    mainLine = `<span class="hero-fixture">${esc(t.name)} <em>vs</em> ${esc(opp.name)}</span>`;
+    const sc = m.status === 'finished' ? m.result.score : liveSnapshot(m);
+    pill = `<span class="fd-time-pill">종료</span>`;
+    center = `<div class="fd-score" data-testid="hero-score">${sc.home} <span>:</span> ${sc.away}</div>`;
+    cta = '결과 리포트 보기';
   }
-  const kicker = st === 'live' ? 'LIVE' : st === 'upcoming' ? '다음 경기' : '최근 경기';
-  const when = st === 'live' ? `${snap.clock} 진행 중` : fmtKickoff(nextM.kickoff);
-  const cta = st === 'live' ? '경기방 입장' : st === 'upcoming' ? '프리뷰 보기' : '결과 보기';
-  return `<section class="hero" data-testid="hero">
-    <div class="hero-top">
-      <span class="hero-emblem">${emblem(t.id, 40)}</span>
-      <div class="hero-team"><span class="hero-kicker">관심팀</span><strong data-testid="hero-team-name">${esc(t.name)}</strong></div>
-      <span class="hero-league">${esc(nextM.leagueName)} · ${esc(nextM.round)}</span>
+  return `<a class="fd-slide ${st === 'live' ? 'is-live' : ''}" href="#/match/${m.id}" data-testid="hero-slide-${idx}" data-match="${m.id}">
+    <div class="fd-slide-top">
+      <span class="fd-slide-eyebrow">오늘의 빅매치</span>
+      ${pill}
     </div>
-    <a class="hero-match" href="#/match/${nextM.id}" data-testid="hero-match">
-      <div class="hero-info">
-        <span class="hero-state ${st}">${st === 'live' ? '<i class="dot"></i>' : ''}${kicker}</span>
-        <div class="hero-line">${mainLine}</div>
-        <div class="hero-meta">${esc(nextM.venue)} · ${esc(when)}</div>
-      </div>
-      <span class="hero-go">${ico('chevron', 20)}</span>
-    </a>
-    <div class="hero-actions">
-      <a class="hero-btn solid" href="#/match/${nextM.id}" data-testid="hero-enter">${cta}</a>
-      <button class="hero-btn ghost ${on ? 'on' : ''}" type="button" data-act="toggle-bell" data-match="${nextM.id}" aria-pressed="${on}" data-testid="hero-bell">${ico(on ? 'bellFill' : 'bell', 15)}<span>${on ? '알림 켜짐' : '알림 받기'}</span></button>
+    <div class="fd-slide-teams">
+      <span class="fd-emblem">${emblem(m.homeId, 42)}</span>
+      <strong class="fd-slide-title">${esc(h.short)} vs ${esc(a.short)}</strong>
+      <span class="fd-emblem">${emblem(m.awayId, 42)}</span>
     </div>
-  </section>`;
+    ${center}
+    <div class="fd-slide-sub">${esc(slideAccent(m))}</div>
+    <span class="fd-slide-cta" data-testid="${idx === 0 ? 'hero-enter' : `hero-enter-${idx}`}">${cta} ${ico('chevron', 16)}</span>
+  </a>`;
 }
 
 function installBannerHtml() {
@@ -722,41 +765,93 @@ function newsMiniCard(n) {
   </button>`;
 }
 
+function homeQuickGrid() {
+  const today = (m) => dayDiffOf(m.kickoff) === 0;
+  const cats = SPORTS.map((s) => {
+    const ofSport = MATCHES.filter((m) => m.sport === s.id && today(m));
+    const liveN = ofSport.filter((m) => effectiveStatus(m) === 'live').length;
+    const upN = ofSport.filter((m) => effectiveStatus(m) === 'upcoming').length;
+    return `<button class="fd-cat" type="button" data-act="home-cat" data-sport="${s.id}" data-testid="home-cat-${s.id}">
+      <span class="fd-cat-ico">${sportIcon(s.id, 24)}</span>
+      <span class="fd-cat-body"><strong>${esc(s.name)}</strong><span class="fd-cat-sub">${liveN ? `<b class="fd-live-txt">LIVE ${liveN}</b> · ` : ''}예정 ${upN}</span></span>
+    </button>`;
+  }).join('');
+  return `<div class="fd-grid" data-testid="home-categories">${cats}</div>
+  <div class="fd-shortcuts" data-testid="home-shortcuts">
+    <button class="fd-shortcut" type="button" data-act="home-live-all" data-testid="home-live-all">${ico('live', 15)} LIVE 전체</button>
+    <a class="fd-shortcut" href="#/standings" data-testid="home-standings-chip">${ico('sort', 15)} 순위표</a>
+    <button class="fd-shortcut" type="button" data-act="open-koreans" data-testid="home-koreans-chip">${ico('globe', 15)} 코리안리거</button>
+  </div>`;
+}
+
+function hotRooms() {
+  return MATCHES.filter((m) => effectiveStatus(m) === 'live')
+    .map((m) => {
+      const sim = simStore[m.id];
+      const users = sim ? sim.chatCount : (m.live && m.live.baseChatCount) || 0;
+      return { m, users };
+    })
+    .sort((a, b) => b.users - a.users);
+}
+
+function homeHotRooms() {
+  const rooms = hotRooms().slice(0, 3);
+  const cards = rooms
+    .map(({ m, users }, i) => {
+      const h = TEAMS[m.homeId];
+      const a = TEAMS[m.awayId];
+      return `<a class="fd-hot" href="#/match/${m.id}" data-testid="hot-room-${i + 1}">
+        <span class="fd-hot-rank">${i + 1}</span>
+        <span class="fd-hot-line"><strong>${esc(h.short)} vs ${esc(a.short)}</strong><span class="fd-hot-sub"><i class="dot live-dot"></i>${users}명 응원 중 <em>·</em> ${esc(SPORT_NAME[m.sport])}</span></span>
+        ${ico('chevron', 17)}
+      </a>`;
+    })
+    .join('');
+  return `<section class="fd-section" data-testid="home-hot-rooms">
+    <div class="fd-sec-head"><h2>지금 뜨거운 응원방</h2></div>
+    <div class="fd-hot-list">${cards || '<div class="empty-card">지금 진행 중인 응원방이 없어요.</div>'}</div>
+  </section>`;
+}
+
+function koreanLegionnaires() {
+  return MATCHES.filter((m) => m.focusPlayer && m.focusPlayer.name && effectiveStatus(m) === 'upcoming').sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
+}
+
+function homeKoreans() {
+  const list = koreanLegionnaires();
+  const cards = list
+    .map((m) => {
+      const fp = m.focusPlayer;
+      return `<a class="fd-kr" href="#/match/${m.id}" data-testid="korean-${esc(fp.name)}">
+        <span class="fd-kr-avatar">${esc(String(fp.name).charAt(0))}</span>
+        <span class="fd-kr-body"><strong>${esc(fp.name)}</strong><span>${esc(fmtTime(m.kickoff))} · ${esc(TEAMS[m.homeId].short)} vs ${esc(TEAMS[m.awayId].short)}</span></span>
+      </a>`;
+    })
+    .join('');
+  return `<section class="fd-section" data-testid="home-koreans">
+    <div class="fd-sec-head"><h2>오늘의 코리안리거</h2><button class="more-link" type="button" data-act="open-koreans" data-testid="home-koreans-more">전체 보기 ${ico('chevron', 14)}</button></div>
+    <div class="fd-kr-row">${cards || '<div class="empty-card">오늘 편성된 코리안리거 경기가 없어요.</div>'}</div>
+  </section>`;
+}
+
 function renderHome() {
-  const sport = state.ui.homeSport;
-  const list = MATCHES.filter((m) => sport === 'all' || m.sport === sport);
-  const live = list.filter((m) => effectiveStatus(m) === 'live');
-  const upcoming = list.filter((m) => effectiveStatus(m) === 'upcoming').sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
-  const finished = list.filter((m) => effectiveStatus(m) === 'finished').sort((a, b) => new Date(b.kickoff) - new Date(a.kickoff)).slice(0, 4);
-  const news = NEWS.slice(0, 3);
+  const slides = bigMatchSlides();
+  const news = NEWS.slice(0, 2);
   return `
     ${installBannerHtml()}
-    ${heroCard()}
-    <div class="home-filter-row">
-      ${chipRow('home-sport', sportChipItems(true), sport, 'chips-inline')}
-      <a class="standings-chip" href="#/standings" data-testid="home-standings-chip">${ico('sort', 14)} 순위표</a>
-    </div>
-    <section class="home-section" data-testid="home-live">
-      <div class="section-head"><h2>LIVE 진행중 <span class="count">${live.length}</span></h2></div>
-      <div class="card-list">${live.length ? live.map(matchCard).join('') : '<div class="empty-card">지금 진행 중인 경기가 없어요.</div>'}</div>
+    <section class="fd-carousel" data-testid="hero" aria-label="오늘의 빅매치">
+      <div class="fd-track" id="fdTrack">${slides.map(heroSlideHtml).join('')}</div>
+      <div class="fd-dots" data-testid="hero-dots">${slides
+        .map((m, i) => `<button class="fd-dot ${i === 0 ? 'active' : ''}" type="button" data-act="hero-dot" data-i="${i}" aria-label="빅매치 ${i + 1}번 슬라이드" data-testid="hero-dot-${i}"></button>`)
+        .join('')}</div>
     </section>
-    <section class="home-section" data-testid="home-upcoming">
-      <div class="section-head"><h2>오늘의 대기 경기 <span class="count">${upcoming.length}</span></h2><a class="more-link" href="#/schedule">일정 전체 ${ico('chevron', 14)}</a></div>
-      <div class="card-list">${upcoming.length ? upcoming.slice(0, 6).map(matchCard).join('') : '<div class="empty-card">예정된 경기가 없어요.</div>'}</div>
-    </section>
-    <section class="home-section" data-testid="home-finished">
-      <div class="section-head"><h2>종료 경기 요약 <span class="count">${finished.length}</span></h2></div>
-      <div class="card-list">${finished.length ? finished.map(matchCard).join('') : '<div class="empty-card">종료된 경기가 없어요.</div>'}</div>
-    </section>
-    <section class="home-section" data-testid="home-news">
-      <div class="section-head"><h2>최신 주요 뉴스</h2><a class="more-link" href="#/news">더보기 ${ico('chevron', 14)}</a></div>
+    ${homeQuickGrid()}
+    ${homeHotRooms()}
+    ${homeKoreans()}
+    <section class="fd-section" data-testid="home-news">
+      <div class="fd-sec-head"><h2>최신 주요 소식</h2><a class="more-link" href="#/news" data-testid="home-news-more">뉴스 더보기 ${ico('chevron', 14)}</a></div>
       <div class="news-mini-list">${news.map(newsMiniCard).join('')}</div>
     </section>
-    <a class="standings-shortcut" href="#/standings" data-testid="home-standings-link">
-      <span class="ss-icon">${ico('sort', 18)}</span>
-      <span class="ss-text"><strong>리그 순위표</strong><span>K리그1 · KBL · WKBL · V리그 · KBO</span></span>
-      ${ico('chevron', 18)}
-    </a>
     <div class="home-footer">TEAMLOOK SPORTS · 데모 데이터 · 12/30 실데이터 연결 예정</div>
   `;
 }
@@ -789,7 +884,16 @@ function renderSchedule() {
     return true;
   });
   list = list.sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
+  const todayList = MATCHES.filter((m) => dayDiffOf(m.kickoff) === 0);
+  const sumLive = todayList.filter((m) => effectiveStatus(m) === 'live').length;
+  const sumUp = todayList.filter((m) => effectiveStatus(m) === 'upcoming').length;
+  const sumEnd = todayList.filter((m) => effectiveStatus(m) === 'finished').length;
   return `
+    <section class="subhero" data-testid="sched-hero">
+      <div class="subhero-top"><span class="subhero-kicker">오늘의 경기</span><span class="subhero-date">${esc(fmtDate(new Date().toISOString()))}</span></div>
+      <h2 class="subhero-title">일정</h2>
+      <div class="subhero-stats" data-testid="sched-summary"><span class="sh-live"><i class="dot"></i>LIVE <b>${sumLive}</b></span><span>예정 <b>${sumUp}</b></span><span>종료 <b>${sumEnd}</b></span></div>
+    </section>
     <div class="sched-head">
       <div class="seg-row">${dateItems.map((d) => `<button class="seg ${u.schedDate === d.value ? 'active' : ''}" type="button" data-act="sched-date" data-value="${d.value}" data-testid="sched-date-${d.value}">${d.label}</button>`).join('')}</div>
       ${chipRow('sched-sport', sportChipItems(true), u.schedSport)}
@@ -827,6 +931,11 @@ function renderStandings() {
   const cols = lg.columns;
   const gridStyle = `--cols: 26px minmax(78px, 1.7fr) repeat(${cols.length}, minmax(27px, 0.72fr)); min-width: ${104 + cols.length * 27}px;`;
   return `
+    <section class="subhero" data-testid="standings-hero">
+      <div class="subhero-top"><span class="subhero-kicker">${esc(lg.name)}</span><span class="subhero-date">${new Date().getMonth() + 1}.${new Date().getDate()} 기준</span></div>
+      <h2 class="subhero-title">순위표</h2>
+      <div class="subhero-stats"><span>K리그1</span><span>KBL</span><span>WKBL</span><span>V리그</span><span>KBO</span></div>
+    </section>
     <div class="stand-top">
       <a class="link-inline" href="#/schedule">${ico('back', 15)} 일정으로</a>
       <span class="sub">12/30 실데이터 순위표 연결 예정</span>
@@ -910,6 +1019,11 @@ function renderNews() {
     body += `<section class="news-section" data-testid="news-list"><div class="section-head"><h2>뉴스 <span class="count">${nws.length}</span></h2></div><div class="news-list">${nws.length ? nws.map(newsCard).join('') : '<div class="empty-card">이 종목의 뉴스가 없어요.</div>'}</div></section>`;
   }
   return `
+    <section class="subhero" data-testid="news-hero">
+      <div class="subhero-top"><span class="subhero-kicker">TEAMLOOK 편집부</span><span class="subhero-date">${esc(fmtDate(new Date().toISOString()))}</span></div>
+      <h2 class="subhero-title">뉴스 · 영상</h2>
+      <div class="subhero-stats"><span>하이라이트 <b>${HIGHLIGHTS.length}</b></span><span>주요 소식 <b>${NEWS.length}</b></span></div>
+    </section>
     <div class="seg-row seg-3">${tabs.map((t) => `<button class="seg ${tab === t.value ? 'active' : ''}" type="button" data-act="news-tab" data-value="${t.value}" data-testid="news-tab-${t.value}">${t.label}</button>`).join('')}</div>
     ${chipRow('news-sport', sportChipItems(true), sport)}
     ${body}
@@ -939,6 +1053,7 @@ function renderMy() {
   const teams = expanded ? orderedTeams : orderedTeams.slice(0, 6);
   const nick = state.nickname || '게스트';
   const initial = nick.trim().charAt(0) || '?';
+  const myChatCount = Object.values(state.myChats).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
   const swRow = (key, title, desc) => {
     const on = !!state.settings[key];
     return `<div class="set-row">
@@ -947,14 +1062,21 @@ function renderMy() {
     </div>`;
   };
   return `
-    <section class="card profile-card">
-      <span class="avatar big">${esc(initial)}</span>
-      <div class="profile-info">
-        <span class="kicker">응원톡 닉네임</span>
-        <strong data-testid="my-nickname">${esc(nick)}</strong>
-        <span class="sub">관심팀 ${esc(t.name)} · ${esc(SPORT_NAME[t.sport])}</span>
+    <section class="my-hero" data-testid="my-hero">
+      <div class="my-hero-top">
+        <span class="avatar big my-avatar">${esc(initial)}</span>
+        <div class="profile-info">
+          <span class="my-hero-kicker">응원톡 닉네임</span>
+          <strong data-testid="my-nickname">${esc(nick)}</strong>
+          <span class="my-hero-sub">관심팀 ${esc(t.name)} · ${esc(SPORT_NAME[t.sport])}</span>
+        </div>
+        <button class="my-hero-btn" type="button" data-act="open-nick" data-testid="open-nick">변경</button>
       </div>
-      <button class="btn sm" type="button" data-act="open-nick" data-testid="open-nick">변경</button>
+      <div class="my-hero-stats">
+        <span>관심 경기 <b data-testid="my-stat-subs">${state.subscribedMatches.length}</b></span>
+        <span>안 읽은 알림 <b>${unreadCount()}</b></span>
+        <span>내 응원톡 <b>${myChatCount}</b></span>
+      </div>
     </section>
 
     <section class="card" data-testid="my-fav">
@@ -1223,19 +1345,20 @@ function renderPreview(m) {
   const on = bellSubbed(m.id);
   const chatCount = previewChatItems(m).length;
   return `
-    <section class="card pv-head" data-testid="preview-head">
-      <div class="pv-meta-row"><span class="kicker">${esc(m.leagueName)} · ${esc(m.round)}</span>${statusBadge('upcoming')}</div>
-      <div class="pv-teams">
-        <div class="pv-team">${emblem(m.homeId, 56)}<strong>${esc(h.name)}</strong><span>홈</span></div>
-        <div class="pv-vs"><span>VS</span><time>${fmtTime(m.kickoff)}</time></div>
-        <div class="pv-team">${emblem(m.awayId, 56)}<strong>${esc(a.name)}</strong><span>원정</span></div>
+    <section class="match-hero mh-upcoming" data-testid="preview-head">
+      <div class="match-hero-top"><span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span><span class="mh-pill">예정</span></div>
+      <div class="match-hero-teams">
+        <div class="match-hero-team">${emblem(m.homeId, 52)}<strong>${esc(h.short)}</strong><span>홈</span></div>
+        <div class="match-hero-center"><span class="mh-vs">VS</span><time class="mh-time">${fmtTime(m.kickoff)}</time></div>
+        <div class="match-hero-team">${emblem(m.awayId, 52)}<strong>${esc(a.short)}</strong><span>원정</span></div>
       </div>
-      <div class="pv-info"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
-      <div class="pv-count-row">
-        <span class="count-chip" data-testid="countdown">${countdownText(m.kickoff)}</span>
-        <button class="btn sm navy bell-wide ${on ? 'on' : ''}" type="button" data-act="toggle-bell" data-match="${m.id}" aria-pressed="${on}" data-testid="preview-bell">${ico(on ? 'bellFill' : 'bell', 15)} ${on ? '알림 켜짐 · 끄기' : '이 경기 알림 받기'}</button>
+      <p class="match-hero-sub">${esc(slideAccent(m))}</p>
+      <div class="match-hero-meta"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
+      <div class="match-hero-actions">
+        <span class="mh-count" data-testid="countdown">${countdownText(m.kickoff)}</span>
+        <button class="mh-bell ${on ? 'on' : ''}" type="button" data-act="toggle-bell" data-match="${m.id}" aria-pressed="${on}" data-testid="preview-bell">${ico(on ? 'bellFill' : 'bell', 15)} ${on ? '알림 켜짐 · 끄기' : '이 경기 알림 받기'}</button>
       </div>
-      ${m.focusPlayer ? `<div class="focus-player"><span class="fp-label">한국인 선수</span><strong>${esc(m.focusPlayer.name)}</strong><span>${esc(m.focusPlayer.note)}</span></div>` : ''}
+      ${m.focusPlayer ? `<div class="mh-focus"><span class="fp-label">한국인 선수</span><strong>${esc(m.focusPlayer.name)}</strong><span>${esc(m.focusPlayer.note)}</span></div>` : ''}
     </section>
 
     <section class="card" data-testid="preview-form">
@@ -1421,16 +1544,21 @@ function liveFeedHtml(sim) {
 function liveScoreboardHtml(m, sim) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
-  return `<section class="scoreboard" data-testid="live-scoreboard">
+  return `<section class="scoreboard mh-live" data-testid="live-scoreboard">
+    <div class="mh-live-top">
+      <span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span>
+      <span class="mh-live-pill" id="livePill"><i class="dot"></i><span id="liveState">${sim.finished ? '경기 종료' : 'LIVE'}</span></span>
+    </div>
     <div class="sb-row">
-      <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 46)}</span><strong>${esc(h.short)}</strong></div>
+      <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 40)}</span><strong>${esc(h.short)}</strong></div>
       <div class="sb-center">
         <div class="sb-score" id="liveScore" data-testid="live-score" aria-live="polite">${sim.score.home} : ${sim.score.away}</div>
         <div class="sb-clock" id="liveClock" data-testid="live-clock">${esc(liveClockText(sim))}</div>
       </div>
-      <div class="sb-team"><span class="sb-emblem">${emblem(m.awayId, 46)}</span><strong>${esc(a.short)}</strong></div>
+      <div class="sb-team"><span class="sb-emblem">${emblem(m.awayId, 40)}</span><strong>${esc(a.short)}</strong></div>
     </div>
-    <div class="sb-updated"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span id="liveState">${sim.finished ? '경기 종료' : 'LIVE'}</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">마지막 갱신 · 0초 전</span></div>
+    <p class="mh-live-sub">${esc(slideAccent(m))}</p>
+    <div class="sb-updated"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">실시간 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">마지막 갱신 · 0초 전</span></div>
     <div class="sb-ticker" id="liveTicker">${esc(sim.ticker || '')}</div>
   </section>`;
 }
@@ -1467,6 +1595,7 @@ function renderLiveRoom(m) {
   return `
     <div class="room-head" id="roomHead">
       ${liveScoreboardHtml(m, sim)}
+      ${trackerFor(m).html(sim)}
       <div class="room-tabs" role="tablist" aria-label="경기방 메뉴">
         ${tabs
           .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="live-tab" data-tab="${t.id}" data-testid="live-tab-${t.id}">${t.label}</button>`)
@@ -1492,15 +1621,15 @@ function renderFinished(m) {
   const url = highlightUrl({ ...hl, title: hl.title || `${h.short} vs ${a.short} 하이라이트`, query: hl.query });
   const hasReplay = !!m.live;
   return `
-    <section class="card res-head" data-testid="finished-report">
-      <div class="pv-meta-row"><span class="kicker">${esc(m.leagueName)} · ${esc(m.round)}</span>${statusBadge('finished')}</div>
-      <div class="res-teams">
-        <div class="res-team">${emblem(m.homeId, 52)}<strong>${esc(h.name)}</strong></div>
-        <div class="res-score" data-testid="final-score">${data.score.home}<span>:</span>${data.score.away}</div>
-        <div class="res-team">${emblem(m.awayId, 52)}<strong>${esc(a.name)}</strong></div>
+    <section class="match-hero mh-finished" data-testid="finished-report">
+      <div class="match-hero-top"><span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span><span class="mh-pill">경기 종료</span></div>
+      <div class="match-hero-teams">
+        <div class="match-hero-team">${emblem(m.homeId, 52)}<strong>${esc(h.short)}</strong><span>홈</span></div>
+        <div class="match-hero-center"><div class="res-score" data-testid="final-score">${data.score.home}<span>:</span>${data.score.away}</div></div>
+        <div class="match-hero-team">${emblem(m.awayId, 52)}<strong>${esc(a.short)}</strong><span>원정</span></div>
       </div>
-      <p class="res-summary">${esc(data.summary)}</p>
-      <div class="res-info"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
+      <p class="match-hero-sub">${esc(data.summary)}</p>
+      <div class="match-hero-meta"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
     </section>
 
     <section class="card" data-testid="finished-key">
@@ -1625,6 +1754,7 @@ function render() {
   lastHash = h;
   stopLiveLoop();
   stopCountdown();
+  stopCarousel();
   document.body.dataset.view = route.name;
   document.body.dataset.route = route.name;
   renderAppbar(route);
@@ -1649,13 +1779,77 @@ function stopCountdown() {
   if (ui.countdownTimer) clearInterval(ui.countdownTimer);
   ui.countdownTimer = 0;
 }
+function stopCarousel() {
+  if (ui.carouselTimer) clearInterval(ui.carouselTimer);
+  ui.carouselTimer = 0;
+}
+function setupCarousel() {
+  stopCarousel();
+  const track = $('fdTrack');
+  if (!track) return;
+  const slides = [...track.children];
+  const dots = [...document.querySelectorAll('.fd-dot')];
+  ui.carouselIndex = 0;
+  ui.carouselSlides = slides.length;
+  let raf = 0;
+  const update = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const trackLeft = track.getBoundingClientRect().left;
+      let best = 0;
+      let bestD = Infinity;
+      slides.forEach((sl, i) => {
+        const d = Math.abs(sl.getBoundingClientRect().left - trackLeft);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      if (best !== ui.carouselIndex) {
+        ui.carouselIndex = best;
+        dots.forEach((dt, i) => dt.classList.toggle('active', i === best));
+      }
+    });
+  };
+  track.addEventListener('scroll', update, { passive: true });
+  const go = (i) => {
+    const sl = slides[i];
+    if (!sl) return;
+    const left = track.scrollLeft + (sl.getBoundingClientRect().left - track.getBoundingClientRect().left);
+    try {
+      track.scrollTo({ left, behavior: 'smooth' });
+    } catch (err) {
+      track.scrollLeft = left;
+    }
+    ui.carouselIndex = i;
+    dots.forEach((dt, k) => dt.classList.toggle('active', k === i));
+  };
+  ui.carouselGo = go;
+  track.addEventListener('pointerdown', () => stopCarousel(), { passive: true });
+  if (slides.length > 1) {
+    ui.carouselTimer = setInterval(() => {
+      if (ui.route && ui.route.name !== 'home') return;
+      if (ui.frozen) return;
+      go((ui.carouselIndex + 1) % slides.length);
+    }, 5200);
+  }
+}
 
 function afterRender(route) {
   ui.route = route;
-  if (route.name === 'match') {
+  if (route.name === 'home') {
+    setupCarousel();
+  } else if (route.name === 'match') {
     const m = MATCH_MAP[route.id];
     if (m && m.status === 'live') {
-      const sim = simStore[m.id];
+      const sim = ensureSim(m);
+      const tr = trackerFor(m);
+      tr.mount();
+      if (sim) {
+        tr.derive(sim);
+        tr.seen = sim.events.length;
+      }
       if (sim && !sim.finished) {
         ui.activeSimId = m.id;
         ui.feedRendered = sim.feed.length;
@@ -1755,6 +1949,12 @@ function updateLiveDom(sim) {
       ctl.innerHTML = label;
     }
   }
+  const stEl = $('liveState');
+  if (stEl) stEl.textContent = sim.finished ? '경기 종료' : 'LIVE';
+  const dotEl = $('liveDot');
+  if (dotEl) dotEl.classList.toggle('ended', !!sim.finished);
+  const tr = trackers[m.id];
+  if (tr) tr.sync(sim);
 }
 
 function syncControls(sim) {
@@ -1919,6 +2119,22 @@ function renderSheet() {
         <button class="btn navy" type="button" data-act="pwa-install" data-testid="guide-install">지금 설치</button>
         <button class="btn" type="button" data-act="close-sheet">닫기</button>
       </div>`;
+  } else if (s.type === 'koreans') {
+    const list = koreanLegionnaires();
+    const items = list
+      .map((m) => {
+        const fp = m.focusPlayer;
+        return `<button class="kr-sheet-item" type="button" data-act="kr-open" data-match="${m.id}" data-testid="korean-sheet-${esc(fp.name)}">
+          <span class="fd-kr-avatar">${esc(String(fp.name).charAt(0))}</span>
+          <span class="fd-kr-body"><strong>${esc(fp.name)} <em>${esc(fp.note)}</em></strong><span>${esc(m.leagueName)} · ${esc(TEAMS[m.homeId].short)} vs ${esc(TEAMS[m.awayId].short)} · ${esc(fmtKickoff(m.kickoff))}</span></span>
+          ${ico('chevron', 16)}
+        </button>`;
+      })
+      .join('');
+    html = `${sheetHead('오늘의 코리안리거')}
+      <div class="sheet-sub">해외 리그에서 뛰는 한국인 선수 · 예정 경기</div>
+      <div class="kr-sheet-list">${items || '<div class="sheet-empty">오늘 편성된 코리안리거 경기가 없어요.</div>'}</div>
+      <div class="sheet-actions"><button class="btn navy" type="button" data-act="close-sheet">닫기</button></div>`;
   } else if (s.type === 'news') {
     const n = NEWS.find((x) => x.id === s.id);
     if (!n) {
@@ -2073,6 +2289,7 @@ function doDeleteAccount() {
 function doResetData() {
   state = defaultState();
   for (const k of Object.keys(simStore)) delete simStore[k];
+  for (const k of Object.keys(trackers)) delete trackers[k];
   ui.liveTab = {};
   saveState();
   closeSheet();
@@ -2228,6 +2445,35 @@ const ACTIONS = {
     state.ui.homeSport = el.dataset.value;
     saveState();
     render();
+  },
+  'hero-dot': (el) => {
+    const i = Number(el.dataset.i) || 0;
+    if (typeof ui.carouselGo === 'function') ui.carouselGo(i);
+  },
+  'home-cat': (el) => {
+    state.ui.schedSport = el.dataset.sport || 'all';
+    state.ui.schedDate = 'today';
+    state.ui.schedStatus = 'all';
+    saveState();
+    navigateTo('#/schedule');
+  },
+  'home-live-all': () => {
+    state.ui.schedSport = 'all';
+    state.ui.schedDate = 'all';
+    state.ui.schedStatus = 'live';
+    saveState();
+    navigateTo('#/schedule');
+  },
+  'open-koreans': () => openSheet('koreans'),
+  'kr-open': (el) => {
+    closeSheet();
+    navigateTo(`#/match/${el.dataset.match}`);
+  },
+  'tracker-toggle': () => {
+    const m = ui.route && ui.route.name === 'match' ? MATCH_MAP[ui.route.id] : null;
+    if (!m) return;
+    const tr = trackers[m.id];
+    if (tr) tr.toggle();
   },
   'sched-date': (el) => {
     state.ui.schedDate = el.dataset.value;
@@ -2578,4 +2824,12 @@ window.__teamlook = {
   newsIds: () => NEWS.map((n) => n.id),
   highlightIds: () => HIGHLIGHTS.map((h) => h.id),
   route: () => ui.route,
+  fireTracker: (ev) => {
+    const id = ui.route && ui.route.name === 'match' ? ui.route.id : '';
+    const tr = trackers[id];
+    const sim = simStore[id];
+    if (!tr || !sim) return false;
+    tr.animateEvent(sim, ev, { moves: ev.__moves || [] });
+    return true;
+  },
 };
