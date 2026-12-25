@@ -13,7 +13,7 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.4.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -449,6 +449,7 @@ function defaultState() {
       homeSport: 'all',
       schedDate: 'today',
       schedSport: 'all',
+      schedLeague: 'all',
       schedStatus: 'all',
       newsSport: 'all',
       newsTab: 'all',
@@ -908,10 +909,15 @@ function matchCard(m) {
   </article>`;
 }
 
-function chipRow(act, items, current, extraCls = '') {
+function chipRow(act, items, current, extraCls = '', testidPrefix = '') {
   return `<div class="chips ${extraCls}">${items
-    .map((it) => `<button class="chip ${current === it.value ? 'active' : ''}" type="button" data-act="${act}" data-value="${esc(it.value)}" aria-pressed="${current === it.value}">${esc(it.label)}</button>`)
+    .map((it) => `<button class="chip ${current === it.value ? 'active' : ''}" type="button" data-act="${act}" data-value="${esc(it.value)}" aria-pressed="${current === it.value}"${testidPrefix ? ` data-testid="${esc(testidPrefix)}-${esc(it.value)}"` : ''}>${esc(it.label)}</button>`)
     .join('')}</div>`;
+}
+
+function schedLeagueItems(sport) {
+  const list = LEAGUES_META.filter((l) => sport === 'all' || l.sport === sport);
+  return [{ value: 'all', label: '전체' }, ...list.map((l) => ({ value: l.id, label: l.name }))];
 }
 
 function sportChipItems(withAll = true) {
@@ -1135,6 +1141,7 @@ function renderSchedule() {
   ];
   let list = MATCHES.filter((m) => {
     if (u.schedSport !== 'all' && m.sport !== u.schedSport) return false;
+    if (u.schedLeague && u.schedLeague !== 'all' && m.leagueId !== u.schedLeague) return false;
     if (u.schedStatus !== 'all' && effectiveStatus(m) !== u.schedStatus) return false;
     if (u.schedDate !== 'all') {
       const diff = dayDiffOf(m.kickoff);
@@ -1156,7 +1163,8 @@ function renderSchedule() {
     </section>
     <div class="sched-head">
       <div class="seg-row">${dateItems.map((d) => `<button class="seg ${u.schedDate === d.value ? 'active' : ''}" type="button" data-act="sched-date" data-value="${d.value}" data-testid="sched-date-${d.value}">${d.label}</button>`).join('')}</div>
-      ${chipRow('sched-sport', sportChipItems(true), u.schedSport)}
+      ${chipRow('sched-sport', sportChipItems(true), u.schedSport, '', 'sched-sport')}
+      ${chipRow('sched-league', schedLeagueItems(u.schedSport), u.schedLeague || 'all', 'league-chips sched-league-chips', 'sched-league')}
       <div class="sched-filter-row">
         <div class="status-filter">${statusItems.map((s) => `<button class="schip ${u.schedStatus === s.value ? 'active' : ''}" type="button" data-act="sched-status" data-value="${s.value}" data-testid="sched-status-${s.value}">${s.label}</button>`).join('')}</div>
         <a class="standings-link" href="#/standings" data-testid="standings-link">${ico('sort', 15)} 순위표</a>
@@ -1194,7 +1202,7 @@ function renderStandings() {
     <section class="subhero" data-testid="standings-hero">
       <div class="subhero-top"><span class="subhero-kicker">${esc(lg.name)}</span><span class="subhero-date">${new Date().getMonth() + 1}.${new Date().getDate()} 기준</span></div>
       <h2 class="subhero-title">순위표</h2>
-      <div class="subhero-stats"><span>K리그1</span><span>KBL</span><span>WKBL</span><span>V리그</span><span>KBO</span></div>
+      <div class="subhero-stats"><span>K리그1</span><span>K리그2</span><span>KBL</span><span>WKBL</span><span>NBA</span><span>V리그</span><span>KBO</span><span>MLB</span></div>
     </section>
     <div class="stand-top">
       <a class="link-inline" href="#/schedule">${ico('back', 15)} 일정으로</a>
@@ -1217,7 +1225,7 @@ function renderStandings() {
         </div>
       </div>
     </div>
-    <p class="stand-note">열 제목을 누르면 정렬돼요 · ${esc(lg.name)} · 정렬 기준: ${sort.key === 'rank' ? '공식 순위' : esc((cols.find((c) => c.key === sort.key) || { label: sort.key }).label)} ${sort.dir === 'asc' ? '오름차순' : '내림차순'}</p>
+    <p class="stand-note">열 제목을 누르면 정렬돼요 · ${esc(lg.name)} · 정렬 기준: ${sort.key === 'rank' ? '공식 순위' : esc((cols.find((c) => c.key === sort.key) || { label: sort.key }).label)} ${sort.dir === 'asc' ? '오름차순' : '내림차순'}${lg.note ? ` · ${esc(lg.note)}` : ''}</p>
   `;
 }
 
@@ -3154,6 +3162,7 @@ const ACTIONS = {
   },
   'home-cat': (el) => {
     state.ui.schedSport = el.dataset.sport || 'all';
+    state.ui.schedLeague = 'all';
     state.ui.schedDate = 'today';
     state.ui.schedStatus = 'all';
     saveState();
@@ -3161,6 +3170,7 @@ const ACTIONS = {
   },
   'home-live-all': () => {
     state.ui.schedSport = 'all';
+    state.ui.schedLeague = 'all';
     state.ui.schedDate = 'all';
     state.ui.schedStatus = 'live';
     saveState();
@@ -3198,6 +3208,17 @@ const ACTIONS = {
   },
   'sched-sport': (el) => {
     state.ui.schedSport = el.dataset.value;
+    const cur = LEAGUES_META.find((l) => l.id === state.ui.schedLeague);
+    if (state.ui.schedLeague && state.ui.schedLeague !== 'all' && (!cur || (state.ui.schedSport !== 'all' && cur.sport !== state.ui.schedSport))) state.ui.schedLeague = 'all';
+    saveState();
+    render();
+  },
+  'sched-league': (el) => {
+    state.ui.schedLeague = el.dataset.value || 'all';
+    if (state.ui.schedLeague !== 'all') {
+      const lg = LEAGUES_META.find((l) => l.id === state.ui.schedLeague);
+      if (lg) state.ui.schedSport = lg.sport;
+    }
     saveState();
     render();
   },
@@ -3391,6 +3412,7 @@ const ACTIONS = {
       const lg = LEAGUES_META.find((l) => l.id === id);
       if (lg) {
         state.ui.schedSport = lg.sport;
+        state.ui.schedLeague = lg.id;
         state.ui.schedDate = 'all';
         state.ui.schedStatus = 'all';
         saveState();

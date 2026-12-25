@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-25T11:43:29+0900",
+ "generatedAt": "2026-12-25T14:21:25+0900",
  "source": "TheSportsDB free API (searchteams) — public strBadge URL only, no re-hosting",
  "apiKeys": [
   "123",
   "3"
  ],
- "totalTeams": 58,
- "matched": 51,
+ "totalTeams": 104,
+ "matched": 97,
  "pending": [],
  "logos": {
   "incheon": "https://r2.thesportsdb.com/images/media/team/badge/2no9nq1579473100.png",
@@ -59,7 +59,53 @@
   "hanwha": "https://r2.thesportsdb.com/images/media/team/badge/7aztmc1740573842.png",
   "nc": "https://r2.thesportsdb.com/images/media/team/badge/6gwcg81589708218.png",
   "kt": "https://r2.thesportsdb.com/images/media/team/badge/qk8erg1589709962.png",
-  "kiwoom": "https://r2.thesportsdb.com/images/media/team/badge/qcj18p1589709259.png"
+  "kiwoom": "https://r2.thesportsdb.com/images/media/team/badge/qcj18p1589709259.png",
+  "seoul-eland": "https://r2.thesportsdb.com/images/media/team/badge/arwcqk1589559335.png",
+  "jeonnam": "https://r2.thesportsdb.com/images/media/team/badge/fgmush1643552285.png",
+  "bucheon": "https://r2.thesportsdb.com/images/media/team/badge/mhcuwe1589557777.png",
+  "chungnam-asan": "https://r2.thesportsdb.com/images/media/team/badge/1tyyd81589558128.png",
+  "gyeongnam": "https://r2.thesportsdb.com/images/media/team/badge/nzy70n1581348710.png",
+  "gimpo": "https://r2.thesportsdb.com/images/media/team/badge/wz3j6u1643554653.png",
+  "cheongju": "https://r2.thesportsdb.com/images/media/team/badge/mfbqxb1675284633.png",
+  "seongnam": "https://r2.thesportsdb.com/images/media/team/badge/cjt4z31769097634.png",
+  "cheonan": "https://r2.thesportsdb.com/images/media/team/badge/k53cdm1675284630.png",
+  "ansan": "https://r2.thesportsdb.com/images/media/team/badge/gexjp81589557325.png",
+  "hwaseong": "https://r2.thesportsdb.com/images/media/team/badge/fej1mc1736208077.png",
+  "gimhae": "https://r2.thesportsdb.com/images/media/team/badge/hhi8821771815980.png",
+  "yongin": "https://r2.thesportsdb.com/images/media/team/badge/x832pl1769097491.png",
+  "paju": "https://r2.thesportsdb.com/images/media/team/badge/aveaki1769010784.png",
+  "nba-bos": "https://r2.thesportsdb.com/images/media/team/badge/4j85bn1667936589.png",
+  "nba-nyk": "https://r2.thesportsdb.com/images/media/team/badge/4k8obt1778226764.png",
+  "nba-mil": "https://r2.thesportsdb.com/images/media/team/badge/olhug01621594702.png",
+  "nba-cle": "https://r2.thesportsdb.com/images/media/team/badge/pch9ct1778195828.png",
+  "nba-orl": "https://r2.thesportsdb.com/images/media/team/badge/j0mpu81778198371.png",
+  "nba-mia": "https://r2.thesportsdb.com/images/media/team/badge/b9tye31778226616.png",
+  "nba-phi": "https://r2.thesportsdb.com/images/media/team/badge/j6rlbi1778226857.png",
+  "nba-ind": "https://r2.thesportsdb.com/images/media/team/badge/y3lutb1778226511.png",
+  "nba-den": "https://r2.thesportsdb.com/images/media/team/badge/s8ch7m1778197814.png",
+  "nba-okc": "https://r2.thesportsdb.com/images/media/team/badge/bkhj5p1778199006.png",
+  "nba-min": "https://r2.thesportsdb.com/images/media/team/badge/epenxg1781034811.png",
+  "nba-lal": "https://r2.thesportsdb.com/images/media/team/badge/d8uoxw1714254511.png",
+  "nba-gsw": "https://r2.thesportsdb.com/images/media/team/badge/xokycb1778197905.png",
+  "nba-dal": "https://r2.thesportsdb.com/images/media/team/badge/s5dx7c1778197536.png",
+  "nba-lac": "https://r2.thesportsdb.com/images/media/team/badge/3gtb8s1719303125.png",
+  "nba-phx": "https://r2.thesportsdb.com/images/media/team/badge/xfyknc1778198971.png",
+  "lad": "https://r2.thesportsdb.com/images/media/team/badge/32uxn21778269451.png",
+  "sd": "https://r2.thesportsdb.com/images/media/team/badge/6wt1cn1617527530.png",
+  "sf": "https://r2.thesportsdb.com/images/media/team/badge/ov3qi41778132254.png",
+  "nyy": "https://r2.thesportsdb.com/images/media/team/badge/wqwwxx1423478766.png",
+  "nym": "https://r2.thesportsdb.com/images/media/team/badge/rxqspq1431540337.png",
+  "bos": "https://r2.thesportsdb.com/images/media/team/badge/stpsus1425120215.png",
+  "phi": "https://r2.thesportsdb.com/images/media/team/badge/3xrldf1617528682.png",
+  "atl": "https://r2.thesportsdb.com/images/media/team/badge/yjs76e1617811496.png",
+  "hou": "https://r2.thesportsdb.com/images/media/team/badge/miwigx1521893583.png",
+  "tex": "https://r2.thesportsdb.com/images/media/team/badge/qt9qki1521893151.png",
+  "ari": "https://r2.thesportsdb.com/images/media/team/badge/xe5wlo1713861863.png",
+  "tor": "https://r2.thesportsdb.com/images/media/team/badge/f9zk3l1617527686.png",
+  "chc": "https://r2.thesportsdb.com/images/media/team/badge/wxbe071521892391.png",
+  "sea": "https://r2.thesportsdb.com/images/media/team/badge/39x9ph1521903933.png",
+  "bal": "https://r2.thesportsdb.com/images/media/team/badge/ytywvu1431257088.png",
+  "cle": "https://r2.thesportsdb.com/images/media/team/badge/3zvzao1640964590.png"
  },
  "detail": {
   "incheon": {
@@ -256,6 +302,202 @@
     "badge": "https://r2.thesportsdb.com/images/media/team/badge/rc0vie1579473061.png",
     "badgeInfo": "image/png 45966b",
     "query": "Busan IPark"
+   }
+  },
+  "seoul-eland": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "seoul-eland",
+    "sport": "football",
+    "apiTeam": "Seoul E-Land",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "139788",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/arwcqk1589559335.png",
+    "badgeInfo": "image/png 166304b",
+    "query": "Seoul E Land"
+   }
+  },
+  "jeonnam": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "jeonnam",
+    "sport": "football",
+    "apiTeam": "Jeonnam Dragons",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "139787",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/fgmush1643552285.png",
+    "badgeInfo": "image/png 43495b",
+    "query": "Jeonnam Dragons"
+   }
+  },
+  "bucheon": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "bucheon",
+    "sport": "football",
+    "apiTeam": "Bucheon FC 1995",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "139783",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/mhcuwe1589557777.png",
+    "badgeInfo": "image/png 93925b",
+    "query": "Bucheon FC 1995"
+   }
+  },
+  "chungnam-asan": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "chungnam-asan",
+    "sport": "football",
+    "apiTeam": "Chungnam Asan",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "139784",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/1tyyd81589558128.png",
+    "badgeInfo": "image/png 85203b",
+    "query": "Chungnam Asan"
+   }
+  },
+  "gyeongnam": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gyeongnam",
+    "sport": "football",
+    "apiTeam": "Gyeongnam FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "139079",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/nzy70n1581348710.png",
+    "badgeInfo": "image/png 112741b",
+    "query": "Gyeongnam FC"
+   }
+  },
+  "gimpo": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gimpo",
+    "sport": "football",
+    "apiTeam": "Gimpo FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "144995",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/wz3j6u1643554653.png",
+    "badgeInfo": "image/png 329043b",
+    "query": "Gimpo FC"
+   }
+  },
+  "cheongju": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "cheongju",
+    "sport": "football",
+    "apiTeam": "Chungbuk Cheongju",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "147078",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/mfbqxb1675284633.png",
+    "badgeInfo": "image/png 75415b",
+    "query": "Chungbuk Cheongju"
+   }
+  },
+  "seongnam": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "seongnam",
+    "sport": "football",
+    "apiTeam": "Seongnam FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "138114",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/cjt4z31769097634.png",
+    "badgeInfo": "image/png 87800b",
+    "query": "Seongnam FC"
+   }
+  },
+  "cheonan": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "cheonan",
+    "sport": "football",
+    "apiTeam": "Cheonan City",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "147077",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/k53cdm1675284630.png",
+    "badgeInfo": "image/png 40399b",
+    "query": "Cheonan City"
+   }
+  },
+  "ansan": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "ansan",
+    "sport": "football",
+    "apiTeam": "Ansan Greeners",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "139782",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/gexjp81589557325.png",
+    "badgeInfo": "image/png 285039b",
+    "query": "Ansan Greeners"
+   }
+  },
+  "hwaseong": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "hwaseong",
+    "sport": "football",
+    "apiTeam": "Hwaseong FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "150531",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/fej1mc1736208077.png",
+    "badgeInfo": "image/png 38206b",
+    "query": "Hwaseong FC"
+   }
+  },
+  "gimhae": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gimhae",
+    "sport": "football",
+    "apiTeam": "Gimhae FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "152158",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/hhi8821771815980.png",
+    "badgeInfo": "image/png 70404b",
+    "query": "Gimhae FC"
+   }
+  },
+  "yongin": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "yongin",
+    "sport": "football",
+    "apiTeam": "Yongin FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "154522",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/x832pl1769097491.png",
+    "badgeInfo": "image/png 118786b",
+    "query": "Yongin FC"
+   }
+  },
+  "paju": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "paju",
+    "sport": "football",
+    "apiTeam": "Paju Frontier",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "152161",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/aveaki1769010784.png",
+    "badgeInfo": "image/png 97460b",
+    "query": "Paju Frontier"
    }
   },
   "tottenham": {
@@ -487,6 +729,230 @@
   "hana": {
    "sport": "basketball",
    "status": "unmatched"
+  },
+  "nba-bos": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-bos",
+    "sport": "basketball",
+    "apiTeam": "Boston Celtics",
+    "apiLeague": "NBA",
+    "apiTeamId": "134860",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/4j85bn1667936589.png",
+    "badgeInfo": "image/png 171794b",
+    "query": "Boston Celtics"
+   }
+  },
+  "nba-nyk": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-nyk",
+    "sport": "basketball",
+    "apiTeam": "New York Knicks",
+    "apiLeague": "NBA",
+    "apiTeamId": "134862",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/4k8obt1778226764.png",
+    "badgeInfo": "image/png 120114b",
+    "query": "New York Knicks"
+   }
+  },
+  "nba-mil": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-mil",
+    "sport": "basketball",
+    "apiTeam": "Milwaukee Bucks",
+    "apiLeague": "NBA",
+    "apiTeamId": "134874",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/olhug01621594702.png",
+    "badgeInfo": "image/png 149559b",
+    "query": "Milwaukee Bucks"
+   }
+  },
+  "nba-cle": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-cle",
+    "sport": "basketball",
+    "apiTeam": "Cleveland Cavaliers",
+    "apiLeague": "NBA",
+    "apiTeamId": "134871",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/pch9ct1778195828.png",
+    "badgeInfo": "image/png 67498b",
+    "query": "Cleveland Cavaliers"
+   }
+  },
+  "nba-orl": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-orl",
+    "sport": "basketball",
+    "apiTeam": "Orlando Magic",
+    "apiLeague": "NBA",
+    "apiTeamId": "134883",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/j0mpu81778198371.png",
+    "badgeInfo": "image/png 106649b",
+    "query": "Orlando Magic"
+   }
+  },
+  "nba-mia": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-mia",
+    "sport": "basketball",
+    "apiTeam": "Miami Heat",
+    "apiLeague": "NBA",
+    "apiTeamId": "134882",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/b9tye31778226616.png",
+    "badgeInfo": "image/png 129715b",
+    "query": "Miami Heat"
+   }
+  },
+  "nba-phi": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-phi",
+    "sport": "basketball",
+    "apiTeam": "Philadelphia 76ers",
+    "apiLeague": "NBA",
+    "apiTeamId": "134863",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/j6rlbi1778226857.png",
+    "badgeInfo": "image/png 151556b",
+    "query": "Philadelphia 76ers"
+   }
+  },
+  "nba-ind": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-ind",
+    "sport": "basketball",
+    "apiTeam": "Indiana Pacers",
+    "apiLeague": "NBA",
+    "apiTeamId": "134873",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/y3lutb1778226511.png",
+    "badgeInfo": "image/png 56747b",
+    "query": "Indiana Pacers"
+   }
+  },
+  "nba-den": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-den",
+    "sport": "basketball",
+    "apiTeam": "Denver Nuggets",
+    "apiLeague": "NBA",
+    "apiTeamId": "134885",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/s8ch7m1778197814.png",
+    "badgeInfo": "image/png 95353b",
+    "query": "Denver Nuggets"
+   }
+  },
+  "nba-okc": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-okc",
+    "sport": "basketball",
+    "apiTeam": "Oklahoma City Thunder",
+    "apiLeague": "NBA",
+    "apiTeamId": "134887",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/bkhj5p1778199006.png",
+    "badgeInfo": "image/png 95059b",
+    "query": "Oklahoma City Thunder"
+   }
+  },
+  "nba-min": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-min",
+    "sport": "basketball",
+    "apiTeam": "Minnesota Timberwolves",
+    "apiLeague": "NBA",
+    "apiTeamId": "134886",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/epenxg1781034811.png",
+    "badgeInfo": "image/png 296690b",
+    "query": "Minnesota Timberwolves"
+   }
+  },
+  "nba-lal": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-lal",
+    "sport": "basketball",
+    "apiTeam": "Los Angeles Lakers",
+    "apiLeague": "NBA",
+    "apiTeamId": "134867",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/d8uoxw1714254511.png",
+    "badgeInfo": "image/png 82610b",
+    "query": "Los Angeles Lakers"
+   }
+  },
+  "nba-gsw": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-gsw",
+    "sport": "basketball",
+    "apiTeam": "Golden State Warriors",
+    "apiLeague": "NBA",
+    "apiTeamId": "134865",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/xokycb1778197905.png",
+    "badgeInfo": "image/png 127924b",
+    "query": "Golden State Warriors"
+   }
+  },
+  "nba-dal": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-dal",
+    "sport": "basketball",
+    "apiTeam": "Dallas Mavericks",
+    "apiLeague": "NBA",
+    "apiTeamId": "134875",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/s5dx7c1778197536.png",
+    "badgeInfo": "image/png 112769b",
+    "query": "Dallas Mavericks"
+   }
+  },
+  "nba-lac": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-lac",
+    "sport": "basketball",
+    "apiTeam": "Los Angeles Clippers",
+    "apiLeague": "NBA",
+    "apiTeamId": "134866",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/3gtb8s1719303125.png",
+    "badgeInfo": "image/png 430619b",
+    "query": "Los Angeles Clippers"
+   }
+  },
+  "nba-phx": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "nba-phx",
+    "sport": "basketball",
+    "apiTeam": "Phoenix Suns",
+    "apiLeague": "NBA",
+    "apiTeamId": "134868",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/xfyknc1778198971.png",
+    "badgeInfo": "image/png 60304b",
+    "query": "Phoenix Suns"
+   }
   },
   "koreanair": {
    "sport": "volleyball",
@@ -802,6 +1268,230 @@
     "badge": "https://r2.thesportsdb.com/images/media/team/badge/qcj18p1589709259.png",
     "badgeInfo": "image/png 226774b",
     "query": "Kiwoom Heroes"
+   }
+  },
+  "lad": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "lad",
+    "sport": "baseball",
+    "apiTeam": "Los Angeles Dodgers",
+    "apiLeague": "MLB",
+    "apiTeamId": "135272",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/32uxn21778269451.png",
+    "badgeInfo": "image/png 48105b",
+    "query": "Los Angeles Dodgers"
+   }
+  },
+  "sd": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "sd",
+    "sport": "baseball",
+    "apiTeam": "San Diego Padres",
+    "apiLeague": "MLB",
+    "apiTeamId": "135278",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/6wt1cn1617527530.png",
+    "badgeInfo": "image/png 29251b",
+    "query": "San Diego Padres"
+   }
+  },
+  "sf": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "sf",
+    "sport": "baseball",
+    "apiTeam": "San Francisco Giants",
+    "apiLeague": "MLB",
+    "apiTeamId": "135279",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ov3qi41778132254.png",
+    "badgeInfo": "image/png 14095b",
+    "query": "San Francisco Giants"
+   }
+  },
+  "nyy": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "nyy",
+    "sport": "baseball",
+    "apiTeam": "New York Yankees",
+    "apiLeague": "MLB",
+    "apiTeamId": "135260",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/wqwwxx1423478766.png",
+    "badgeInfo": "image/png 87659b",
+    "query": "New York Yankees"
+   }
+  },
+  "nym": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "nym",
+    "sport": "baseball",
+    "apiTeam": "New York Mets",
+    "apiLeague": "MLB",
+    "apiTeamId": "135275",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/rxqspq1431540337.png",
+    "badgeInfo": "image/png 92725b",
+    "query": "New York Mets"
+   }
+  },
+  "bos": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "bos",
+    "sport": "baseball",
+    "apiTeam": "Boston Red Sox",
+    "apiLeague": "MLB",
+    "apiTeamId": "135252",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/stpsus1425120215.png",
+    "badgeInfo": "image/png 68959b",
+    "query": "Boston Red Sox"
+   }
+  },
+  "phi": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "phi",
+    "sport": "baseball",
+    "apiTeam": "Philadelphia Phillies",
+    "apiLeague": "MLB",
+    "apiTeamId": "135276",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/3xrldf1617528682.png",
+    "badgeInfo": "image/png 151554b",
+    "query": "Philadelphia Phillies"
+   }
+  },
+  "atl": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "atl",
+    "sport": "baseball",
+    "apiTeam": "Atlanta Braves",
+    "apiLeague": "MLB",
+    "apiTeamId": "135268",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/yjs76e1617811496.png",
+    "badgeInfo": "image/png 41810b",
+    "query": "Atlanta Braves"
+   }
+  },
+  "hou": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "hou",
+    "sport": "baseball",
+    "apiTeam": "Houston Astros",
+    "apiLeague": "MLB",
+    "apiTeamId": "135256",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/miwigx1521893583.png",
+    "badgeInfo": "image/png 140222b",
+    "query": "Houston Astros"
+   }
+  },
+  "tex": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "tex",
+    "sport": "baseball",
+    "apiTeam": "Texas Rangers",
+    "apiLeague": "MLB",
+    "apiTeamId": "135264",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/qt9qki1521893151.png",
+    "badgeInfo": "image/png 119159b",
+    "query": "Texas Rangers"
+   }
+  },
+  "ari": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "ari",
+    "sport": "baseball",
+    "apiTeam": "Arizona Diamondbacks",
+    "apiLeague": "MLB",
+    "apiTeamId": "135267",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/xe5wlo1713861863.png",
+    "badgeInfo": "image/png 61696b",
+    "query": "Arizona Diamondbacks"
+   }
+  },
+  "tor": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "tor",
+    "sport": "baseball",
+    "apiTeam": "Toronto Blue Jays",
+    "apiLeague": "MLB",
+    "apiTeamId": "135265",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/f9zk3l1617527686.png",
+    "badgeInfo": "image/png 93278b",
+    "query": "Toronto Blue Jays"
+   }
+  },
+  "chc": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "chc",
+    "sport": "baseball",
+    "apiTeam": "Chicago Cubs",
+    "apiLeague": "MLB",
+    "apiTeamId": "135269",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/wxbe071521892391.png",
+    "badgeInfo": "image/png 59243b",
+    "query": "Chicago Cubs"
+   }
+  },
+  "sea": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "sea",
+    "sport": "baseball",
+    "apiTeam": "Seattle Mariners",
+    "apiLeague": "MLB",
+    "apiTeamId": "135262",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/39x9ph1521903933.png",
+    "badgeInfo": "image/png 152961b",
+    "query": "Seattle Mariners"
+   }
+  },
+  "bal": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "bal",
+    "sport": "baseball",
+    "apiTeam": "Baltimore Orioles",
+    "apiLeague": "MLB",
+    "apiTeamId": "135251",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ytywvu1431257088.png",
+    "badgeInfo": "image/png 136046b",
+    "query": "Baltimore Orioles"
+   }
+  },
+  "cle": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "cle",
+    "sport": "baseball",
+    "apiTeam": "Cleveland Guardians",
+    "apiLeague": "MLB",
+    "apiTeamId": "135254",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/3zvzao1640964590.png",
+    "badgeInfo": "image/png 105395b",
+    "query": "Cleveland Guardians"
    }
   }
  }
