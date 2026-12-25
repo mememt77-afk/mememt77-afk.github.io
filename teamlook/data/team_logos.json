@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-25T14:21:25+0900",
+ "generatedAt": "2026-12-25T15:18:45+0900",
  "source": "TheSportsDB free API (searchteams) — public strBadge URL only, no re-hosting",
  "apiKeys": [
   "123",
   "3"
  ],
- "totalTeams": 104,
- "matched": 97,
+ "totalTeams": 150,
+ "matched": 143,
  "pending": [],
  "logos": {
   "incheon": "https://r2.thesportsdb.com/images/media/team/badge/2no9nq1579473100.png",
@@ -105,7 +105,53 @@
   "chc": "https://r2.thesportsdb.com/images/media/team/badge/wxbe071521892391.png",
   "sea": "https://r2.thesportsdb.com/images/media/team/badge/39x9ph1521903933.png",
   "bal": "https://r2.thesportsdb.com/images/media/team/badge/ytywvu1431257088.png",
-  "cle": "https://r2.thesportsdb.com/images/media/team/badge/3zvzao1640964590.png"
+  "cle": "https://r2.thesportsdb.com/images/media/team/badge/3zvzao1640964590.png",
+  "liverpool": "https://r2.thesportsdb.com/images/media/team/badge/kfaher1737969724.png",
+  "mancity": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png",
+  "chelsea": "https://r2.thesportsdb.com/images/media/team/badge/pbf4ul1782638263.png",
+  "manutd": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png",
+  "newcastle": "https://r2.thesportsdb.com/images/media/team/badge/kwaz8w1793219401.png",
+  "astonvilla": "https://r2.thesportsdb.com/images/media/team/badge/uwzw561787679026.png",
+  "brighton": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png",
+  "realmadrid": "https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png",
+  "atletico": "https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png",
+  "athletic": "https://r2.thesportsdb.com/images/media/team/badge/68w7fe1639408210.png",
+  "sociedad": "https://r2.thesportsdb.com/images/media/team/badge/vptvpr1473502986.png",
+  "villarreal": "https://r2.thesportsdb.com/images/media/team/badge/vrypqy1473503073.png",
+  "betis": "https://r2.thesportsdb.com/images/media/team/badge/2oqulv1663245386.png",
+  "sevilla": "https://r2.thesportsdb.com/images/media/team/badge/vpsqqx1473502977.png",
+  "valencia": "https://r2.thesportsdb.com/images/media/team/badge/dm8l6o1655594864.png",
+  "girona": "https://r2.thesportsdb.com/images/media/team/badge/kfu7zu1659897499.png",
+  "leverkusen": "https://r2.thesportsdb.com/images/media/team/badge/3x9k851726760113.png",
+  "leipzig": "https://r2.thesportsdb.com/images/media/team/badge/zjgapo1594244951.png",
+  "stuttgart": "https://r2.thesportsdb.com/images/media/team/badge/yppyux1473454085.png",
+  "frankfurt": "https://r2.thesportsdb.com/images/media/team/badge/rurwpy1473453269.png",
+  "freiburg": "https://r2.thesportsdb.com/images/media/team/badge/urwtup1473453288.png",
+  "gladbach": "https://r2.thesportsdb.com/images/media/team/badge/sysurw1473453380.png",
+  "wolfsburg": "https://r2.thesportsdb.com/images/media/team/badge/ci9trv1778399557.png",
+  "mainz": "https://r2.thesportsdb.com/images/media/team/badge/fhm9v51552134916.png",
+  "inter": "https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png",
+  "acmilan": "https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png",
+  "juventus": "https://r2.thesportsdb.com/images/media/team/badge/uxf0gr1742983727.png",
+  "napoli": "https://r2.thesportsdb.com/images/media/team/badge/l8qyxv1742982541.png",
+  "atalanta": "https://r2.thesportsdb.com/images/media/team/badge/qix5ku1780561327.png",
+  "roma": "https://r2.thesportsdb.com/images/media/team/badge/jwro2s1760820674.png",
+  "lazio": "https://r2.thesportsdb.com/images/media/team/badge/rwqyvs1448806608.png",
+  "fiorentina": "https://r2.thesportsdb.com/images/media/team/badge/hc8nhu1656098030.png",
+  "bologna": "https://r2.thesportsdb.com/images/media/team/badge/2qi1u31655592366.png",
+  "torino": "https://r2.thesportsdb.com/images/media/team/badge/xxprty1448806802.png",
+  "psg": "https://r2.thesportsdb.com/images/media/team/badge/rwqrrq1473504808.png",
+  "marseille": "https://r2.thesportsdb.com/images/media/team/badge/c6bazh1779212287.png",
+  "lyon": "https://r2.thesportsdb.com/images/media/team/badge/blk9771656932845.png",
+  "nice": "https://r2.thesportsdb.com/images/media/team/badge/msy7ly1621593859.png",
+  "lens": "https://r2.thesportsdb.com/images/media/team/badge/qwlanu1797909084.png",
+  "westham": "https://r2.thesportsdb.com/images/media/team/badge/yutyxs1467459956.png",
+  "barcelona": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
+  "monaco": "https://r2.thesportsdb.com/images/media/team/badge/exjf5l1678808044.png",
+  "lille": "https://r2.thesportsdb.com/images/media/team/badge/2giize1534005340.png",
+  "rennes": "https://r2.thesportsdb.com/images/media/team/badge/ypturx1473504818.png",
+  "brest": "https://r2.thesportsdb.com/images/media/team/badge/z69be41598797026.png",
+  "strasbourg": "https://r2.thesportsdb.com/images/media/team/badge/b8k77w1766625501.png"
  },
  "detail": {
   "incheon": {
@@ -528,6 +574,258 @@
     "query": "Arsenal"
    }
   },
+  "liverpool": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "liverpool",
+    "sport": "football",
+    "apiTeam": "Liverpool",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133602",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/kfaher1737969724.png",
+    "badgeInfo": "image/png 30969b",
+    "query": "Liverpool"
+   }
+  },
+  "mancity": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "mancity",
+    "sport": "football",
+    "apiTeam": "Manchester City",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133613",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png",
+    "badgeInfo": "image/png 334545b",
+    "query": "Manchester City"
+   }
+  },
+  "chelsea": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "chelsea",
+    "sport": "football",
+    "apiTeam": "Chelsea",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133610",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/pbf4ul1782638263.png",
+    "badgeInfo": "image/png 207368b",
+    "query": "Chelsea"
+   }
+  },
+  "manutd": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "manutd",
+    "sport": "football",
+    "apiTeam": "Manchester United",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133612",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png",
+    "badgeInfo": "image/png 155795b",
+    "query": "Manchester United"
+   }
+  },
+  "newcastle": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "newcastle",
+    "sport": "football",
+    "apiTeam": "Newcastle United",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "134777",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/kwaz8w1793219401.png",
+    "badgeInfo": "image/png 150510b",
+    "query": "Newcastle United"
+   }
+  },
+  "astonvilla": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "astonvilla",
+    "sport": "football",
+    "apiTeam": "Aston Villa",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133601",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/uwzw561787679026.png",
+    "badgeInfo": "image/png 98273b",
+    "query": "Aston Villa"
+   }
+  },
+  "brighton": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "brighton",
+    "sport": "football",
+    "apiTeam": "Brighton and Hove Albion",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133619",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png",
+    "badgeInfo": "image/png 102855b",
+    "query": "Brighton and Hove Albion"
+   }
+  },
+  "westham": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "westham",
+    "sport": "football",
+    "apiTeam": "West Ham United",
+    "apiLeague": "English League Championship",
+    "apiTeamId": "133636",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/yutyxs1467459956.png",
+    "badgeInfo": "image/png 101269b",
+    "query": "West Ham United"
+   }
+  },
+  "realmadrid": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "realmadrid",
+    "sport": "football",
+    "apiTeam": "Real Madrid",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133738",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png",
+    "badgeInfo": "image/png 164620b",
+    "query": "Real Madrid"
+   }
+  },
+  "barcelona": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "barcelona",
+    "sport": "football",
+    "apiTeam": "Barcelona",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133739",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
+    "badgeInfo": "image/png 80725b",
+    "query": "Barcelona"
+   }
+  },
+  "atletico": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "atletico",
+    "sport": "football",
+    "apiTeam": "Atlético Madrid",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133729",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png",
+    "badgeInfo": "image/png 41875b",
+    "query": "Atletico Madrid"
+   }
+  },
+  "athletic": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "athletic",
+    "sport": "football",
+    "apiTeam": "Athletic Bilbao",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133727",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/68w7fe1639408210.png",
+    "badgeInfo": "image/png 95693b",
+    "query": "Athletic Bilbao"
+   }
+  },
+  "sociedad": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "sociedad",
+    "sport": "football",
+    "apiTeam": "Real Sociedad",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133724",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/vptvpr1473502986.png",
+    "badgeInfo": "image/png 167971b",
+    "query": "Real Sociedad"
+   }
+  },
+  "villarreal": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "villarreal",
+    "sport": "football",
+    "apiTeam": "Villarreal",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133740",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/vrypqy1473503073.png",
+    "badgeInfo": "image/png 90657b",
+    "query": "Villarreal"
+   }
+  },
+  "betis": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "betis",
+    "sport": "football",
+    "apiTeam": "Real Betis",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133722",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/2oqulv1663245386.png",
+    "badgeInfo": "image/png 64841b",
+    "query": "Real Betis"
+   }
+  },
+  "sevilla": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "sevilla",
+    "sport": "football",
+    "apiTeam": "Sevilla",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133735",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/vpsqqx1473502977.png",
+    "badgeInfo": "image/png 134313b",
+    "query": "Sevilla"
+   }
+  },
+  "valencia": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "valencia",
+    "sport": "football",
+    "apiTeam": "Valencia",
+    "apiLeague": "Spanish La Liga",
+    "apiTeamId": "133725",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/dm8l6o1655594864.png",
+    "badgeInfo": "image/png 57537b",
+    "query": "Valencia"
+   }
+  },
+  "girona": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "girona",
+    "sport": "football",
+    "apiTeam": "Girona",
+    "apiLeague": "Spanish La Liga 2",
+    "apiTeamId": "134700",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/kfu7zu1659897499.png",
+    "badgeInfo": "image/png 332240b",
+    "query": "Girona"
+   }
+  },
   "bayern": {
    "sport": "football",
    "status": "matched",
@@ -554,6 +852,398 @@
     "badge": "https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png",
     "badgeInfo": "image/png 51888b",
     "query": "Borussia Dortmund"
+   }
+  },
+  "leverkusen": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "leverkusen",
+    "sport": "football",
+    "apiTeam": "Bayer Leverkusen",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133666",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/3x9k851726760113.png",
+    "badgeInfo": "image/png 136544b",
+    "query": "Bayer Leverkusen"
+   }
+  },
+  "leipzig": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "leipzig",
+    "sport": "football",
+    "apiTeam": "RB Leipzig",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "134695",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/zjgapo1594244951.png",
+    "badgeInfo": "image/png 67052b",
+    "query": "RB Leipzig"
+   }
+  },
+  "stuttgart": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "stuttgart",
+    "sport": "football",
+    "apiTeam": "Stuttgart",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133660",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/yppyux1473454085.png",
+    "badgeInfo": "image/png 107673b",
+    "query": "VfB Stuttgart"
+   }
+  },
+  "frankfurt": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "frankfurt",
+    "sport": "football",
+    "apiTeam": "Eintracht Frankfurt",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133814",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/rurwpy1473453269.png",
+    "badgeInfo": "image/png 111533b",
+    "query": "Eintracht Frankfurt"
+   }
+  },
+  "freiburg": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "freiburg",
+    "sport": "football",
+    "apiTeam": "Freiburg",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133653",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/urwtup1473453288.png",
+    "badgeInfo": "image/png 63892b",
+    "query": "SC Freiburg"
+   }
+  },
+  "gladbach": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gladbach",
+    "sport": "football",
+    "apiTeam": "Borussia Mönchengladbach",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "134779",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/sysurw1473453380.png",
+    "badgeInfo": "image/png 49420b",
+    "query": "Borussia Mönchengladbach"
+   }
+  },
+  "wolfsburg": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "wolfsburg",
+    "sport": "football",
+    "apiTeam": "Wolfsburg",
+    "apiLeague": "German 2. Bundesliga",
+    "apiTeamId": "133655",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ci9trv1778399557.png",
+    "badgeInfo": "image/png 48763b",
+    "query": "VfL Wolfsburg"
+   }
+  },
+  "mainz": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "mainz",
+    "sport": "football",
+    "apiTeam": "Mainz",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133665",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/fhm9v51552134916.png",
+    "badgeInfo": "image/png 74730b",
+    "query": "Mainz"
+   }
+  },
+  "inter": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "inter",
+    "sport": "football",
+    "apiTeam": "Inter Milan",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133681",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png",
+    "badgeInfo": "image/png 43438b",
+    "query": "Inter Milan"
+   }
+  },
+  "acmilan": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "acmilan",
+    "sport": "football",
+    "apiTeam": "AC Milan",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133667",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png",
+    "badgeInfo": "image/png 46852b",
+    "query": "AC Milan"
+   }
+  },
+  "juventus": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "juventus",
+    "sport": "football",
+    "apiTeam": "Juventus",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133676",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/uxf0gr1742983727.png",
+    "badgeInfo": "image/png 20669b",
+    "query": "Juventus"
+   }
+  },
+  "napoli": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "napoli",
+    "sport": "football",
+    "apiTeam": "Napoli",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133670",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/l8qyxv1742982541.png",
+    "badgeInfo": "image/png 74142b",
+    "query": "Napoli"
+   }
+  },
+  "atalanta": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "atalanta",
+    "sport": "football",
+    "apiTeam": "Atalanta",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "134782",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/qix5ku1780561327.png",
+    "badgeInfo": "image/png 57034b",
+    "query": "Atalanta"
+   }
+  },
+  "roma": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "roma",
+    "sport": "football",
+    "apiTeam": "Roma",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133682",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/jwro2s1760820674.png",
+    "badgeInfo": "image/png 40414b",
+    "query": "AS Roma"
+   }
+  },
+  "lazio": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "lazio",
+    "sport": "football",
+    "apiTeam": "Lazio",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133668",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/rwqyvs1448806608.png",
+    "badgeInfo": "image/png 65139b",
+    "query": "Lazio"
+   }
+  },
+  "fiorentina": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "fiorentina",
+    "sport": "football",
+    "apiTeam": "Fiorentina",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133674",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/hc8nhu1656098030.png",
+    "badgeInfo": "image/png 44397b",
+    "query": "Fiorentina"
+   }
+  },
+  "bologna": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "bologna",
+    "sport": "football",
+    "apiTeam": "Bologna",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "134781",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/2qi1u31655592366.png",
+    "badgeInfo": "image/png 46162b",
+    "query": "Bologna"
+   }
+  },
+  "torino": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "torino",
+    "sport": "football",
+    "apiTeam": "Torino",
+    "apiLeague": "Italian Serie A",
+    "apiTeamId": "133687",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/xxprty1448806802.png",
+    "badgeInfo": "image/png 73675b",
+    "query": "Torino"
+   }
+  },
+  "psg": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "psg",
+    "sport": "football",
+    "apiTeam": "Paris Saint-Germain",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133714",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/rwqrrq1473504808.png",
+    "badgeInfo": "image/png 119328b",
+    "query": "PSG Paris"
+   }
+  },
+  "monaco": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "monaco",
+    "sport": "football",
+    "apiTeam": "Monaco",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133823",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/exjf5l1678808044.png",
+    "badgeInfo": "image/png 60593b",
+    "query": "Monaco"
+   }
+  },
+  "marseille": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "marseille",
+    "sport": "football",
+    "apiTeam": "Marseille",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133707",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/c6bazh1779212287.png",
+    "badgeInfo": "image/png 70877b",
+    "query": "Olympique Marseille"
+   }
+  },
+  "lille": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "lille",
+    "sport": "football",
+    "apiTeam": "Lille",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133711",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/2giize1534005340.png",
+    "badgeInfo": "image/png 101300b",
+    "query": "Lille OSC"
+   }
+  },
+  "lyon": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "lyon",
+    "sport": "football",
+    "apiTeam": "Lyon",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133713",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/blk9771656932845.png",
+    "badgeInfo": "image/png 65906b",
+    "query": "Olympique Lyonnais"
+   }
+  },
+  "nice": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "nice",
+    "sport": "football",
+    "apiTeam": "Nice",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133712",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/msy7ly1621593859.png",
+    "badgeInfo": "image/png 121136b",
+    "query": "OGC Nice"
+   }
+  },
+  "lens": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "lens",
+    "sport": "football",
+    "apiTeam": "Lens",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133822",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/qwlanu1797909084.png",
+    "badgeInfo": "image/png 69155b",
+    "query": "RC Lens"
+   }
+  },
+  "rennes": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "rennes",
+    "sport": "football",
+    "apiTeam": "Rennes",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133719",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ypturx1473504818.png",
+    "badgeInfo": "image/png 83622b",
+    "query": "Stade Rennais"
+   }
+  },
+  "brest": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "brest",
+    "sport": "football",
+    "apiTeam": "Brest",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133704",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/z69be41598797026.png",
+    "badgeInfo": "image/png 107018b",
+    "query": "Stade Brestois"
+   }
+  },
+  "strasbourg": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "strasbourg",
+    "sport": "football",
+    "apiTeam": "Strasbourg",
+    "apiLeague": "French Ligue 1",
+    "apiTeamId": "133882",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/b8k77w1766625501.png",
+    "badgeInfo": "image/png 117777b",
+    "query": "Strasbourg"
    }
   },
   "seoul-sk": {

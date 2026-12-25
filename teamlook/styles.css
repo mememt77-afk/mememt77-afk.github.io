@@ -1439,3 +1439,85 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   .appbar { padding-left: 12px; padding-right: 4px; }
   .brand, .brand span { font-size: 15px; }
 }
+
+/* ============================================================================
+   v2.5.0 — ① 가로 넘침 절대 안전선 (실기기 큰 글씨·좁은 화면에서 오른쪽 잘림 방지)
+            ② 구간별 점수표 (period score strip · LIVE 경기방 / 종료 리포트 / 통계 탭)
+            ③ 홈 히어로 카드 '오늘의 빅매치' 문구 제거 후 상단 pill 오른쪽 정렬
+   ============================================================================ */
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+body { min-width: 0; }
+.app-shell { width: 100%; max-width: min(520px, 100vw); min-width: 0; overflow-x: hidden; }
+@media (min-width: 900px) { .app-shell { max-width: min(560px, 100vw); } }
+.appbar { min-width: 0; max-width: 100%; overflow: hidden; }
+.appbar-title, .appbar-title.left { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar .brand { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.appbar-center { min-width: 0; }
+.appbar-actions { flex: 0 0 auto; }
+.view { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
+.view > .chips, .view > .seg-row, .view > .sched-head, .view > .league-chips, .view > .home-filter-row,
+.view > .period-strip { width: auto; max-width: calc(100% - 32px); min-width: 0; }
+.chips { min-width: 0; max-width: 100%; }
+.sched-head { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sched-head > .chips, .sched-head > .seg-row, .sched-head > .sched-filter-row { min-width: 0; max-width: 100%; }
+.seg-row { min-width: 0; max-width: 100%; }
+.seg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sched-filter-row { min-width: 0; max-width: 100%; }
+.status-filter { min-width: 0; flex: 1 1 0; }
+.standings-link { flex: 0 0 auto; }
+.subhero { max-width: 100%; min-width: 0; overflow: hidden; }
+.subhero-top { min-width: 0; }
+.subhero-date { flex: 0 0 auto; }
+.mcard { max-width: 100%; min-width: 0; overflow: hidden; }
+.mcard-main { min-width: 0; }
+.league-chips { min-width: 0; max-width: 100%; }
+.stand-card { max-width: 100%; min-width: 0; }
+.fd-carousel { max-width: 100%; min-width: 0; overflow: hidden; }
+.fd-slide-top { justify-content: flex-end; }
+
+/* ── 구간별 점수표 — LIVE 경기방(스코어보드 아래·경기판 위) · 종료 리포트 ── */
+.period-strip {
+  display: flex; align-items: stretch; gap: 6px;
+  padding: 5px 12px 6px; background: var(--card); border-bottom: 1px solid var(--line);
+  max-width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box;
+}
+.view > .period-strip { margin-left: 16px; margin-right: 16px; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 8px 12px 9px; }
+.ps-scroll { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ps-scroll::-webkit-scrollbar { display: none; }
+.ps-grid { display: grid; grid-template-columns: var(--ps-cols); align-items: center; column-gap: 2px; row-gap: 1px; min-width: 0; }
+.ps-h { font-size: 10px; font-weight: 700; line-height: 15px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ps-h.is-cur { color: var(--navy); font-weight: 800; }
+.ps-h-total { color: var(--sub); }
+.ps-team { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 10.5px; font-weight: 800; line-height: 20px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.ps-team.away { color: var(--sub); font-weight: 700; }
+.ps-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--navy); }
+.ps-team.away .ps-dot { background: #B0B9C5; }
+.ps-n { display: block; text-align: center; font-size: 11.5px; font-weight: 700; line-height: 20px; color: var(--ink); font-variant-numeric: tabular-nums; border-radius: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps-n.is-empty { color: var(--muted); font-weight: 600; }
+.ps-n.is-cur { background: var(--navy-tint); color: var(--navy); font-weight: 900; box-shadow: inset 0 0 0 1px #CBD7E8; }
+.ps-n.ps-total { font-weight: 900; color: var(--navy); }
+.ps-rhe { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(20px, auto)); grid-auto-rows: min-content; column-gap: 2px; row-gap: 1px; padding-left: 6px; border-left: 1px solid var(--line); }
+.ps-rhe-row { display: contents; }
+.ps-rhe-row span { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-rhe-head span { font-size: 10px; font-weight: 800; line-height: 15px; color: var(--sub); }
+.ps-rhe-n { display: block; font-size: 11.5px; font-weight: 800; line-height: 20px; color: var(--ink); }
+.ps-rhe-row:last-child .ps-rhe-n { color: var(--sub); font-weight: 700; }
+
+/* ── 통계 탭 상단 구간별 상세 표 ── */
+.period-detail { margin-bottom: 14px; padding: 10px 12px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0; max-width: 100%; box-sizing: border-box; }
+.pd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; min-width: 0; }
+.pd-head h3 { font-size: 12.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.pd-head .sub { font-size: 10.5px; font-weight: 600; color: var(--sub); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-scroll { overflow-x: auto; scrollbar-width: none; min-width: 0; max-width: 100%; }
+.pd-scroll::-webkit-scrollbar { display: none; }
+.pd-grid { display: grid; grid-template-columns: var(--pd-cols); align-items: center; column-gap: 2px; row-gap: 2px; min-width: max-content; }
+.pd-h { font-size: 10px; font-weight: 700; line-height: 15px; color: var(--muted); text-align: center; white-space: nowrap; }
+.pd-h.is-cur { color: var(--navy); font-weight: 800; }
+.pd-h-total { color: var(--sub); }
+.pd-team { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.pd-team b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pd-team.away { color: var(--sub); }
+.pd-n { display: block; text-align: center; font-size: 11px; font-weight: 700; line-height: 20px; color: var(--ink); font-variant-numeric: tabular-nums; border-radius: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-n.is-empty { color: var(--muted); font-weight: 600; }
+.pd-n.is-cur { background: var(--navy-tint); color: var(--navy); font-weight: 900; box-shadow: inset 0 0 0 1px #CBD7E8; }
+.pd-n.pd-total, .pd-n.pd-rhe { font-weight: 900; color: var(--navy); }

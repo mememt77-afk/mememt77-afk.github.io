@@ -13,7 +13,7 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -943,6 +943,12 @@ const SLIDE_ACCENT = {
   'fbl-ulsan-jeonbuk': 'K리그1 29라운드 · 문수 홈 2연승 도전',
   'fbl-bayern-dortmund': '분데스리가 · 김민재 클린시트 도전',
   'fbl-tottenham-arsenal': 'EPL 북런던 더비 · 손흥민 선발 예상',
+  'fbl-realmadrid-barcelona': '라리가 엘클라시코 · 산티아고 베르나베우',
+  'fbl-atletico-athletic': '라리가 · 상위권 맞대결',
+  'fbl-inter-acmilan': '세리에A 밀라노 더비 · 산 시로',
+  'fbl-napoli-juventus': '세리에A · 나폴리 홈 2연승 도전',
+  'fbl-psg-marseille': '리그1 · 이강인 선발 예상',
+  'fbl-lyon-monaco': '리그1 · 리옹 홈 승리',
 };
 
 function slideAccent(m) {
@@ -969,7 +975,7 @@ function bigMatchSlides() {
   };
   push(live.find((m) => m.homeId === favId || m.awayId === favId) || ups.find((m) => m.homeId === favId || m.awayId === favId));
   live.forEach(push);
-  ups.filter((m) => m.leagueId === 'epl' || m.leagueId === 'bundesliga').forEach(push);
+  ups.filter((m) => ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'].includes(m.leagueId)).forEach(push);
   ups.forEach(push);
   return picks;
 }
@@ -997,7 +1003,6 @@ function heroSlideHtml(m, idx) {
   }
   return `<a class="fd-slide ${st === 'live' ? 'is-live' : ''}" href="#/match/${m.id}" data-testid="hero-slide-${idx}" data-match="${m.id}">
     <div class="fd-slide-top">
-      <span class="fd-slide-eyebrow">오늘의 빅매치</span>
       ${pill}
     </div>
     <div class="fd-slide-teams">
@@ -1202,7 +1207,7 @@ function renderStandings() {
     <section class="subhero" data-testid="standings-hero">
       <div class="subhero-top"><span class="subhero-kicker">${esc(lg.name)}</span><span class="subhero-date">${new Date().getMonth() + 1}.${new Date().getDate()} 기준</span></div>
       <h2 class="subhero-title">순위표</h2>
-      <div class="subhero-stats"><span>K리그1</span><span>K리그2</span><span>KBL</span><span>WKBL</span><span>NBA</span><span>V리그</span><span>KBO</span><span>MLB</span></div>
+      <div class="subhero-stats">${STANDINGS_ORDER.map((id) => `<span>${esc(STANDINGS[id].name)}</span>`).join('')}</div>
     </section>
     <div class="stand-top">
       <a class="link-inline" href="#/schedule">${ico('back', 15)} 일정으로</a>
@@ -1923,6 +1928,223 @@ function firstGoalFromKeyPlayers(players) {
   }
   return best;
 }
+// -----------------------------------------------------------------------------
+// 14-c. v2.5.0 — 구간별 점수표 (period score strip)
+//   · LIVE 경기방: 스코어보드 아래 · 경기판 위 2줄(홈/원정) 초슬림 스트립
+//   · 종료 리포트: 경기 히어로 아래 같은 스트립
+//   · 통계 탭 상단 · 종료 최종 통계: 팀명 + 구간별 숫자 상세 표
+//   · LiveSim 이벤트가 들어오면 updateLiveDom 이 자동 갱신
+// -----------------------------------------------------------------------------
+function periodParseInning(label) {
+  const mm = String(label || '').match(/(\d+)\s*회\s*(초|말)/);
+  if (!mm) return null;
+  return { inning: Number(mm[1]), half: mm[2] === '초' ? 'top' : 'bottom' };
+}
+
+function periodData(m, sim) {
+  const live = m.live || null;
+
+  // ── 종료 경기(정적 결과) ──────────────────────────────────────────────
+  if (!live || !sim) {
+    const rp = m.result && m.result.periods;
+    if (!rp) return null;
+    const out = {
+      labels: rp.labels.slice(),
+      home: rp.home.slice(),
+      away: rp.away.slice(),
+      cur: -1,
+      total: null,
+      totalLabel: '합계',
+      rhe: null,
+    };
+    if (m.sport === 'basketball' || m.sport === 'football') out.total = { ...m.result.score };
+    if (m.sport === 'volleyball') { out.total = { ...m.result.score }; out.totalLabel = '세트'; }
+    if (m.sport === 'baseball') {
+      const hits = statRowByName(m.result.stats, '안타') || { home: 0, away: 0 };
+      const errs = statRowByName(m.result.stats, '실책') || { home: 0, away: 0 };
+      out.rhe = { home: [m.result.score.home, hits.home, errs.home], away: [m.result.score.away, hits.away, errs.away] };
+    }
+    return out;
+  }
+
+  const ct = live.clockType;
+
+  // ── 축구: 전반 · 후반 + 합계 ──────────────────────────────────────────
+  if (ct === 'football') {
+    let h1 = 0, a1 = 0, h2 = 0, a2 = 0;
+    for (const ev of sim.events) {
+      if (ev.type !== EVENT.GOAL || ev.detail === 'missed_penalty') continue;
+      if (ev.side !== 'home' && ev.side !== 'away') continue;
+      const min = ev.minute == null ? 0 : Number(ev.minute);
+      const side = ev.detail === 'own' ? (ev.side === 'home' ? 'away' : 'home') : ev.side;
+      if (min <= 45) { if (side === 'home') h1 += 1; else a1 += 1; }
+      else { if (side === 'home') h2 += 1; else a2 += 1; }
+    }
+    const secondOn = sim.finished || sim.clock > 45 * 60;
+    return {
+      labels: ['전반', '후반'],
+      home: [h1, secondOn ? h2 : null],
+      away: [a1, secondOn ? a2 : null],
+      cur: sim.finished ? -1 : (sim.clock <= 45 * 60 ? 0 : 1),
+      total: { home: sim.score.home, away: sim.score.away },
+      totalLabel: '합계',
+      rhe: null,
+    };
+  }
+
+  // ── 농구: 1Q·2Q·3Q·4Q (+OT) + 합계 ────────────────────────────────────
+  if (ct === 'basketball') {
+    const QT = 12 * 60;
+    const ends = {};
+    (live.anchorQuarters || []).forEach((q, i) => { if (q) ends[i + 1] = q; });
+    for (const ev of sim.events) {
+      if ((ev.type === 'QuarterEnd' || ev.type === 'FullTime') && ev.quarter && ev.scoreAfter) ends[ev.quarter] = ev.scoreAfter;
+    }
+    const maxQ = Math.max(4, ...Object.keys(ends).map(Number));
+    const curClock = sim.finished ? live.endClock : sim.clock;
+    const curQ = Math.min(maxQ, Math.max(1, Math.floor(Math.max(0, curClock - 1) / QT) + 1));
+    const labels = [], home = [], away = [];
+    let ph = 0, pa = 0, cur = -1;
+    for (let q = 1; q <= maxQ; q++) {
+      labels.push(q <= 4 ? `${q}Q` : q === 5 ? 'OT' : `OT${q - 4}`);
+      if (ends[q]) { home.push(ends[q].home - ph); away.push(ends[q].away - pa); ph = ends[q].home; pa = ends[q].away; }
+      else if (!sim.finished && q === curQ) { home.push(Math.max(0, sim.score.home - ph)); away.push(Math.max(0, sim.score.away - pa)); cur = q - 1; ph = sim.score.home; pa = sim.score.away; }
+      else { home.push(null); away.push(null); }
+    }
+    return { labels, home, away, cur, total: { home: sim.score.home, away: sim.score.away }, totalLabel: '합계', rhe: null };
+  }
+
+  // ── 배구: 1S~5S + 세트 합계 ───────────────────────────────────────────
+  if (ct === 'volleyball') {
+    const finals = {};
+    (live.anchorSetScores || []).forEach((sc, i) => { if (sc) finals[i + 1] = sc; });
+    for (const ev of sim.events) {
+      if (ev.type === 'SetEnd' && ev.setNo && ev.setPoints) finals[ev.setNo] = ev.setPoints;
+    }
+    const labels = ['1S', '2S', '3S', '4S', '5S'];
+    const home = [], away = [];
+    let cur = -1;
+    const si = sim.finished ? null : sim.setInfo;
+    for (let st = 1; st <= 5; st++) {
+      if (finals[st]) { home.push(finals[st].home); away.push(finals[st].away); }
+      else if (si && si.setNo === st) { home.push(si.home); away.push(si.away); cur = st - 1; }
+      else { home.push(null); away.push(null); }
+    }
+    return { labels, home, away, cur, total: { home: sim.score.home, away: sim.score.away }, totalLabel: '세트', rhe: null };
+  }
+
+  // ── 야구: 1~9회 (+연장) + R·H·E ──────────────────────────────────────
+  if (ct === 'baseball') {
+    const base = live.anchorInningRuns || { home: [], away: [] };
+    const home = [], away = [];
+    for (let i = 0; i < 9; i++) { home.push(base.home[i] != null ? base.home[i] : null); away.push(base.away[i] != null ? base.away[i] : null); }
+    let lastH = base.home.reduce((acc, v) => acc + (v || 0), 0);
+    let lastA = base.away.reduce((acc, v) => acc + (v || 0), 0);
+    let maxInn = 9;
+    for (const ev of sim.events) {
+      const pin = periodParseInning(ev.inningLabel);
+      if (!pin) continue;
+      if (pin.inning > maxInn) maxInn = pin.inning;
+      if (!ev.scoreAfter) continue;
+      const dh = ev.scoreAfter.home - lastH;
+      const da = ev.scoreAfter.away - lastA;
+      if (dh) home[pin.inning - 1] = (home[pin.inning - 1] || 0) + dh;
+      if (da) away[pin.inning - 1] = (away[pin.inning - 1] || 0) + da;
+      lastH = ev.scoreAfter.home; lastA = ev.scoreAfter.away;
+    }
+    for (let i = 9; i < maxInn; i++) { home.push(null); away.push(null); }
+    const curPin = sim.finished ? null : periodParseInning(sim.inning);
+    if (sim.finished) {
+      for (let i = 0; i < maxInn - 1; i++) { if (home[i] == null) home[i] = 0; if (away[i] == null) away[i] = 0; }
+    } else if (curPin) {
+      for (let i = 0; i < curPin.inning - 1; i++) { if (home[i] == null) home[i] = 0; if (away[i] == null) away[i] = 0; }
+      if (curPin.half === 'bottom') {
+        if (away[curPin.inning - 1] == null) away[curPin.inning - 1] = 0; // 초(원정) 끝 → 0
+        if (home[curPin.inning - 1] == null) home[curPin.inning - 1] = 0; // 진행 중인 말(홈) = 현재 0점부터
+      } else {
+        if (home[curPin.inning - 2] == null && curPin.inning > 1) home[curPin.inning - 2] = 0;
+        if (away[curPin.inning - 1] == null) away[curPin.inning - 1] = 0;
+      }
+    }
+    const labels = [];
+    for (let i = 1; i <= maxInn; i++) labels.push(String(i));
+    const stats = liveStatsRows(m, sim).rows;
+    const hits = statRowByName(stats, '안타') || { home: 0, away: 0 };
+    const errs = statRowByName(stats, '실책') || { home: 0, away: 0 };
+    return {
+      labels,
+      home,
+      away,
+      cur: curPin ? curPin.inning - 1 : -1,
+      total: null,
+      totalLabel: 'R · H · E',
+      rhe: { home: [sim.score.home, hits.home, errs.home], away: [sim.score.away, hits.away, errs.away] },
+    };
+  }
+  return null;
+}
+
+function periodSig(pd) {
+  if (!pd) return '';
+  return JSON.stringify([pd.labels, pd.home, pd.away, pd.cur, pd.total, pd.rhe]);
+}
+
+function periodCell(v) {
+  return v == null ? '-' : String(v);
+}
+
+function periodStripHtml(m, sim) {
+  const pd = periodData(m, sim);
+  if (!pd) return '';
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const isBase = !!pd.rhe;
+  const cols = `minmax(46px, 0.9fr) repeat(${pd.labels.length}, minmax(24px, 0.62fr))` + (isBase ? '' : ' minmax(36px, 0.7fr)');
+  const head = ['<span class="ps-h ps-team-h"></span>']
+    .concat(pd.labels.map((l, i) => `<span class="ps-h${pd.cur === i ? ' is-cur' : ''}">${esc(l)}</span>`))
+    .concat(isBase ? [] : [`<span class="ps-h ps-h-total">${esc(pd.totalLabel || '합계')}</span>`])
+    .join('');
+  const rowHtml = (side, team, arr, total) => [`<span class="ps-team ${side}"><i class="ps-dot"></i>${esc(team.short)}</span>`]
+    .concat(arr.map((v, i) => `<span class="ps-n${pd.cur === i ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}">${periodCell(v)}</span>`))
+    .concat(total == null ? [] : [`<span class="ps-n ps-total">${total}</span>`])
+    .join('');
+  const rowH = rowHtml('home', h, pd.home, isBase ? null : (pd.total ? pd.total.home : '-'));
+  const rowA = rowHtml('away', a, pd.away, isBase ? null : (pd.total ? pd.total.away : '-'));
+  let rhe = '';
+  if (isBase) {
+    rhe = `<div class="ps-rhe" data-testid="period-rhe">
+      <div class="ps-rhe-row ps-rhe-head"><span>R</span><span>H</span><span>E</span></div>
+      <div class="ps-rhe-row">${pd.rhe.home.map((v) => `<span class="ps-rhe-n">${periodCell(v)}</span>`).join('')}</div>
+      <div class="ps-rhe-row">${pd.rhe.away.map((v) => `<span class="ps-rhe-n">${periodCell(v)}</span>`).join('')}</div>
+    </div>`;
+  }
+  return `<section class="period-strip" id="periodStrip" data-testid="period-strip" data-sport="${esc(m.sport)}" data-ct="${esc(m.live ? m.live.clockType : m.sport)}" data-sig="${esc(periodSig(pd))}">
+    <div class="ps-scroll" data-testid="period-scroll"><div class="ps-grid" style="--ps-cols:${cols};">${head}${rowH}${rowA}</div></div>
+    ${rhe}
+  </section>`;
+}
+
+function periodDetailHtml(m, sim) {
+  const pd = periodData(m, sim);
+  if (!pd) return '';
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const isBase = !!pd.rhe;
+  const cols = `minmax(54px, 1.1fr) repeat(${pd.labels.length}, minmax(24px, 0.7fr))` + (isBase ? ' repeat(3, minmax(22px, 0.6fr))' : ' minmax(38px, 0.8fr)');
+  const head = ['<span class="pd-h pd-team-h">팀</span>']
+    .concat(pd.labels.map((l, i) => `<span class="pd-h${pd.cur === i ? ' is-cur' : ''}">${esc(l)}</span>`))
+    .concat(isBase ? ['<span class="pd-h pd-h-total">R</span>', '<span class="pd-h pd-h-total">H</span>', '<span class="pd-h pd-h-total">E</span>'] : [`<span class="pd-h pd-h-total">${esc(pd.totalLabel || '합계')}</span>`])
+    .join('');
+  const rheArr = (side) => (isBase ? pd.rhe[side].map((v) => `<span class="pd-n pd-rhe">${periodCell(v)}</span>`).join('') : `<span class="pd-n pd-total">${pd.total ? pd.total[side] : '-'}</span>`);
+  const rowHtml = (side, team, arr) => `<span class="pd-team ${side}">${emblem(team.id, 16)}<b>${esc(team.short)}</b></span>`
+    + arr.map((v, i) => `<span class="pd-n${pd.cur === i ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}">${periodCell(v)}</span>`).join('')
+    + rheArr(side);
+  return `<div class="period-detail" data-testid="period-detail" data-sport="${esc(m.sport)}">
+    <div class="pd-head"><h3>구간별 점수</h3><span class="sub">${isBase ? '이닝별 득점 · R(득점) · H(안타) · E(실책)' : (m.sport === 'volleyball' ? '세트별 점수 · 세트 합계' : '구간별 득점 · 합계')}</span></div>
+    <div class="pd-scroll"><div class="pd-grid" style="--pd-cols:${cols};">${head}${rowHtml('home', h, pd.home)}${rowHtml('away', a, pd.away)}</div></div>
+  </div>`;
+}
+
 function specialRecords(match, sim) {
   const h = TEAMS[match.homeId];
   const a = TEAMS[match.awayId];
@@ -2234,13 +2456,14 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = `<div class="feed" id="feed" data-testid="live-feed" aria-live="polite">${liveFeedHtml(sim)}</div>`;
   else if (tab === 'timeline') panel = `<ul class="tl-list" id="timelineList" data-testid="live-timeline">${timelineHtml(m)}</ul>`;
-  else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats"><div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}</div>`;
+  else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats"><div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${periodDetailHtml(m, sim)}${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}</div>`;
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">* 데모 시나리오 기준 라인업입니다.</p></div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   const demoToggle = `<button class="tracker-toggle sim-panel-btn ${demoOpen ? 'open' : ''}" type="button" data-act="sim-panel-toggle" data-testid="sim-panel-toggle" aria-expanded="${demoOpen ? 'true' : 'false'}" aria-controls="simControls">시연 제어</button>`;
   return `
     <div class="room-head" id="roomHead">
       ${liveScoreboardHtml(m, sim)}
+      ${periodStripHtml(m, sim)}
       ${trackerFor(m).html(sim, demoToggle)}
       <div class="room-tabs" role="tablist" aria-label="경기방 메뉴">
         ${tabs
@@ -2279,6 +2502,7 @@ function renderFinished(m) {
       <p class="match-hero-sub">${esc(data.summary)}</p>
       <div class="match-hero-meta"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
     </section>
+    ${periodStripHtml(m, simStore[m.id] || null)}
 
     <section class="card" data-testid="finished-key">
       <div class="card-head"><h2>주요 기록</h2><span class="sub">득점자 · MVP</span></div>
@@ -2294,6 +2518,7 @@ function renderFinished(m) {
 
     <section class="card" data-testid="finished-stats">
       <div class="card-head"><h2>최종 통계</h2><span class="sub">${esc(h.short)} vs ${esc(a.short)}</span></div>
+      ${periodDetailHtml(m, simStore[m.id] || null)}
       ${specialRecordsHtml(m, simStore[m.id] || null)}
       ${statRowsHtml(data.stats || [])}
     </section>
@@ -2595,7 +2820,7 @@ function updateLiveDom(sim) {
   const sb = $('statsBody');
   if (sb) {
     const stats = liveStatsRows(m, sim);
-    sb.innerHTML = `<div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}`;
+    sb.innerHTML = `<div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${periodDetailHtml(m, sim)}${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}`;
   }
   const ctl = $('simToggle');
   if (ctl) {
@@ -2611,6 +2836,12 @@ function updateLiveDom(sim) {
   if (dotEl) dotEl.classList.toggle('ended', !!sim.finished);
   const tr = trackers[m.id];
   if (tr) tr.sync(sim);
+  const psEl = $('periodStrip');
+  if (psEl && m.live) {
+    const pd = periodData(m, sim);
+    const sig = periodSig(pd);
+    if (sig && psEl.dataset.sig !== sig) psEl.outerHTML = periodStripHtml(m, sim);
+  }
 }
 
 function syncControls(sim) {
