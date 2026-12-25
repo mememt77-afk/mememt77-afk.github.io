@@ -2,17 +2,18 @@
 import {
   SPORTS, SPORT_NAME, TEAMS, LEAGUES_META, LEAGUE_NAME, STANDINGS, STANDINGS_ORDER, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
+  USE_REAL_LOGOS, TEAM_LOGOS,
 } from './data_source.js';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
-  sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock,
+  sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -410,7 +411,10 @@ function emblem(teamId, size = 40) {
   if (!t) return '';
   const uid = `em${++emblemSeq}`;
   const vbH = t.sport === 'football' ? 52 : 48;
-  return `<svg class="emblem" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;
+  const crest = `<svg class="emblem${USE_REAL_LOGOS && TEAM_LOGOS[teamId] ? ' emblem-fb' : ''}" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;
+  // v2.3 — TheSportsDB 공개 실사 로고(USE_REAL_LOGOS 1줄 스위치) · 로드 실패 시 즉시 벡터 크레스트 폴백
+  if (!USE_REAL_LOGOS || !TEAM_LOGOS[teamId]) return crest;
+  return `<i class="emblem-real" data-logo="${esc(teamId)}" style="width:${size}px;height:${size}px"><img class="emblem-img" src="${esc(TEAM_LOGOS[teamId])}" alt="${esc(t.name)} 로고" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()">${crest}</i>`;
 }
 
 // -----------------------------------------------------------------------------
@@ -1880,6 +1884,270 @@ function statRowsHtml(rows) {
     .join('')}</div>`;
 }
 
+// -----------------------------------------------------------------------------
+// 14-b. v2.3 종목별 '핵심 스페셜 기록' — 순수 경기 기록·첫 기록 통계
+//   · LIVE 경기방 '통계' 탭 + 종료 리포트 '최종 통계' 맨 위에 표시
+//   · LiveSim 이벤트가 들어올 때마다 자동 재계산 (updateLiveDom)
+//   · 이력에 없는 기록은 지어내지 않고 '-'·'미발생'으로 정직하게 표기
+// -----------------------------------------------------------------------------
+function statRowByName(stats, name) {
+  const row = (stats || []).find((s) => s.name === name);
+  return row ? { home: Number(row.home) || 0, away: Number(row.away) || 0 } : null;
+}
+function sideShort(match, side) {
+  if (side === 'home') return TEAMS[match.homeId].short;
+  if (side === 'away') return TEAMS[match.awayId].short;
+  return '';
+}
+function firstGoalFromKeyPlayers(players) {
+  let best = null;
+  for (const p of players || []) {
+    const line = String(p.line || '');
+    const m = line.match(/(\d+)'/);
+    if (!m || !/골/.test(line)) continue;
+    const min = Number(m[1]);
+    if (!best || min < best.min) best = { min, name: p.name, teamId: p.teamId, line };
+  }
+  return best;
+}
+function specialRecords(match, sim) {
+  const h = TEAMS[match.homeId];
+  const a = TEAMS[match.awayId];
+  const out = [];
+  const add = (key, label, value, sub) => out.push({ key, label, value: value == null || value === '' ? '-' : String(value), sub: sub || '' });
+  const events = sim ? sim.events : [];
+  const res = match.result || null;
+  const rstats = res ? res.stats : null;
+  const partialLedger = !!(sim && match.live && match.live.clockType !== 'football'); // 축구 외 종목은 중계 이벤트가 경기 도중부터 기록됨
+  const none = (key, label) => add(key, label, partialLedger ? '-' : '미발생', partialLedger ? '중계 기록 없음' : '기록 없음');
+
+  if (match.sport === 'football') {
+    // 1) 코너킥 합계 (홈·원정)
+    let corners = null;
+    if (sim && match.live && match.live.statsCheckpoints) {
+      const s = footballStatsAt(match.live.statsCheckpoints, Math.min(90, sim.clock / 60));
+      if (s && s.corners) corners = { home: s.corners.home, away: s.corners.away };
+    }
+    if (!corners && rstats) corners = statRowByName(rstats, '코너킥');
+    if (corners) add('corners', '코너킥 합계', `${corners.home} : ${corners.away}`, `${h.short} ${corners.home} · ${a.short} ${corners.away}`);
+    else add('corners', '코너킥 합계', '-', '기록 없음');
+
+    // 2) 첫 골
+    const goals = events.filter((ev) => ev.type === EVENT.GOAL && ev.detail !== 'missed_penalty');
+    if (goals.length) {
+      const ev = goals[0];
+      const scorerSide = ev.detail === 'own' ? (ev.side === 'home' ? 'away' : 'home') : ev.side;
+      add('first-goal', '첫 골', `${minuteLabel(ev)} ${ev.player || ''}`.trim(), `${sideShort(match, scorerSide)}${ev.assist ? ` · 도움 ${ev.assist}` : ''}`);
+    } else if (res && res.keyPlayers) {
+      const fg = firstGoalFromKeyPlayers(res.keyPlayers);
+      if (fg) add('first-goal', '첫 골', `${fg.min}' ${fg.name}`, `${TEAMS[fg.teamId].short} · ${fg.line.replace(/^\d+'\s*/, '')}`);
+      else add('first-goal', '첫 골', '-', '득점 기록 없음');
+    } else if (sim && sim.finished) {
+      add('first-goal', '첫 골', '미발생', '무득점');
+    } else {
+      add('first-goal', '첫 골', '미발생', '아직 골 없음');
+    }
+
+    // 3) 첫 코너킥 — 체크포인트 사이 구간에서 처음 증가한 시점과 팀
+    let firstCorner = null;
+    if (sim && match.live && match.live.statsCheckpoints) {
+      const maxMin = Math.min(90, sim.clock / 60);
+      let prev = null;
+      for (const cp of match.live.statsCheckpoints) {
+        if (cp.minute > maxMin) break;
+        const tot = cp.corners.home + cp.corners.away;
+        const prevTot = prev ? prev.corners.home + prev.corners.away : 0;
+        if (tot > 0 && prevTot === 0) {
+          const dh = cp.corners.home - (prev ? prev.corners.home : 0);
+          const da = cp.corners.away - (prev ? prev.corners.away : 0);
+          const side = dh > 0 && da === 0 ? 'home' : da > 0 && dh === 0 ? 'away' : null;
+          firstCorner = { minute: cp.minute, side };
+          break;
+        }
+        prev = cp;
+      }
+    }
+    if (firstCorner) add('first-corner', '첫 코너킥', `${firstCorner.minute}분 이전`, firstCorner.side ? sideShort(match, firstCorner.side) : '양 팀');
+    else add('first-corner', '첫 코너킥', '-', '기록 없음');
+
+    // 4) 첫 경고(카드)
+    const cards = events.filter((ev) => ev.type === EVENT.CARD);
+    if (cards.length) {
+      const ev = cards[0];
+      const kind = ev.detail === 'red' ? '퇴장' : ev.detail === 'second_yellow' ? '경고 누적 퇴장' : '경고';
+      add('first-card', '첫 경고', `${minuteLabel(ev)} ${ev.player || ''}`.trim(), `${sideShort(match, ev.side)} · ${kind}`);
+    } else if (rstats && statRowByName(rstats, '경고')) {
+      const c = statRowByName(rstats, '경고');
+      add('first-card', '첫 경고', '-', `경고 ${h.short} ${c.home} · ${a.short} ${c.away}`);
+    } else {
+      none('first-card', '첫 경고');
+    }
+
+    // 5) 전반 점수
+    if (sim) {
+      const half = events.find((ev) => ev.type === EVENT.HALF);
+      if (half || sim.clock >= 45 * 60 || sim.finished) {
+        let hh = 0;
+        let aa = 0;
+        for (const ev of goals) {
+          if (ev.minute == null || ev.minute > 45) continue;
+          if (ev.detail === 'own') {
+            if (ev.side === 'home') aa += 1;
+            else hh += 1;
+          } else if (ev.side === 'home') hh += 1;
+          else if (ev.side === 'away') aa += 1;
+        }
+        add('half-score', '전반 점수', `${hh} : ${aa}`, `${h.short} · ${a.short}`);
+      } else {
+        add('half-score', '전반 점수', '-', '전반 진행 중');
+      }
+    } else {
+      add('half-score', '전반 점수', '-', '이벤트 기록 없음');
+    }
+    return out;
+  }
+
+  if (match.sport === 'basketball') {
+    // 1) 첫 3점슛
+    const b3 = events.find((ev) => ev.type === 'Basket3');
+    if (b3) add('first-three', '첫 3점슛', b3.player || '-', `${sideShort(match, b3.side)} · ${basketballClock(b3.at || 0)}`);
+    else if (rstats) {
+      const t3 = statRowByName(rstats, '3점슛 성공');
+      add('first-three', '첫 3점슛', '-', t3 ? `3점슛 성공 ${h.short} ${t3.home} · ${a.short} ${t3.away}` : '이벤트 기록 없음');
+    } else none('first-three', '첫 3점슛');
+
+    // 2) 첫 2점/득점
+    const firstScore = events.find((ev) => ['Basket2', 'Basket3', 'FreeThrow'].includes(ev.type));
+    if (firstScore) add('first-score', '첫 득점', firstScore.player || '-', `${sideShort(match, firstScore.side)} · ${basketballClock(firstScore.at || 0)}`);
+    else none('first-score', '첫 득점');
+
+    // 3) 1쿼터 점수 — 1쿼터 종료 스냅샷이 있을 때만
+    const q1 = events.find((ev) => ev.type === 'QuarterEnd' && Number(ev.quarter) === 1);
+    if (q1 && q1.scoreAfter) add('q1-score', '1쿼터 점수', `${q1.scoreAfter.home} : ${q1.scoreAfter.away}`, `${h.short} · ${a.short}`);
+    else add('q1-score', '1쿼터 점수', '-', '1쿼터 기록 없음');
+
+    // 4) 최다 리드 (이벤트 스코어 스냅샷 기준) / 종료 정적 데이터는 최종 점수차
+    const scored = events.filter((ev) => ev.scoreAfter);
+    if (scored.length) {
+      let bestHome = { diff: 0, at: null };
+      let bestAway = { diff: 0, at: null };
+      for (const ev of scored) {
+        const d = ev.scoreAfter.home - ev.scoreAfter.away;
+        if (d > bestHome.diff) bestHome = { diff: d, at: ev.at };
+        if (-d > bestAway.diff) bestAway = { diff: -d, at: ev.at };
+      }
+      if (sim && sim.clock != null) {
+        const d = sim.score.home - sim.score.away;
+        if (d > bestHome.diff) bestHome = { diff: d, at: sim.clock };
+        if (-d > bestAway.diff) bestAway = { diff: -d, at: sim.clock };
+      }
+      if (bestHome.diff === 0 && bestAway.diff === 0) add('max-lead', '최다 리드', '-', '리드 없음');
+      else if (bestHome.diff >= bestAway.diff) add('max-lead', '최다 리드', `${h.short} +${bestHome.diff}`, bestHome.at != null && bestHome.diff > 0 ? basketballClock(bestHome.at) : '');
+      else add('max-lead', '최다 리드', `${a.short} +${bestAway.diff}`, bestAway.at != null && bestAway.diff > 0 ? basketballClock(bestAway.at) : '');
+    } else if (res && res.score) {
+      const d = res.score.home - res.score.away;
+      if (d === 0) add('max-lead', '점수차', '0', '동점');
+      else if (d > 0) add('max-lead', '점수차', `${h.short} +${d}`, `${res.score.home} : ${res.score.away}`);
+      else add('max-lead', '점수차', `${a.short} +${-d}`, `${res.score.home} : ${res.score.away}`);
+    } else add('max-lead', '최다 리드', '-', '기록 없음');
+
+    // 5) 작전타임 사용
+    if (sim) {
+      const toHome = events.filter((ev) => ev.type === 'Timeout' && ev.side === 'home').length;
+      const toAway = events.filter((ev) => ev.type === 'Timeout' && ev.side === 'away').length;
+      add('timeouts', '작전타임 사용', `${toHome} : ${toAway}`, `${h.short} · ${a.short}`);
+    } else {
+      add('timeouts', '작전타임 사용', '-', '이벤트 기록 없음');
+    }
+    return out;
+  }
+
+  if (match.sport === 'baseball') {
+    // 1) 5이닝 점수 — 5회 종료 스냅샷이 있을 때만
+    const inn5 = events.find((ev) => ev.type === 'InningEnd' && /^5회/.test(ev.inningLabel || ''));
+    if (inn5 && inn5.scoreAfter) add('inning5', '5이닝 점수', `${inn5.scoreAfter.home} : ${inn5.scoreAfter.away}`, `${h.short} · ${a.short} (5회 종료)`);
+    else add('inning5', '5이닝 점수', '-', '이닝별 기록 없음');
+
+    // 2) 첫 볼넷
+    const walk = events.find((ev) => ev.type === 'Walk');
+    if (walk) add('first-walk', '첫 볼넷', walk.player || '-', `${walk.inningLabel || ''} · ${sideShort(match, walk.side)}`.trim());
+    else if (sim) none('first-walk', '첫 볼넷');
+    else add('first-walk', '첫 볼넷', '-', rstats && statRowByName(rstats, '볼넷') ? `볼넷 ${h.short} ${statRowByName(rstats, '볼넷').home} · ${a.short} ${statRowByName(rstats, '볼넷').away}` : '이벤트 기록 없음');
+
+    // 3) 첫 안타
+    const hit = events.find((ev) => ev.type === 'Hit');
+    if (hit) add('first-hit', '첫 안타', hit.player || '-', `${hit.inningLabel || ''} · ${sideShort(match, hit.side)}`.trim());
+    else if (sim) none('first-hit', '첫 안타');
+    else add('first-hit', '첫 안타', '-', rstats && statRowByName(rstats, '안타') ? `안타 ${h.short} ${statRowByName(rstats, '안타').home} · ${a.short} ${statRowByName(rstats, '안타').away}` : '이벤트 기록 없음');
+
+    // 4) 첫 득점
+    const run = events.find((ev) => ['Hit', 'Homerun', 'Run'].includes(ev.type) && Number(ev.points) > 0);
+    if (run) add('first-run', '첫 득점', `${run.player || ''} ${run.points || 1}타점`.trim(), `${run.inningLabel || ''} · ${sideShort(match, run.side)}`.trim());
+    else if (sim) none('first-run', '첫 득점');
+    else add('first-run', '첫 득점', '-', '이벤트 기록 없음');
+
+    // 5) 홈런 합계
+    if (sim) {
+      const hrH = events.filter((ev) => ev.type === 'Homerun' && ev.side === 'home').reduce((n, ev) => n + (Number(ev.points) ? 1 : 0), 0);
+      const hrA = events.filter((ev) => ev.type === 'Homerun' && ev.side === 'away').reduce((n, ev) => n + (Number(ev.points) ? 1 : 0), 0);
+      add('homeruns', '홈런 합계', `${hrH} : ${hrA}`, `${h.short} · ${a.short}`);
+    } else {
+      const hr = rstats ? statRowByName(rstats, '홈런') : null;
+      if (hr) add('homeruns', '홈런 합계', `${hr.home} : ${hr.away}`, `${h.short} · ${a.short}`);
+      else add('homeruns', '홈런 합계', '-', '기록 없음');
+    }
+    return out;
+  }
+
+  // 배구 (volleyball)
+  const rallies = events.filter((ev) => ev.type === 'Rally');
+  const ace = rallies.find((ev) => ev.detail === 'ace');
+  if (ace) add('first-ace', '첫 서브에이스', ace.player || '-', `${ace.setNo}세트 ${ace.setPoints ? `${ace.setPoints.home}-${ace.setPoints.away}` : ''} · ${sideShort(match, ace.side)}`.trim());
+  else if (sim) none('first-ace', '첫 서브에이스');
+  else add('first-ace', '첫 서브에이스', '-', rstats && statRowByName(rstats, '서브 에이스') ? `서브 에이스 ${h.short} ${statRowByName(rstats, '서브 에이스').home} · ${a.short} ${statRowByName(rstats, '서브 에이스').away}` : '이벤트 기록 없음');
+
+  const block = rallies.find((ev) => ev.detail === 'block');
+  if (block) add('first-block', '첫 블로킹', block.player || '-', `${block.setNo}세트 ${block.setPoints ? `${block.setPoints.home}-${block.setPoints.away}` : ''} · ${sideShort(match, block.side)}`.trim());
+  else if (sim) none('first-block', '첫 블로킹');
+  else add('first-block', '첫 블로킹', '-', rstats && statRowByName(rstats, '블로킹') ? `블로킹 ${h.short} ${statRowByName(rstats, '블로킹').home} · ${a.short} ${statRowByName(rstats, '블로킹').away}` : '이벤트 기록 없음');
+
+  // 세트별 선취점 — 세트 첫 랠리(스코어 1-0/0-1)부터 기록된 세트만
+  const setFirst = {};
+  for (const ev of rallies) {
+    if (!ev.setPoints) continue;
+    const sp = ev.setPoints.home + ev.setPoints.away;
+    if (sp === 1 && ev.setNo != null && setFirst[ev.setNo] == null) setFirst[ev.setNo] = ev.side;
+  }
+  const setNos = Object.keys(setFirst).map(Number).sort((x, y) => x - y);
+  if (setNos.length) {
+    const first = setNos[0];
+    const rest = setNos.slice(1).map((s) => `${s}세트 ${sideShort(match, setFirst[s])}`).join(' · ');
+    add('set-first', '세트별 선취점', `${first}세트 ${sideShort(match, setFirst[first])}`, rest || '기록된 세트 기준');
+  } else {
+    add('set-first', '세트별 선취점', '-', '세트 첫 점수 기록 없음');
+  }
+
+  if (sim) add('set-score', '세트 스코어', `${sim.score.home} : ${sim.score.away}`, `${h.short} · ${a.short}`);
+  else if (res && res.score) add('set-score', '세트 스코어', `${res.score.home} : ${res.score.away}`, `${h.short} · ${a.short}`);
+  else add('set-score', '세트 스코어', '-', '기록 없음');
+  return out;
+}
+
+function specialRecordsHtml(match, sim) {
+  const items = specialRecords(match, sim);
+  const scope = sim && !sim.finished ? '중계 기록 기준 · 자동 갱신' : '경기 기록 기준';
+  return `<div class="special-block" data-testid="special-records" data-sport="${esc(match.sport)}">
+    <div class="special-head"><h3>핵심 스페셜 기록</h3><span class="sub">${scope}</span></div>
+    <div class="special-grid">${items
+      .map((it) => `<div class="special-card${it.value === '-' ? ' is-empty' : ''}" data-testid="special-${esc(it.key)}" data-key="${esc(it.key)}">
+      <span class="sp-label">${esc(it.label)}</span>
+      <strong class="sp-value">${esc(it.value)}</strong>
+      <span class="sp-sub">${esc(it.sub || '')}</span>
+    </div>`)
+      .join('')}</div>
+  </div>`;
+}
+
 function timelineHtml(m) {
   const sim = simStore[m.id];
   if (!sim || !sim.events.length) return '<li class="tl-empty">아직 기록된 이벤트가 없어요. 경기가 시작되면 여기에 표시됩니다.</li>';
@@ -1953,7 +2221,7 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = `<div class="feed" id="feed" data-testid="live-feed" aria-live="polite">${liveFeedHtml(sim)}</div>`;
   else if (tab === 'timeline') panel = `<ul class="tl-list" id="timelineList" data-testid="live-timeline">${timelineHtml(m)}</ul>`;
-  else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats"><div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${statRowsHtml(stats.rows)}</div>`;
+  else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats"><div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}</div>`;
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">* 데모 시나리오 기준 라인업입니다.</p></div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   const demoToggle = `<button class="tracker-toggle sim-panel-btn ${demoOpen ? 'open' : ''}" type="button" data-act="sim-panel-toggle" data-testid="sim-panel-toggle" aria-expanded="${demoOpen ? 'true' : 'false'}" aria-controls="simControls">시연 제어</button>`;
@@ -2013,6 +2281,7 @@ function renderFinished(m) {
 
     <section class="card" data-testid="finished-stats">
       <div class="card-head"><h2>최종 통계</h2><span class="sub">${esc(h.short)} vs ${esc(a.short)}</span></div>
+      ${specialRecordsHtml(m, simStore[m.id] || null)}
       ${statRowsHtml(data.stats || [])}
     </section>
 
@@ -2311,7 +2580,7 @@ function updateLiveDom(sim) {
   const sb = $('statsBody');
   if (sb) {
     const stats = liveStatsRows(m, sim);
-    sb.innerHTML = `<div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${statRowsHtml(stats.rows)}`;
+    sb.innerHTML = `<div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}`;
   }
   const ctl = $('simToggle');
   if (ctl) {

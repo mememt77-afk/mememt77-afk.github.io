@@ -1,0 +1,808 @@
+{
+ "generatedAt": "2026-12-25T11:43:29+0900",
+ "source": "TheSportsDB free API (searchteams) — public strBadge URL only, no re-hosting",
+ "apiKeys": [
+  "123",
+  "3"
+ ],
+ "totalTeams": 58,
+ "matched": 51,
+ "pending": [],
+ "logos": {
+  "incheon": "https://r2.thesportsdb.com/images/media/team/badge/2no9nq1579473100.png",
+  "fcseoul": "https://r2.thesportsdb.com/images/media/team/badge/31z1zf1579473186.png",
+  "ulsan": "https://r2.thesportsdb.com/images/media/team/badge/0wooic1706533767.png",
+  "jeonbuk": "https://r2.thesportsdb.com/images/media/team/badge/8jif3b1747853225.png",
+  "pohang": "https://r2.thesportsdb.com/images/media/team/badge/63jst01769097748.png",
+  "suwonfc": "https://r2.thesportsdb.com/images/media/team/badge/x39pm41589559443.png",
+  "daejeon": "https://r2.thesportsdb.com/images/media/team/badge/o9z6eq1589558557.png",
+  "gwangju": "https://r2.thesportsdb.com/images/media/team/badge/uuzr4x1579473084.png",
+  "gangwon": "https://r2.thesportsdb.com/images/media/team/badge/c4igx71579729617.png",
+  "jeju": "https://r2.thesportsdb.com/images/media/team/badge/hna7ae1736207131.png",
+  "daegu": "https://r2.thesportsdb.com/images/media/team/badge/xzjzn11579473073.png",
+  "gimcheon": "https://r2.thesportsdb.com/images/media/team/badge/g4cjyk1609536787.png",
+  "suwonsamsung": "https://r2.thesportsdb.com/images/media/team/badge/ym5u611579473171.png",
+  "busan": "https://r2.thesportsdb.com/images/media/team/badge/rc0vie1579473061.png",
+  "tottenham": "https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png",
+  "arsenal": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
+  "bayern": "https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png",
+  "dortmund": "https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png",
+  "seoul-sk": "https://r2.thesportsdb.com/images/media/team/badge/qkd9sv1593415101.png",
+  "wonju-db": "https://r2.thesportsdb.com/images/media/team/badge/ykuvm71742844633.png",
+  "changwon-lg": "https://r2.thesportsdb.com/images/media/team/badge/hukrtk1637980666.png",
+  "suwon-kt": "https://r2.thesportsdb.com/images/media/team/badge/p4yuz91792782225.png",
+  "ulsan-mobis": "https://r2.thesportsdb.com/images/media/team/badge/tbd2hd1742844034.png",
+  "anyang-kgc": "https://r2.thesportsdb.com/images/media/team/badge/m3d36m1792782157.png",
+  "goyang-sono": "https://r2.thesportsdb.com/images/media/team/badge/l2qn7d1742844779.png",
+  "daegu-kogas": "https://r2.thesportsdb.com/images/media/team/badge/o7hywg1792782119.png",
+  "seoul-samsung": "https://r2.thesportsdb.com/images/media/team/badge/gze7e01742844845.png",
+  "busan-kcc": "https://r2.thesportsdb.com/images/media/team/badge/9h9fqx1637980679.png",
+  "koreanair": "https://r2.thesportsdb.com/images/media/team/badge/p0dksg1764491796.png",
+  "hyundai-capital": "https://r2.thesportsdb.com/images/media/team/badge/lrexh71764491599.png",
+  "kepco": "https://r2.thesportsdb.com/images/media/team/badge/waehjz1764492198.png",
+  "samsung-life": "https://r2.thesportsdb.com/images/media/team/badge/e18x731781013382.png",
+  "okman": "https://r2.thesportsdb.com/images/media/team/badge/yjisbs1764491533.png",
+  "samsung-fire": "https://r2.thesportsdb.com/images/media/team/badge/fv60vl1764491722.png",
+  "kb-ins": "https://r2.thesportsdb.com/images/media/team/badge/zeigl41764491458.png",
+  "woori-card": "https://r2.thesportsdb.com/images/media/team/badge/tv5ef51764491853.png",
+  "heungkuk": "https://r2.thesportsdb.com/images/media/team/badge/ipjh271764492880.png",
+  "hyundai-e": "https://r2.thesportsdb.com/images/media/team/badge/sl90qw1764493004.png",
+  "gs-caltex": "https://r2.thesportsdb.com/images/media/team/badge/c2cle61764492625.png",
+  "ibk": "https://r2.thesportsdb.com/images/media/team/badge/vfplue1764492776.png",
+  "dodram": "https://r2.thesportsdb.com/images/media/team/badge/hifiu21764492487.png",
+  "kia": "https://r2.thesportsdb.com/images/media/team/badge/2z389i1648069353.png",
+  "lg": "https://r2.thesportsdb.com/images/media/team/badge/ajpsiq1648069368.png",
+  "samsung-lions": "https://r2.thesportsdb.com/images/media/team/badge/5u6k511589709673.png",
+  "doosan": "https://r2.thesportsdb.com/images/media/team/badge/2qo9zp1740573854.png",
+  "ssg": "https://r2.thesportsdb.com/images/media/team/badge/kii9pd1742225451.png",
+  "lotte": "https://r2.thesportsdb.com/images/media/team/badge/p7q92w1742225576.png",
+  "hanwha": "https://r2.thesportsdb.com/images/media/team/badge/7aztmc1740573842.png",
+  "nc": "https://r2.thesportsdb.com/images/media/team/badge/6gwcg81589708218.png",
+  "kt": "https://r2.thesportsdb.com/images/media/team/badge/qk8erg1589709962.png",
+  "kiwoom": "https://r2.thesportsdb.com/images/media/team/badge/qcj18p1589709259.png"
+ },
+ "detail": {
+  "incheon": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "incheon",
+    "sport": "football",
+    "apiTeam": "Incheon United",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138110",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/2no9nq1579473100.png",
+    "badgeInfo": "image/png 138098b",
+    "query": "Incheon United"
+   }
+  },
+  "fcseoul": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "fcseoul",
+    "sport": "football",
+    "apiTeam": "FC Seoul",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138115",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/31z1zf1579473186.png",
+    "badgeInfo": "image/png 125167b",
+    "query": "FC Seoul"
+   }
+  },
+  "ulsan": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "ulsan",
+    "sport": "football",
+    "apiTeam": "Ulsan HD",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138117",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/0wooic1706533767.png",
+    "badgeInfo": "image/png 86822b",
+    "query": "Ulsan HD"
+   }
+  },
+  "jeonbuk": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "jeonbuk",
+    "sport": "football",
+    "apiTeam": "Jeonbuk Hyundai Motors",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138111",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/8jif3b1747853225.png",
+    "badgeInfo": "image/png 78275b",
+    "query": "Jeonbuk Hyundai Motors"
+   }
+  },
+  "pohang": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "pohang",
+    "sport": "football",
+    "apiTeam": "Pohang Steelers",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138112",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/63jst01769097748.png",
+    "badgeInfo": "image/png 81610b",
+    "query": "Pohang Steelers"
+   }
+  },
+  "suwonfc": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "suwonfc",
+    "sport": "football",
+    "apiTeam": "Suwon FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "139789",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/x39pm41589559443.png",
+    "badgeInfo": "image/png 131517b",
+    "query": "Suwon FC"
+   }
+  },
+  "daejeon": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "daejeon",
+    "sport": "football",
+    "apiTeam": "Daejeon Hana Citizen",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "139785",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/o9z6eq1589558557.png",
+    "badgeInfo": "image/png 79849b",
+    "query": "Daejeon Hana Citizen"
+   }
+  },
+  "gwangju": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gwangju",
+    "sport": "football",
+    "apiTeam": "Gwangju FC",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138109",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/uuzr4x1579473084.png",
+    "badgeInfo": "image/png 218616b",
+    "query": "Gwangju FC"
+   }
+  },
+  "gangwon": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gangwon",
+    "sport": "football",
+    "apiTeam": "Gangwon FC",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138108",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/c4igx71579729617.png",
+    "badgeInfo": "image/png 110420b",
+    "query": "Gangwon FC"
+   }
+  },
+  "jeju": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "jeju",
+    "sport": "football",
+    "apiTeam": "Jeju SK",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "139078",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/hna7ae1736207131.png",
+    "badgeInfo": "image/png 78503b",
+    "query": "Jeju United"
+   }
+  },
+  "daegu": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "daegu",
+    "sport": "football",
+    "apiTeam": "Daegu FC",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "138107",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/xzjzn11579473073.png",
+    "badgeInfo": "image/png 192703b",
+    "query": "Daegu FC"
+   }
+  },
+  "gimcheon": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "gimcheon",
+    "sport": "football",
+    "apiTeam": "Gimcheon Sangmu",
+    "apiLeague": "South Korean K League 1",
+    "apiTeamId": "138113",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/g4cjyk1609536787.png",
+    "badgeInfo": "image/png 131517b",
+    "query": "Gimcheon Sangmu"
+   }
+  },
+  "suwonsamsung": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "suwonsamsung",
+    "sport": "football",
+    "apiTeam": "Suwon Samsung Bluewings",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "138116",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ym5u611579473171.png",
+    "badgeInfo": "image/png 82357b",
+    "query": "Suwon Samsung Bluewings"
+   }
+  },
+  "busan": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "busan",
+    "sport": "football",
+    "apiTeam": "Busan IPark",
+    "apiLeague": "South Korean K League 2",
+    "apiTeamId": "138106",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/rc0vie1579473061.png",
+    "badgeInfo": "image/png 45966b",
+    "query": "Busan IPark"
+   }
+  },
+  "tottenham": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "tottenham",
+    "sport": "football",
+    "apiTeam": "Tottenham Hotspur",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133616",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png",
+    "badgeInfo": "image/png 61017b",
+    "query": "Tottenham Hotspur"
+   }
+  },
+  "arsenal": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "arsenal",
+    "sport": "football",
+    "apiTeam": "Arsenal",
+    "apiLeague": "English Premier League",
+    "apiTeamId": "133604",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
+    "badgeInfo": "image/png 127571b",
+    "query": "Arsenal"
+   }
+  },
+  "bayern": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "bayern",
+    "sport": "football",
+    "apiTeam": "Bayern Munich",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133664",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png",
+    "badgeInfo": "image/png 126065b",
+    "query": "Bayern Munich"
+   }
+  },
+  "dortmund": {
+   "sport": "football",
+   "status": "matched",
+   "match": {
+    "id": "dortmund",
+    "sport": "football",
+    "apiTeam": "Borussia Dortmund",
+    "apiLeague": "German Bundesliga",
+    "apiTeamId": "133650",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png",
+    "badgeInfo": "image/png 51888b",
+    "query": "Borussia Dortmund"
+   }
+  },
+  "seoul-sk": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "seoul-sk",
+    "sport": "basketball",
+    "apiTeam": "Seoul SK Knights",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "139989",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/qkd9sv1593415101.png",
+    "badgeInfo": "image/png 129137b",
+    "query": "Seoul SK Knights"
+   }
+  },
+  "wonju-db": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "wonju-db",
+    "sport": "basketball",
+    "apiTeam": "Wonju DB Promy",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144537",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ykuvm71742844633.png",
+    "badgeInfo": "image/png 163615b",
+    "query": "Wonju DB Promy"
+   }
+  },
+  "changwon-lg": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "changwon-lg",
+    "sport": "basketball",
+    "apiTeam": "Changwon LG Sakers",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144530",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/hukrtk1637980666.png",
+    "badgeInfo": "image/png 86969b",
+    "query": "Changwon LG Sakers"
+   }
+  },
+  "suwon-kt": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "suwon-kt",
+    "sport": "basketball",
+    "apiTeam": "Suwon KT Sonicboom",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144535",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/p4yuz91792782225.png",
+    "badgeInfo": "image/png 116046b",
+    "query": "Suwon KT Sonicboom"
+   }
+  },
+  "ulsan-mobis": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "ulsan-mobis",
+    "sport": "basketball",
+    "apiTeam": "Ulsan Hyundai Mobis Phoebus",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144536",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/tbd2hd1742844034.png",
+    "badgeInfo": "image/png 72529b",
+    "query": "Ulsan Hyundai Mobis Phoebus"
+   }
+  },
+  "anyang-kgc": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "anyang-kgc",
+    "sport": "basketball",
+    "apiTeam": "Anyang Jung Kwan Jang Red Boosters",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "148279",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/m3d36m1792782157.png",
+    "badgeInfo": "image/png 41135b",
+    "query": "Anyang Jung Kwan Jang Red Boosters"
+   }
+  },
+  "goyang-sono": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "goyang-sono",
+    "sport": "basketball",
+    "apiTeam": "Goyang Sono Skygunners",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "148280",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/l2qn7d1742844779.png",
+    "badgeInfo": "image/png 125335b",
+    "query": "Goyang Sono Skygunners"
+   }
+  },
+  "daegu-kogas": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "daegu-kogas",
+    "sport": "basketball",
+    "apiTeam": "Daegu KOGAS Pegasus",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144531",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/o7hywg1792782119.png",
+    "badgeInfo": "image/png 83501b",
+    "query": "Daegu KOGAS Pegasus"
+   }
+  },
+  "seoul-samsung": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "seoul-samsung",
+    "sport": "basketball",
+    "apiTeam": "Seoul Samsung Thunders",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144534",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/gze7e01742844845.png",
+    "badgeInfo": "image/png 33339b",
+    "query": "Seoul Samsung Thunders"
+   }
+  },
+  "busan-kcc": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "busan-kcc",
+    "sport": "basketball",
+    "apiTeam": "Busan KCC Egis",
+    "apiLeague": "Korean Basketball League",
+    "apiTeamId": "144533",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/9h9fqx1637980679.png",
+    "badgeInfo": "image/png 92710b",
+    "query": "Busan KCC Egis"
+   }
+  },
+  "kb-stars": {
+   "sport": "basketball",
+   "status": "unmatched"
+  },
+  "bnk": {
+   "sport": "basketball",
+   "status": "unmatched"
+  },
+  "samsung-life": {
+   "sport": "basketball",
+   "status": "matched",
+   "match": {
+    "id": "samsung-life",
+    "sport": "basketball",
+    "apiTeam": "Samsung Life Blueminx Women",
+    "apiLeague": "_No League Basketball",
+    "apiTeamId": "155882",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/e18x731781013382.png",
+    "badgeInfo": "image/png 135434b",
+    "query": "Samsung Life Blueminx"
+   }
+  },
+  "woori-won": {
+   "sport": "basketball",
+   "status": "unmatched"
+  },
+  "shinhan": {
+   "sport": "basketball",
+   "status": "unmatched"
+  },
+  "hana": {
+   "sport": "basketball",
+   "status": "unmatched"
+  },
+  "koreanair": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "koreanair",
+    "sport": "volleyball",
+    "apiTeam": "Incheon Korean Air Jumbos",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154028",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/p0dksg1764491796.png",
+    "badgeInfo": "image/png 31748b",
+    "query": "Incheon Korean Air Jumbos"
+   }
+  },
+  "hyundai-capital": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "hyundai-capital",
+    "sport": "volleyball",
+    "apiTeam": "Cheonan Hyundai Capital Skywalkers",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154026",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/lrexh71764491599.png",
+    "badgeInfo": "image/png 45139b",
+    "query": "Cheonan Hyundai Capital Skywalkers"
+   }
+  },
+  "okman": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "okman",
+    "sport": "volleyball",
+    "apiTeam": "Ansan OK Financial Group Okman",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154025",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/yjisbs1764491533.png",
+    "badgeInfo": "image/png 97519b",
+    "query": "Ansan OK"
+   }
+  },
+  "kepco": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "kepco",
+    "sport": "volleyball",
+    "apiTeam": "Suwon KEPCO Vixtorm",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154030",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/waehjz1764492198.png",
+    "badgeInfo": "image/png 64311b",
+    "query": "KEPCO Vixtorm"
+   }
+  },
+  "samsung-fire": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "samsung-fire",
+    "sport": "volleyball",
+    "apiTeam": "Daejeon Samsung Bluefangs",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154027",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/fv60vl1764491722.png",
+    "badgeInfo": "image/png 108056b",
+    "query": "Bluefangs"
+   }
+  },
+  "kb-ins": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "kb-ins",
+    "sport": "volleyball",
+    "apiTeam": "Uijeongbu KB Insurance Stars",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154031",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/zeigl41764491458.png",
+    "badgeInfo": "image/png 77829b",
+    "query": "Uijeongbu KB Insurance Stars"
+   }
+  },
+  "woori-card": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "woori-card",
+    "sport": "volleyball",
+    "apiTeam": "Seoul Woori Card WooriWON",
+    "apiLeague": "Korean V-League",
+    "apiTeamId": "154029",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/tv5ef51764491853.png",
+    "badgeInfo": "image/png 132488b",
+    "query": "Woori Card"
+   }
+  },
+  "heungkuk": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "heungkuk",
+    "sport": "volleyball",
+    "apiTeam": "Incheon Heungkuk Life Pink Spiders",
+    "apiLeague": "Korean Womens V-League",
+    "apiTeamId": "154036",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ipjh271764492880.png",
+    "badgeInfo": "image/png 68798b",
+    "query": "Incheon Heungkuk Life Pink Spiders"
+   }
+  },
+  "hyundai-e": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "hyundai-e",
+    "sport": "volleyball",
+    "apiTeam": "Suwon Hyundai E&C Hillstate",
+    "apiLeague": "Korean Womens V-League",
+    "apiTeamId": "154037",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/sl90qw1764493004.png",
+    "badgeInfo": "image/png 52056b",
+    "query": "Suwon Hyundai E&C Hillstate"
+   }
+  },
+  "pinkspiders": {
+   "sport": "volleyball",
+   "status": "unmatched"
+  },
+  "gs-caltex": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "gs-caltex",
+    "sport": "volleyball",
+    "apiTeam": "GS Caltex Seoul KIXX",
+    "apiLeague": "Korean Womens V-League",
+    "apiTeamId": "154034",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/c2cle61764492625.png",
+    "badgeInfo": "image/png 84603b",
+    "query": "Seoul GS Caltex Seoul KIXX"
+   }
+  },
+  "ibk": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "ibk",
+    "sport": "volleyball",
+    "apiTeam": "Hwaseong IBK Altos",
+    "apiLeague": "Korean Womens V-League",
+    "apiTeamId": "154035",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/vfplue1764492776.png",
+    "badgeInfo": "image/png 56773b",
+    "query": "Hwaseong IBK Altos"
+   }
+  },
+  "dodram": {
+   "sport": "volleyball",
+   "status": "matched",
+   "match": {
+    "id": "dodram",
+    "sport": "volleyball",
+    "apiTeam": "Gimcheon Korea Expressway Hi-pass",
+    "apiLeague": "Korean Womens V-League",
+    "apiTeamId": "154033",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/hifiu21764492487.png",
+    "badgeInfo": "image/png 152773b",
+    "query": "Korea Expressway"
+   }
+  },
+  "pepper": {
+   "sport": "volleyball",
+   "status": "unmatched"
+  },
+  "kia": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "kia",
+    "sport": "baseball",
+    "apiTeam": "Kia Tigers",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139824",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/2z389i1648069353.png",
+    "badgeInfo": "image/png 4079b",
+    "query": "KIA Tigers"
+   }
+  },
+  "lg": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "lg",
+    "sport": "baseball",
+    "apiTeam": "LG Twins",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139820",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/ajpsiq1648069368.png",
+    "badgeInfo": "image/png 75082b",
+    "query": "LG Twins"
+   }
+  },
+  "samsung-lions": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "samsung-lions",
+    "sport": "baseball",
+    "apiTeam": "Samsung Lions",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139825",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/5u6k511589709673.png",
+    "badgeInfo": "image/png 134605b",
+    "query": "Samsung Lions"
+   }
+  },
+  "doosan": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "doosan",
+    "sport": "baseball",
+    "apiTeam": "Doosan Bears",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139822",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/2qo9zp1740573854.png",
+    "badgeInfo": "image/png 100851b",
+    "query": "Doosan Bears"
+   }
+  },
+  "ssg": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "ssg",
+    "sport": "baseball",
+    "apiTeam": "SSG Landers",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139828",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/kii9pd1742225451.png",
+    "badgeInfo": "image/png 111200b",
+    "query": "SSG Landers"
+   }
+  },
+  "lotte": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "lotte",
+    "sport": "baseball",
+    "apiTeam": "Lotte Giants",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139821",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/p7q92w1742225576.png",
+    "badgeInfo": "image/png 99777b",
+    "query": "Lotte Giants"
+   }
+  },
+  "hanwha": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "hanwha",
+    "sport": "baseball",
+    "apiTeam": "Hanwha Eagles",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139826",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/7aztmc1740573842.png",
+    "badgeInfo": "image/png 100185b",
+    "query": "Hanwha Eagles"
+   }
+  },
+  "nc": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "nc",
+    "sport": "baseball",
+    "apiTeam": "NC Dinos",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139819",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/6gwcg81589708218.png",
+    "badgeInfo": "image/png 151749b",
+    "query": "NC Dinos"
+   }
+  },
+  "kt": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "kt",
+    "sport": "baseball",
+    "apiTeam": "KT Wiz",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139827",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/qk8erg1589709962.png",
+    "badgeInfo": "image/png 77735b",
+    "query": "KT Wiz"
+   }
+  },
+  "kiwoom": {
+   "sport": "baseball",
+   "status": "matched",
+   "match": {
+    "id": "kiwoom",
+    "sport": "baseball",
+    "apiTeam": "Kiwoom Heroes",
+    "apiLeague": "Korean KBO League",
+    "apiTeamId": "139823",
+    "badge": "https://r2.thesportsdb.com/images/media/team/badge/qcj18p1589709259.png",
+    "badgeInfo": "image/png 226774b",
+    "query": "Kiwoom Heroes"
+   }
+  }
+ }
+}

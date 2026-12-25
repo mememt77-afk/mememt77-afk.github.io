@@ -6,6 +6,12 @@
 //     각각 fetchLiveSource(), fetchStandings(), subscribeChat() 자리에 꽂으면 된다.
 // -----------------------------------------------------------------------------
 
+// ═════════════════════════════════════════════════════════════════════════════
+// v2.3 실사 로고 스위치 (1줄) — true: TheSportsDB 공개 로고 URL 표시 / false: 벡터 크레스트
+// (Play 스토어 제출 시 false 로 1초 전환 → app.js emblem() 이 전부 emblemSvg() 로 폴백)
+// ═════════════════════════════════════════════════════════════════════════════
+export const USE_REAL_LOGOS = true;
+
 export const SPORTS = [
   { id: 'football', name: '축구' },
   { id: 'basketball', name: '농구' },
@@ -184,6 +190,68 @@ for (const t of TEAM_LIST) {
 }
 
 export const TEAMS = Object.fromEntries(TEAM_LIST.map((t) => [t.id, t]));
+
+// -----------------------------------------------------------------------------
+// 1-c. 실사 팀 로고 URL 맵 (v2.3) — TheSportsDB 무료 공개 API(searchteams)가 반환한
+//      공개 strBadge 이미지 URL 만 참조한다. 로고 파일을 우리 저장소에 복사·재배포하지 않음.
+//      2026-12-25 조회·검증: HTTP 200 · image/* · strSport 일치 · strTeam 이름 일치 → 51 / 58
+//      DB 에 없는 7개 구단(kb-stars·bnk·woori-won·shinhan·hana·pinkspiders·pepper)은
+//      맵에 넣지 않는다 → app.js 가 emblemSvg() 벡터 크레스트로 자동 폴백.
+//      생성 스크립트: scripts/fetch_team_logos.py · 검증 상세: data/team_logos.json
+// -----------------------------------------------------------------------------
+export const TEAM_LOGOS = {
+  'incheon': 'https://r2.thesportsdb.com/images/media/team/badge/2no9nq1579473100.png',
+  'fcseoul': 'https://r2.thesportsdb.com/images/media/team/badge/31z1zf1579473186.png',
+  'ulsan': 'https://r2.thesportsdb.com/images/media/team/badge/0wooic1706533767.png',
+  'jeonbuk': 'https://r2.thesportsdb.com/images/media/team/badge/8jif3b1747853225.png',
+  'pohang': 'https://r2.thesportsdb.com/images/media/team/badge/63jst01769097748.png',
+  'suwonfc': 'https://r2.thesportsdb.com/images/media/team/badge/x39pm41589559443.png',
+  'daejeon': 'https://r2.thesportsdb.com/images/media/team/badge/o9z6eq1589558557.png',
+  'gwangju': 'https://r2.thesportsdb.com/images/media/team/badge/uuzr4x1579473084.png',
+  'gangwon': 'https://r2.thesportsdb.com/images/media/team/badge/c4igx71579729617.png',
+  'jeju': 'https://r2.thesportsdb.com/images/media/team/badge/hna7ae1736207131.png',
+  'daegu': 'https://r2.thesportsdb.com/images/media/team/badge/xzjzn11579473073.png',
+  'gimcheon': 'https://r2.thesportsdb.com/images/media/team/badge/g4cjyk1609536787.png',
+  'suwonsamsung': 'https://r2.thesportsdb.com/images/media/team/badge/ym5u611579473171.png',
+  'busan': 'https://r2.thesportsdb.com/images/media/team/badge/rc0vie1579473061.png',
+  'tottenham': 'https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png',
+  'arsenal': 'https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png',
+  'bayern': 'https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png',
+  'dortmund': 'https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png',
+  'seoul-sk': 'https://r2.thesportsdb.com/images/media/team/badge/qkd9sv1593415101.png',
+  'wonju-db': 'https://r2.thesportsdb.com/images/media/team/badge/ykuvm71742844633.png',
+  'changwon-lg': 'https://r2.thesportsdb.com/images/media/team/badge/hukrtk1637980666.png',
+  'suwon-kt': 'https://r2.thesportsdb.com/images/media/team/badge/p4yuz91792782225.png',
+  'ulsan-mobis': 'https://r2.thesportsdb.com/images/media/team/badge/tbd2hd1742844034.png',
+  'anyang-kgc': 'https://r2.thesportsdb.com/images/media/team/badge/m3d36m1792782157.png',
+  'goyang-sono': 'https://r2.thesportsdb.com/images/media/team/badge/l2qn7d1742844779.png',
+  'daegu-kogas': 'https://r2.thesportsdb.com/images/media/team/badge/o7hywg1792782119.png',
+  'seoul-samsung': 'https://r2.thesportsdb.com/images/media/team/badge/gze7e01742844845.png',
+  'busan-kcc': 'https://r2.thesportsdb.com/images/media/team/badge/9h9fqx1637980679.png',
+  'samsung-life': 'https://r2.thesportsdb.com/images/media/team/badge/e18x731781013382.png',
+  'koreanair': 'https://r2.thesportsdb.com/images/media/team/badge/p0dksg1764491796.png',
+  'hyundai-capital': 'https://r2.thesportsdb.com/images/media/team/badge/lrexh71764491599.png',
+  'okman': 'https://r2.thesportsdb.com/images/media/team/badge/yjisbs1764491533.png',
+  'kepco': 'https://r2.thesportsdb.com/images/media/team/badge/waehjz1764492198.png',
+  'samsung-fire': 'https://r2.thesportsdb.com/images/media/team/badge/fv60vl1764491722.png',
+  'kb-ins': 'https://r2.thesportsdb.com/images/media/team/badge/zeigl41764491458.png',
+  'woori-card': 'https://r2.thesportsdb.com/images/media/team/badge/tv5ef51764491853.png',
+  'heungkuk': 'https://r2.thesportsdb.com/images/media/team/badge/ipjh271764492880.png',
+  'hyundai-e': 'https://r2.thesportsdb.com/images/media/team/badge/sl90qw1764493004.png',
+  'gs-caltex': 'https://r2.thesportsdb.com/images/media/team/badge/c2cle61764492625.png',
+  'ibk': 'https://r2.thesportsdb.com/images/media/team/badge/vfplue1764492776.png',
+  'dodram': 'https://r2.thesportsdb.com/images/media/team/badge/hifiu21764492487.png',
+  'kia': 'https://r2.thesportsdb.com/images/media/team/badge/2z389i1648069353.png',
+  'lg': 'https://r2.thesportsdb.com/images/media/team/badge/ajpsiq1648069368.png',
+  'samsung-lions': 'https://r2.thesportsdb.com/images/media/team/badge/5u6k511589709673.png',
+  'doosan': 'https://r2.thesportsdb.com/images/media/team/badge/2qo9zp1740573854.png',
+  'ssg': 'https://r2.thesportsdb.com/images/media/team/badge/kii9pd1742225451.png',
+  'lotte': 'https://r2.thesportsdb.com/images/media/team/badge/p7q92w1742225576.png',
+  'hanwha': 'https://r2.thesportsdb.com/images/media/team/badge/7aztmc1740573842.png',
+  'nc': 'https://r2.thesportsdb.com/images/media/team/badge/6gwcg81589708218.png',
+  'kt': 'https://r2.thesportsdb.com/images/media/team/badge/qk8erg1589709962.png',
+  'kiwoom': 'https://r2.thesportsdb.com/images/media/team/badge/qcj18p1589709259.png',
+};
 
 export const LEAGUES_META = [
   { id: 'kleague1', sport: 'football', name: 'K리그1' },
