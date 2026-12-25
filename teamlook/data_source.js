@@ -168,7 +168,7 @@ const TEAM_LIST = [
   // 배구 — V리그 여자부
   team('heungkuk', 'volleyball', 'vleague_w', '인천 흥국생명', '흥국생명', '흥국', '#C2185B'),
   team('hyundai-e', 'volleyball', 'vleague_w', '수원 현대건설', '현대건설', '건설', '#1B3B6F'),
-  team('pinkspiders', 'volleyball', 'vleague_w', '대전 정관장', '정관장', '정관', '#A6192E'),
+  team('red-sparks', 'volleyball', 'vleague_w', '대전 정관장', '정관장', '정관', '#A6192E'),
   team('gs-caltex', 'volleyball', 'vleague_w', '서울 GS칼텍스', 'GS칼텍스', 'GS', '#1E5AA8'),
   team('ibk', 'volleyball', 'vleague_w', '화성 IBK기업은행', 'IBK기업은행', 'IBK', '#0D6E8A'),
   team('dodram', 'volleyball', 'vleague_w', '김천 한국도로공사', '한국도로공사', '도로', '#2E7BB5'),
@@ -341,7 +341,7 @@ const TEAM_CREST = {
   // 배구 — V리그 여자부
   heungkuk: { color: '#D81B60', color2: '#7A0C35', pattern: 'hoops' },
   'hyundai-e': { color: '#00703C', color2: '#14305E', pattern: 'band' },
-  pinkspiders: { color: '#A6192E', color2: '#E0B25C', pattern: 'diamond' },
+  'red-sparks': { color: '#A6192E', color2: '#E0B25C', pattern: 'diamond' },
   'gs-caltex': { color: '#1E5AA8', color2: '#E23A3A', pattern: 'sash' },
   ibk: { color: '#0D6E8A', color2: '#F5B700', pattern: 'chevron' },
   dodram: { color: '#2E7BB5', color2: '#0D2B52', pattern: 'band' },
@@ -387,11 +387,68 @@ for (const t of TEAM_LIST) {
 export const TEAMS = Object.fromEntries(TEAM_LIST.map((t) => [t.id, t]));
 
 // -----------------------------------------------------------------------------
+// 1-a-2. v2.6.0 — 팀 영문명·약자·별칭 (영문 검색용: EPL·NBA·MLB·KBO·K리그1 + 유럽 주요 구단)
+//   team() 인자에 넣지 않고 한 곳에서 매핑한다. [영문명, 약자, ...별칭]
+// -----------------------------------------------------------------------------
+const TEAM_EN = {
+  // K리그1
+  incheon: ['Incheon United', 'INC'], fcseoul: ['FC Seoul', 'SEO', 'Seoul FC'], ulsan: ['Ulsan HD', 'ULS'],
+  jeonbuk: ['Jeonbuk Hyundai Motors', 'JEO'], pohang: ['Pohang Steelers', 'POH'], suwonfc: ['Suwon FC', 'SUW'],
+  daejeon: ['Daejeon Hana Citizen', 'DAE'], gwangju: ['Gwangju FC', 'GWA'], gangwon: ['Gangwon FC', 'GAN'],
+  jeju: ['Jeju SK', 'JEJ'], daegu: ['Daegu FC', 'DAG'], gimcheon: ['Gimcheon Sangmu', 'GIM'],
+  // EPL
+  tottenham: ['Tottenham Hotspur', 'TOT', 'Spurs'], arsenal: ['Arsenal', 'ARS'], liverpool: ['Liverpool', 'LIV'],
+  mancity: ['Manchester City', 'MCI', 'Man City'], chelsea: ['Chelsea', 'CHE'], manutd: ['Manchester United', 'MUN', 'Man Utd'],
+  newcastle: ['Newcastle United', 'NEW'], astonvilla: ['Aston Villa', 'AVL'], brighton: ['Brighton & Hove Albion', 'BHA', 'Brighton'],
+  westham: ['West Ham United', 'WHU', 'West Ham'],
+  // 유럽 주요 구단
+  bayern: ['Bayern Munich', 'FCB', 'Bayern'], dortmund: ['Borussia Dortmund', 'BVB', 'Dortmund'],
+  realmadrid: ['Real Madrid', 'RMA'], barcelona: ['FC Barcelona', 'BAR', 'Barca'], atletico: ['Atletico Madrid', 'ATM'],
+  inter: ['Inter Milan', 'INT', 'Inter'], acmilan: ['AC Milan', 'MIL'], juventus: ['Juventus', 'JUV'],
+  napoli: ['Napoli', 'NAP'], psg: ['Paris Saint-Germain', 'PSG', 'Paris'], marseille: ['Olympique Marseille', 'OM'],
+  lyon: ['Olympique Lyonnais', 'OL'], monaco: ['AS Monaco', 'ASM'], lille: ['LOSC Lille', 'LIL'],
+  leverkusen: ['Bayer Leverkusen', 'B04'], leipzig: ['RB Leipzig', 'RBL'],
+  // NBA
+  'nba-bos': ['Boston Celtics', 'BOS'], 'nba-nyk': ['New York Knicks', 'NYK'], 'nba-mil': ['Milwaukee Bucks', 'MIL'],
+  'nba-cle': ['Cleveland Cavaliers', 'CLE'], 'nba-orl': ['Orlando Magic', 'ORL'], 'nba-mia': ['Miami Heat', 'MIA'],
+  'nba-phi': ['Philadelphia 76ers', 'PHI', 'Sixers'], 'nba-ind': ['Indiana Pacers', 'IND'], 'nba-den': ['Denver Nuggets', 'DEN'],
+  'nba-okc': ['Oklahoma City Thunder', 'OKC'], 'nba-min': ['Minnesota Timberwolves', 'MIN'], 'nba-lal': ['Los Angeles Lakers', 'LAL', 'Lakers'],
+  'nba-gsw': ['Golden State Warriors', 'GSW', 'Warriors'], 'nba-dal': ['Dallas Mavericks', 'DAL', 'Mavs'], 'nba-lac': ['LA Clippers', 'LAC', 'Clippers'],
+  'nba-phx': ['Phoenix Suns', 'PHX', 'Suns'],
+  // KBO
+  kia: ['KIA Tigers', 'KIA'], lg: ['LG Twins', 'LG'], 'samsung-lions': ['Samsung Lions', 'SAM'], doosan: ['Doosan Bears', 'DOO'],
+  ssg: ['SSG Landers', 'SSG'], lotte: ['Lotte Giants', 'LOT'], hanwha: ['Hanwha Eagles', 'HAN'], nc: ['NC Dinos', 'NC'],
+  kt: ['KT Wiz', 'KT'], kiwoom: ['Kiwoom Heroes', 'KIW'],
+  // MLB
+  lad: ['Los Angeles Dodgers', 'LAD', 'Dodgers'], sd: ['San Diego Padres', 'SD', 'Padres'], sf: ['San Francisco Giants', 'SF', 'Giants'],
+  nyy: ['New York Yankees', 'NYY', 'Yankees'], nym: ['New York Mets', 'NYM', 'Mets'], bos: ['Boston Red Sox', 'BOS', 'Red Sox'],
+  phi: ['Philadelphia Phillies', 'PHI', 'Phillies'], atl: ['Atlanta Braves', 'ATL', 'Braves'], hou: ['Houston Astros', 'HOU', 'Astros'],
+  tex: ['Texas Rangers', 'TEX', 'Rangers'], ari: ['Arizona Diamondbacks', 'ARI', 'Diamondbacks'], tor: ['Toronto Blue Jays', 'TOR', 'Blue Jays'],
+  chc: ['Chicago Cubs', 'CHC', 'Cubs'], sea: ['Seattle Mariners', 'SEA', 'Mariners'], bal: ['Baltimore Orioles', 'BAL', 'Orioles'],
+  cle: ['Cleveland Guardians', 'CLE', 'Guardians'],
+};
+for (const t of TEAM_LIST) {
+  const e = TEAM_EN[t.id];
+  if (!e) continue;
+  t.en = e[0];
+  t.abbr = e[1];
+  t.aliases = e.slice(2);
+}
+
+// v2.6.0 — 코리안리거 전체보기 추가 선수 (정식 리그 편성은 12/30 실데이터 연결 때 맞춘다)
+export const KOREAN_EXTRA = [
+  { name: '이재성', teamId: 'mainz', sport: 'football', pos: 'MF', note: '마인츠 05 미드필더' },
+  { name: '황희찬', teamId: '', teamName: '울버햄튼', sport: 'football', pos: 'FW', note: '울버햄튼 공격수 · 리그 준비 중' },
+  { name: '김지수', teamId: '', teamName: '브렌트퍼드', sport: 'football', pos: 'DF', note: '브렌트퍼드 수비수 · 리그 준비 중' },
+  { name: '정우영', teamId: '', teamName: '우니온 베를린', sport: 'football', pos: 'MF', note: '우니온 베를린 미드필더 · 리그 준비 중' },
+];
+
+// -----------------------------------------------------------------------------
 // 1-c. 실사 팀 로고 URL 맵 (v2.3) — TheSportsDB 무료 공개 API(searchteams)가 반환한
 //      공개 strBadge 이미지 URL 만 참조한다. 로고 파일을 우리 저장소에 복사·재배포하지 않음.
 //      2026-12-25 조회·검증: HTTP 200 · image/* · strSport 일치 · strTeam 이름 일치 → 143 / 150
 //      (v2.5.0 에서 유럽 5대 리그 신규 46팀 전부 매칭 · 기존 97 유지 · WKBL 5·배구 2 미매칭 7)
-//      DB 에 없는 7개 구단(kb-stars·bnk·woori-won·shinhan·hana·pinkspiders·pepper)은
+//      DB 에 없는 7개 구단(kb-stars·bnk·woori-won·shinhan·hana·red-sparks·pepper)은
 //      맵에 넣지 않는다 → app.js 가 emblemSvg() 벡터 크레스트로 자동 폴백.
 //      생성 스크립트: scripts/fetch_team_logos.py · 검증 상세: data/team_logos.json
 // -----------------------------------------------------------------------------
@@ -822,9 +879,10 @@ export const STANDINGS = {
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
+      { key: 'pct', label: '승률' },
+      { key: 'gb', label: '승차' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
-      { key: 'gd', label: '득실차' },
     ],
     rows: [
       { teamId: 'nba-okc', p: 30, w: 24, l: 6, gf: 3560, ga: 3310, gd: 250 },
@@ -884,7 +942,7 @@ export const STANDINGS = {
     rows: [
       { teamId: 'heungkuk', p: 20, w: 16, l: 4, sd: 27, gf: 1837, ga: 1648, pts: 46 },
       { teamId: 'hyundai-e', p: 20, w: 15, l: 5, sd: 23, gf: 1824, ga: 1672, pts: 44 },
-      { teamId: 'pinkspiders', p: 20, w: 12, l: 8, sd: 8, gf: 1756, ga: 1710, pts: 35 },
+      { teamId: 'red-sparks', p: 20, w: 12, l: 8, sd: 8, gf: 1756, ga: 1710, pts: 35 },
       { teamId: 'gs-caltex', p: 20, w: 10, l: 10, sd: 1, gf: 1728, ga: 1731, pts: 30 },
       { teamId: 'ibk', p: 20, w: 7, l: 13, sd: -12, gf: 1662, ga: 1765, pts: 23 },
       { teamId: 'dodram', p: 20, w: 6, l: 14, sd: -19, gf: 1648, ga: 1779, pts: 20 },
@@ -898,11 +956,11 @@ export const STANDINGS = {
     columns: [
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
-      { key: 'd', label: '무' },
       { key: 'l', label: '패' },
+      { key: 'pct', label: '승률' },
+      { key: 'gb', label: '승차' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
-      { key: 'gb', label: '게임차' },
     ],
     rows: [
       { teamId: 'kia', p: 132, w: 78, d: 4, l: 50, gf: 712, ga: 588, gb: 0 },
@@ -925,11 +983,11 @@ export const STANDINGS = {
     columns: [
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
-      { key: 'd', label: '무' },
       { key: 'l', label: '패' },
+      { key: 'pct', label: '승률' },
+      { key: 'gb', label: '승차' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
-      { key: 'gb', label: '게임차' },
     ],
     rows: [
       { teamId: 'lad', p: 162, w: 98, d: 0, l: 64, gf: 815, ga: 640, gb: 0 },
@@ -952,6 +1010,20 @@ export const STANDINGS = {
   },
 };
 
+// v2.6.0 — 야구·NBA 순위표: 무승부 칸 제거 → 승률(pct)·승차(gb) 자동 계산 (표시용 모의 데이터 기준)
+function derivePctGb(lg) {
+  if (!lg || !Array.isArray(lg.rows) || !lg.rows.length) return;
+  const leader = lg.rows[0];
+  for (const r of lg.rows) {
+    const w = Number(r.w) || 0;
+    const l = Number(r.l) || 0;
+    r.pct = w + l > 0 ? Math.round((w / (w + l)) * 1000) / 1000 : 0;
+    r.gb = ((Number(leader.w) || 0) - w + (l - (Number(leader.l) || 0))) / 2;
+  }
+}
+derivePctGb(STANDINGS.nba);
+derivePctGb(STANDINGS.kbo);
+derivePctGb(STANDINGS.mlb);
 export const STANDINGS_ORDER = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'kbl', 'wkbl', 'nba', 'vleague_m', 'vleague_w', 'kbo', 'mlb'];
 
 // -----------------------------------------------------------------------------
@@ -1007,7 +1079,7 @@ const ROSTER_SRC = {
   // 배구 — V리그 여자부
   heungkuk: '10 김연경 OH, 8 투트쿠 OP, 12 정윤주 OH, 4 이주아 MB, 13 김수지 MB, 3 이원정 S, 5 신연경 L',
   'hyundai-e': '9 모마 OP, 17 위파위 OH, 4 정지윤 OH, 1 양효진 MB, 13 이다현 MB, 7 김다인 S, 14 한미르 L',
-  pinkspiders: '21 메가 OP, 7 표승주 OH, 11 표승주 OH, 5 박은진 MB, 13 정호영 MB, 6 염혜선 S, 2 신은지 L',
+  'red-sparks': '21 메가 OP, 7 표승주 OH, 11 표승주 OH, 5 박은진 MB, 13 정호영 MB, 6 염혜선 S, 2 신은지 L',
   'gs-caltex': '8 실바 OP, 3 유서연 OH, 14 한수지 MB, 13 문명화 MB, 6 김지수 S, 11 표승주 OH, 5 오지영 L',
   ibk: '7 빅토리아 OP, 3 김지은 OH, 11 김희진 MB, 4 김수지 MB, 9 이나연 S, 13 육서영 OH, 1 신연경 L',
   dodram: '1 카타리나 OP, 11 배유나 MB, 7 전새얀 OH, 13 이윤정 MB, 5 박은서 S, 9 고의정 OH, 2 임명옥 L',
@@ -1744,7 +1816,7 @@ export function buildMatches(now = new Date()) {
       kickoff: relMin(now, 270),
       homeId: 'bayern',
       awayId: 'dortmund',
-      focusPlayer: { name: '김민재', note: '바이에른 뮌헨 수비수' },
+      focusPlayer: { name: '김민재', note: '바이에른 뮌헨 수비수', teamId: 'bayern' },
       preview: pv({
         ai: [
           '바이에른 뮌헨은 최근 5경기 4승 1무, 경기당 평균 2.6득점으로 홈에서 강한 흐름을 보였습니다.',
@@ -2014,7 +2086,7 @@ export function buildMatches(now = new Date()) {
       kickoff: dayAt(now, 1, 22, 0),
       homeId: 'tottenham',
       awayId: 'arsenal',
-      focusPlayer: { name: '손흥민', note: '토트넘 홋스퍼 공격수' },
+      focusPlayer: { name: '손흥민', note: '토트넘 홋스퍼 공격수', teamId: 'tottenham' },
       preview: pv({
         ai: [
           '토트넘 홋스퍼는 최근 5경기 3승 1무 1패, 홈에서 2연승 중입니다.',
@@ -2211,7 +2283,7 @@ export function buildMatches(now = new Date()) {
       kickoff: dayAt(now, 1, 22, 30),
       homeId: 'psg',
       awayId: 'marseille',
-      focusPlayer: { name: '이강인', note: '파리 생제르맹 미드필더' },
+      focusPlayer: { name: '이강인', note: '파리 생제르맹 미드필더', teamId: 'psg' },
       preview: pv({
         ai: [
           '파리 생제르맹은 최근 5경기 4승 1무, 홈에서 8경기 연속 무패로 리그 선두를 달리고 있습니다.',
@@ -2479,7 +2551,7 @@ export function buildMatches(now = new Date()) {
       kickoff: dayAt(now, 1, 8, 30),
       homeId: 'lad',
       awayId: 'sf',
-      focusPlayer: { name: '이정후', note: '샌프란시스코 자이언츠 외야수' },
+      focusPlayer: { name: '이정후', note: '샌프란시스코 자이언츠 외야수', teamId: 'sf' },
       preview: pv({
         ai: [
           'LA 다저스는 최근 5경기 3승 2패, 경기당 평균 5.2득점으로 홈 타선이 꾸준히 터지고 있습니다.',
@@ -2518,7 +2590,7 @@ export function buildMatches(now = new Date()) {
       kickoff: dayAt(now, 1, 9, 10),
       homeId: 'nyy',
       awayId: 'sd',
-      focusPlayer: { name: '김하성', note: '샌디에이고 파드리스 내야수' },
+      focusPlayer: { name: '김하성', note: '샌디에이고 파드리스 내야수', teamId: 'sd' },
       preview: pv({
         ai: [
           '뉴욕 양키스는 최근 5경기 4승 1패, 경기당 평균 5.6득점으로 홈 장타력이 살아났습니다.',
@@ -2764,7 +2836,7 @@ export function buildMatches(now = new Date()) {
       },
     },
     {
-      id: 'vol-gscaltex-pinkspiders',
+      id: 'vol-gscaltex-red-sparks',
       sport: 'volleyball',
       leagueId: 'vleague_w',
       leagueName: 'V리그 여자부',
@@ -2773,7 +2845,7 @@ export function buildMatches(now = new Date()) {
       status: 'finished',
       kickoff: dayAt(now, -1, 19, 0),
       homeId: 'gs-caltex',
-      awayId: 'pinkspiders',
+      awayId: 'red-sparks',
       result: {
         score: { home: 1, away: 3 },
         periods: { labels: ['1S', '2S', '3S', '4S', '5S'], home: [25, 19, 20, 22, null], away: [21, 25, 25, 25, null] },
@@ -2786,9 +2858,9 @@ export function buildMatches(now = new Date()) {
           { name: '디그', home: 40, away: 44 },
         ],
         keyPlayers: [
-          { teamId: 'pinkspiders', name: '메가', line: '26득점', tag: 'MVP' },
+          { teamId: 'red-sparks', name: '메가', line: '26득점', tag: 'MVP' },
           { teamId: 'gs-caltex', name: '실바', line: '21득점' },
-          { teamId: 'pinkspiders', name: '박은진', line: '블로킹 4개' },
+          { teamId: 'red-sparks', name: '박은진', line: '블로킹 4개' },
         ],
         highlight: { title: 'GS칼텍스 1-3 정관장 하이라이트', duration: '5:21', query: 'V리그 여자부 GS칼텍스 정관장 하이라이트' },
         chat: [
@@ -3109,7 +3181,7 @@ export function buildHighlights() {
     ['hl-3', 'basketball', 'KBL', '안양 정관장 84-79 고양 소노 하이라이트', '5:04', 'KBL 공식 채널', 'KBL 안양 정관장 고양 소노 하이라이트', 'anyang-kgc', 'goyang-sono', '2026-12-24'],
     ['hl-4', 'basketball', 'WKBL', '삼성생명 68-74 우리은행 하이라이트', '4:40', 'WKBL 공식 채널', 'WKBL 삼성생명 우리은행 하이라이트', 'samsung-life', 'woori-won', '2026-12-24'],
     ['hl-5', 'volleyball', 'V리그 남자부', '삼성화재 3-2 KB손해보험 풀세트 하이라이트', '6:47', 'KOVO 공식 채널', 'V리그 남자부 삼성화재 KB손해보험 하이라이트', 'samsung-fire', 'kb-ins', '2026-12-24'],
-    ['hl-6', 'volleyball', 'V리그 여자부', 'GS칼텍스 1-3 정관장 하이라이트', '5:21', 'KOVO 공식 채널', 'V리그 여자부 GS칼텍스 정관장 하이라이트', 'gs-caltex', 'pinkspiders', '2026-12-24'],
+    ['hl-6', 'volleyball', 'V리그 여자부', 'GS칼텍스 1-3 정관장 하이라이트', '5:21', 'KOVO 공식 채널', 'V리그 여자부 GS칼텍스 정관장 하이라이트', 'gs-caltex', 'red-sparks', '2026-12-24'],
     ['hl-7', 'baseball', 'KBO 리그', 'SSG 4-7 롯데 하이라이트', '7:10', 'KBO 공식 채널', 'KBO SSG 롯데 하이라이트', 'ssg', 'lotte', '2026-12-24'],
     ['hl-8', 'baseball', 'KBO 리그', 'KT 3-1 키움 하이라이트', '5:55', 'KBO 공식 채널', 'KBO KT 키움 하이라이트', 'kt', 'kiwoom', '2026-12-24'],
   ];

@@ -146,12 +146,13 @@ const BB_BASE = {
 };
 
 function defsBaseball(id) {
+  // v2.6.0 — 베이스·주자·B/S/O 도트를 키우고 베이스 번호(1·2·3)를 넣어 루상황을 선명하게
   const base = (n, x, y) =>
-    `<g class="tr-base" data-role="base" data-base="${n}" transform="translate(${x} ${y}) rotate(45)"><rect x="-7" y="-7" width="14" height="14" rx="1.6"/></g>`;
+    `<g class="tr-base" data-role="base" data-base="${n}" transform="translate(${x} ${y}) rotate(45)"><rect x="-8.4" y="-8.4" width="16.8" height="16.8" rx="2"/><text class="tr-base-num" x="0" y="1.6" text-anchor="middle" dominant-baseline="central" transform="rotate(-45)" font-family="${FONT}">${n}</text></g>`;
   const bso = (key, label, count, x, color) => {
     let dots = '';
-    for (let i = 0; i < count; i++) dots += `<circle class="tr-bso-dot" data-bso="${key}${i}" cx="${x + 12.5 + i * 9.6}" cy="8.3" r="3.1" stroke="${color}" stroke-width="1.1" fill="none"/>`;
-    return `<text class="tr-bso-label" x="${x}" y="11.4" font-family="${FONT}">${label}</text>${dots}`;
+    for (let i = 0; i < count; i++) dots += `<circle class="tr-bso-dot" data-bso="${key}${i}" cx="${x + 14 + i * 11.4}" cy="8.2" r="4" stroke="${color}" stroke-width="1.5" fill="none"/>`;
+    return `<text class="tr-bso-label" x="${x}" y="11.6" font-family="${FONT}">${label}</text>${dots}`;
   };
   return `<defs>
     <radialGradient id="trG-${id}" cx="50%" cy="92%" r="95%"><stop offset="0" stop-color="#2E7449"/><stop offset="1" stop-color="#1B4E31"/></radialGradient>
@@ -171,18 +172,18 @@ function defsBaseball(id) {
   </g>
   <path d="M 172 138 L 177 133 H 183 L 188 138 L 180 143 Z" fill="#FFF8EE" stroke="#8A5A2B" stroke-width="0.7"/>
   ${base(1, ...BB_BASE[1])}${base(2, ...BB_BASE[2])}${base(3, ...BB_BASE[3])}
-  <g data-role="runners" fill="#FFC83D" stroke="#17251B" stroke-width="1.1">
-    <circle data-role="runner" data-base="1" cx="${BB_BASE[1][0]}" cy="${BB_BASE[1][1]}" r="4.8" opacity="0"/>
-    <circle data-role="runner" data-base="2" cx="${BB_BASE[2][0]}" cy="${BB_BASE[2][1]}" r="4.8" opacity="0"/>
-    <circle data-role="runner" data-base="3" cx="${BB_BASE[3][0]}" cy="${BB_BASE[3][1]}" r="4.8" opacity="0"/>
+  <g data-role="runners" fill="#FFC83D" stroke="#17251B" stroke-width="1.3">
+    <circle class="tr-runner" data-role="runner" data-base="1" cx="${BB_BASE[1][0]}" cy="${BB_BASE[1][1]}" r="6.2" opacity="0"/>
+    <circle class="tr-runner" data-role="runner" data-base="2" cx="${BB_BASE[2][0]}" cy="${BB_BASE[2][1]}" r="6.2" opacity="0"/>
+    <circle class="tr-runner" data-role="runner" data-base="3" cx="${BB_BASE[3][0]}" cy="${BB_BASE[3][1]}" r="6.2" opacity="0"/>
   </g>
   <rect x="8" y="0" width="344" height="16" rx="7" fill="#0F2346"/>
   <text class="tr-hud" data-role="hud" x="180" y="11.3" text-anchor="middle" font-family="${FONT}"></text>
   <text class="tr-hud" data-role="inning" x="344" y="11.3" text-anchor="end" font-family="${FONT}"></text>
   <g data-role="bso">
-    ${bso('b', 'B', 3, 14, '#7BD69A')}
-    ${bso('s', 'S', 2, 60, '#FFD35C')}
-    ${bso('o', 'O', 2, 96, '#FF8674')}
+    ${bso('b', 'B', 3, 12, '#7BD69A')}
+    ${bso('s', 'S', 2, 62, '#FFD35C')}
+    ${bso('o', 'O', 2, 104, '#FF8674')}
   </g>
   <circle class="tr-idle" cx="180" cy="96" r="3.4" fill="#FFFFFF"/>
   <g data-role="fx"></g>`;
