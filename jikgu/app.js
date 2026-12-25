@@ -1,4 +1,4 @@
-/* 쇼핑룩 v2.1 — 화면 코드 (app.js)
+/* 쇼핑룩 v2.2 — 화면 코드 (app.js)
  * 컨슈머리포트 매거진 톤 유지 + 6블록 리뷰 분석 리포트(채널 · 통계 · 불만 TOP · 안전 신호등 · 제품평 · 증거 영상)
  */
 (function () {
@@ -6,7 +6,7 @@
 
   var E = window.JikguEngine;
   var D = window.JIKGU_DATA;
-  var APP_VERSION = "2.1";
+  var APP_VERSION = "2.2";
 
   var UI = {
     tab: "scan",
