@@ -1,7 +1,7 @@
 // TEAMLOOK SPORTS — 서비스 워커 (스코프 /teamlook/ 전용)
 // 다른 앱(GitHub Pages 루트 및 하위 앱들) 캐시와 섞이지 않도록
 // 자기 스코프 안의 GET 요청만 다룬다. 네트워크 우선 + 오프라인 폴백 캐시.
-const CACHE_VERSION = 'teamlook-app-v2.3.0';
+const CACHE_VERSION = 'teamlook-app-v2.3.1';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 const PRECACHE = [
   './',
@@ -24,12 +24,25 @@ const PRECACHE = [
 
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 
+// v2.3.1 — 앱 셸·데이터는 항상 네트워크에서 최신을 받는다 (HTTP 캐시도 우회).
+// 실패(오프라인)할 때만 아래 catch 폴백에서 캐시를 사용한다.
+function freshFetch(req) {
+  try {
+    return fetch(req, { cache: 'no-store' });
+  } catch (err) {
+    return fetch(req);
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
+      .then((cache) =>
+        // 설치 시점의 브라우저 HTTP 캐시까지 무시하고 새 파일로 채운다
+        cache.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))
+      )
+      .then(() => self.skipWaiting()) // 새 버전은 대기하지 않고 바로 활성화
   );
 });
 
@@ -41,11 +54,18 @@ self.addEventListener('activate', (event) => {
         Promise.all(
           keys
             .filter((k) => k.startsWith('teamlook-app-') && k !== CACHE_VERSION)
-            .map((k) => caches.delete(k))
+            .map((k) => caches.delete(k)) // 구버전 캐시는 활성화 즉시 삭제
         )
       )
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()) // 열려 있는 탭도 새 워커가 바로 제어
   );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (data && (data.type === 'SKIP_WAITING' || data === 'SKIP_WAITING')) {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -55,12 +75,17 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(SCOPE_PATH)) return; // 다른 앱 경로는 건드리지 않는다
 
+  // 캐시 키에는 쿼리(?t=)를 넣지 않는다 — 같은 자산은 한 칸만 차지한다
+  const cacheKey = url.origin + url.pathname;
+
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      freshFetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
@@ -68,32 +93,39 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 실시간 뉴스 JSON: ?t=<버킷> 쿼리가 붙어도 항상 네트워크에서 최신을 받고,
+  // 실시간 뉴스 JSON: ?t= 쿼리가 붙어도 항상 네트워크에서 최신을 받고,
   // 오프라인일 때만 캐시된 마지막 스냅샷(쿼리 무시)으로 폴백한다.
   if (url.pathname === SCOPE_PATH + LIVE_NEWS_PATH) {
     event.respondWith(
-      fetch(req, { cache: 'no-store' })
+      freshFetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put('./' + LIVE_NEWS_PATH, copy));
+            caches.open(CACHE_VERSION).then((c) => c.put(cacheKey, copy));
           }
           return res;
         })
-        .catch(() => caches.match('./' + LIVE_NEWS_PATH, { ignoreSearch: true }))
+        .catch(() => caches.match(cacheKey, { ignoreSearch: true }))
     );
     return;
   }
 
+  // sw.js 자체(업데이트 확인용 ?t= 포함)는 캐시에 남기지 않고 네트워크에서만 읽는다
+  if (url.pathname === SCOPE_PATH + 'sw.js') {
+    event.respondWith(freshFetch(req).catch(() => caches.match(cacheKey, { ignoreSearch: true })));
+    return;
+  }
+
+  // 앱 셸(index.html·app.js·styles.css·data_source.js·tracker.js 등)과 데이터: network-first, 실패 시 캐시 폴백
   event.respondWith(
-    fetch(req)
+    freshFetch(req)
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+          caches.open(CACHE_VERSION).then((c) => c.put(cacheKey, copy));
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(cacheKey, { ignoreSearch: true }))
   );
 });

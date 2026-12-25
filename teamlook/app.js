@@ -13,7 +13,7 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -27,6 +27,8 @@ const LIVE_NEWS = {
   counts: null,
   error: false,
   bucketMs: 10 * 60 * 1000,
+  fetches: 0,
+  lastFetchT: 0,
 };
 // 뉴스 탭 5개 종목 카테고리 (마지막 해외 포함)
 const NEWS_CATS = [
@@ -214,11 +216,14 @@ function computeLiveCounts() {
   return counts;
 }
 
-async function loadLiveNews() {
+async function loadLiveNews(force = false) {
   shell.dataset.liveNews = 'loading';
   try {
-    const bucket = Math.floor(Date.now() / LIVE_NEWS.bucketMs);
-    const res = await fetch(`${LIVE_NEWS.url}?t=${bucket}`, { cache: 'no-store' });
+    // v2.3.1 — 수동 새로고침(force)은 지금 시각을 타임스탬프 쿼리로 붙여 확실히 새로 받는다
+    const stamp = force ? Date.now() : Math.floor(Date.now() / LIVE_NEWS.bucketMs);
+    LIVE_NEWS.fetches += 1;
+    LIVE_NEWS.lastFetchT = stamp;
+    const res = await fetch(`${LIVE_NEWS.url}?t=${stamp}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`http ${res.status}`);
     const data = await res.json();
     const raw = Array.isArray(data && data.items) ? data.items : [];
@@ -2329,7 +2334,9 @@ const sheetBackdrop = $('sheetBackdrop');
 const sheetEl = $('sheet');
 
 function renderAppbar(route) {
+  const spinning = REFRESH.busy ? ' is-spinning' : '';
   const right = `<div class="appbar-actions">
+      <button class="icon-btn${spinning}" type="button" data-act="refresh-app" aria-label="새로고침" title="새로고침" aria-busy="${REFRESH.busy ? 'true' : 'false'}" data-testid="refresh-btn">${ico('refresh', 20)}</button>
       <a class="icon-btn" href="#/search" aria-label="검색" data-testid="open-search">${ico('search', 21)}</a>
       <button class="icon-btn" type="button" data-act="open-notif" aria-label="알림함" data-testid="open-notif">${ico('bell', 21)}${unreadCount() ? `<span class="badge" data-testid="notif-badge">${unreadCount() > 99 ? '99+' : unreadCount()}</span>` : ''}</button>
     </div>`;
@@ -3058,6 +3065,7 @@ function goBack(fallback) {
 
 const ACTIONS = {
   'close-sheet': () => closeSheet(),
+  'refresh-app': () => doRefresh('button'),
   'nav-back': () => goBack(ui.listHash || '#/home'),
   'match-back': () => goBack(ui.listHash || '#/home'),
   'page-back': () => goBack('#/home'),
@@ -3504,9 +3512,344 @@ window.addEventListener('appinstalled', () => {
   ui.installedPrompt = null;
   toast('TEAMLOOK SPORTS를 설치했어요');
 });
+// -----------------------------------------------------------------------------
+// 21-b. v2.3.1 — 새로고침 (헤더 버튼 · 풀투리프레시 · 서비스워커 즉시 업데이트)
+// -----------------------------------------------------------------------------
+const REFRESH = {
+  busy: false,
+  seq: 0,
+  lastSource: '',
+  lastAt: 0,
+  lastResult: '',
+  swUpdated: false,
+  purgedCaches: 0,
+  swUpdateCalls: 0,
+};
+const SW_UPDATE_COOLDOWN_MS = 10000; // visibilitychange·online 자동 확인은 10초에 한 번만
+const SW_RELOAD_GUARD_KEY = 'teamlook.sw.reloadGuard';
+const SW_RELOAD_WINDOW_MS = 30000;
+const SW_RELOAD_MAX = 2; // 30초 안 자동 리로드는 최대 2회 (무한 리로드 방지)
+// 최초 설치(컨트롤러 없음) 때는 controllerchange가 와도 리로드하지 않는다
+const SW_HAD_CONTROLLER = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
+let swReg = null;
+let lastSwCheckAt = 0;
+let swReloading = false;
+let swReloadCount = 0;
+let swUpdatePendingDuringRefresh = false;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function swReloadAllowed() {
+  try {
+    const raw = sessionStorage.getItem(SW_RELOAD_GUARD_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    const recent = Array.isArray(arr) ? arr.filter((t) => Date.now() - t < SW_RELOAD_WINDOW_MS) : [];
+    return recent.length < SW_RELOAD_MAX;
+  } catch (err) {
+    return true;
+  }
+}
+function markSwReload() {
+  try {
+    const raw = sessionStorage.getItem(SW_RELOAD_GUARD_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    const recent = Array.isArray(arr) ? arr.filter((t) => Date.now() - t < SW_RELOAD_WINDOW_MS) : [];
+    recent.push(Date.now());
+    sessionStorage.setItem(SW_RELOAD_GUARD_KEY, JSON.stringify(recent));
+  } catch (err) {
+    /* sessionStorage를 못 쓰는 환경은 메모리 가드만 사용 */
+  }
+}
+function reloadForNewWorker() {
+  if (swReloading) return false;
+  if (!SW_HAD_CONTROLLER) return false; // 최초 설치에서는 리로드하지 않는다
+  if (!swReloadAllowed()) return false; // 무한 리로드 가드
+  swReloading = true;
+  swReloadCount += 1;
+  markSwReload();
+  window.location.reload();
+  return true;
+}
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    swReg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+  } catch (err) {
+    swReg = null;
+  }
+  return swReg;
+}
+// 앱 시작 · 포그라운드 복귀 · 온라인 복귀 시 새 버전 확인 (10초 쿨다운)
+async function checkSwUpdate(force = false) {
+  if (!('serviceWorker' in navigator)) return false;
+  const now = Date.now();
+  if (!force && now - lastSwCheckAt < SW_UPDATE_COOLDOWN_MS) return false;
+  lastSwCheckAt = now;
+  REFRESH.swUpdateCalls += 1;
+  try {
+    let reg = swReg || (await navigator.serviceWorker.getRegistration());
+    if (!reg) reg = await registerServiceWorker();
+    if (!reg) return false;
+    await reg.update();
+    if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+// 수동 새로고침: reg.update() + 대기/새 워커가 있으면 SKIP_WAITING → controllerchange → 리로드
+async function refreshServiceWorker() {
+  if (!('serviceWorker' in navigator)) return false;
+  let updated = false;
+  let onChange = null;
+  try {
+    let reg = swReg || (await navigator.serviceWorker.getRegistration());
+    if (!reg) reg = await registerServiceWorker();
+    if (!reg) return false;
+    lastSwCheckAt = Date.now();
+    REFRESH.swUpdateCalls += 1;
+    onChange = () => {
+      updated = true;
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+    try {
+      await reg.update();
+    } catch (err) {
+      /* 오프라인 등: 이미 설치된 워커로 계속 */
+    }
+    let pending = reg.waiting || null;
+    if (!pending && reg.installing) {
+      const w = reg.installing;
+      pending = await new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => {
+          if (done) return;
+          done = true;
+          resolve(v);
+        };
+        const onState = () => {
+          if (w.state === 'installed' || w.state === 'activated') finish(w);
+          else if (w.state === 'redundant') finish(null);
+        };
+        w.addEventListener('statechange', onState);
+        onState();
+        setTimeout(() => finish(w.state === 'installed' || w.state === 'activated' ? w : null), 1200);
+      });
+    }
+    if (pending) {
+      updated = true;
+      try {
+        pending.postMessage({ type: 'SKIP_WAITING' });
+      } catch (err) {
+        /* ignore */
+      }
+      await sleep(250); // SKIP_WAITING → activate → controllerchange 대기
+    }
+    await sleep(60);
+    navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+  } catch (err) {
+    if (onChange) navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+  }
+  return updated;
+}
+// 구버전 teamlook-app-* 캐시 삭제 (현재 sw.js가 쓰는 CACHE_VERSION은 남긴다)
+async function purgeOldCaches() {
+  if (typeof caches === 'undefined') return 0;
+  let current = null;
+  try {
+    const res = await fetch(`./sw.js?t=${Date.now()}`, { cache: 'no-store' });
+    if (res && res.ok) {
+      const txt = await res.text();
+      const m = txt.match(/CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
+      if (m) current = m[1];
+    }
+  } catch (err) {
+    /* 오프라인이면 현재 캐시를 지우지 않는다 */
+  }
+  if (!current) return 0;
+  let deleted = 0;
+  try {
+    const keys = await caches.keys();
+    for (const k of keys) {
+      if (k.startsWith('teamlook-app-') && k !== current) {
+        try {
+          if (await caches.delete(k)) deleted += 1;
+        } catch (err) {
+          /* ignore */
+        }
+      }
+    }
+  } catch (err) {
+    /* ignore */
+  }
+  return deleted;
+}
+function setRefreshUI(active) {
+  if (active) shell.dataset.refreshing = '1';
+  else delete shell.dataset.refreshing;
+  const btn = appbarEl.querySelector('[data-testid="refresh-btn"]');
+  if (btn) {
+    btn.classList.toggle('is-spinning', !!active);
+    btn.setAttribute('aria-busy', active ? 'true' : 'false');
+  }
+}
+async function doRefresh(source = 'button') {
+  if (REFRESH.busy) return { skipped: true };
+  REFRESH.busy = true;
+  REFRESH.seq += 1;
+  REFRESH.lastSource = source;
+  swUpdatePendingDuringRefresh = false;
+  const started = Date.now();
+  setRefreshUI(true);
+  if (source === 'pull') showPtrRefreshing();
+  let swUpdated = false;
+  let purged = 0;
+  let liveOk = false;
+  try {
+    purged = await purgeOldCaches();
+    swUpdated = await refreshServiceWorker();
+    if (swUpdatePendingDuringRefresh) swUpdated = true;
+    await loadLiveNews(true); // cache: 'no-store' + ?t=<현재 시각>
+    liveOk = LIVE_NEWS.loaded;
+  } catch (err) {
+    /* 실패해도 아래에서 현재 상태를 다시 그린다 */
+  }
+  const remain = 480 - (Date.now() - started); // 스피너가 눈에 보이도록 최소 0.48초
+  if (remain > 0) await sleep(remain);
+  REFRESH.busy = false;
+  REFRESH.purgedCaches = purged;
+  REFRESH.swUpdated = !!swUpdated;
+  REFRESH.lastAt = Date.now();
+  REFRESH.lastResult = swUpdated ? 'updated' : 'refreshed';
+  setRefreshUI(false);
+  if (source === 'pull') resetPtr();
+  toast(swUpdated ? '새 버전으로 업데이트했어요' : '최신 정보로 새로고침했어요');
+  if (swUpdated) setTimeout(() => reloadForNewWorker(), 650);
+  return { ok: liveOk, swUpdated, purged };
+}
+
+// 풀투리프레시 — #view 맨 위(scrollTop 0)에서 세로로 64px 이상 당겼다 놓으면 새로고침
+const PTR_THRESHOLD = 64;
+const PTR_MAX = 88;
+const PTR_RESIST = 0.55;
+const ptrEl = $('ptr');
+const ptrIcoEl = ptrEl ? ptrEl.querySelector('.ptr-ico') : null;
+const ptrLabelEl = ptrEl ? ptrEl.querySelector('[data-testid="ptr-label"]') : null;
+const ptrState = { tracking: false, pulling: false, startX: 0, startY: 0, rawDy: 0 };
+
+function ptrUpdateIndicator(raw) {
+  if (!ptrEl) return;
+  const pull = Math.min(PTR_MAX, raw * PTR_RESIST);
+  const ready = raw >= PTR_THRESHOLD;
+  ptrEl.classList.add('is-pulling');
+  ptrEl.classList.toggle('is-visible', raw > 0);
+  ptrEl.classList.toggle('is-ready', ready);
+  ptrEl.style.transform = `translate(-50%, ${Math.round(-50 + pull)}px)`;
+  if (ptrIcoEl) ptrIcoEl.style.transform = `rotate(${Math.round(Math.min(1, raw / PTR_THRESHOLD) * 360)}deg)`;
+  if (ptrLabelEl) ptrLabelEl.textContent = ready ? '놓아서 새로고침' : '당겨서 새로고침';
+  shell.dataset.ptr = ready ? 'ready' : 'pulling';
+}
+function showPtrRefreshing() {
+  if (!ptrEl) return;
+  ptrEl.classList.remove('is-pulling', 'is-ready');
+  ptrEl.classList.add('is-visible', 'is-refreshing');
+  ptrEl.style.transform = 'translate(-50%, 0px)';
+  if (ptrIcoEl) ptrIcoEl.style.transform = '';
+  if (ptrLabelEl) ptrLabelEl.textContent = '새로고침 중…';
+  shell.dataset.ptr = 'refreshing';
+}
+function resetPtr() {
+  ptrState.tracking = false;
+  ptrState.pulling = false;
+  ptrState.rawDy = 0;
+  if (ptrEl) {
+    ptrEl.classList.remove('is-visible', 'is-pulling', 'is-ready', 'is-refreshing');
+    ptrEl.style.transform = 'translate(-50%, -50px)';
+    if (ptrIcoEl) ptrIcoEl.style.transform = '';
+    if (ptrLabelEl) ptrLabelEl.textContent = '당겨서 새로고침';
+  }
+  delete shell.dataset.ptr;
+}
+function ptrTouchStart(e) {
+  if (e.touches.length !== 1) {
+    resetPtr();
+    return;
+  }
+  if (REFRESH.busy || ui.sheet) return;
+  if (viewEl.scrollTop > 0 || (window.scrollY || 0) > 0) return;
+  const t = e.touches[0];
+  ptrState.tracking = true;
+  ptrState.pulling = false;
+  ptrState.startX = t.clientX;
+  ptrState.startY = t.clientY;
+  ptrState.rawDy = 0;
+}
+function ptrTouchMove(e) {
+  if (!ptrState.tracking) return;
+  if (e.touches.length !== 1) {
+    resetPtr();
+    return;
+  }
+  if (viewEl.scrollTop > 0) {
+    resetPtr();
+    return;
+  }
+  const t = e.touches[0];
+  const dx = t.clientX - ptrState.startX;
+  const dy = t.clientY - ptrState.startY;
+  if (!ptrState.pulling) {
+    if (dy <= 0) {
+      if (dy < -12 || Math.abs(dx) > 12) resetPtr();
+      return;
+    }
+    // 가로 스와이프(빅매치 캐러셀 등)는 건드리지 않는다
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      resetPtr();
+      return;
+    }
+    if (dy > 8 && dy > Math.abs(dx) * 1.4) ptrState.pulling = true;
+    else return;
+  }
+  if (e.cancelable) e.preventDefault();
+  ptrState.rawDy = dy;
+  ptrUpdateIndicator(dy);
+}
+function ptrTouchEnd() {
+  if (!ptrState.tracking) return;
+  const raw = ptrState.rawDy;
+  const wasPulling = ptrState.pulling;
+  ptrState.tracking = false;
+  ptrState.pulling = false;
+  ptrState.rawDy = 0;
+  if (wasPulling && raw >= PTR_THRESHOLD) {
+    doRefresh('pull');
+  } else {
+    resetPtr();
+  }
+}
+if (viewEl) {
+  viewEl.addEventListener('touchstart', ptrTouchStart, { passive: true });
+  viewEl.addEventListener('touchmove', ptrTouchMove, { passive: false });
+  viewEl.addEventListener('touchend', ptrTouchEnd, { passive: true });
+  viewEl.addEventListener('touchcancel', ptrTouchEnd, { passive: true });
+}
+
 if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!SW_HAD_CONTROLLER) return; // 최초 설치: 리로드하지 않는다
+    if (REFRESH.busy) {
+      swUpdatePendingDuringRefresh = true; // 수동 새로고침이 토스트 후 리로드한다
+      return;
+    }
+    reloadForNewWorker();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkSwUpdate();
+  });
+  window.addEventListener('online', () => checkSwUpdate());
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    registerServiceWorker().then(() => checkSwUpdate(true));
   });
 }
 
@@ -3541,6 +3884,32 @@ loadLiveNews();
 
 window.__teamlook = {
   version: APP_VERSION,
+  refresh: (source = 'api') => doRefresh(source),
+  resetSwCooldown: () => {
+    lastSwCheckAt = 0;
+  },
+  refreshInfo: () => ({
+    version: APP_VERSION,
+    busy: REFRESH.busy,
+    seq: REFRESH.seq,
+    lastSource: REFRESH.lastSource,
+    lastAt: REFRESH.lastAt,
+    lastResult: REFRESH.lastResult,
+    swUpdated: REFRESH.swUpdated,
+    purgedCaches: REFRESH.purgedCaches,
+    swUpdateCalls: REFRESH.swUpdateCalls,
+    swCooldownMs: SW_UPDATE_COOLDOWN_MS,
+    swLastCheckAt: lastSwCheckAt,
+    swHadController: SW_HAD_CONTROLLER,
+    swReloading,
+    swReloadCount,
+    swReloadGuard: SW_RELOAD_GUARD_KEY,
+    swGuardOk: swReloadAllowed(),
+    liveFetches: LIVE_NEWS.fetches,
+    liveLastFetchT: LIVE_NEWS.lastFetchT,
+    liveUpdatedAt: LIVE_NEWS.updatedAt,
+    ptr: shell.dataset.ptr || '',
+  }),
   navDepth: () => ui.navDepth,
   emblem: (id, size = 40) => emblem(id, size),
   getState: () => state,

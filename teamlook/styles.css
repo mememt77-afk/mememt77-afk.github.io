@@ -1395,3 +1395,47 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .special-card .sp-sub { font-size: 11px; font-weight: 600; color: var(--sub); line-height: 1.35; overflow-wrap: anywhere; }
 .special-card.is-empty .sp-value { color: var(--muted); }
 .card [data-testid="special-records"] { margin-top: 4px; }
+
+/* v2.3.1 — 새로고침: 헤더 버튼 스피너 · 풀투리프레시 인디케이터 */
+@keyframes tl-refresh-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+[data-testid="refresh-btn"] .ico { transition: transform 0.15s ease; }
+[data-testid="refresh-btn"].is-spinning .ico,
+.app-shell[data-refreshing="1"] [data-testid="refresh-btn"] .ico { animation: tl-refresh-spin 0.8s linear infinite; }
+.app-shell[data-refreshing="1"] [data-testid="refresh-btn"] { pointer-events: none; color: var(--navy); }
+
+.ptr {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(25, 31, 40, 0.14), 0 0 0 1px var(--line);
+  transform: translate(-50%, -50px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+  will-change: transform, opacity;
+}
+.ptr.is-pulling { transition: none; }
+.ptr.is-visible { opacity: 1; }
+.ptr.is-ready { background: var(--navy); color: #fff; box-shadow: 0 6px 18px rgba(27, 59, 111, 0.28); }
+.ptr-ico { display: inline-flex; width: 16px; height: 16px; flex: 0 0 auto; }
+.ptr-ico svg { display: block; }
+.ptr.is-refreshing .ptr-ico { animation: tl-refresh-spin 0.8s linear infinite; }
+.ptr-label { line-height: 1; }
+
+@media (max-width: 359px) {
+  .appbar { padding-left: 12px; padding-right: 4px; }
+  .brand, .brand span { font-size: 15px; }
+}
