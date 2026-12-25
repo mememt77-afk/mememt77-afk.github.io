@@ -9,11 +9,12 @@ import {
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
+import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.5.1';
+const APP_VERSION = '2.5.2';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -554,12 +555,78 @@ class LiveSim {
     this.updatedAt = Date.now();
     this.duplicateDropped = 0;
     this.dedupe = new EventDeduplicator();
+    // v2.5.2 — 동기화 중계 큐: 한 프레임에 몰린 이벤트를 한 건씩 꺼내며 반영
+    this.clockEnded = false;
+    this._inProcess = false;
+    this.burstSeq = 0;
+    this.sync = new LiveSyncQueue({
+      sport: this.clockType,
+      apply: (payload, meta) => this.applySyncPayload(payload, meta),
+      onState: (st) => {
+        if (this.match && ui.route && ui.route.name === 'match' && ui.route.id === this.match.id) updateSyncIndicator(this);
+        if (st.pending === 0 && this.clockEnded && !this.finished && !this._inProcess) {
+          this.finished = true;
+          this.playing = false;
+          finishLiveRoom(this);
+        }
+      },
+      onBatchEnd: (reason) => this.afterSyncBatch(reason),
+    });
   }
 
   init() {
     this.queue = buildQueueSync(this.match);
     this.prefill();
     return this;
+  }
+
+  /** 이번 반영으로 홈/원정 중 어느 쪽 숫자가 바뀌었는지 비교하기 위한 스냅샷 */
+  _syncSideSnapshot() {
+    const m = this.match;
+    const pd = m.live ? periodData(m, this) : null;
+    return {
+      home: JSON.stringify([this.score.home, this.setInfo ? this.setInfo.home : null, pd ? pd.home : null]),
+      away: JSON.stringify([this.score.away, this.setInfo ? this.setInfo.away : null, pd ? pd.away : null]),
+    };
+  }
+
+  /** v2.5.2 — 동기화 큐가 꺼낸 항목(또는 주입 이벤트) 1건을 state와 DOM에 함께 반영한다. */
+  applySyncPayload(payload, meta = {}) {
+    if (!payload) return;
+    const beforeSnap = meta.batch ? null : this._syncSideSnapshot();
+    if (payload.kind === 'ev' && payload.ev) this.fireEvent(payload.ev, false);
+    else if (payload.kind === 'item' && payload.item) this.handleItem(payload.item, false);
+    else if (payload.ev) this.fireEvent(payload.ev, false);
+    if (this.finished) {
+      if (meta.batch || this._inProcess) return; // 묶음 처리 중·tick 내부에서는 마지막에 한 번만 전환
+      finishLiveRoom(this);
+      return;
+    }
+    if (meta.batch) return;
+    let flags = null;
+    if (beforeSnap) {
+      const afterSnap = this._syncSideSnapshot();
+      flags = { home: beforeSnap.home !== afterSnap.home, away: beforeSnap.away !== afterSnap.away };
+    }
+    updateLiveDom(this, { source: 'queue', flags });
+    syncControls(this);
+  }
+
+  /** 스냅(묶음 반영)이 끝나면 DOM을 한 번만 갱신한다. */
+  afterSyncBatch(reason) {
+    if (this.finished) {
+      finishLiveRoom(this);
+      return;
+    }
+    updateLiveDom(this, { source: 'snap', snap: reason });
+    syncControls(this);
+  }
+
+  /** 실기기 체감용 '묶음 수신 (3연속)' — 득점/이벤트를 한꺼번에 큐에 투입한다. */
+  pushBurst(count = 3) {
+    const evs = buildBurstEvents(this, count);
+    const payloads = evs.map((ev) => ({ kind: 'ev', ev }));
+    return this.sync.enqueue(payloads);
   }
 
   ctx() {
@@ -675,29 +742,56 @@ class LiveSim {
     this.processDue();
   }
 
-  processDue() {
-    while (this.cursor < this.queue.length && this.queue[this.cursor].at <= this.clock) {
-      const item = this.queue[this.cursor++];
-      this.handleItem(item, false);
-      if (this.finished) {
-        this.cursor = this.queue.length;
-        break;
+  // v2.5.2 — 같은 프레임에 여러 항목이 밀려 들어오면(burst) 곧바로 다 반영하지 않고
+  // LiveSyncQueue 에 넣어 한 건씩 꺼내며 반영한다. (큐가 비어 있으면 첫 건만 즉시 반영)
+  processDue(opts = {}) {
+    if (opts.direct) {
+      // '다음 이벤트' 스텝: 큐를 거치지 않고 즉시 반영한다
+      while (this.cursor < this.queue.length && this.queue[this.cursor].at <= this.clock) {
+        const item = this.queue[this.cursor++];
+        this.handleItem(item, false);
+        if (this.finished) {
+          this.cursor = this.queue.length;
+          break;
+        }
+      }
+    } else {
+      const due = [];
+      while (this.cursor < this.queue.length && this.queue[this.cursor].at <= this.clock) due.push(this.queue[this.cursor++]);
+      if (due.length) {
+        this._inProcess = true;
+        try {
+          this.sync.enqueue(
+            due.map((item) => ({
+              kind: 'item',
+              item,
+              key: !!(item.kind === 'event' && (isScoringEvent(this.clockType, item.ev) || item.ev.type === 'FullTime' || item.ev.type === EVENT.FULL)),
+            }))
+          );
+        } finally {
+          this._inProcess = false;
+        }
       }
     }
     if (this.clock >= this.live.endClock && !this.finished) {
-      this.finished = true;
-      this.playing = false;
+      this.clockEnded = true;
+      // FullTime 등 큐에 남은 항목이 있으면 큐가 비워진 뒤에 종료 처리한다
+      if (!this.sync || this.sync.pending() === 0) {
+        this.finished = true;
+        this.playing = false;
+      }
     }
   }
 
   nextEvent() {
     if (this.finished) return false;
+    if (this.sync && this.sync.pending() > 0) this.sync.snap('next');
     let idx = this.cursor;
     while (idx < this.queue.length && this.queue[idx].kind !== 'event') idx += 1;
     if (idx >= this.queue.length) return false;
     const target = this.queue[idx].at;
     this.clock = Math.max(this.clock, target);
-    this.processDue();
+    this.processDue({ direct: true });
     return true;
   }
 }
@@ -727,9 +821,182 @@ function buildQueueSync(match) {
   return items;
 }
 
+// -----------------------------------------------------------------------------
+// 4-b. v2.5.2 — 묶음 수신 테스트용 이벤트 3건 생성
+//   · 현재 시점(sim.clock, sim.score)에서 이어지는 득점 3건을 순서대로 만든다.
+//   · 0ms에 한꺼번에 LiveSyncQueue.enqueue(...) 로 들어가 1건씩 간격을 두고 반영된다.
+//   · 12-30 API-Sports 실데이터 연결 시에도 같은 payload 모양({ kind:'ev', ev })을 그대로 쓴다.
+// -----------------------------------------------------------------------------
+let burstSeq = 0;
+function buildBurstEvents(sim, count = 3) {
+  const ct = sim.clockType;
+  const m = sim.match;
+  const out = [];
+  const tag = `${m.id}-${++burstSeq}`;
+  const endClock = Number(sim.live.endClock) || 0;
+  const at = Math.max(0, Math.min(Math.max(0, endClock - 2), Math.round(sim.clock)));
+  let h = Number(sim.score.home) || 0;
+  let a = Number(sim.score.away) || 0;
+
+  if (ct === 'basketball') {
+    const plan = [
+      { type: 'Basket3', side: 'home', player: '김선형', points: 3, assist: '워니' },
+      { type: 'Basket2', side: 'away', player: '오누아쿠', points: 2 },
+      { type: 'Basket2', side: 'home', player: '워니', points: 2, assist: '김형빈' },
+    ];
+    for (let i = 0; i < count; i++) {
+      const p = plan[i % plan.length];
+      if (p.side === 'home') h += p.points;
+      else a += p.points;
+      out.push({
+        id: `burst-${tag}-${i}`,
+        at: Math.min(Math.max(0, endClock - 1), at + i),
+        type: p.type,
+        side: p.side,
+        player: p.player,
+        assist: p.assist || '',
+        points: p.points,
+        scoreAfter: { home: h, away: a },
+      });
+    }
+  } else if (ct === 'volleyball') {
+    const s0 = sim.setInfo || { setNo: 1, home: 0, away: 0 };
+    let ph = Number(s0.home) || 0;
+    let pa = Number(s0.away) || 0;
+    const plan = [
+      { side: 'home', detail: 'spike', player: '김연경' },
+      { side: 'away', detail: 'block', player: '양효진' },
+      { side: 'home', detail: 'ace', player: '이원정' },
+    ];
+    for (let i = 0; i < count; i++) {
+      const p = plan[i % plan.length];
+      if (p.side === 'home') ph += 1;
+      else pa += 1;
+      out.push({
+        id: `burst-${tag}-${i}`,
+        at: Math.round((sim.clock + i * 0.2) * 10) / 10,
+        type: 'Rally',
+        side: p.side,
+        player: p.player,
+        detail: p.detail,
+        points: 1,
+        setNo: s0.setNo,
+        setPoints: { home: ph, away: pa },
+        scoreAfter: { ...sim.score },
+      });
+    }
+  } else if (ct === 'football') {
+    const minute = Math.min(90, Math.max(1, Math.floor(sim.clock / 60)));
+    const plan = [
+      { side: 'home', player: '무고사', assist: '제르소' },
+      { side: 'away', player: '린가드', assist: '기성용' },
+      { side: 'home', player: '제르소', assist: '무고사' },
+    ];
+    for (let i = 0; i < count; i++) {
+      const p = plan[i % plan.length];
+      out.push({
+        id: `burst-${tag}-${i}`,
+        minute: Math.min(90, minute + i),
+        extra: null,
+        type: EVENT.GOAL,
+        detail: 'normal',
+        side: p.side,
+        player: p.player,
+        assist: p.assist,
+      });
+    }
+  } else {
+    const inning = sim.inning || '9회초';
+    const plan = [
+      { type: 'Hit', detail: 'single', side: 'home', player: '홍창기', points: 1 },
+      { type: 'Homerun', side: 'away', player: '오스틴', points: 2 },
+      { type: 'Hit', detail: 'double', side: 'home', player: '문성주', points: 1 },
+    ];
+    for (let i = 0; i < count; i++) {
+      const p = plan[i % plan.length];
+      if (p.side === 'home') h += p.points;
+      else a += p.points;
+      out.push({
+        id: `burst-${tag}-${i}`,
+        type: p.type,
+        detail: p.detail || '',
+        side: p.side,
+        player: p.player,
+        points: p.points,
+        inningLabel: inning,
+        scoreAfter: { home: h, away: a },
+      });
+    }
+  }
+  return out;
+}
+
 function ensureSim(match) {
   if (!simStore[match.id]) simStore[match.id] = new LiveSim(match).init();
   return simStore[match.id];
+}
+
+// 시뮬레이션을 새로 만들 때 기존 동기화 큐 타이머를 정리한다
+function destroySim(id) {
+  const old = simStore[id];
+  if (old && old.sync && typeof old.sync.destroy === 'function') old.sync.destroy();
+}
+
+// v2.5.2 — 경기 종료가 동기화 큐에서 반영됐을 때만 결과 리포트로 전환한다.
+function finishLiveRoom(sim) {
+  if (!sim || !sim.match) return;
+  if (ui.activeSimId !== sim.match.id) return;
+  ui.activeSimId = null;
+  ui.rafId = 0;
+  render();
+}
+
+// 동기화 대기 표시: '동기화 중 (대기 N건)' — 큐에 남은 건수가 있을 때만 작게 표시
+function updateSyncIndicator(sim) {
+  const el = $('liveSync');
+  if (!el) return;
+  const n = sim && sim.sync ? sim.sync.pending() : 0;
+  if (n > 0) {
+    el.hidden = false;
+    el.textContent = `동기화 중 (대기 ${n}건)`;
+  } else {
+    el.hidden = true;
+    el.textContent = '';
+  }
+  const board = el.closest ? el.closest('[data-testid="live-scoreboard"]') : null;
+  if (board) board.dataset.syncPending = String(n);
+}
+
+function popScoreNum(el) {
+  if (!el) return;
+  el.classList.remove('is-pop');
+  void el.offsetWidth;
+  el.classList.add('is-pop');
+}
+
+// 구간별 점수표(2줄 스트립) + 통계 탭 상세 표에서 이번에 값이 바뀐 구간 셀만 부드럽게 강조한다.
+function flashSyncCells(pd, sideFlags) {
+  if (!pd || pd.cur == null || pd.cur < 0) return;
+  const mark = (el) => {
+    if (!el) return;
+    el.classList.remove('is-flash');
+    void el.offsetWidth;
+    el.classList.add('is-flash');
+  };
+  const strip = $('periodStrip');
+  if (strip) {
+    strip.querySelectorAll(`[data-i="${pd.cur}"]`).forEach((el) => {
+      if (el.classList.contains('ps-h')) mark(el);
+      else if (el.classList.contains('ps-n') && sideFlags[el.dataset.side]) mark(el);
+    });
+  }
+  const detail = $('statsBody');
+  if (detail) {
+    detail.querySelectorAll(`[data-i="${pd.cur}"]`).forEach((el) => {
+      if (el.classList.contains('pd-h')) mark(el);
+      else if (el.classList.contains('pd-n') && sideFlags[el.dataset.side]) mark(el);
+    });
+  }
 }
 
 function liveClockText(sim) {
@@ -2148,12 +2415,12 @@ function periodStripHtml(m, sim) {
   const isBase = !!pd.rhe;
   const cols = `minmax(46px, 0.9fr) repeat(${pd.labels.length}, minmax(24px, 0.62fr))` + (isBase ? '' : ' minmax(36px, 0.7fr)');
   const head = ['<span class="ps-h ps-team-h"></span>']
-    .concat(pd.labels.map((l, i) => `<span class="ps-h${pd.cur === i ? ' is-cur' : ''}">${esc(l)}</span>`))
+    .concat(pd.labels.map((l, i) => `<span class="ps-h${pd.cur === i ? ' is-cur' : ''}" data-i="${i}">${esc(l)}</span>`))
     .concat(isBase ? [] : [`<span class="ps-h ps-h-total">${esc(pd.totalLabel || '합계')}</span>`])
     .join('');
   const rowHtml = (side, team, arr, total) => [`<span class="ps-team ${side}"><i class="ps-dot"></i>${esc(team.short)}</span>`]
-    .concat(arr.map((v, i) => `<span class="ps-n${pd.cur === i ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}">${periodCell(v)}</span>`))
-    .concat(total == null ? [] : [`<span class="ps-n ps-total">${total}</span>`])
+    .concat(arr.map((v, i) => `<span class="ps-n${pd.cur === i ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}" data-side="${side}" data-i="${i}">${periodCell(v)}</span>`))
+    .concat(total == null ? [] : [`<span class="ps-n ps-total" data-side="${side}" data-total="1">${total}</span>`])
     .join('');
   const rowH = rowHtml('home', h, pd.home, isBase ? null : (pd.total ? pd.total.home : '-'));
   const rowA = rowHtml('away', a, pd.away, isBase ? null : (pd.total ? pd.total.away : '-'));
@@ -2179,12 +2446,12 @@ function periodDetailHtml(m, sim) {
   const isBase = !!pd.rhe;
   const cols = `minmax(54px, 1.1fr) repeat(${pd.labels.length}, minmax(24px, 0.7fr))` + (isBase ? ' repeat(3, minmax(22px, 0.6fr))' : ' minmax(38px, 0.8fr)');
   const head = ['<span class="pd-h pd-team-h">팀</span>']
-    .concat(pd.labels.map((l, i) => `<span class="pd-h${pd.cur === i ? ' is-cur' : ''}">${esc(l)}</span>`))
+    .concat(pd.labels.map((l, i) => `<span class="pd-h${pd.cur === i ? ' is-cur' : ''}" data-i="${i}">${esc(l)}</span>`))
     .concat(isBase ? ['<span class="pd-h pd-h-total">R</span>', '<span class="pd-h pd-h-total">H</span>', '<span class="pd-h pd-h-total">E</span>'] : [`<span class="pd-h pd-h-total">${esc(pd.totalLabel || '합계')}</span>`])
     .join('');
-  const rheArr = (side) => (isBase ? pd.rhe[side].map((v) => `<span class="pd-n pd-rhe">${periodCell(v)}</span>`).join('') : `<span class="pd-n pd-total">${pd.total ? pd.total[side] : '-'}</span>`);
+  const rheArr = (side) => (isBase ? pd.rhe[side].map((v, k) => `<span class="pd-n pd-rhe" data-side="${side}" data-rhe="${k}">${periodCell(v)}</span>`).join('') : `<span class="pd-n pd-total" data-side="${side}">${pd.total ? pd.total[side] : '-'}</span>`);
   const rowHtml = (side, team, arr) => `<span class="pd-team ${side}">${emblem(team.id, 16)}<b>${esc(team.short)}</b></span>`
-    + arr.map((v, i) => `<span class="pd-n${pd.cur === i ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}">${periodCell(v)}</span>`).join('')
+    + arr.map((v, i) => `<span class="pd-n${pd.cur === i ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}" data-side="${side}" data-i="${i}">${periodCell(v)}</span>`).join('')
     + rheArr(side);
   return `<div class="period-detail" data-testid="period-detail" data-sport="${esc(m.sport)}">
     <div class="pd-head"><h3>구간별 점수</h3><span class="sub">${isBase ? '이닝별 득점 · R(득점) · H(안타) · E(실책)' : (m.sport === 'volleyball' ? '세트별 점수 · 세트 합계' : '구간별 득점 · 합계')}</span></div>
@@ -2455,19 +2722,35 @@ function liveFeedHtml(sim) {
   return items.map(feedItemHtml).join('');
 }
 
+// v2.5.2 — 통계 탭 내용(구간별 상세 표 · 핵심 스페셜 기록 · 비교 바). 바뀔 때만 다시 그린다.
+function statsBodyHtml(m, sim) {
+  const stats = liveStatsRows(m, sim);
+  return `<div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${periodDetailHtml(m, sim)}${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}`;
+}
+function statsBodySig(m, sim) {
+  const pd = periodData(m, sim);
+  const sr = specialRecords(m, sim)
+    .map((it) => `${it.key}:${it.value}|${it.sub}`)
+    .join(';');
+  const stats = liveStatsRows(m, sim);
+  const rr = stats.rows.map((r) => `${r.home}-${r.away}`).join(',');
+  return hashStr([periodSig(pd), sr, rr, stats.meta].join('#'));
+}
+
 function liveScoreboardHtml(m, sim) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
-  return `<section class="scoreboard mh-live" data-testid="live-scoreboard">
+  return `<section class="scoreboard mh-live" data-testid="live-scoreboard" data-sync-pending="${sim.sync ? sim.sync.pending() : 0}">
     <div class="mh-live-top">
       <span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span>
       <div class="sb-updated"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">실시간 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">마지막 갱신 · 0초 전</span></div>
+      <span class="sb-sync" id="liveSync" data-testid="live-sync" hidden></span>
       <span class="mh-live-pill" id="livePill"><i class="dot"></i><span id="liveState">${sim.finished ? '경기 종료' : 'LIVE'}</span></span>
     </div>
     <div class="sb-row">
       <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 30)}</span><strong>${esc(h.short)}</strong></div>
       <div class="sb-center">
-        <div class="sb-score" id="liveScore" data-testid="live-score" aria-live="polite">${sim.score.home} : ${sim.score.away}</div>
+        <div class="sb-score" id="liveScore" data-testid="live-score" aria-live="polite"><span class="sb-num home" id="liveScoreHome" data-side="home">${sim.score.home}</span> : <span class="sb-num away" id="liveScoreAway" data-side="away">${sim.score.away}</span></div>
         <div class="sb-clock" id="liveClock" data-testid="live-clock">${esc(liveClockText(sim))}</div>
       </div>
       <div class="sb-team"><span class="sb-emblem">${emblem(m.awayId, 30)}</span><strong>${esc(a.short)}</strong></div>
@@ -2487,6 +2770,7 @@ function liveControlsHtml(sim) {
     </div>
     <button class="ctl" id="simNext" type="button" data-act="sim-next" data-testid="sim-next" ${sim.finished ? 'disabled' : ''}>${ico('next', 13)} 다음 이벤트</button>
     <button class="ctl" type="button" data-act="sim-reset" data-testid="sim-reset">${ico('reset', 13)} 처음부터</button>
+    <button class="ctl burst" id="simBurst" type="button" data-act="sim-burst" data-testid="sim-burst" title="득점 3건이 동시에 도착한 상황을 재현합니다">${ico('live', 13)} 묶음 수신 (3연속)</button>
   </div>`;
 }
 
@@ -2503,7 +2787,7 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = `<div class="feed" id="feed" data-testid="live-feed" aria-live="polite">${liveFeedHtml(sim)}</div>`;
   else if (tab === 'timeline') panel = `<ul class="tl-list" id="timelineList" data-testid="live-timeline">${timelineHtml(m)}</ul>`;
-  else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats"><div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${periodDetailHtml(m, sim)}${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}</div>`;
+  else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats" data-sig="${statsBodySig(m, sim)}">${statsBodyHtml(m, sim)}</div>`;
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">* 데모 시나리오 기준 라인업입니다.</p></div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   const demoToggle = `<button class="tracker-toggle sim-panel-btn ${demoOpen ? 'open' : ''}" type="button" data-act="sim-panel-toggle" data-testid="sim-panel-toggle" aria-expanded="${demoOpen ? 'true' : 'false'}" aria-controls="simControls">시연 제어</button>`;
@@ -2830,16 +3114,31 @@ function liveLoop(ts) {
   ui.rafId = requestAnimationFrame(liveLoop);
 }
 
-function updateLiveDom(sim) {
+function updateLiveDom(sim, meta = {}) {
   const m = sim.match;
   const scoreEl = $('liveScore');
+  let changedHome = false;
+  let changedAway = false;
+  const hTxt = String(sim.score.home);
+  const aTxt = String(sim.score.away);
   if (scoreEl) {
-    const txt = `${sim.score.home} : ${sim.score.away}`;
-    if (scoreEl.textContent !== txt) {
-      scoreEl.textContent = txt;
-      scoreEl.classList.remove('bump');
-      void scoreEl.offsetWidth;
-      scoreEl.classList.add('bump');
+    // v2.5.2 — 실제로 바뀐 팀 숫자에만 마이크로 팝(scale 1 → 1.14 → 1, 320ms)
+    const hEl = $('liveScoreHome');
+    const aEl = $('liveScoreAway');
+    if (hEl && aEl) {
+      if (hEl.textContent !== hTxt) {
+        hEl.textContent = hTxt;
+        changedHome = true;
+        popScoreNum(hEl);
+      }
+      if (aEl.textContent !== aTxt) {
+        aEl.textContent = aTxt;
+        changedAway = true;
+        popScoreNum(aEl);
+      }
+    } else {
+      const txt = `${hTxt} : ${aTxt}`;
+      if (scoreEl.textContent !== txt) scoreEl.textContent = txt;
     }
   }
   const clockEl = $('liveClock');
@@ -2848,6 +3147,7 @@ function updateLiveDom(sim) {
   if (tickEl) tickEl.textContent = sim.ticker || '';
   const updEl = $('liveUpdated');
   if (updEl) updEl.textContent = `마지막 갱신 · ${Math.max(0, Math.floor((Date.now() - sim.updatedAt) / 1000))}초 전`;
+  updateSyncIndicator(sim);
   const cnt = $('chatCount');
   if (cnt) cnt.textContent = String(sim.chatCount);
 
@@ -2866,8 +3166,12 @@ function updateLiveDom(sim) {
   if (tl) tl.innerHTML = timelineHtml(m);
   const sb = $('statsBody');
   if (sb) {
-    const stats = liveStatsRows(m, sim);
-    sb.innerHTML = `<div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${periodDetailHtml(m, sim)}${specialRecordsHtml(m, sim)}${statRowsHtml(stats.rows)}`;
+    // v2.5.2 — 내용 서명이 바뀔 때만 다시 그린다 (강조 하이라이트 유지·DOM 깜빡임 방지)
+    const sig = String(statsBodySig(m, sim));
+    if (sb.dataset.sig !== sig) {
+      sb.innerHTML = statsBodyHtml(m, sim);
+      sb.dataset.sig = sig;
+    }
   }
   const ctl = $('simToggle');
   if (ctl) {
@@ -2884,10 +3188,18 @@ function updateLiveDom(sim) {
   const tr = trackers[m.id];
   if (tr) tr.sync(sim);
   const psEl = $('periodStrip');
+  let pdNow = null;
   if (psEl && m.live) {
-    const pd = periodData(m, sim);
-    const sig = periodSig(pd);
+    pdNow = periodData(m, sim);
+    const sig = periodSig(pdNow);
     if (sig && psEl.dataset.sig !== sig) psEl.outerHTML = periodStripHtml(m, sim);
+  }
+  // 점수가 바뀐 순간: 해당 구간 칸(3Q·3S 등) + 바뀐 팀 셀에 부드러운 강조
+  // (배구·야구처럼 큰 점수 대신 세트 점수·이닝 점수가 바뀌는 종목은 meta.flags 사용)
+  const fHome = changedHome || !!(meta.flags && meta.flags.home);
+  const fAway = changedAway || !!(meta.flags && meta.flags.away);
+  if (fHome || fAway) {
+    flashSyncCells(pdNow || (m.live ? periodData(m, sim) : null), { home: fHome, away: fAway });
   }
 }
 
@@ -3610,6 +3922,7 @@ const ACTIONS = {
     const sim = simStore[id];
     if (!sim) return;
     if (sim.finished) {
+      destroySim(id);
       simStore[id] = new LiveSim(MATCH_MAP[id]).init();
       render();
       return;
@@ -3623,6 +3936,15 @@ const ACTIONS = {
     if (!sim) return;
     sim.speed = Number(el.dataset.speed) || 1;
     syncControls(sim);
+  },
+  // v2.5.2 — 묶음 수신 (3연속): 득점/이벤트 3건을 0ms에 동시에 동기화 큐로 투입한다
+  'sim-burst': () => {
+    const id = ui.route && ui.route.name === 'match' ? ui.route.id : '';
+    const sim = simStore[id];
+    if (!sim) return;
+    const n = sim.pushBurst(3);
+    updateSyncIndicator(sim);
+    toast(`묶음 수신 ${n}건을 동기화 큐에 넣었어요`);
   },
   'sim-next': () => {
     const id = ui.route.id;
@@ -3643,12 +3965,14 @@ const ACTIONS = {
   },
   'sim-reset': () => {
     const id = ui.route.id;
+    destroySim(id);
     simStore[id] = new LiveSim(MATCH_MAP[id]).init();
     render();
     toast('중계를 처음부터 다시 시작했어요');
   },
   'sim-replay': (el) => {
     const id = el.dataset.match || ui.route.id;
+    destroySim(id);
     simStore[id] = new LiveSim(MATCH_MAP[id]).init();
     ui.liveTab[id] = 'chat';
     render();
@@ -4182,11 +4506,30 @@ document.addEventListener(
   true
 );
 
+// v2.5.2 — 탭 전환 복귀 가드: 다른 탭에 있다 돌아오면 밀린 동기화 큐를 최신 상태로 맞춘다
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  Object.values(simStore).forEach((s) => {
+    if (s && s.sync && s.sync.pending() > 0) s.sync.snap('visible');
+  });
+});
+
 initNavDepth();
 render();
 loadLiveNews();
 
-window.__teamlook = {
+window.__teamlook = { 
+  syncRules: () => JSON.parse(JSON.stringify(SYNC_RULES)),
+  syncVersion: () => SYNC_VERSION,
+  simBurst: (id, n = 3) => {
+    const sim = simStore[id || (ui.route && ui.route.id)];
+    if (!sim) return 0;
+    return sim.pushBurst(n);
+  },
+  syncStats: (id) => {
+    const sim = simStore[id || (ui.route && ui.route.id)];
+    return sim && sim.sync ? sim.sync.stats() : null;
+  },
   version: APP_VERSION,
   refresh: (source = 'api') => doRefresh(source),
   resetSwCooldown: () => {
