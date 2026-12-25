@@ -1,18 +1,18 @@
 {
   "ok": true,
   "source": "youtube-data-api-v3",
-  "updatedAt": "2026-12-25T03:32:53Z",
-  "updatedAtKst": "2026-12-25 12:32",
+  "updatedAt": "2026-12-25T09:32:34Z",
+  "updatedAtKst": "2026-12-25 18:32",
   "baselineDate": "2026-12-24",
   "totals": {
     "subscribers": 234,
-    "views": 95994,
+    "views": 96023,
     "comments": 87,
     "videos": 138,
     "channels": 4,
     "delta": {
       "subscribers": 5,
-      "views": 1833,
+      "views": 1862,
       "comments": 4,
       "videos": 1
     }
@@ -46,12 +46,12 @@
       "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)",
       "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q",
       "subscribers": 21,
-      "views": 17234,
+      "views": 17259,
       "comments": 8,
       "videos": 36,
       "delta": {
         "subscribers": 0,
-        "views": 117,
+        "views": 142,
         "comments": 0,
         "videos": 0
       }
@@ -84,12 +84,12 @@
       "desc": "매일 08:00 · 건강·생활 쇼츠",
       "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA",
       "subscribers": 74,
-      "views": 26582,
+      "views": 26586,
       "comments": 3,
       "videos": 42,
       "delta": {
         "subscribers": 0,
-        "views": 0,
+        "views": 4,
         "comments": 0,
         "videos": 0
       }
