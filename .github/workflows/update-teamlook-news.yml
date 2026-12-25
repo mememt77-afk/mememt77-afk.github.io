@@ -1,0 +1,37 @@
+name: Update TEAMLOOK live news
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teamlook-live-news
+  cancel-in-progress: false
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Collect live news and highlights
+        run: python3 teamlook/scripts/update_news.py
+
+      - name: Commit live_news.json if changed
+        run: |
+          set -e
+          if [ -z "$(git status --porcelain -- teamlook/data/live_news.json)" ]; then
+            echo "live_news.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teamlook/data/live_news.json
+          git commit -m "chore(teamlook): update live news [skip ci]"
+          git push
