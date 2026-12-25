@@ -942,6 +942,9 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .brand span { font-size: 17.5px; font-weight: 900; letter-spacing: 0.004em; color: var(--navy); }
 .appbar-actions { gap: 0; }
 .appbar .icon-btn { color: var(--navy); }
+/* v2.1.1 — 일정·순위표·뉴스·MY 상단 < 뒤로가기: 왼쪽 엣지에 붙여 제목과 나란히 */
+.appbar.has-back { padding-left: 6px; gap: 2px; }
+.appbar.has-back .appbar-title.left { padding-left: 2px; }
 
 /* ── 대문: 오늘의 빅매치 캐러셀 ─────────────────────── */
 .fd-carousel { position: relative; }

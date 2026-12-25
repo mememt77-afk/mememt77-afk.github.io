@@ -1,7 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1B3B6F"/>
-  <path d="M256 46 436 112v158c0 78-40 132-88 160l-92 50-92-50c-48-28-88-82-88-160V112L256 46Z" transform="translate(0 6) scale(0.9) translate(28 0)" fill="#FFFFFF"/>
-  <rect x="168" y="176" width="176" height="34" rx="12" fill="#1B3B6F"/>
-  <rect x="239" y="176" width="34" height="160" rx="12" fill="#1B3B6F"/>
-  <circle cx="256" cy="366" r="18" fill="#1B3B6F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1C7A6D"/>
+      <stop offset="0.5" stop-color="#164E63"/>
+      <stop offset="1" stop-color="#0B2D3A"/>
+    </linearGradient>
+    <linearGradient id="pitch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E716E"/>
+      <stop offset="1" stop-color="#144C60"/>
+    </linearGradient>
+    <linearGradient id="ringWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6FBFC"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="ringGrey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9BCCB"/>
+      <stop offset="0.55" stop-color="#C4D4DE"/>
+      <stop offset="1" stop-color="#E4EEF3"/>
+    </linearGradient>
+    <radialGradient id="dotGold" cx="0.42" cy="0.38" r="0.72">
+      <stop offset="0" stop-color="#FFFFF8"/>
+      <stop offset="0.45" stop-color="#FDF4CF"/>
+      <stop offset="1" stop-color="#EFD28A"/>
+    </radialGradient>
+    <filter id="blur22" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="blur16" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="blur9" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <mask id="frameHole">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <rect x="209.5" y="296" width="605" height="432" rx="102" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <!-- 1. 풀블리드 배경 -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
+
+  <g>
+  <!-- 2. 스타디움 프레임 뒤 은은한 빛무리 -->
+  <rect x="116.5" y="203" width="791" height="618" rx="195" fill="none" stroke="#CFF4F6" stroke-width="18" opacity="0.5" filter="url(#blur22)"/>
+  <ellipse cx="512" cy="196" rx="170" ry="26" fill="#DFFBFC" opacity="0.55" filter="url(#blur16)"/>
+  <ellipse cx="512" cy="828" rx="190" ry="28" fill="#D6F7FA" opacity="0.6" filter="url(#blur16)"/>
+  <ellipse cx="108" cy="512" rx="22" ry="120" fill="#D6F7FA" opacity="0.45" filter="url(#blur16)"/>
+  <ellipse cx="916" cy="512" rx="22" ry="120" fill="#D6F7FA" opacity="0.45" filter="url(#blur16)"/>
+
+  <!-- 3. 프레임 그림자 -->
+  <rect x="116.5" y="221" width="791" height="618" rx="195" fill="#041A26" opacity="0.5" filter="url(#blur22)"/>
+
+  <!-- 4. 스타디움 링 (흰 테두리 + 회색 안쪽 베벨, 가운데는 피치 구멍) -->
+  <g mask="url(#frameHole)">
+    <rect x="116.5" y="203" width="791" height="618" rx="195" fill="url(#ringWhite)"/>
+    <rect x="147.5" y="234" width="729" height="556" rx="164" fill="url(#ringGrey)"/>
+    <!-- 아래쪽 림 하이라이트 -->
+    <ellipse cx="512" cy="800" rx="300" ry="34" fill="#FFFFFF" opacity="0.9" filter="url(#blur16)"/>
+    <!-- 네 모서리 대각선 구분선 -->
+    <g stroke="#EAF3F7" stroke-width="6" stroke-linecap="round">
+      <line x1="198" y1="285" x2="237" y2="324"/>
+      <line x1="826" y1="285" x2="787" y2="324"/>
+      <line x1="198" y1="739" x2="237" y2="700"/>
+      <line x1="826" y1="739" x2="787" y2="700"/>
+    </g>
+  </g>
+
+  <!-- 5. 피치(상단에서 본 경기장) -->
+  <rect x="237.5" y="330" width="549" height="364" rx="74" fill="url(#pitch)"/>
+  <g fill="none" stroke="#A9D9DD" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+    <rect x="237.5" y="330" width="549" height="364" rx="74"/>
+    <line x1="512" y1="330" x2="512" y2="694"/>
+    <circle cx="512" cy="512" r="67"/>
+    <!-- 왼쪽 페널티 박스 · 골 에어리어 · 아크 -->
+    <path d="M237.5 410 H334 V614 H237.5"/>
+    <path d="M237.5 461 H279 V563 H237.5"/>
+    <path d="M334 461.8 A52.7 52.7 0 0 1 334 562.2"/>
+    <!-- 오른쪽 페널티 박스 · 골 에어리어 · 아크 -->
+    <path d="M786.5 410 H690 V614 H786.5"/>
+    <path d="M786.5 461 H745 V563 H786.5"/>
+    <path d="M690 562.2 A52.7 52.7 0 0 0 690 461.8"/>
+  </g>
+
+  <!-- 6. 센터 스팟(황금빛 글로우) -->
+  <circle cx="512" cy="512" r="46" fill="#FFE9A6" opacity="0.55" filter="url(#blur9)"/>
+  <circle cx="512" cy="512" r="25" fill="url(#dotGold)"/>
+  </g>
 </svg>

@@ -12,7 +12,7 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -320,6 +320,7 @@ function saveState() {
 const ui = {
   route: null,
   listHash: '#/home',
+  navDepth: 0,
   liveTab: {},
   sheet: null,
   demoOpen: {},
@@ -1785,7 +1786,9 @@ function renderAppbar(route) {
       <a class="icon-btn" href="#/search" aria-label="검색" data-testid="open-search">${ico('search', 21)}</a>
       <button class="icon-btn" type="button" data-act="open-notif" aria-label="알림함" data-testid="open-notif">${ico('bell', 21)}${unreadCount() ? `<span class="badge" data-testid="notif-badge">${unreadCount() > 99 ? '99+' : unreadCount()}</span>` : ''}</button>
     </div>`;
+  const backBtn = `<button class="icon-btn page-back" type="button" data-act="page-back" aria-label="뒤로 가기" data-testid="page-back">${ico('back', 22)}</button>`;
   let html = '';
+  let hasBack = false;
   if (route.name === 'home') {
     html = `<a class="brand" href="#/home" aria-label="TEAMLOOK SPORTS 홈">TEAMLOOK <span>SPORTS</span></a>${right}`;
   } else if (route.name === 'match') {
@@ -1798,9 +1801,12 @@ function renderAppbar(route) {
     html = `<button class="icon-btn" type="button" data-act="nav-back" aria-label="뒤로 가기" data-testid="nav-back">${ico('back', 22)}</button>
       <div class="appbar-center"><div class="appbar-title">검색</div></div><div class="appbar-spacer"></div>`;
   } else {
+    // v2.1.1 — 일정·순위표·뉴스·MY 상단 왼쪽 < 뒤로가기 (홈에는 없음)
     const titles = { schedule: '일정', standings: '순위표', news: '뉴스 · 영상', my: 'MY' };
-    html = `<h1 class="appbar-title left">${titles[route.name] || ''}</h1>${right}`;
+    hasBack = !!titles[route.name];
+    html = `${hasBack ? backBtn : ''}<h1 class="appbar-title left">${titles[route.name] || ''}</h1>${right}`;
   }
+  appbarEl.classList.toggle('has-back', hasBack);
   appbarEl.innerHTML = html;
 }
 
@@ -2451,10 +2457,48 @@ function navigateTo(hash) {
   }
 }
 
+// 뒤로가기 깊이 추적 — history.state.tlDepth (0 = 앱에 직접 들어온 첫 화면)
+//  · 앱 안에서 쌓인 화면이 있으면 history.back() 으로 실제 직전 화면 복귀
+//  · 직접 진입(깊이 0)이면 넘겨받은 홈으로 이동
+function initNavDepth() {
+  const st = history.state;
+  if (st && typeof st.tlDepth === 'number') {
+    ui.navDepth = st.tlDepth;
+    return;
+  }
+  ui.navDepth = 0;
+  try {
+    history.replaceState({ ...(st && typeof st === 'object' ? st : {}), tlDepth: 0 }, '');
+  } catch (err) {
+    /* history.state 를 못 쓰는 환경은 메모리 값만 사용 */
+  }
+}
+function trackNavDepth() {
+  const st = history.state;
+  if (st && typeof st.tlDepth === 'number') {
+    ui.navDepth = st.tlDepth;
+    return;
+  }
+  ui.navDepth = (ui.navDepth || 0) + 1;
+  try {
+    history.replaceState({ tlDepth: ui.navDepth }, '');
+  } catch (err) {
+    /* ignore */
+  }
+}
+function goBack(fallback) {
+  if (ui.navDepth > 0) {
+    history.back();
+  } else {
+    navigateTo(fallback || '#/home');
+  }
+}
+
 const ACTIONS = {
   'close-sheet': () => closeSheet(),
-  'nav-back': () => navigateTo(ui.listHash || '#/home'),
-  'match-back': () => navigateTo(ui.listHash || '#/home'),
+  'nav-back': () => goBack(ui.listHash || '#/home'),
+  'match-back': () => goBack(ui.listHash || '#/home'),
+  'page-back': () => goBack('#/home'),
 
   'open-notif': () => openSheet('notif'),
   'notif-open': (el) => {
@@ -2870,6 +2914,7 @@ document.addEventListener('keydown', (e) => {
 
 window.addEventListener('hashchange', () => {
   if (ui.sheet) closeSheet();
+  trackNavDepth();
   render();
 });
 
@@ -2907,10 +2952,12 @@ if (!location.hash || location.hash === '#' || location.hash === '#/') {
     location.hash = '#/home';
   }
 }
+initNavDepth();
 render();
 
 window.__teamlook = {
   version: APP_VERSION,
+  navDepth: () => ui.navDepth,
   emblem: (id, size = 40) => emblem(id, size),
   getState: () => state,
   getSim: (id) => simStore[id],
