@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-25T21:08:39.180Z",
+ "updatedAt": "2026-12-25T23:40:37.586Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T21:08:21.686Z",
+   "metricsUpdatedAt": "2026-12-25T23:40:13.400Z",
    "metricsNote": ""
   },
   {
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T21:08:21.686Z",
+   "metricsUpdatedAt": "2026-12-25T23:40:13.400Z",
    "metricsNote": "",
    "startedAt": "2026-12-24T20:51:02.012Z"
   },
@@ -211,10 +211,15 @@
    "desc": "크림월드 12/20 일요 건강 쇼츠 공개 발행",
    "avatar": "/img/team/creamworld.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "크림월드 수요일 건강 쇼츠 (무릎 골관절염)",
+   "task": "토·면역·체온 대상포진 쇼츠 발행",
    "since": "",
    "schedule": [],
    "results": [
+    {
+     "title": "허리가 욱신대다 한쪽에 물집? 대상포진 72시간 골든타임 | 백신 2회 #Shorts",
+     "url": "https://youtube.com/shorts/GwSoPLlp_A0",
+     "at": "2026-12-25T23:40:35.836Z"
+    },
     {
      "title": "계단 내려갈 때 무릎 시큰? 무릎 관절염 3가지 | 체중 1kg=4kg #Shorts",
      "url": "https://youtube.com/shorts/XyiS5LmEZWE",
@@ -249,19 +254,14 @@
      "title": "밤마다 손 저려 깨신다면, 손목터널증후군입니다 | 새끼손가락은 멀쩡해요 #Shorts",
      "url": "https://youtube.com/shorts/wwJgN6F0tq4",
      "at": "2026-12-15T23:23:56.019Z"
-    },
-    {
-     "title": "단순 코골이인 줄 알았는데, 뇌졸중 위험 50% 높아져요 | 옆으로 자기 #Shorts",
-     "url": "https://youtube.com/shorts/jZe21FtmV1Y",
-     "at": "2026-12-14T23:58:17.150Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-22T23:14:38.308Z",
-     "task": "크림월드 수요일 건강 쇼츠 (무릎 골관절염)",
-     "title": "계단 내려갈 때 무릎 시큰? 무릎 관절염 3가지 | 체중 1kg=4kg #Shorts",
-     "url": "https://youtube.com/shorts/XyiS5LmEZWE"
+     "time": "2026-12-25T23:40:35.836Z",
+     "task": "토·면역·체온 대상포진 쇼츠 발행",
+     "title": "허리가 욱신대다 한쪽에 물집? 대상포진 72시간 골든타임 | 백신 2회 #Shorts",
+     "url": "https://youtube.com/shorts/GwSoPLlp_A0"
     }
    ],
    "metrics": [
@@ -279,7 +279,7 @@
     },
     {
      "label": "영상",
-     "value": 42,
+     "value": 43,
      "unit": "개",
      "note": ""
     },
@@ -290,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T21:08:21.686Z",
+   "metricsUpdatedAt": "2026-12-25T23:40:13.400Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T20:50:08Z",
+   "metricsUpdatedAt": "2026-12-25T23:40:16Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -368,7 +368,7 @@
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-24T20:43:45.065Z",
+     "time": "2026-12-25T22:43:40.141Z",
      "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.21) — 중간 카드 프레임 노출 의심",
      "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
@@ -395,12 +395,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "05:43",
+     "value": "07:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-24T20:43:44Z",
+   "metricsUpdatedAt": "2026-12-25T22:43:39Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
