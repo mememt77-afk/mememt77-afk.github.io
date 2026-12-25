@@ -796,13 +796,13 @@ body[data-view="match"] .tabbar, body[data-view="search"] .tabbar { display: non
 .speed.active { background: var(--navy-tint); color: var(--navy); }
 
 .composer-wrap.sticky-bottom { position: sticky; bottom: 0; z-index: 25; margin: 12px -16px 0; background: var(--card); border-top: 1px solid var(--line); }
-.composer { display: flex; align-items: center; gap: 6px; padding: 8px 12px calc(9px + env(safe-area-inset-bottom, 0px)); background: var(--card); }
-.composer-ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--sub); display: grid; place-items: center; padding: 0; }
-.nick-chip { flex: 0 0 auto; max-width: 76px; padding: 7px 8px; border: none; border-radius: 8px; background: var(--navy-tint); color: var(--navy); font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 20px; background: #FAFBFC; font-size: 13.5px; color: var(--ink); outline: none; }
+.composer { display: flex; align-items: center; gap: 7px; padding: 9px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--card); }
+.composer-ico { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--sub); display: grid; place-items: center; padding: 0; }
+.nick-chip { flex: 0 0 auto; max-width: 88px; min-height: 40px; padding: 8px 10px; border: none; border-radius: 10px; background: var(--navy-tint); color: var(--navy); font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 24px; background: #FAFBFC; font-size: 15px; color: var(--ink); outline: none; }
 .chat-input::placeholder { color: var(--muted); }
 .chat-input:focus { border-color: #AFC1DA; background: #fff; }
-.send-btn { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--navy); color: #fff; display: grid; place-items: center; padding: 0; }
+.send-btn { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--navy); color: #fff; display: grid; place-items: center; padding: 0; }
 .send-btn:active { opacity: 0.85; }
 
 /* ── 종료 리포트 ─────────────────────────── */
@@ -1199,7 +1199,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: 11px 16px 10px;
+  padding: 10px 14px 10px;
   color: #fff;
   background: #0E2244 url('./assets/stadium-bg.jpg') center 42%/cover no-repeat;
   border-bottom: none;
@@ -1211,26 +1211,29 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   z-index: -1;
   background: linear-gradient(180deg, rgba(8, 20, 44, 0.82) 0%, rgba(10, 26, 56, 0.6) 48%, rgba(8, 22, 48, 0.92) 100%);
 }
-.mh-live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.mh-live-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; background: rgba(226, 60, 60, 0.94); font-size: 11px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
-.mh-live-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: livePulse 1.6s ease-in-out infinite; }
+/* v2.1 슬림 2줄형(LIVE 메타 + 스코어 행 + 티커) */
+.mh-live-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mh-live-top .match-hero-eyebrow { flex: 0 1 auto; min-width: 0; font-size: 10.5px; }
+.mh-live-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(226, 60, 60, 0.94); font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+.mh-live-pill .dot { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: livePulse 1.6s ease-in-out infinite; }
 .mh-live-pill #liveState { color: #fff; letter-spacing: 0.02em; }
-.scoreboard.mh-live .sb-row { margin-top: 5px; }
-.scoreboard.mh-live .sb-emblem { width: 38px; height: 38px; }
-.scoreboard.mh-live .sb-emblem svg { width: 36px; }
-.scoreboard.mh-live .sb-team strong { color: #fff; font-size: 13px; }
-.scoreboard.mh-live .sb-score { color: #fff; font-size: clamp(32px, 10.4vw, 40px); }
+.scoreboard.mh-live .sb-row { margin-top: 2px; gap: 4px; }
+.scoreboard.mh-live .sb-emblem { width: 30px; height: 30px; }
+.scoreboard.mh-live .sb-emblem svg { width: 28px; height: auto; }
+.scoreboard.mh-live .sb-team { gap: 1px; }
+.scoreboard.mh-live .sb-team strong { color: #fff; font-size: 12.5px; line-height: 1.15; }
+.scoreboard.mh-live .sb-score { color: #fff; font-size: clamp(28px, 8.6vw, 34px); line-height: 0.95; }
 .scoreboard.mh-live .sb-score.bump { animation: scoreBumpLight 0.45s ease-out; }
 @keyframes scoreBumpLight { 0% { transform: scale(1.12); color: #FFE08A; } 100% { transform: scale(1); color: #fff; } }
-.scoreboard.mh-live .sb-clock { color: #FFD7A1; font-size: 12.5px; margin-top: 4px; }
-.mh-live-sub { margin-top: 4px; text-align: center; font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scoreboard.mh-live .sb-updated { margin-top: 6px; font-size: 10.5px; color: rgba(255, 255, 255, 0.72); }
+.scoreboard.mh-live .sb-center { display: flex; flex-direction: column; align-items: center; }
+.scoreboard.mh-live .sb-clock { color: #FFD7A1; font-size: 12px; line-height: 1.15; margin-top: 1px; }
+.scoreboard.mh-live .sb-updated { flex: 0 1 auto; min-width: 0; margin-top: 0; margin-left: auto; justify-content: flex-end; flex-wrap: nowrap; gap: 0 4px; font-size: 9.5px; white-space: nowrap; overflow: hidden; color: rgba(255, 255, 255, 0.72); }
 .scoreboard.mh-live .sb-updated .sb-updated-label { color: #FFA3A3; font-weight: 800; letter-spacing: 0.02em; }
-.scoreboard.mh-live .sb-updated #liveUpdated { color: rgba(255, 255, 255, 0.8); }
+.scoreboard.mh-live .sb-updated #liveUpdated { color: rgba(255, 255, 255, 0.8); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .scoreboard.mh-live .sb-updated .dot-sep { color: rgba(255, 255, 255, 0.4); }
 .scoreboard.mh-live .live-dot { background: #FF6B6B; }
 .scoreboard.mh-live .live-dot.ended { background: rgba(255, 255, 255, 0.5); }
-.scoreboard.mh-live .sb-ticker { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--hero-line); color: #fff; font-size: 12px; font-weight: 700; }
+.scoreboard.mh-live .sb-ticker { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--hero-line); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.3; min-height: 0; }
 
 /* ── 이벤트 반응형 경기판 (tracker.js) ─────────────── */
 .tracker {
@@ -1240,7 +1243,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.tracker-bar { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 24px; padding: 0 12px; }
+.tracker-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-width: 0; min-height: 24px; padding: 0 12px; }
 .tracker-bar-top { padding-top: 4px; }
 .tracker-bar-foot { padding-bottom: 4px; padding-top: 0; }
 .tracker-kicker { font-size: 11px; font-weight: 800; color: var(--navy); letter-spacing: 0.01em; white-space: nowrap; }
@@ -1252,19 +1255,19 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .tracker[data-collapsed="true"] .tracker-stage,
 .tracker[data-collapsed="true"] .tracker-bar-foot { display: none; }
 .tracker[data-collapsed="true"] .tracker-bar-top { padding-bottom: 4px; }
-.tr-hud { font-size: 9.2px; font-weight: 700; fill: #FFFFFF; fill-opacity: 0.92; letter-spacing: 0.015em; }
+.tr-hud { font-size: 11.2px; font-weight: 800; fill: #FFFFFF; fill-opacity: 0.94; letter-spacing: 0.015em; }
 .tr-hud-set { font-weight: 800; fill: #FFD7A1; fill-opacity: 0.95; }
-.tr-bso-label { font-size: 9px; font-weight: 800; fill: #FFFFFF; fill-opacity: 0.78; }
+.tr-bso-label { font-size: 10.4px; font-weight: 800; fill: #FFFFFF; fill-opacity: 0.85; }
 .tr-bso-dot { transition: fill 0.2s ease; }
-.tr-base rect { fill: #FFF6E4; stroke: #8A5A2B; stroke-width: 0.6; transition: fill 0.2s ease; }
-.tr-base.on rect { fill: #FFD766; stroke: #FFE9A8; stroke-width: 0.9; }
+.tr-base rect { fill: #FFF6E4; stroke: #8A5A2B; stroke-width: 0.8; transition: fill 0.2s ease; }
+.tr-base.on rect { fill: #FFD766; stroke: #FFE9A8; stroke-width: 1.3; }
 .tr-idle { animation: trIdle 2.6s ease-in-out infinite; }
 @keyframes trIdle { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.55; } }
 .tracker[data-state="live"] .tr-idle { opacity: 0; animation: none; }
 .tracker-banner-anchor {
   position: absolute;
   left: 50%;
-  top: 18px;
+  top: 24px;
   transform: translateX(-50%);
   z-index: 3;
   display: flex;
@@ -1272,7 +1275,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   max-width: calc(100% - 24px);
   pointer-events: none;
 }
-.tracker[data-sport="baseball"] .tracker-banner-anchor { left: 10px; top: 16px; transform: none; justify-content: flex-start; }
+.tracker[data-sport="baseball"] .tracker-banner-anchor { left: 10px; top: 22px; transform: none; justify-content: flex-start; }
 .tracker-banner {
   max-width: 100%;
   padding: 5px 12px;
@@ -1293,7 +1296,10 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .tracker-banner[data-tone="goal"] { background: rgba(16, 42, 84, 0.94); color: #FFE9B0; box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.5), 0 4px 14px rgba(8, 18, 36, 0.28); }
 .tracker-banner[data-tone="warn"] { background: rgba(150, 38, 38, 0.94); color: #fff; }
 .tracker-banner[data-tone="var"] { background: rgba(28, 30, 42, 0.93); color: #FFE08A; }
-.tracker-last { flex: 1; min-width: 0; font-size: 11px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracker-last { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sim-panel-btn { margin-left: auto; height: 24px; padding: 0 10px; border-radius: 8px; border: 1px solid #CFDAEA; background: var(--navy-tint); color: var(--navy); font-size: 10.5px; font-weight: 800; }
+.sim-panel-btn.open { background: var(--navy); border-color: var(--navy); color: #fff; }
+.sim-controls-wrap[hidden] { display: none; }
 
 /* ── MY 딥네이비 프로필 카드 ─────────────────────────── */
 .my-hero { padding: 16px; border-radius: 20px; }
@@ -1328,7 +1334,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
   .subhero { padding: 12px 14px 12px; }
   .mh-focus { padding: 7px 9px; }
   .subhero-title { font-size: 22px; }
-  .scoreboard.mh-live .sb-score { font-size: clamp(28px, 9.8vw, 34px); }
+  .scoreboard.mh-live .sb-score { font-size: clamp(24px, 8.6vw, 30px); }
   .match-hero { padding: 12px 13px 13px; }
   .match-hero-team svg { width: 40px; }
   .tracker-bar { padding: 0 10px; }

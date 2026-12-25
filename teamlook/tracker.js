@@ -36,73 +36,73 @@ function setText(el, txt) {
 
 // ---------------------------------------------------------------------------
 // 1. 종목별 정적 SVG (필드 · 코트 · 다이아몬드)
-//    viewBox 0 0 360 94 — 상단 0~13 은 HUD, 경기면은 y 14~84
+//    viewBox 0 0 360 154 — 상단 0~16 은 HUD, 경기면은 y 18~148 (v2.1 확대)
 // ---------------------------------------------------------------------------
 function defsFootball(id) {
   let stripes = '';
   for (let i = 0; i < 8; i++) {
-    if (i % 2 === 1) stripes += `<rect x="${8 + i * 43}" y="14" width="43" height="70" fill="#FFFFFF" fill-opacity="0.035"/>`;
+    if (i % 2 === 1) stripes += `<rect x="${8 + i * 43}" y="18" width="43" height="130" fill="#FFFFFF" fill-opacity="0.04"/>`;
   }
   return `<defs>
-    <linearGradient id="trG-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A6E45"/><stop offset="1" stop-color="#1F5634"/></linearGradient>
-    <clipPath id="trC-${id}"><rect x="8" y="14" width="344" height="70" rx="5"/></clipPath>
+    <linearGradient id="trG-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7A4D"/><stop offset="1" stop-color="#1E5534"/></linearGradient>
+    <clipPath id="trC-${id}"><rect x="8" y="18" width="344" height="130" rx="7"/></clipPath>
   </defs>
-  <rect x="8" y="14" width="344" height="70" rx="5" fill="url(#trG-${id})"/>
+  <rect x="8" y="18" width="344" height="130" rx="7" fill="url(#trG-${id})"/>
   <g clip-path="url(#trC-${id})">${stripes}</g>
-  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1">
-    <rect x="8" y="14" width="344" height="70" rx="5"/>
-    <line x1="180" y1="14" x2="180" y2="84"/>
-    <circle cx="180" cy="49" r="12.5"/>
-    <rect x="8" y="28.5" width="30" height="41"/>
-    <rect x="8" y="38" width="11" height="22"/>
-    <rect x="322" y="28.5" width="30" height="41"/>
-    <rect x="341" y="38" width="11" height="22"/>
-    <path d="M 38 44.5 A 7.5 7.5 0 0 1 38 53.5"/>
-    <path d="M 322 44.5 A 7.5 7.5 0 0 0 322 53.5"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.46" stroke-width="1.3">
+    <rect x="8" y="18" width="344" height="130" rx="7"/>
+    <line x1="180" y1="18" x2="180" y2="148"/>
+    <circle cx="180" cy="83" r="21"/>
+    <rect x="8" y="46" width="44" height="74"/>
+    <rect x="8" y="64" width="17" height="38"/>
+    <rect x="308" y="46" width="44" height="74"/>
+    <rect x="335" y="64" width="17" height="38"/>
+    <path d="M 52 76 A 11.5 11.5 0 0 1 52 90"/>
+    <path d="M 308 76 A 11.5 11.5 0 0 0 308 90"/>
   </g>
-  <g fill="#FFFFFF" fill-opacity="0.72">
-    <circle cx="180" cy="49" r="1.2"/><circle cx="25" cy="49" r="1.2"/><circle cx="335" cy="49" r="1.2"/>
+  <g fill="#FFFFFF" fill-opacity="0.8">
+    <circle cx="180" cy="83" r="1.8"/><circle cx="34" cy="83" r="1.8"/><circle cx="326" cy="83" r="1.8"/>
   </g>
-  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.78" stroke-width="1.4">
-    <rect x="3" y="40" width="5" height="18"/><rect x="352" y="40" width="5" height="18"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="1.8">
+    <rect x="2" y="68" width="6" height="30" rx="1"/><rect x="352" y="68" width="6" height="30" rx="1"/>
   </g>
-  <circle class="tr-idle" cx="180" cy="49" r="2.6" fill="#FFFFFF"/>
-  <rect x="8" y="0" width="344" height="13" rx="6" fill="#0F2346"/>
-  <text class="tr-hud" data-role="hud" x="180" y="9.4" text-anchor="middle" font-family="${FONT}"></text>
+  <circle class="tr-idle" cx="180" cy="83" r="3.4" fill="#FFFFFF"/>
+  <rect x="8" y="0" width="344" height="16" rx="7" fill="#0F2346"/>
+  <text class="tr-hud" data-role="hud" x="180" y="11.3" text-anchor="middle" font-family="${FONT}"></text>
   <g data-role="fx"></g>`;
 }
 
 function defsBasketball(id) {
   return `<defs>
     <linearGradient id="trG-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D2AA7E"/><stop offset="1" stop-color="#BE9364"/></linearGradient>
-    <pattern id="trP-${id}" width="27" height="9" patternUnits="userSpaceOnUse">
-      <path d="M0 8.6 H27" stroke="#6E4B28" stroke-opacity="0.17" stroke-width="0.6"/>
-      <path d="M13.5 0 V8.6" stroke="#6E4B28" stroke-opacity="0.10" stroke-width="0.5"/>
+    <pattern id="trP-${id}" width="27" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 11.6 H27" stroke="#6E4B28" stroke-opacity="0.17" stroke-width="0.7"/>
+      <path d="M13.5 0 V11.6" stroke="#6E4B28" stroke-opacity="0.10" stroke-width="0.6"/>
     </pattern>
-    <clipPath id="trC-${id}"><rect x="8" y="14" width="344" height="70" rx="4"/></clipPath>
+    <clipPath id="trC-${id}"><rect x="8" y="18" width="344" height="130" rx="6"/></clipPath>
   </defs>
-  <rect x="8" y="14" width="344" height="70" rx="4" fill="url(#trG-${id})"/>
-  <rect x="8" y="14" width="344" height="70" rx="4" fill="url(#trP-${id})"/>
-  <g fill="none" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.05">
-    <rect x="8" y="14" width="344" height="70"/>
-    <line x1="180" y1="14" x2="180" y2="84"/>
-    <circle cx="180" cy="49" r="10.5"/>
-    <rect x="8" y="32" width="30" height="34"/>
-    <rect x="322" y="32" width="30" height="34"/>
-    <circle cx="38" cy="49" r="7.5"/>
-    <circle cx="322" cy="49" r="7.5"/>
-    <path d="M 8 18.5 C 68 24, 68 74, 8 79.5"/>
-    <path d="M 352 18.5 C 292 24, 292 74, 352 79.5"/>
+  <rect x="8" y="18" width="344" height="130" rx="6" fill="url(#trG-${id})"/>
+  <rect x="8" y="18" width="344" height="130" rx="6" fill="url(#trP-${id})"/>
+  <g fill="none" stroke="#FFF8EE" stroke-opacity="0.82" stroke-width="1.3">
+    <rect x="8" y="18" width="344" height="130"/>
+    <line x1="180" y1="18" x2="180" y2="148"/>
+    <circle cx="180" cy="83" r="18"/>
+    <rect x="8" y="52" width="44" height="62"/>
+    <rect x="308" y="52" width="44" height="62"/>
+    <circle cx="52" cy="83" r="13"/>
+    <circle cx="308" cy="83" r="13"/>
+    <path d="M 8 30 C 102 42, 102 124, 8 136"/>
+    <path d="M 352 30 C 250 42, 250 124, 352 136"/>
   </g>
-  <g stroke="#FFF8EE" stroke-opacity="0.95" stroke-width="1.5" stroke-linecap="round">
-    <line x1="15" y1="40" x2="15" y2="58"/><line x1="345" y1="40" x2="345" y2="58"/>
+  <g stroke="#FFF8EE" stroke-opacity="0.95" stroke-width="1.8" stroke-linecap="round">
+    <line x1="20" y1="64" x2="20" y2="102"/><line x1="340" y1="64" x2="340" y2="102"/>
   </g>
-  <g fill="none" stroke="#E2552B" stroke-width="1.7">
-    <circle cx="19.5" cy="49" r="3.7"/><circle cx="340.5" cy="49" r="3.7"/>
+  <g fill="none" stroke="#E2552B" stroke-width="2.4">
+    <circle cx="27" cy="83" r="6.2"/><circle cx="333" cy="83" r="6.2"/>
   </g>
-  <circle class="tr-idle" cx="180" cy="49" r="2.6" fill="#FFF8EE"/>
-  <rect x="8" y="0" width="344" height="13" rx="6" fill="#0E2244"/>
-  <text class="tr-hud" data-role="hud" x="180" y="9.4" text-anchor="middle" font-family="${FONT}"></text>
+  <circle class="tr-idle" cx="180" cy="83" r="3.4" fill="#FFF8EE"/>
+  <rect x="8" y="0" width="344" height="16" rx="7" fill="#0E2244"/>
+  <text class="tr-hud" data-role="hud" x="180" y="11.3" text-anchor="middle" font-family="${FONT}"></text>
   <g data-role="fx"></g>`;
 }
 
@@ -111,79 +111,80 @@ function defsVolleyball(id) {
     <linearGradient id="trG-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E62AE"/><stop offset="1" stop-color="#1F4A8B"/></linearGradient>
     <linearGradient id="trA-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DD6A52"/><stop offset="1" stop-color="#C2513D"/></linearGradient>
   </defs>
-  <rect x="8" y="14" width="172" height="70" fill="url(#trG-${id})"/>
-  <rect x="180" y="14" width="172" height="70" fill="url(#trA-${id})"/>
+  <rect x="8" y="18" width="172" height="130" fill="url(#trG-${id})"/>
+  <rect x="180" y="18" width="172" height="130" fill="url(#trA-${id})"/>
   <g fill="#FFFFFF" fill-opacity="0.05">
-    <rect x="8" y="14" width="172" height="14"/><rect x="180" y="70" width="172" height="14"/>
+    <rect x="8" y="18" width="172" height="26"/><rect x="180" y="122" width="172" height="26"/>
   </g>
-  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1">
-    <rect x="8" y="14" width="344" height="70"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.3">
+    <rect x="8" y="18" width="344" height="130"/>
   </g>
-  <g stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.9" stroke-dasharray="2 3">
-    <line x1="112" y1="14" x2="112" y2="84"/><line x1="248" y1="14" x2="248" y2="84"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.1" stroke-dasharray="2.4 3.6">
+    <line x1="112" y1="18" x2="112" y2="148"/><line x1="248" y1="18" x2="248" y2="148"/>
   </g>
   <g stroke="#FFFFFF" stroke-opacity="0.92">
-    <line x1="180" y1="7" x2="180" y2="87" stroke-width="2.2"/>
-    <line x1="180" y1="8" x2="180" y2="86" stroke-width="0.7" stroke-dasharray="1.2 2.2" stroke-opacity="0.6"/>
+    <line x1="180" y1="7" x2="180" y2="151" stroke-width="2.6"/>
+    <line x1="180" y1="8" x2="180" y2="150" stroke-width="0.8" stroke-dasharray="1.4 2.6" stroke-opacity="0.6"/>
   </g>
-  <g fill="#FFFFFF"><circle cx="180" cy="7.5" r="2.1" fill-opacity="0.85"/><circle cx="180" cy="86.5" r="2.1" fill-opacity="0.85"/></g>
-  <circle class="tr-idle" cx="180" cy="49" r="2.6" fill="#FFFFFF"/>
-  <rect x="8" y="0" width="344" height="13" rx="6" fill="#0F2346"/>
-  <circle cx="15.5" cy="6.5" r="2.6" fill="#4F8BE0"/>
-  <circle cx="344.5" cy="6.5" r="2.6" fill="#E06A53"/>
-  <text class="tr-hud" data-role="hud-home" x="22" y="9.4" text-anchor="start" font-family="${FONT}"></text>
-  <text class="tr-hud tr-hud-set" data-role="hud-set" x="180" y="9.4" text-anchor="middle" font-family="${FONT}"></text>
-  <text class="tr-hud" data-role="hud-away" x="338" y="9.4" text-anchor="end" font-family="${FONT}"></text>
+  <g fill="#FFFFFF"><circle cx="180" cy="7.5" r="2.4" fill-opacity="0.85"/><circle cx="180" cy="150.5" r="2.4" fill-opacity="0.85"/></g>
+  <circle class="tr-idle" cx="180" cy="83" r="3.4" fill="#FFFFFF"/>
+  <rect x="8" y="0" width="344" height="16" rx="7" fill="#0F2346"/>
+  <circle cx="16" cy="8" r="3.2" fill="#4F8BE0"/>
+  <circle cx="344" cy="8" r="3.2" fill="#E06A53"/>
+  <text class="tr-hud" data-role="hud-home" x="23" y="11.3" text-anchor="start" font-family="${FONT}"></text>
+  <text class="tr-hud tr-hud-set" data-role="hud-set" x="180" y="11.3" text-anchor="middle" font-family="${FONT}"></text>
+  <text class="tr-hud" data-role="hud-away" x="338" y="11.3" text-anchor="end" font-family="${FONT}"></text>
   <g data-role="fx"></g>`;
 }
 
+// v2.1 — 다이아몬드 확대(세로 52~140 · 가로 74~286), 1루 [286,96] · 2루 [180,52] · 3루 [74,96] · 홈 [180,140]
 const BB_BASE = {
-  1: [246, 51],
-  2: [180, 25],
-  3: [114, 51],
-  H: [180, 80],
+  1: [286, 96],
+  2: [180, 52],
+  3: [74, 96],
+  H: [180, 140],
 };
 
 function defsBaseball(id) {
   const base = (n, x, y) =>
-    `<g class="tr-base" data-role="base" data-base="${n}" transform="translate(${x} ${y}) rotate(45)"><rect x="-4.1" y="-4.1" width="8.2" height="8.2" rx="1"/></g>`;
+    `<g class="tr-base" data-role="base" data-base="${n}" transform="translate(${x} ${y}) rotate(45)"><rect x="-7" y="-7" width="14" height="14" rx="1.6"/></g>`;
   const bso = (key, label, count, x, color) => {
     let dots = '';
-    for (let i = 0; i < count; i++) dots += `<circle class="tr-bso-dot" data-bso="${key}${i}" cx="${x + 13 + i * 7.4}" cy="6.6" r="2.5" stroke="${color}" stroke-width="0.9" fill="none"/>`;
-    return `<text class="tr-bso-label" x="${x}" y="9.4" font-family="${FONT}">${label}</text>${dots}`;
+    for (let i = 0; i < count; i++) dots += `<circle class="tr-bso-dot" data-bso="${key}${i}" cx="${x + 12.5 + i * 9.6}" cy="8.3" r="3.1" stroke="${color}" stroke-width="1.1" fill="none"/>`;
+    return `<text class="tr-bso-label" x="${x}" y="11.4" font-family="${FONT}">${label}</text>${dots}`;
   };
   return `<defs>
     <radialGradient id="trG-${id}" cx="50%" cy="92%" r="95%"><stop offset="0" stop-color="#2E7449"/><stop offset="1" stop-color="#1B4E31"/></radialGradient>
-    <clipPath id="trC-${id}"><rect x="8" y="14" width="344" height="70" rx="6"/></clipPath>
+    <clipPath id="trC-${id}"><rect x="8" y="18" width="344" height="130" rx="7"/></clipPath>
   </defs>
-  <rect x="8" y="14" width="344" height="70" rx="6" fill="url(#trG-${id})"/>
+  <rect x="8" y="18" width="344" height="130" rx="7" fill="url(#trG-${id})"/>
   <g clip-path="url(#trC-${id})">
     <g fill="#FFFFFF" fill-opacity="0.03">
-      <path d="M 8 14 H 70 L 30 84 H 8 Z"/><path d="M 130 14 H 190 L 150 84 H 90 Z"/><path d="M 250 14 H 310 L 270 84 H 210 Z"/>
+      <path d="M 8 18 H 78 L 34 148 H 8 Z"/><path d="M 132 18 H 200 L 156 148 H 88 Z"/><path d="M 260 18 H 328 L 284 148 H 216 Z"/>
     </g>
-    <path d="M 8 84 L 8 44 Q 180 -6 352 44 L 352 84" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1"/>
-    <line x1="180" y1="80" x2="8" y2="22" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="0.9"/>
-    <line x1="180" y1="80" x2="352" y2="22" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="0.9"/>
-    <path d="M 180 80 L 246 51 L 180 25 L 114 51 Z" fill="#C99C6D" stroke="#C99C6D" stroke-width="11" stroke-linejoin="round"/>
-    <path d="M 180 66 L 214 51.5 L 180 38 L 146 51.5 Z" fill="#2A6B44" stroke="#2A6B44" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M 180 80 L 246 51 L 180 25 L 114 51 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="0.8" stroke-dasharray="2 2.6"/>
+    <path d="M 8 148 L 8 74 Q 180 -19 352 74 L 352 148" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.2"/>
+    <line x1="180" y1="140" x2="8" y2="32" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1"/>
+    <line x1="180" y1="140" x2="352" y2="32" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1"/>
+    <path d="M 180 140 L 286 96 L 180 52 L 74 96 Z" fill="#C99C6D" stroke="#C99C6D" stroke-width="15" stroke-linejoin="round"/>
+    <path d="M 180 119 L 244 96 L 180 73 L 116 96 Z" fill="#2A6B44" stroke="#2A6B44" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 180 140 L 286 96 L 180 52 L 74 96 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="2.4 3.2"/>
   </g>
-  <path d="M 172.5 82.5 L 177 77.5 H 183 L 187.5 82.5 L 180 85.5 Z" fill="#FFF8EE" stroke="#8A5A2B" stroke-width="0.5"/>
+  <path d="M 172 138 L 177 133 H 183 L 188 138 L 180 143 Z" fill="#FFF8EE" stroke="#8A5A2B" stroke-width="0.7"/>
   ${base(1, ...BB_BASE[1])}${base(2, ...BB_BASE[2])}${base(3, ...BB_BASE[3])}
-  <g data-role="runners" fill="#FFC83D" stroke="#17251B" stroke-width="0.8">
-    <circle data-role="runner" data-base="1" cx="${BB_BASE[1][0]}" cy="${BB_BASE[1][1]}" r="3.1" opacity="0"/>
-    <circle data-role="runner" data-base="2" cx="${BB_BASE[2][0]}" cy="${BB_BASE[2][1]}" r="3.1" opacity="0"/>
-    <circle data-role="runner" data-base="3" cx="${BB_BASE[3][0]}" cy="${BB_BASE[3][1]}" r="3.1" opacity="0"/>
+  <g data-role="runners" fill="#FFC83D" stroke="#17251B" stroke-width="1.1">
+    <circle data-role="runner" data-base="1" cx="${BB_BASE[1][0]}" cy="${BB_BASE[1][1]}" r="4.8" opacity="0"/>
+    <circle data-role="runner" data-base="2" cx="${BB_BASE[2][0]}" cy="${BB_BASE[2][1]}" r="4.8" opacity="0"/>
+    <circle data-role="runner" data-base="3" cx="${BB_BASE[3][0]}" cy="${BB_BASE[3][1]}" r="4.8" opacity="0"/>
   </g>
+  <rect x="8" y="0" width="344" height="16" rx="7" fill="#0F2346"/>
+  <text class="tr-hud" data-role="hud" x="180" y="11.3" text-anchor="middle" font-family="${FONT}"></text>
+  <text class="tr-hud" data-role="inning" x="344" y="11.3" text-anchor="end" font-family="${FONT}"></text>
   <g data-role="bso">
     ${bso('b', 'B', 3, 14, '#7BD69A')}
-    ${bso('s', 'S', 2, 52, '#FFD35C')}
-    ${bso('o', 'O', 2, 85, '#FF8674')}
+    ${bso('s', 'S', 2, 60, '#FFD35C')}
+    ${bso('o', 'O', 2, 96, '#FF8674')}
   </g>
-  <rect x="8" y="0" width="344" height="13" rx="6" fill="#0F2346"/>
-  <text class="tr-hud" data-role="hud" x="180" y="9.4" text-anchor="middle" font-family="${FONT}"></text>
-  <text class="tr-hud" data-role="inning" x="345" y="9.4" text-anchor="end" font-family="${FONT}"></text>
-  <circle class="tr-idle" cx="180" cy="52" r="2.6" fill="#FFFFFF"/>
+  <circle class="tr-idle" cx="180" cy="96" r="3.4" fill="#FFFFFF"/>
   <g data-role="fx"></g>`;
 }
 
@@ -559,83 +560,83 @@ function fxFootball(fx, ev, seed) {
     const missed = ev.detail === 'missed_penalty';
     const targetRight = ev.detail === 'own' ? !attackRight : attackRight;
     const gx = targetRight ? 351 : 9;
-    const gy = missed ? (rnd(seed, 1) > 0.5 ? 21 : 77) : lerp(44, 54, rnd(seed, 2));
+    const gy = missed ? (rnd(seed, 1) > 0.5 ? 31 : 135) : lerp(74, 92, rnd(seed, 2));
     const sx = targetRight ? lerp(258, 316, rnd(seed, 3)) : lerp(44, 102, rnd(seed, 3));
-    const sy = lerp(24, 74, rnd(seed, 4));
+    const sy = lerp(37, 129, rnd(seed, 4));
     const cx = targetRight ? 326 : 34;
-    const cy = lerp(sy, gy, 0.35) - lerp(6, 16, rnd(seed, 5));
+    const cy = lerp(sy, gy, 0.35) - lerp(11, 30, rnd(seed, 5));
     const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${gx} ${gy.toFixed(1)}`;
     const dur = type === 'Goal' ? 560 : 430;
-    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round"/>`), d, dur);
-    fly(add(fx, `<circle r="3.1" fill="#FFFFFF" stroke="#12331F" stroke-opacity="0.5" stroke-width="0.7"/>`), d, dur, 0, 'cubic-bezier(.35,.05,.55,1)');
+    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.8" stroke-linecap="round"/>`), d, dur);
+    fly(add(fx, `<circle r="4.1" fill="#FFFFFF" stroke="#12331F" stroke-opacity="0.5" stroke-width="0.8"/>`), d, dur, 0, 'cubic-bezier(.35,.05,.55,1)');
     if (!missed) {
-      rings(fx, gx, 49, { delay: dur - 40, count: 3, spread: 3.6, r: 5.5, dur: 900 });
+      rings(fx, gx, 83, { delay: dur - 40, count: 3, spread: 3.6, r: 7.5, dur: 900, width: 1.9 });
       flash(
         fx,
-        `<rect x="${targetRight ? 347 : 5}" y="39" width="8" height="20" rx="1.5" fill="#FFFFFF" opacity="0"/>`,
+        `<rect x="${targetRight ? 347 : 5}" y="64" width="8" height="38" rx="1.5" fill="#FFFFFF" opacity="0"/>`,
         [{ opacity: 0 }, { opacity: 0.85, offset: 0.1 }, { opacity: 0, offset: 1 }],
         { duration: 700, delay: dur - 40, fill: 'both' }
       );
       if (ev.detail === 'own' || (ev.detail === 'penalty' && type === 'Goal')) {
-        flash(fx, `<circle cx="${gx}" cy="49" r="17" fill="#FFE08A" opacity="0"/>`, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 0.35, transform: 'scale(1)', offset: 0.25 }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 900, delay: dur, fill: 'both' });
+        flash(fx, `<circle cx="${gx}" cy="83" r="27" fill="#FFE08A" opacity="0"/>`, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 0.35, transform: 'scale(1)', offset: 0.25 }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 900, delay: dur, fill: 'both' });
       }
     } else {
-      rings(fx, gx, gy, { delay: dur - 30, count: 1, spread: 2.2, r: 3.5, dur: 600, color: '#E8D9B0' });
+      rings(fx, gx, gy, { delay: dur - 30, count: 1, spread: 2.2, r: 4.5, dur: 600, color: '#E8D9B0' });
     }
   } else if (type === 'Corner') {
     const right = side !== 'away';
     const cx0 = right ? 352 : 8;
-    const cy0 = rnd(seed, 1) > 0.5 ? 16 : 82;
+    const cy0 = rnd(seed, 1) > 0.5 ? 20 : 146;
     const tx = right ? lerp(300, 322, rnd(seed, 2)) : lerp(38, 60, rnd(seed, 2));
-    const ty = lerp(32, 66, rnd(seed, 3));
-    const d = `M ${cx0} ${cy0} Q ${right ? cx0 - 14 : cx0 + 14} ${cy0 + (cy0 < 49 ? 8 : -8)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
-    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.3" stroke-linecap="round"/>`), d, 640);
-    fly(add(fx, `<circle r="2.8" fill="#FFFFFF" stroke="#12331F" stroke-opacity="0.5" stroke-width="0.6"/>`), d, 640, 0, 'cubic-bezier(.3,.2,.5,1)');
-    rings(fx, cx0, cy0, { count: 2, r: 3.4, spread: 2.8, dur: 620 });
-    rings(fx, tx, ty, { delay: 640, count: 2, r: 3.2, spread: 2.6, dur: 640 });
+    const ty = lerp(52, 114, rnd(seed, 3));
+    const d = `M ${cx0} ${cy0} Q ${right ? cx0 - 22 : cx0 + 22} ${cy0 + (cy0 < 83 ? 12 : -12)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>`), d, 640);
+    fly(add(fx, `<circle r="3.8" fill="#FFFFFF" stroke="#12331F" stroke-opacity="0.5" stroke-width="0.6"/>`), d, 640, 0, 'cubic-bezier(.3,.2,.5,1)');
+    rings(fx, cx0, cy0, { count: 2, r: 4.4, spread: 2.8, dur: 620 });
+    rings(fx, tx, ty, { delay: 640, count: 2, r: 4.2, spread: 2.6, dur: 640 });
   } else if (type === 'Card') {
     const red = ev.detail === 'red' || ev.detail === 'second_yellow';
     const cx = side === 'away' ? 268 : 92;
     const fill = red ? '#E25151' : '#F2C94C';
     const card = flash(
       fx,
-      `<g style="transform-box:fill-box;transform-origin:center;opacity:0"><rect x="${cx - 9}" y="29" width="18" height="25" rx="2.4" fill="${fill}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="0.8"/></g>`,
+      `<g style="transform-box:fill-box;transform-origin:center;opacity:0"><rect x="${cx - 11}" y="62" width="22" height="38" rx="3" fill="${fill}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"/></g>`,
       [
-        { opacity: 0, transform: 'translateY(10px) scale(.85)' },
+        { opacity: 0, transform: 'translateY(14px) scale(.85)' },
         { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.22 },
         { opacity: 1, transform: 'translateY(0) scale(1)', offset: 0.74 },
-        { opacity: 0, transform: 'translateY(-5px) scale(.98)' },
+        { opacity: 0, transform: 'translateY(-6px) scale(.98)' },
       ],
       { duration: 1700, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' }
     );
-    if (card) rings(fx, cx, 41, { count: 1, r: 12, spread: 1.9, dur: 700, color: fill, width: 1.2 });
+    if (card) rings(fx, cx, 83, { count: 1, r: 18, spread: 1.9, dur: 700, color: fill, width: 1.6 });
   } else if (type === 'Var') {
     flash(
       fx,
       `<g opacity="0" style="transform-box:fill-box;transform-origin:center">
-        <rect x="146" y="31" width="68" height="36" rx="5" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-dasharray="4 3"/>
-        <line x1="150" y1="35" x2="150" y2="63" stroke="#FFE08A" stroke-width="1.4"/>
+        <rect x="146" y="50" width="68" height="66" rx="6" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <line x1="150" y1="57" x2="150" y2="109" stroke="#FFE08A" stroke-width="1.8"/>
       </g>`,
       [
         { opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 },
       ],
       { duration: 1900, fill: 'both' }
     );
-    const scan = add(fx, `<line x1="0" y1="34" x2="0" y2="64" stroke="#FFE08A" stroke-width="1.3" opacity="0"/>`);
+    const scan = add(fx, `<line x1="0" y1="52" x2="0" y2="114" stroke="#FFE08A" stroke-width="1.7" opacity="0"/>`);
     anim(scan, [{ transform: 'translateX(148px)', opacity: 0 }, { transform: 'translateX(148px)', opacity: 0.9, offset: 0.1 }, { transform: 'translateX(208px)', opacity: 0.9, offset: 0.5 }, { transform: 'translateX(148px)', opacity: 0.9, offset: 0.9 }, { transform: 'translateX(148px)', opacity: 0 }], { duration: 1900, easing: 'ease-in-out', fill: 'both' });
   } else if (type === 'Subst') {
     const cx = side === 'away' ? 268 : 92;
     flash(
       fx,
-      `<g stroke="#FFFFFF" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0">
-        <path d="M ${cx - 12} 45 H ${cx + 12} M ${cx + 12} 45 l -5 -4 M ${cx + 12} 45 l -5 4"/>
-        <path d="M ${cx + 12} 54 H ${cx - 12} M ${cx - 12} 54 l 5 -4 M ${cx - 12} 54 l 5 4"/>
+      `<g stroke="#FFFFFF" stroke-width="1.9" fill="none" stroke-linecap="round" opacity="0">
+        <path d="M ${cx - 14} 76 H ${cx + 14} M ${cx + 14} 76 l -6 -5 M ${cx + 14} 76 l -6 5"/>
+        <path d="M ${cx + 14} 91 H ${cx - 14} M ${cx - 14} 91 l 6 -5 M ${cx - 14} 91 l 6 5"/>
       </g>`,
       [{ opacity: 0 }, { opacity: 0.95, offset: 0.18 }, { opacity: 0.95, offset: 0.75 }, { opacity: 0 }],
       { duration: 1500, fill: 'both' }
     );
   } else if (type === 'KickOff' || type === 'HalfTime' || type === 'FullTime') {
-    rings(fx, 180, 49, { count: 2, r: 6, spread: 2.3, dur: 850, color: '#FFFFFF' });
+    rings(fx, 180, 83, { count: 2, r: 9, spread: 2.3, dur: 850, color: '#FFFFFF' });
   }
 }
 
@@ -643,43 +644,43 @@ function fxBasketball(fx, ev, seed) {
   const side = ev.side === 'home' ? 'home' : ev.side === 'away' ? 'away' : null;
   const type = ev.type;
   const right = side !== 'away'; // home attacks right hoop
-  const hoopX = right ? 340.5 : 19.5;
-  const hoopY = 49;
+  const hoopX = right ? 333 : 27;
+  const hoopY = 83;
   if (type === 'Basket3' || type === 'Basket2' || type === 'FreeThrow') {
     let sx, sy, cx, cy;
     if (type === 'Basket3') {
       sx = right ? lerp(228, 262, rnd(seed, 1)) : lerp(98, 132, rnd(seed, 1));
-      sy = rnd(seed, 2) > 0.5 ? lerp(19, 26, rnd(seed, 3)) : lerp(72, 79, rnd(seed, 3));
+      sy = rnd(seed, 2) > 0.5 ? lerp(28, 40, rnd(seed, 3)) : lerp(126, 138, rnd(seed, 3));
       cx = right ? lerp(300, 318, rnd(seed, 4)) : lerp(42, 60, rnd(seed, 4));
-      cy = 4;
+      cy = 3;
     } else if (type === 'Basket2') {
       sx = right ? lerp(286, 308, rnd(seed, 1)) : lerp(52, 74, rnd(seed, 1));
-      sy = rnd(seed, 2) > 0.5 ? lerp(26, 36, rnd(seed, 3)) : lerp(62, 72, rnd(seed, 3));
+      sy = rnd(seed, 2) > 0.5 ? lerp(40, 58, rnd(seed, 3)) : lerp(108, 126, rnd(seed, 3));
       cx = right ? 326 : 34;
-      cy = sy > 49 ? 74 : 24;
+      cy = sy > 83 ? 130 : 36;
     } else {
       sx = right ? 312 : 48;
       sy = hoopY;
       cx = right ? 330 : 30;
-      cy = 34;
+      cy = 48;
     }
-    const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${hoopX} ${hoopY - 1}`;
+    const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${hoopX} ${hoopY - 2}`;
     const dur = type === 'Basket3' ? 620 : type === 'Basket2' ? 480 : 460;
-    trail(add(fx, `<path fill="none" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.4" stroke-linecap="round"/>`), d, dur);
-    fly(add(fx, `<circle r="3.3" fill="#F07A3C" stroke="#5A2A0F" stroke-width="0.7"/>`), d, dur, 0, 'cubic-bezier(.3,.1,.6,1)');
-    rings(fx, hoopX, hoopY, { delay: dur - 30, count: 3, r: 4.2, spread: 3.2, dur: 760, color: '#FFF1D6' });
+    trail(add(fx, `<path fill="none" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.7" stroke-linecap="round"/>`), d, dur);
+    fly(add(fx, `<circle r="4.3" fill="#F07A3C" stroke="#5A2A0F" stroke-width="0.8"/>`), d, dur, 0, 'cubic-bezier(.3,.1,.6,1)');
+    rings(fx, hoopX, hoopY, { delay: dur - 30, count: 3, r: 5.6, spread: 3.2, dur: 760, color: '#FFF1D6' });
   } else if (type === 'Rebound') {
-    const bx = hoopX + (right ? -14 : 14);
-    rings(fx, bx, hoopY, { count: 2, r: 3.2, spread: 2.6, dur: 600, color: '#FFF1D6' });
-    const d = `M ${bx} ${hoopY} Q ${bx + (right ? 10 : -10)} 30 ${bx + (right ? 26 : -26)} ${lerp(26, 72, rnd(seed, 1)).toFixed(1)}`;
-    fly(add(fx, `<circle r="3.1" fill="#F07A3C" stroke="#5A2A0F" stroke-width="0.7"/>`), d, 520);
+    const bx = hoopX + (right ? -20 : 20);
+    rings(fx, bx, hoopY, { count: 2, r: 4.2, spread: 2.6, dur: 600, color: '#FFF1D6' });
+    const d = `M ${bx} ${hoopY} Q ${bx + (right ? 14 : -14)} 46 ${bx + (right ? 36 : -36)} ${lerp(40, 128, rnd(seed, 1)).toFixed(1)}`;
+    fly(add(fx, `<circle r="4.1" fill="#F07A3C" stroke="#5A2A0F" stroke-width="0.8"/>`), d, 520);
   } else if (type === 'Foul') {
     const cx = right ? 268 : 92;
-    flash(fx, `<rect x="${cx - 3}" y="22" width="6" height="22" rx="3" fill="#FFD35C" opacity="0"/>`, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0, offset: 1 }], { duration: 900, fill: 'both' });
+    flash(fx, `<rect x="${cx - 4}" y="42" width="8" height="40" rx="4" fill="#FFD35C" opacity="0"/>`, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0, offset: 1 }], { duration: 900, fill: 'both' });
   } else if (type === 'Timeout') {
-    flash(fx, `<rect x="8" y="14" width="344" height="70" rx="4" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.12, offset: 0.3 }, { opacity: 0 }], { duration: 900, fill: 'both' });
+    flash(fx, `<rect x="8" y="18" width="344" height="130" rx="6" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.12, offset: 0.3 }, { opacity: 0 }], { duration: 900, fill: 'both' });
   } else if (type === 'Subst') {
-    flash(fx, `<rect x="8" y="14" width="10" height="70" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0 }], { duration: 900, fill: 'both' });
+    flash(fx, `<rect x="8" y="18" width="14" height="130" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.3, offset: 0.3 }, { opacity: 0 }], { duration: 900, fill: 'both' });
   }
 }
 
@@ -689,54 +690,54 @@ function fxVolleyball(fx, ev, seed) {
     const scoringRight = side === 'away';
     // scoring side on left (home) → ball lands on right (away) court
     const landX = scoringRight ? lerp(60, 130, rnd(seed, 1)) : lerp(230, 302, rnd(seed, 1));
-    const landY = lerp(24, 74, rnd(seed, 2));
+    const landY = lerp(40, 128, rnd(seed, 2));
     const detail = ev.detail || 'spike';
     let d;
     let dur = 520;
     if (detail === 'ace' || detail === 'serve') {
       const sx = scoringRight ? 350 : 10;
-      d = `M ${sx} 49 Q 180 ${lerp(22, 36, rnd(seed, 3)).toFixed(1)} ${landX.toFixed(1)} ${landY.toFixed(1)}`;
+      d = `M ${sx} 83 Q 180 ${lerp(34, 58, rnd(seed, 3)).toFixed(1)} ${landX.toFixed(1)} ${landY.toFixed(1)}`;
       dur = 560;
     } else if (detail === 'block') {
       // ball driven from opponent court → stopped at the net → deflects back
       const ax = scoringRight ? 232 : 128;
       const ax2 = scoringRight ? 218 : 142;
-      const ay = lerp(28, 70, rnd(seed, 3));
-      d = `M ${ax} ${ay.toFixed(1)} Q 186 ${ay.toFixed(1)} 180 ${lerp(30, 66, rnd(seed, 4)).toFixed(1)} T ${ax2} ${landY.toFixed(1)}`;
+      const ay = lerp(46, 120, rnd(seed, 3));
+      d = `M ${ax} ${ay.toFixed(1)} Q 186 ${ay.toFixed(1)} 180 ${lerp(48, 116, rnd(seed, 4)).toFixed(1)} T ${ax2} ${landY.toFixed(1)}`;
       dur = 560;
-      flash(fx, `<rect x="172" y="14" width="16" height="70" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.42, offset: 0.12 }, { opacity: 0, offset: 1 }], { duration: 720, delay: 260, fill: 'both' });
+      flash(fx, `<rect x="172" y="18" width="16" height="130" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.42, offset: 0.12 }, { opacity: 0, offset: 1 }], { duration: 720, delay: 260, fill: 'both' });
     } else if (detail === 'quick' || detail === 'quickopen') {
       const sx = scoringRight ? 196 : 164;
-      const sy = lerp(36, 62, rnd(seed, 3));
-      d = `M ${sx} ${sy.toFixed(1)} Q 180 ${lerp(20, 30, rnd(seed, 4)).toFixed(1)} ${landX.toFixed(1)} ${landY.toFixed(1)}`;
+      const sy = lerp(60, 106, rnd(seed, 3));
+      d = `M ${sx} ${sy.toFixed(1)} Q 180 ${lerp(30, 48, rnd(seed, 4)).toFixed(1)} ${landX.toFixed(1)} ${landY.toFixed(1)}`;
       dur = 420;
     } else {
       const sx = scoringRight ? 244 : 116;
-      const sy = lerp(20, 78, rnd(seed, 3));
-      d = `M ${sx} ${sy.toFixed(1)} Q ${scoringRight ? 196 : 164} ${lerp(6, 18, rnd(seed, 4)).toFixed(1)} ${landX.toFixed(1)} ${landY.toFixed(1)}`;
+      const sy = lerp(30, 136, rnd(seed, 3));
+      d = `M ${sx} ${sy.toFixed(1)} Q ${scoringRight ? 196 : 164} ${lerp(-2, 26, rnd(seed, 4)).toFixed(1)} ${landX.toFixed(1)} ${landY.toFixed(1)}`;
       dur = 480;
     }
-    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.4" stroke-linecap="round"/>`), d, dur);
-    fly(add(fx, `<circle r="3.4" fill="#FFE27A" stroke="#23324F" stroke-width="0.7"/>`), d, dur, 0, 'cubic-bezier(.32,.05,.55,1)');
+    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.7" stroke-linecap="round"/>`), d, dur);
+    fly(add(fx, `<circle r="4.4" fill="#FFE27A" stroke="#23324F" stroke-width="0.8"/>`), d, dur, 0, 'cubic-bezier(.32,.05,.55,1)');
     // landing flash
-    rings(fx, landX, landY, { delay: dur, count: 2, r: 4.4, spread: 3.1, dur: 640, color: '#FFE27A' });
+    rings(fx, landX, landY, { delay: dur, count: 2, r: 5.8, spread: 3.1, dur: 640, color: '#FFE27A' });
     flash(
       fx,
-      `<g style="transform-box:fill-box;transform-origin:center;opacity:0"><path d="M ${landX - 9} ${landY} H ${landX + 9} M ${landX} ${landY - 9} V ${landY + 9} M ${landX - 6} ${landY - 6} L ${landX + 6} ${landY + 6} M ${landX + 6} ${landY - 6} L ${landX - 6} ${landY + 6}" stroke="#FFE27A" stroke-width="1.4" stroke-linecap="round"/></g>`,
+      `<g style="transform-box:fill-box;transform-origin:center;opacity:0"><path d="M ${landX - 13} ${landY} H ${landX + 13} M ${landX} ${landY - 13} V ${landY + 13} M ${landX - 9} ${landY - 9} L ${landX + 9} ${landY + 9} M ${landX + 9} ${landY - 9} L ${landX - 9} ${landY + 9}" stroke="#FFE27A" stroke-width="1.8" stroke-linecap="round"/></g>`,
       [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)', offset: 0.25 }, { opacity: 0, transform: 'scale(1.35)' }],
       { duration: 720, delay: dur, fill: 'both' }
     );
     flash(
       fx,
-      `<circle cx="${scoringRight ? 345 : 15}" cy="${scoringRight ? 10 : 10}" r="2" fill="#FFE27A" opacity="0"/>`,
+      `<circle cx="${scoringRight ? 345 : 15}" cy="8" r="2.6" fill="#FFE27A" opacity="0"/>`,
       [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }],
       { duration: 900, delay: dur - 80, fill: 'both' }
     );
   } else if (ev.type === 'SetEnd') {
-    rings(fx, 180, 49, { count: 3, r: 8, spread: 3.4, dur: 1000, color: '#FFFFFF' });
-    flash(fx, `<rect x="8" y="14" width="344" height="70" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.16, offset: 0.25 }, { opacity: 0 }], { duration: 1100, fill: 'both' });
+    rings(fx, 180, 83, { count: 3, r: 11, spread: 3.4, dur: 1000, color: '#FFFFFF' });
+    flash(fx, `<rect x="8" y="18" width="344" height="130" fill="#FFFFFF" opacity="0"/>`, [{ opacity: 0 }, { opacity: 0.16, offset: 0.25 }, { opacity: 0 }], { duration: 1100, fill: 'both' });
   } else if (ev.type === 'Resume' || ev.type === 'FullTime') {
-    rings(fx, 180, 49, { count: 2, r: 6, spread: 2.4, dur: 820 });
+    rings(fx, 180, 83, { count: 2, r: 8, spread: 2.4, dur: 820 });
   }
 }
 
@@ -762,7 +763,7 @@ function moveRunner(fx, from, to, delay, dur, color = '#FFC83D') {
   if (seq.length < 2) return;
   const P = BB_BASE;
   const d = seq.map((b, i) => `${i === 0 ? 'M' : 'L'} ${P[b][0]} ${P[b][1]}`).join(' ');
-  const runner = add(fx, `<circle r="3.2" fill="${color}" stroke="#17251B" stroke-width="0.8" style="opacity:0"/>`);
+  const runner = add(fx, `<circle r="4.3" fill="${color}" stroke="#17251B" stroke-width="0.9" style="opacity:0"/>`);
   fly(runner, d, dur, delay, 'cubic-bezier(.3,.4,.4,1)');
 }
 
@@ -778,11 +779,11 @@ function fxBaseball(fx, ev, info) {
       moveRunner(fx, mv.from, to, delay, 900, mv.from === 'H' ? '#FFE27A' : '#FFC83D');
       delay += 110;
     }
-    const arc = `M ${P.H[0]} ${P.H[1]} Q ${lerp(210, 280, rnd(ev.id, 1)).toFixed(1)} 16 ${lerp(300, 330, rnd(ev.id, 2)).toFixed(1)} 18`;
+    const arc = `M ${P.H[0]} ${P.H[1]} Q ${lerp(210, 280, rnd(ev.id, 1)).toFixed(1)} 20 ${lerp(300, 330, rnd(ev.id, 2)).toFixed(1)} 26`;
     trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round"/>`), arc, 620);
     fly(add(fx, `<circle r="3.4" fill="#FFFFFF" stroke="#5A3A1A" stroke-width="0.7"/>`), arc, 620, 0, 'cubic-bezier(.25,.2,.5,1)');
-    rings(fx, P.H[0], P.H[1], { delay: 980, count: 3, r: 6, spread: 3.3, dur: 900, color: '#FFE08A' });
-    rings(fx, P.H[0], P.H[1], { delay: 120, count: 2, r: 5, spread: 3.6, dur: 900, color: '#FFFFFF' });
+    rings(fx, P.H[0], P.H[1], { delay: 980, count: 3, r: 8, spread: 3.3, dur: 900, color: '#FFE08A' });
+    rings(fx, P.H[0], P.H[1], { delay: 120, count: 2, r: 7, spread: 3.6, dur: 900, color: '#FFFFFF' });
   } else if (type === 'Hit') {
     const steps = ev.detail === 'double' ? 2 : ev.detail === 'triple' ? 3 : 1;
     const dest = P[steps];
@@ -798,13 +799,13 @@ function fxBaseball(fx, ev, info) {
     // 타구
     const gapRight = rnd(ev.id, 1) > 0.45;
     const ex = gapRight ? lerp(270, 336, rnd(ev.id, 2)) : lerp(24, 90, rnd(ev.id, 2));
-    const ey = lerp(18, 40, rnd(ev.id, 3));
-    const hitD = squiggle(P.H[0], P.H[1], ex, ey, steps === 1 ? 26 : -22);
+    const ey = lerp(30, 74, rnd(ev.id, 3));
+    const hitD = squiggle(P.H[0], P.H[1], ex, ey, steps === 1 ? 40 : -34);
     trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/>`), hitD, 420);
     fly(add(fx, `<circle r="3.3" fill="#FFFFFF" stroke="#5A3A1A" stroke-width="0.7"/>`), hitD, 420, 0, 'cubic-bezier(.2,.3,.5,1)');
-    rings(fx, ex, ey, { delay: 420, count: 2, r: 4, spread: 2.6, dur: 600, color: '#FFFFFF' });
-    rings(fx, dest[0], dest[1], { delay: 620, count: 2, r: 4.5, spread: 2.6, dur: 600, color: '#FFC83D' });
-    for (const mv of moves) if (mv.to === 'H') rings(fx, P.H[0], P.H[1], { delay: 560, count: 2, r: 5, spread: 3, dur: 700, color: '#FFE08A' });
+    rings(fx, ex, ey, { delay: 420, count: 2, r: 5.2, spread: 2.6, dur: 600, color: '#FFFFFF' });
+    rings(fx, dest[0], dest[1], { delay: 620, count: 2, r: 6, spread: 2.6, dur: 600, color: '#FFC83D' });
+    for (const mv of moves) if (mv.to === 'H') rings(fx, P.H[0], P.H[1], { delay: 560, count: 2, r: 7, spread: 3, dur: 700, color: '#FFE08A' });
   } else if (type === 'Walk') {
     let delay = 60;
     for (const mv of moves) {
@@ -813,28 +814,28 @@ function fxBaseball(fx, ev, info) {
       delay += 120;
     }
     moveRunner(fx, 'H', 1, delay, 480, '#FFE27A');
-    rings(fx, P[1][0], P[1][1], { delay: delay + 440, count: 2, r: 4.5, spread: 2.7, dur: 600, color: '#7BD69A' });
+    rings(fx, P[1][0], P[1][1], { delay: delay + 440, count: 2, r: 6, spread: 2.7, dur: 600, color: '#7BD69A' });
     for (let i = 0; i < 4; i++) {
-      flash(fx, `<circle cx="${158 + i * 7}" cy="6.5" r="2.2" fill="#7BD69A" opacity="0"/>`, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.2, offset: 0.8 }, { opacity: 0 }], { duration: 520, delay: 80 * i, fill: 'both' });
+      flash(fx, `<circle cx="${26.5 + i * 9.6}" cy="8.3" r="2.9" fill="#7BD69A" opacity="0"/>`, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.2, offset: 0.8 }, { opacity: 0 }], { duration: 520, delay: 80 * i, fill: 'both' });
     }
   } else if (type === 'Strikeout') {
-    const d = `M 180 58 L 180 82`;
-    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.3" stroke-linecap="round"/>`), `M 180 58 Q 176 68 180 82`, 260);
-    fly(add(fx, `<circle r="2.9" fill="#FFFFFF" stroke="#5A3A1A" stroke-width="0.6"/>`), `M 180 58 Q 176 68 180 82`, 260);
-    rings(fx, 180, 82, { delay: 240, count: 2, r: 4, spread: 2.6, dur: 520, color: '#FF8674' });
+    const d = `M 180 110 L 180 141`;
+    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>`), `M 180 110 Q 176 126 180 141`, 260);
+    fly(add(fx, `<circle r="3.8" fill="#FFFFFF" stroke="#5A3A1A" stroke-width="0.7"/>`), `M 180 110 Q 176 126 180 141`, 260);
+    rings(fx, 180, 141, { delay: 240, count: 2, r: 5.4, spread: 2.6, dur: 520, color: '#FF8674' });
   } else if (type === 'Out' || type === 'DoublePlay') {
-    const d = `M 180 80 L ${lerp(214, 236, rnd(ev.id, 1)).toFixed(1)} ${lerp(52, 62, rnd(ev.id, 2)).toFixed(1)}`;
-    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.3" stroke-linecap="round"/>`), d, 300);
-    fly(add(fx, `<circle r="3" fill="#FFFFFF" stroke="#5A3A1A" stroke-width="0.6"/>`), d, 300);
-    rings(fx, 246, 51, { delay: 280, count: 2, r: 4.5, spread: 2.5, dur: 560, color: '#FF8674' });
-    if (type === 'DoublePlay') rings(fx, 114, 51, { delay: 460, count: 2, r: 4.5, spread: 2.5, dur: 560, color: '#FF8674' });
+    const d = `M 180 140 L ${lerp(246, 272, rnd(ev.id, 1)).toFixed(1)} ${lerp(88, 104, rnd(ev.id, 2)).toFixed(1)}`;
+    trail(add(fx, `<path fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"/>`), d, 300);
+    fly(add(fx, `<circle r="3.9" fill="#FFFFFF" stroke="#5A3A1A" stroke-width="0.7"/>`), d, 300);
+    rings(fx, 286, 96, { delay: 280, count: 2, r: 6, spread: 2.5, dur: 560, color: '#FF8674' });
+    if (type === 'DoublePlay') rings(fx, 74, 96, { delay: 460, count: 2, r: 6, spread: 2.5, dur: 560, color: '#FF8674' });
   } else if (type === 'Steal') {
     const mv = moves[0] || { from: 1, to: 2 };
     moveRunner(fx, mv.from, mv.to, 40, 520, '#7FE3FF');
     const tp = mv.to === 'H' ? P.H : P[mv.to];
-    rings(fx, tp[0], tp[1], { delay: 520, count: 2, r: 4.5, spread: 2.6, dur: 560, color: '#7FE3FF' });
+    rings(fx, tp[0], tp[1], { delay: 520, count: 2, r: 6, spread: 2.6, dur: 560, color: '#7FE3FF' });
   } else if (type === 'InningStart' || type === 'InningEnd') {
-    rings(fx, 180, 52, { count: 2, r: 6, spread: 2.4, dur: 760, color: '#FFFFFF' });
+    rings(fx, 180, 100, { count: 2, r: 8, spread: 2.4, dur: 760, color: '#FFFFFF' });
   }
 }
 
@@ -861,17 +862,17 @@ export class EventTracker {
   svgHtml() {
     switch (this.sport) {
       case 'football':
-        return `<svg class="tracker-svg" viewBox="0 0 360 94" preserveAspectRatio="xMidYMid meet" role="img" aria-label="축구 이벤트 반응형 경기판">${defsFootball(this.id)}</svg>`;
+        return `<svg class="tracker-svg" viewBox="0 0 360 154" preserveAspectRatio="xMidYMid meet" role="img" aria-label="축구 이벤트 반응형 경기판">${defsFootball(this.id)}</svg>`;
       case 'basketball':
-        return `<svg class="tracker-svg" viewBox="0 0 360 94" preserveAspectRatio="xMidYMid meet" role="img" aria-label="농구 이벤트 반응형 경기판">${defsBasketball(this.id)}</svg>`;
+        return `<svg class="tracker-svg" viewBox="0 0 360 154" preserveAspectRatio="xMidYMid meet" role="img" aria-label="농구 이벤트 반응형 경기판">${defsBasketball(this.id)}</svg>`;
       case 'volleyball':
-        return `<svg class="tracker-svg" viewBox="0 0 360 94" preserveAspectRatio="xMidYMid meet" role="img" aria-label="배구 이벤트 반응형 경기판">${defsVolleyball(this.id)}</svg>`;
+        return `<svg class="tracker-svg" viewBox="0 0 360 154" preserveAspectRatio="xMidYMid meet" role="img" aria-label="배구 이벤트 반응형 경기판">${defsVolleyball(this.id)}</svg>`;
       default:
-        return `<svg class="tracker-svg" viewBox="0 0 360 94" preserveAspectRatio="xMidYMid meet" role="img" aria-label="야구 이벤트 반응형 경기판">${defsBaseball(this.id)}</svg>`;
+        return `<svg class="tracker-svg" viewBox="0 0 360 154" preserveAspectRatio="xMidYMid meet" role="img" aria-label="야구 이벤트 반응형 경기판">${defsBaseball(this.id)}</svg>`;
     }
   }
 
-  html() {
+  html(sim, extraFoot = '') {
     const label = TRACKER_SPORT_LABEL[this.sport] || '';
     return `<section class="tracker" id="eventTracker" data-testid="event-tracker" data-sport="${this.sport}" data-collapsed="false" data-state="idle" aria-label="${esc(label)} 이벤트 반응형 경기판">
       <div class="tracker-bar tracker-bar-top">
@@ -885,6 +886,7 @@ export class EventTracker {
       </div>
       <div class="tracker-bar tracker-bar-foot">
         <span class="tracker-last" data-role="last" data-testid="tracker-last">이벤트 대기 중</span>
+        ${extraFoot || ''}
       </div>
     </section>`;
   }

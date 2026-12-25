@@ -99,6 +99,90 @@ const TEAM_LIST = [
   team('kiwoom', 'baseball', 'kbo', '키움 히어로즈', '키움', '키움', '#7A0E2E'),
 ];
 
+// -----------------------------------------------------------------------------
+// 1-b. 구단 크레스트 팔레트 (v2.1) — 공식 로고·마스코트·전용 서체는 쓰지 않고
+//      구단을 연상시키는 색 조합 + 기하학 패턴(세로줄·밴드·사시·핀스트라이프·하프·셰브론·다이아·호프스)만
+//      자체 디자인한 벡터 엠블럼용 값. app.js emblemSvg() 가 종목별 실루엣에 입힌다.
+// -----------------------------------------------------------------------------
+const TEAM_CREST = {
+  // 축구 — K리그1
+  incheon: { color: '#0052A5', color2: '#111827', pattern: 'stripes' },
+  fcseoul: { color: '#C8102E', color2: '#111827', pattern: 'stripes' },
+  ulsan: { color: '#003B95', color2: '#F4C300', pattern: 'band' },
+  jeonbuk: { color: '#006B3F', color2: '#7FD36B', pattern: 'pinstripe' },
+  pohang: { color: '#C92A2A', color2: '#111827', pattern: 'hoops' },
+  suwonfc: { color: '#1B4E9B', color2: '#D71920', pattern: 'half' },
+  daejeon: { color: '#7A1F3D', color2: '#C9A45C', pattern: 'chevron' },
+  gwangju: { color: '#14245C', color2: '#F2C200', pattern: 'sash' },
+  gangwon: { color: '#F36F21', color2: '#0E6B3F', pattern: 'sash' },
+  jeju: { color: '#B23A48', color2: '#111827', pattern: 'hoops' },
+  daegu: { color: '#009FE3', color2: '#11284F', pattern: 'band' },
+  gimcheon: { color: '#8A1E2D', color2: '#D9C7A1', pattern: 'chevron' },
+  // 축구 — K리그2
+  suwonsamsung: { color: '#1B4E9B', color2: '#E23A3A', pattern: 'stripes' },
+  busan: { color: '#B02A30', color2: '#111827', pattern: 'stripes' },
+  // 축구 — 해외
+  tottenham: { color: '#1A2A57', color2: '#FFFFFF', pattern: 'pinstripe' },
+  arsenal: { color: '#C8102E', color2: '#FFFFFF', pattern: 'band' },
+  bayern: { color: '#DC052D', color2: '#FFFFFF', pattern: 'diamond' },
+  dortmund: { color: '#FDE100', color2: '#111827', pattern: 'stripes' },
+
+  // 농구 — KBL
+  'seoul-sk': { color: '#D32F2F', color2: '#111827', pattern: 'stripes' },
+  'wonju-db': { color: '#006A4E', color2: '#FFFFFF', pattern: 'band' },
+  'changwon-lg': { color: '#C8102E', color2: '#F5B700', pattern: 'sash' },
+  'suwon-kt': { color: '#1C1C1C', color2: '#D32F2F', pattern: 'stripes' },
+  'ulsan-mobis': { color: '#1B3B6F', color2: '#E43D30', pattern: 'chevron' },
+  'anyang-kgc': { color: '#A6192E', color2: '#E0B25C', pattern: 'pinstripe' },
+  'goyang-sono': { color: '#1F6FB2', color2: '#10254A', pattern: 'band' },
+  'daegu-kogas': { color: '#0C7C8C', color2: '#FFD23F', pattern: 'sash' },
+  'seoul-samsung': { color: '#1D428A', color2: '#C8102E', pattern: 'half' },
+  'busan-kcc': { color: '#002B5C', color2: '#B8C4D6', pattern: 'band' },
+  // 농구 — WKBL
+  'kb-stars': { color: '#B5122B', color2: '#F5B700', pattern: 'stripes' },
+  bnk: { color: '#C2185B', color2: '#3B0A24', pattern: 'band' },
+  'samsung-life': { color: '#1D428A', color2: '#FFFFFF', pattern: 'hoops' },
+  'woori-won': { color: '#1B4E9B', color2: '#00A3E0', pattern: 'sash' },
+  shinhan: { color: '#1B5FAA', color2: '#00A9E0', pattern: 'band' },
+  hana: { color: '#0D8070', color2: '#F5B700', pattern: 'chevron' },
+
+  // 배구 — V리그 남자부
+  koreanair: { color: '#009FE3', color2: '#0B2B5C', pattern: 'band' },
+  'hyundai-capital': { color: '#1B3B6F', color2: '#E23A3A', pattern: 'chevron' },
+  okman: { color: '#D22B2B', color2: '#111827', pattern: 'stripes' },
+  kepco: { color: '#E0691A', color2: '#123B6D', pattern: 'sash' },
+  'samsung-fire': { color: '#1D428A', color2: '#E23A3A', pattern: 'half' },
+  'kb-ins': { color: '#F5B700', color2: '#111827', pattern: 'stripes' },
+  'woori-card': { color: '#1B4E9B', color2: '#00A3E0', pattern: 'pinstripe' },
+  // 배구 — V리그 여자부
+  heungkuk: { color: '#D81B60', color2: '#7A0C35', pattern: 'hoops' },
+  'hyundai-e': { color: '#00703C', color2: '#14305E', pattern: 'band' },
+  pinkspiders: { color: '#A6192E', color2: '#E0B25C', pattern: 'diamond' },
+  'gs-caltex': { color: '#1E5AA8', color2: '#E23A3A', pattern: 'sash' },
+  ibk: { color: '#0D6E8A', color2: '#F5B700', pattern: 'chevron' },
+  dodram: { color: '#2E7BB5', color2: '#0D2B52', pattern: 'band' },
+  pepper: { color: '#D97706', color2: '#1C1C1C', pattern: 'stripes' },
+
+  // 야구 — KBO
+  kia: { color: '#EA0029', color2: '#111827', pattern: 'stripes' },
+  lg: { color: '#C30452', color2: '#FFFFFF', pattern: 'pinstripe' },
+  'samsung-lions': { color: '#074CA1', color2: '#C8102E', pattern: 'band' },
+  doosan: { color: '#131230', color2: '#FFFFFF', pattern: 'pinstripe' },
+  ssg: { color: '#CE0E2D', color2: '#F5B700', pattern: 'sash' },
+  lotte: { color: '#041E42', color2: '#D71920', pattern: 'band' },
+  hanwha: { color: '#FC4E00', color2: '#111827', pattern: 'stripes' },
+  nc: { color: '#315288', color2: '#E0B25C', pattern: 'diamond' },
+  kt: { color: '#1A1A1A', color2: '#D32F2F', pattern: 'pinstripe' },
+  kiwoom: { color: '#570514', color2: '#C9A45C', pattern: 'chevron' },
+};
+for (const t of TEAM_LIST) {
+  const c = TEAM_CREST[t.id];
+  if (!c) continue;
+  if (c.color) t.color = c.color;
+  t.color2 = c.color2 || '#111827';
+  t.pattern = c.pattern || 'stripes';
+}
+
 export const TEAMS = Object.fromEntries(TEAM_LIST.map((t) => [t.id, t]));
 
 export const LEAGUES_META = [

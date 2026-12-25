@@ -12,7 +12,7 @@ import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -154,17 +154,101 @@ function sportIcon(sportId, size = 22) {
   return ico(`sport-${sportId}`, size, 'fd-sport-ico');
 }
 
-// 미니멀 엠블럼 (종목별 방패 / 라운드)
+// v2.1 — 구단 고유 컬러·패턴 벡터 크레스트 (공식 로고·마스코트·전용 서체 복제 없음)
+//   · 축구 = 클래식 실드 / 농구 = 슬릭 원형 + 림 링 / 배구 = 모던 헥사곤 / 야구 = 클래식 원형 + 스티치
+//   · 색·패턴은 data_source.js 의 color · color2 · pattern 에서 온다(58개 구단 전부 고유 조합).
+let emblemSeq = 0;
+function emblemLum(hex) {
+  const h = String(hex || '').replace('#', '');
+  const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.padEnd(6, '0');
+  const r = parseInt(n.slice(0, 2), 16) / 255;
+  const g = parseInt(n.slice(2, 4), 16) / 255;
+  const b = parseInt(n.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function emblemPattern(pattern, c2) {
+  switch (pattern) {
+    case 'band':
+      return `<rect x="0" y="15" width="48" height="9" fill="${c2}"/><rect x="0" y="42" width="48" height="4" fill="${c2}" opacity=".85"/>`;
+    case 'hoops':
+      return `<rect x="0" y="12" width="48" height="4.4" fill="${c2}"/><rect x="0" y="21.8" width="48" height="4.4" fill="${c2}"/><rect x="0" y="31.6" width="48" height="4.4" fill="${c2}"/><rect x="0" y="41.4" width="48" height="4.4" fill="${c2}"/>`;
+    case 'pinstripe': {
+      let lines = '';
+      for (let x = 4; x < 48; x += 4.4) lines += `<rect x="${x.toFixed(1)}" y="0" width="1.3" height="52" fill="${c2}" opacity=".9"/>`;
+      return lines;
+    }
+    case 'half':
+      return `<rect x="24" y="0" width="24" height="52" fill="${c2}"/>`;
+    case 'sash':
+      return `<path d="M -8 34 L 32 -6 L 44 6 L 4 46 Z" fill="${c2}"/><path d="M 14 54 L 54 14 L 58 18 L 18 58 Z" fill="${c2}" opacity=".8"/>`;
+    case 'chevron':
+      return `<path d="M 0 40 L 24 24 L 48 40 L 48 49 L 24 33 L 0 49 Z" fill="${c2}"/><path d="M 0 14 L 24 -2 L 48 14 L 48 20 L 24 4 L 0 20 Z" fill="${c2}" opacity=".85"/>`;
+    case 'diamond':
+      return `<path d="M 24 9 L 41 26 L 24 43 L 7 26 Z" fill="${c2}" opacity=".95"/><path d="M 24 -12 L 40 4 L 24 20 L 8 4 Z" fill="${c2}" opacity=".55"/><path d="M 24 34 L 40 50 L 24 66 L 8 50 Z" fill="${c2}" opacity=".55"/>`;
+    case 'stripes':
+    default:
+      return `<rect x="0" y="0" width="4.5" height="52" fill="${c2}"/><rect x="9.5" y="0" width="7.5" height="52" fill="${c2}"/><rect x="31" y="0" width="7.5" height="52" fill="${c2}"/><rect x="43.5" y="0" width="4.5" height="52" fill="${c2}"/>`;
+  }
+}
+function emblemSvg(t, uid) {
+  const c2 = t.color2 || '#111827';
+  const pat = emblemPattern(t.pattern || 'stripes', c2);
+  const sport = t.sport;
+  const light = emblemLum(t.color) > 0.62;
+  const txtCol = light ? '#0E1B33' : '#FFFFFF';
+  const halo = light ? 'rgba(255,255,255,.62)' : 'rgba(5,12,28,.5)';
+  const badge = esc(t.badge);
+  const len = String(t.badge || '').length;
+  const fs = len >= 4 ? 8.6 : len === 3 ? 10.4 : len === 2 ? 13.6 : 17.5;
+  const ls = len >= 3 ? 0 : 0.4;
+  const vbH = sport === 'football' ? 52 : 48;
+  let outer;
+  let inner;
+  let accents;
+  let textY = 24.8;
+  if (sport === 'football') {
+    outer = `<path d="M24 2.4 43.6 9.1v17.3c0 11.8-8.1 19.4-19.6 22.9C12.5 45.8 4.4 38.2 4.4 26.4V9.1L24 2.4Z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3"/>`;
+    inner = `<path d="M24 7 39.4 12.5v13.4c0 9-6.2 15-15.4 18C14.8 40.9 8.6 34.9 8.6 25.9V12.5L24 7Z" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/>`;
+    accents = `<path d="M4.4 9.1 24 2.4l19.6 6.7" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>`;
+    textY = 28.4;
+  } else if (sport === 'basketball') {
+    outer = `<circle cx="24" cy="24" r="21.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3"/>`;
+    inner = `<circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/>`;
+    accents = `<g clip-path="url(#${uid}c)" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.3"><path d="M9.5 8c6.5 9.5 6.5 22.5 0 32M38.5 8c-6.5 9.5-6.5 22.5 0 32"/><path d="M24 2.4v43.2"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="${c2}" stroke-width="2.1"/><circle cx="24" cy="24" r="20.3" fill="none" stroke="${light ? '#0E1B33' : '#fff'}" stroke-opacity=".5" stroke-width="1"/>`;
+  } else if (sport === 'volleyball') {
+    outer = `<path d="M24 2.2 43.4 13.2v21.6L24 45.8 4.6 34.8V13.2L24 2.2Z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3"/>`;
+    inner = `<path d="M24 6.8 39.4 15.5v16.9L24 41.2 8.6 32.4V15.5L24 6.8Z" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/>`;
+    accents = `<g clip-path="url(#${uid}c)" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3"><path d="M24 24C13 18 9 10 8 1M24 24c11-6 15-14 16-23M24 24c-.5 10-3 18-7 24"/></g>`;
+  } else {
+    outer = `<circle cx="24" cy="24" r="21.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3"/>`;
+    inner = `<circle cx="24" cy="24" r="17.8" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/>`;
+    accents = `<g clip-path="url(#${uid}c)" fill="none" stroke="#fff" stroke-linecap="round"><path d="M10.5 9.8c6.6 7.8 6.6 20.6 0 28.4" stroke-opacity=".62" stroke-width="1.5"/><path d="M13.4 11.6c4.6 6.6 4.6 18.2 0 24.8" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="1.2 3.2"/><path d="M37.5 9.8c-6.6 7.8-6.6 20.6 0 28.4" stroke-opacity=".62" stroke-width="1.5"/><path d="M34.6 11.6c-4.6 6.6-4.6 18.2 0 24.8" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="1.2 3.2"/></g>`;
+  }
+  const clipShape = sport === 'football'
+    ? '<path d="M24 2.4 43.6 9.1v17.3c0 11.8-8.1 19.4-19.6 22.9C12.5 45.8 4.4 38.2 4.4 26.4V9.1L24 2.4Z"/>'
+    : sport === 'volleyball'
+      ? '<path d="M24 2.2 43.4 13.2v21.6L24 45.8 4.6 34.8V13.2L24 2.2Z"/>'
+      : '<circle cx="24" cy="24" r="21.6"/>';
+  return `<defs>
+      <clipPath id="${uid}c">${clipShape}</clipPath>
+      <linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    </defs>
+    <g clip-path="url(#${uid}c)">
+      <rect x="0" y="0" width="48" height="${vbH}" fill="${t.color}"/>
+      ${pat}
+      <rect x="0" y="0" width="48" height="${vbH}" fill="url(#${uid}g)"/>
+    </g>
+    ${accents}
+    ${outer}
+    ${inner}
+    <text x="24" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" letter-spacing="${ls}" fill="${txtCol}" stroke="${halo}" stroke-width="1.7" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard, 'Noto Sans KR', sans-serif">${badge}</text>`;
+}
 function emblem(teamId, size = 40) {
   const t = TEAMS[teamId];
   if (!t) return '';
-  const badge = esc(t.badge);
-  const fs = String(t.badge).length >= 2 ? 11 : 15;
-  if (t.sport === 'basketball' || t.sport === 'baseball') {
-    const seams = t.sport === 'baseball' ? '<path d="M9 12c7 5 7 19 0 24M39 12c-7 5-7 19 0 24" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>' : '';
-    return `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${t.color}"/><circle cx="24" cy="24" r="18.4" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.4"/>${seams}<text x="24" y="24.5" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="800" fill="#fff" font-family="Pretendard, sans-serif">${badge}</text></svg>`;
-  }
-  return `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2 44 9v18c0 12-8.6 19.6-20 23C12.6 46.6 4 39 4 27V9L24 2Z" fill="${t.color}"/><path d="M24 7.4 39.6 13v14c0 9.4-6.5 15.6-15.6 18.4C15 42.6 8.4 36.4 8.4 27V13L24 7.4Z" fill="none" stroke="#fff" stroke-opacity=".36" stroke-width="1.4"/><text x="24" y="27.5" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="#fff" font-family="Pretendard, sans-serif">${badge}</text></svg>`;
+  const uid = `em${++emblemSeq}`;
+  const vbH = t.sport === 'football' ? 52 : 48;
+  return `<svg class="emblem" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;
 }
 
 // -----------------------------------------------------------------------------
@@ -238,6 +322,7 @@ const ui = {
   listHash: '#/home',
   liveTab: {},
   sheet: null,
+  demoOpen: {},
   searchQuery: '',
   deleteReason: '사용하지 않음',
   activeSimId: null,
@@ -1547,18 +1632,17 @@ function liveScoreboardHtml(m, sim) {
   return `<section class="scoreboard mh-live" data-testid="live-scoreboard">
     <div class="mh-live-top">
       <span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span>
+      <div class="sb-updated"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">실시간 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">마지막 갱신 · 0초 전</span></div>
       <span class="mh-live-pill" id="livePill"><i class="dot"></i><span id="liveState">${sim.finished ? '경기 종료' : 'LIVE'}</span></span>
     </div>
     <div class="sb-row">
-      <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 40)}</span><strong>${esc(h.short)}</strong></div>
+      <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 30)}</span><strong>${esc(h.short)}</strong></div>
       <div class="sb-center">
         <div class="sb-score" id="liveScore" data-testid="live-score" aria-live="polite">${sim.score.home} : ${sim.score.away}</div>
         <div class="sb-clock" id="liveClock" data-testid="live-clock">${esc(liveClockText(sim))}</div>
       </div>
-      <div class="sb-team"><span class="sb-emblem">${emblem(m.awayId, 40)}</span><strong>${esc(a.short)}</strong></div>
+      <div class="sb-team"><span class="sb-emblem">${emblem(m.awayId, 30)}</span><strong>${esc(a.short)}</strong></div>
     </div>
-    <p class="mh-live-sub">${esc(slideAccent(m))}</p>
-    <div class="sb-updated"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">실시간 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">마지막 갱신 · 0초 전</span></div>
     <div class="sb-ticker" id="liveTicker">${esc(sim.ticker || '')}</div>
   </section>`;
 }
@@ -1592,10 +1676,12 @@ function renderLiveRoom(m) {
   else if (tab === 'timeline') panel = `<ul class="tl-list" id="timelineList" data-testid="live-timeline">${timelineHtml(m)}</ul>`;
   else if (tab === 'stats') panel = `<div class="stats-wrap" id="statsBody" data-testid="live-stats"><div class="stats-meta"><span><b>${esc(m.venue)}</b></span><span>${esc(stats.meta)}</span></div>${statRowsHtml(stats.rows)}</div>`;
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">* 데모 시나리오 기준 라인업입니다.</p></div>`;
+  const demoOpen = !!ui.demoOpen[m.id];
+  const demoToggle = `<button class="tracker-toggle sim-panel-btn ${demoOpen ? 'open' : ''}" type="button" data-act="sim-panel-toggle" data-testid="sim-panel-toggle" aria-expanded="${demoOpen ? 'true' : 'false'}" aria-controls="simControls">시연 제어</button>`;
   return `
     <div class="room-head" id="roomHead">
       ${liveScoreboardHtml(m, sim)}
-      ${trackerFor(m).html(sim)}
+      ${trackerFor(m).html(sim, demoToggle)}
       <div class="room-tabs" role="tablist" aria-label="경기방 메뉴">
         ${tabs
           .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="live-tab" data-tab="${t.id}" data-testid="live-tab-${t.id}">${t.label}</button>`)
@@ -1604,7 +1690,9 @@ function renderLiveRoom(m) {
     </div>
     <div class="room-panels" data-tab="${tab}">${panel}</div>
     <div class="room-foot" id="roomFoot">
-      ${liveControlsHtml(sim)}
+      <div class="sim-controls-wrap" id="simControls"${demoOpen ? '' : ' hidden'}>
+        ${liveControlsHtml(sim)}
+      </div>
       ${tab === 'chat' ? composerHtml(m.id) : ''}
     </div>
   `;
@@ -2475,6 +2563,20 @@ const ACTIONS = {
     const tr = trackers[m.id];
     if (tr) tr.toggle();
   },
+  'sim-panel-toggle': () => {
+    const id = ui.route && ui.route.name === 'match' ? ui.route.id : '';
+    if (!id) return;
+    const open = !ui.demoOpen[id];
+    ui.demoOpen[id] = open;
+    const wrap = $('simControls');
+    if (wrap) wrap.hidden = !open;
+    const btn = document.querySelector('[data-testid="sim-panel-toggle"]');
+    if (btn) {
+      btn.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    toast(open ? '시연 제어를 열었어요' : '시연 제어를 접었어요');
+  },
   'sched-date': (el) => {
     state.ui.schedDate = el.dataset.value;
     saveState();
@@ -2809,6 +2911,7 @@ render();
 
 window.__teamlook = {
   version: APP_VERSION,
+  emblem: (id, size = 40) => emblem(id, size),
   getState: () => state,
   getSim: (id) => simStore[id],
   hasAction: (name) => !!ACTIONS[name],
