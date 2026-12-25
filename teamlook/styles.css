@@ -968,7 +968,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .live-room, .live-header, .live-tabs, .chat-item, .room-panels, .feed { overflow-x: hidden; }
 
 /* ── 상단 바 · 워드마크 ─────────────────────────────── */
-.appbar { background: #fff; border-bottom: 1px solid #EEF1F5; padding: 0 8px 0 18px; }
+.appbar { background: #fff; border-bottom: 1px solid #EEF1F5; padding: 0 12px 0 18px; }
 .brand { gap: 5px; font-size: calc(17.5px * var(--fs, 1)); font-weight: 900; letter-spacing: 0.004em; color: var(--navy); }
 .brand span { font-size: calc(17.5px * var(--fs, 1)); font-weight: 900; letter-spacing: 0.004em; color: var(--navy); }
 .appbar-actions { gap: 0; }
@@ -1467,7 +1467,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .ptr-label { line-height: 1; }
 
 @media (max-width: 359px) {
-  .appbar { padding-left: 12px; padding-right: 4px; }
+  .appbar { padding-left: 12px; padding-right: 10px; }
   .brand, .brand span { font-size: calc(15px * var(--fs, 1)); }
 }
 
@@ -1617,11 +1617,11 @@ body { min-width: 0; }
 html.sheet-open, html.sheet-open body, body.sheet-open { overflow: hidden !important; }
 body.sheet-open .view { overflow: hidden !important; }
 
-/* 상단 아이콘 — 터치 영역 40px 유지 · 배지가 종 아이콘을 덮지 않도록 우측 상단 밖으로 */
+/* 상단 아이콘 — 터치 영역 40px 유지 · 배지가 종 아이콘을 덮지 않도록 위쪽으로 올려 두고, 화면 오른쪽 가장자리(실기기 스와이프 핸들·스크롤바)에 절대 닿지 않게 헤더 여백 안쪽에 둔다 */
 .icon-btn { flex: 0 0 auto; }
 .icon-btn .badge {
-  top: -1px;
-  right: -3px;
+  top: -3px;
+  right: -1px;
   min-width: 15px;
   height: 15px;
   padding: 0 3px;
@@ -1629,6 +1629,9 @@ body.sheet-open .view { overflow: hidden !important; }
   font-size: calc(9.5px * var(--fs, 1));
   line-height: 15px;
   box-shadow: 0 0 0 1.5px var(--card);
+  white-space: nowrap;
+  box-sizing: border-box;
+  z-index: 1;
 }
 #appbar .appbar-actions { gap: 0; }
 #appbar .icon-btn { width: 40px; height: 40px; }
@@ -1827,3 +1830,21 @@ html[data-theme="dark"] .msg.ai { background: #1A2537; }
 /* v2.6.0 — 순위표 머리글 정렬 표시(작은 화살표) · 첫 열 폭 */
 .st-head .st-cell { font-size: calc(10px * var(--fs, 1)); }
 .st-sort-ind { font-size: 0.78em; margin-left: 1px; vertical-align: 1px; }
+
+/* ============================================================================
+   v2.6.1 — 순위표 승률·승차 라인 정렬(고정폭 숫자 · 우측 정렬 · 열 너비) · 상단 알림 배지 잘림
+   ============================================================================ */
+/* 숫자 열 — 고정폭 숫자(tabular) 강제 + 우측 정렬: +9.0 / +12.5 / +24.5 처럼 자릿수가 달라도 한 줄로 맞는다 */
+.stand-table .st-cell { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1; }
+.stand-table .st-cell.num,
+.stand-table .st-th.num { text-align: right; padding-left: 0; padding-right: 3px; white-space: nowrap; }
+.stand-table .st-row .st-cell.num { padding-left: 0; padding-right: 3px; letter-spacing: -0.02em; }
+.stand-table .st-head .st-cell.num { padding-top: 10px; padding-bottom: 10px; }
+/* 정렬 화살표는 글자폭에 포함하지 않고 머리글 칸 오른쪽 위 모서리에 겹쳐 둔다 (열 폭이 좁아도 머리글이 밀리지 않게) */
+.stand-table .st-th { position: relative; overflow: visible; }
+.stand-table .st-sort-ind { position: absolute; top: 2px; right: 3px; margin-left: 0; font-size: 0.62em; line-height: 1; vertical-align: 0; pointer-events: none; }
+/* 순위 칸 24px · 팀 칸(로고 18px)은 이름이 들어갈 만큼만 */
+.stand-table .st-cell.rank { padding-left: 0; padding-right: 0; font-size: calc(11px * var(--fs, 1)); }
+.stand-table .st-head .st-cell.rank { font-size: calc(10px * var(--fs, 1)); }
+.stand-table .st-cell.team { gap: 2px; padding-left: 2px; padding-right: 0; }
+.stand-table .st-head .st-cell.team { font-size: calc(10px * var(--fs, 1)); padding-left: 2px; }

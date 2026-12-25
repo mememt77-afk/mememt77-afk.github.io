@@ -14,7 +14,7 @@ import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.6.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -1546,14 +1546,29 @@ function renderSchedule() {
 }
 
 // v2.6.0 — 순위표: 승률·승차 등 파생 값을 화면용으로 포맷
+// v2.6.1 — 승차는 1위만 '-', 나머지는 항상 소수점 1자리(+3.5 · +9.0 · +12.5 …)로 통일해 자릿수 들쭉날쭉함 제거
 function standingCellText(key, v) {
   if (key === 'pct') return Number(v).toFixed(3).replace(/^0/, '');
   if (key === 'gb') {
-    const n = Number(v) || 0;
-    if (n === 0) return '-';
-    return Number.isInteger(n) ? `+${n}` : `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
+    const n = Math.round((Number(v) || 0) * 10) / 10;
+    if (Math.abs(n) < 0.05) return '-';
+    return `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
   }
   return String(v);
+}
+
+// v2.6.1 — 순위표 수치 열 최소 너비(px)
+//   · 헤더·숫자가 1.25× 큰 글꼴에서도 서로 닿지 않도록 1.25× 실측 글자폭 + 여백으로 잡는다
+//   · 승률(.609)·승차(+12.5)는 4~5글자라 다른 열보다 넓게, 득점·실점은 4자리 수(3560 등)면 넓게 쓴다
+const ST_COL_W = { p: 29, w: 21, d: 21, l: 21, pct: 37, gb: 44, gf: 31, ga: 31, gd: 31, sd: 47, pts: 26 };
+
+function standingColWidth(key, rows) {
+  const base = ST_COL_W[key] || 30;
+  if (key === 'gf' || key === 'ga' || key === 'gd') {
+    const wide = rows.some((r) => standingCellText(key, r[key]).length >= 4);
+    return wide ? 37 : base;
+  }
+  return base;
 }
 
 function sortStandingRows(rows, sort) {
@@ -1577,8 +1592,11 @@ function renderStandings() {
   const sort = state.standingsSort[leagueId] || { key: 'rank', dir: 'asc' };
   const base = lg.rows.map((r, i) => ({ ...r, rank: i + 1 }));
   const rows = sortStandingRows(base, sort);
-  const cols = lg.columns;
-  const gridStyle = `--cols: 34px minmax(86px, 1.9fr) repeat(${cols.length}, minmax(30px, 0.72fr)); min-width: ${118 + cols.length * 30}px;`;
+  const cols = lg.columns.map((c) => ({ ...c, w: standingColWidth(c.key, lg.rows) }));
+  // v2.6.1 — 순위 minmax(22px, 24fr) · 팀 minmax(50px, 93.6fr) · 수치 열은 열마다 최소 너비(minmax)
+  //   최소 너비 = 1.25× 글꼴에서도 헤더·숫자가 안 닿는 폭, fr = 최소 너비 → 넓은 화면에서는 열 비율을 지키며 고르게 늘어나고 남는 폭은 팀 칸이 먼저 가져간다
+  const stMinTotal = 22 + 50 + cols.reduce((s, c) => s + c.w, 0);
+  const gridStyle = `--cols: minmax(22px, 24fr) minmax(50px, 93.6fr) ${cols.map((c) => `minmax(${c.w}px, ${c.w}fr)`).join(' ')}; min-width: ${stMinTotal}px;`;
   const sortLabel = sort.key === 'rank' ? '공식 순위' : (cols.find((c) => c.key === sort.key) || { label: sort.key }).label;
   const sortDirLabel = sort.dir === 'asc' ? '낮은 순' : '높은 순';
   return `
@@ -1598,12 +1616,12 @@ function renderStandings() {
           <div class="st-row st-head" role="row">
             <button class="st-cell st-th ${sort.key === 'rank' ? 'active' : ''}" type="button" data-act="sort-standings" data-key="rank" aria-label="순위로 정렬" data-testid="sort-rank">순위${sort.key === 'rank' ? `<span class="st-sort-ind">${sort.dir === 'asc' ? '▲' : '▼'}</span>` : ''}</button>
             <span class="st-cell st-th team">팀</span>
-            ${cols.map((c) => `<button class="st-cell st-th ${sort.key === c.key ? 'active' : ''}" type="button" data-act="sort-standings" data-key="${c.key}" aria-label="${esc(c.label)}로 정렬" data-testid="sort-${c.key}">${esc(c.label)}${sort.key === c.key ? `<span class="st-sort-ind">${sort.dir === 'asc' ? '▲' : '▼'}</span>` : ''}</button>`).join('')}
+            ${cols.map((c) => `<button class="st-cell st-th num ${sort.key === c.key ? 'active' : ''}" type="button" data-act="sort-standings" data-key="${c.key}" aria-label="${esc(c.label)}로 정렬" data-testid="sort-${c.key}">${esc(c.label)}${sort.key === c.key ? `<span class="st-sort-ind">${sort.dir === 'asc' ? '▲' : '▼'}</span>` : ''}</button>`).join('')}
           </div>
           ${rows.map((r) => `<div class="st-row st-click ${r.rank <= 3 ? 'top' : ''}" role="button" tabindex="0" data-act="open-team-sheet" data-team="${r.teamId}" aria-label="${esc(TEAMS[r.teamId].name)} 팀 정보 보기" data-testid="st-row-${r.teamId}">
             <span class="st-cell rank">${r.rank}</span>
-            <span class="st-cell team">${emblem(r.teamId, 20)}<span class="st-team-name">${esc(TEAMS[r.teamId].short)}</span></span>
-            ${cols.map((c) => `<span class="st-cell num${c.key === 'pct' || c.key === 'gb' ? ' is-new' : ''}">${esc(standingCellText(c.key, r[c.key]))}</span>`).join('')}
+            <span class="st-cell team">${emblem(r.teamId, 18)}<span class="st-team-name">${esc(TEAMS[r.teamId].short)}</span></span>
+            ${cols.map((c) => `<span class="st-cell num${c.key === 'pct' || c.key === 'gb' ? ' is-new' : ''}" data-col="${c.key}">${esc(standingCellText(c.key, r[c.key]))}</span>`).join('')}
           </div>`).join('')}
         </div>
       </div>
