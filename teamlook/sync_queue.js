@@ -14,7 +14,7 @@
 //   · 축구·야구 : 0.7초 (핵심 득점 이벤트는 0.15초 — 즉시~1.2초 범위)
 //   · 탭이 숨겨졌거나 6건 이상 적체되면 애니메이션 대기 없이 마지막 최신 상태로 스냅
 
-export const SYNC_VERSION = '2.8.3';
+export const SYNC_VERSION = '2.9.0';
 
 export const SYNC_RULES = Object.freeze({
   basketball: Object.freeze({ base: 2000, fast: 1000, fastAt: 4, snapAt: 6, keyDelay: null }),
