@@ -15,7 +15,7 @@ import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.8.3';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -1442,6 +1442,22 @@ function writeHeroIdx(key, idx) {
   }
 }
 
+// v2.8.3 — 히어로 카드 '관심' 배지를 누르면 게임방으로 들어가 버리던 버그 수정
+//   · 관심 배지 자체를 클릭 버튼으로 만들고(누르면 그 자리에서 해제/안내), 관심 없는 예정 경기에는 작은 종(관심 추가) 버튼을 둔다.
+//   · 버튼이 링크 안에 중첩되지 않도록 카드 본문만 안쪽 <a class="fd-slide-link">로 옮기고,
+//     링크의 ::after 가 카드 전체를 덮어(스트레치드 링크) 빈 곳을 누르면 지금처럼 경기방으로 간다.
+function heroInterestLabel(m, interest) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const title = `${h.name} 대 ${a.name}`;
+  if (interest === 'sub') return `${title} 관심 경기에서 해제`;
+  if (interest === 'team') {
+    const t = TEAMS[state.favoriteTeamId];
+    return `${title} 관심 표시 안내 · ${t ? t.name : '관심팀'} 관심팀`;
+  }
+  return title;
+}
+
 function heroSlideHtml(m, idx) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
@@ -1464,20 +1480,29 @@ function heroSlideHtml(m, idx) {
     center = `<div class="fd-score" data-testid="hero-score">${scoreMarkup(sc.home, sc.away)}</div>`;
     cta = '결과 리포트 보기';
   }
-  return `<a class="fd-slide ${st === 'live' ? 'is-live' : ''}" href="#/match/${m.id}" data-testid="hero-slide-${idx}" data-match="${m.id}" data-interest="${interest}">
+  // v2.8.3 — 관심(알림 종으로 추가한 경기 / 관심팀 경기)은 '관심 ×' 토글 버튼, 일반 예정 경기는 작은 종(관심 추가) 버튼
+  let toggle = '';
+  if (interest) {
+    toggle = `<button class="fd-interest-btn" type="button" data-act="hero-interest-toggle" data-match="${m.id}" data-interest="${interest}" aria-pressed="true" aria-label="${esc(heroInterestLabel(m, interest))}" data-testid="hero-interest-${idx}"><span class="fd-interest" data-interest="${interest}">관심${ico('close', 11)}</span></button>`;
+  } else if (m.status === 'upcoming') {
+    toggle = `<button class="fd-hero-bell" type="button" data-act="toggle-bell" data-match="${m.id}" aria-pressed="false" aria-label="${esc(h.name)} 대 ${esc(a.name)} 관심 경기 추가" data-testid="hero-bell-${idx}">${ico('bell', 16)}</button>`;
+  }
+  return `<div class="fd-slide ${st === 'live' ? 'is-live' : ''}" data-testid="hero-slide-${idx}" data-match="${m.id}" data-interest="${interest}">
     <div class="fd-slide-top">
-      ${interest ? `<span class="fd-interest" data-interest="${interest}" data-testid="hero-interest-${idx}">관심</span>` : ''}
+      ${toggle}
       ${pill}
     </div>
-    <div class="fd-slide-teams">
-      <span class="fd-emblem">${emblem(m.homeId, 42)}</span>
-      <strong class="fd-slide-title">${esc(h.short)} vs ${esc(a.short)}</strong>
-      <span class="fd-emblem">${emblem(m.awayId, 42)}</span>
-    </div>
-    ${center}
-    <div class="fd-slide-sub">${esc(slideAccent(m))}</div>
-    <span class="fd-slide-cta" data-testid="${idx === 0 ? 'hero-enter' : `hero-enter-${idx}`}">${cta} ${ico('chevron', 16)}</span>
-  </a>`;
+    <a class="fd-slide-link" href="#/match/${m.id}" data-testid="hero-link-${idx}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기">
+      <div class="fd-slide-teams">
+        <span class="fd-emblem">${emblem(m.homeId, 42)}</span>
+        <strong class="fd-slide-title">${esc(h.short)} vs ${esc(a.short)}</strong>
+        <span class="fd-emblem">${emblem(m.awayId, 42)}</span>
+      </div>
+      ${center}
+      <div class="fd-slide-sub">${esc(slideAccent(m))}</div>
+      <span class="fd-slide-cta" data-testid="${idx === 0 ? 'hero-enter' : `hero-enter-${idx}`}">${cta} ${ico('chevron', 16)}</span>
+    </a>
+  </div>`;
 }
 
 function installBannerHtml() {
@@ -4394,6 +4419,18 @@ function renderSheet() {
       <div class="kr-sheet-list" data-testid="hotrooms-list">${items || '<div class="sheet-empty">지금 진행 중인 응원방이 없어요.</div>'}</div>
       <p class="sheet-desc">응원방 참여 수는 데모 시뮬레이션 기준이며, 12/30 실시간 응원톡 연결 후 실제 접속·메시지 수로 바뀝니다.</p>
       <div class="sheet-actions"><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
+  } else if (s.type === 'hero-interest') {
+    // v2.8.3 — 히어로 '관심' 배지가 관심팀 때문에 뜬 경우: 해제가 아니라 MY 관심팀 변경으로 안내
+    const m = MATCH_MAP[s.matchId];
+    const team = TEAMS[state.favoriteTeamId];
+    const matchLabel = m ? `${TEAMS[m.homeId].short} vs ${TEAMS[m.awayId].short}` : '';
+    html = `${sheetHead('관심 표시 안내')}
+      <p class="sheet-desc" data-testid="hero-interest-desc"><strong>${esc(team ? team.name : '관심팀')}</strong> 관심팀 경기${matchLabel ? `(${esc(matchLabel)})` : ''}라 홈 히어로 카드 앞쪽에 표시하고 있어요.</p>
+      <p class="sheet-desc">알림 종을 눌러 직접 추가한 관심 경기가 아니라서 이 카드만 따로 해제할 수는 없어요. MY에서 관심팀을 바꾸면 홈 카드 맨 앞자리에서 빠집니다.</p>
+      <div class="sheet-actions">
+        <button class="btn navy" type="button" data-act="hero-interest-go-my" data-testid="hero-interest-go-my">MY에서 관심팀 바꾸기</button>
+        <button class="btn" type="button" data-act="close-sheet">닫기</button>
+      </div>`;
   } else if (s.type === 'subs') {
     const ids = state.subscribedMatches.filter((id) => MATCH_MAP[id]);
     const items = ids
@@ -4766,6 +4803,35 @@ const ACTIONS = {
     saveState();
     render();
     toast(i === -1 ? `${TEAMS[m.homeId].short} vs ${TEAMS[m.awayId].short} 알림을 켰어요` : `${TEAMS[m.homeId].short} vs ${TEAMS[m.awayId].short} 알림을 껐어요`);
+  },
+  // v2.8.3 — 히어로 카드 '관심 ×' 버튼: 절대 게임방으로 이동하지 않는다
+  //   · 알림 종으로 직접 추가한 관심 경기 → 즉시 관심 경기에서 해제
+  //   · 관심팀 때문에 표시 중인 경기 → 어느 팀 때문인지 안내하고 MY 관심팀 변경으로 연결
+  'hero-interest-toggle': (el, ev) => {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    const id = el.dataset.match;
+    const m = MATCH_MAP[id];
+    if (!m) return;
+    const kind = heroInterestOf(m);
+    if (kind === 'sub') {
+      state.subscribedMatches = state.subscribedMatches.filter((x) => x !== id);
+      saveState();
+      render();
+      toast('관심 경기에서 해제했어요');
+      return;
+    }
+    if (kind === 'team') {
+      openSheet('hero-interest', { matchId: id });
+      return;
+    }
+    toast('이 경기는 관심 경기로 등록돼 있지 않아요');
+  },
+  'hero-interest-go-my': () => {
+    closeSheet({ nav: true });
+    navigateTo('#/my');
   },
   'home-sport': (el) => {
     state.ui.homeSport = el.dataset.value;
