@@ -832,6 +832,7 @@ export const STANDINGS = {
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
+      { key: 'pct', label: '승률' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
       { key: 'gd', label: '득실차' },
@@ -857,6 +858,7 @@ export const STANDINGS = {
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
+      { key: 'pct', label: '승률' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
       { key: 'gd', label: '득실차' },
@@ -1024,6 +1026,9 @@ function derivePctGb(lg) {
 derivePctGb(STANDINGS.nba);
 derivePctGb(STANDINGS.kbo);
 derivePctGb(STANDINGS.mlb);
+// v2.7.0 — 국내 농구(KBL·WKBL)에도 승률 열 추가 (농구 핵심 지표 = 승률)
+derivePctGb(STANDINGS.kbl);
+derivePctGb(STANDINGS.wkbl);
 export const STANDINGS_ORDER = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'kbl', 'wkbl', 'nba', 'vleague_m', 'vleague_w', 'kbo', 'mlb'];
 
 // -----------------------------------------------------------------------------

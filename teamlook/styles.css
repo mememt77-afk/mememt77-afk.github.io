@@ -497,7 +497,6 @@ body[data-view="match"] .tabbar, body[data-view="search"] .tabbar { display: non
 .st-cell.team svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .st-team-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: calc(11.5px * var(--fs, 1)); }
 .st-cell.num { text-align: center; color: var(--sub); font-weight: 600; }
-.st-row .st-cell.num:nth-last-child(1) { font-weight: 800; color: var(--ink); }
 .st-th { border: none; background: transparent; font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); padding: 10px 1px; text-align: center; white-space: nowrap; }
 .st-th.team { text-align: left; padding-left: 4px; }
 .st-th.active { color: var(--navy); font-weight: 800; background: var(--navy-tint); border-radius: 6px; }
@@ -968,7 +967,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .live-room, .live-header, .live-tabs, .chat-item, .room-panels, .feed { overflow-x: hidden; }
 
 /* ── 상단 바 · 워드마크 ─────────────────────────────── */
-.appbar { background: #fff; border-bottom: 1px solid #EEF1F5; padding: 0 12px 0 18px; }
+.appbar { background: #fff; border-bottom: 1px solid #EEF1F5; padding: 0 16px 0 18px; }
 .brand { gap: 5px; font-size: calc(17.5px * var(--fs, 1)); font-weight: 900; letter-spacing: 0.004em; color: var(--navy); }
 .brand span { font-size: calc(17.5px * var(--fs, 1)); font-weight: 900; letter-spacing: 0.004em; color: var(--navy); }
 .appbar-actions { gap: 0; }
@@ -1467,7 +1466,7 @@ html, body, .view, .live-room, .live-header, .live-score-row, .live-tabs, .chat-
 .ptr-label { line-height: 1; }
 
 @media (max-width: 359px) {
-  .appbar { padding-left: 12px; padding-right: 10px; }
+  .appbar { padding-left: 12px; padding-right: 14px; }
   .brand, .brand span { font-size: calc(15px * var(--fs, 1)); }
 }
 
@@ -1621,7 +1620,7 @@ body.sheet-open .view { overflow: hidden !important; }
 .icon-btn { flex: 0 0 auto; }
 .icon-btn .badge {
   top: -3px;
-  right: -1px;
+  right: 0;
   min-width: 15px;
   height: 15px;
   padding: 0 3px;
@@ -1683,8 +1682,6 @@ body.sheet-open .view { overflow: hidden !important; }
 /* 홈 — 캐러셀 일시정지 버튼 · 안내 문구 */
 .fd-carousel-ctrl { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; }
 .fd-carousel-ctrl .fd-dots { margin-top: 0; }
-.fd-pause { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; white-space: nowrap; }
-.fd-pause[aria-pressed="true"] { color: var(--navy); border-color: #CBD7E8; background: var(--navy-tint); }
 .fd-sec-note { margin-top: 5px; font-size: calc(11px * var(--fs, 1)); color: var(--sub); font-weight: 600; }
 
 /* MY — 통계 버튼 · 화면 설정 · 문의 */
@@ -1848,3 +1845,154 @@ html[data-theme="dark"] .msg.ai { background: #1A2537; }
 .stand-table .st-head .st-cell.rank { font-size: calc(10px * var(--fs, 1)); }
 .stand-table .st-cell.team { gap: 2px; padding-left: 2px; padding-right: 0; }
 .stand-table .st-head .st-cell.team { font-size: calc(10px * var(--fs, 1)); padding-left: 2px; }
+
+/* ============================================================================
+   v2.7.0 — 전수 UX·버그 일괄 수정
+   (헤더 여백·포커스 · 가로 칩 줄 페이드 · 하단 여백 · 홈 배너/점 · 경기 카드 레일 ·
+    일정 필터 안내 · 순위표 정렬/강조/드래그 · 뉴스 건수/하이라이트 버튼 · MY 통계 ·
+    스코어보드 · 라인업 2열 · 응원톡 버튼)
+   ============================================================================ */
+
+/* 1) 키보드 포커스 테두리 — 화면 밖으로 잘리지 않게 안쪽(-2px)에 그린다 */
+.icon-btn:focus-visible, .tabbtn:focus-visible, .chip:focus-visible, .schip:focus-visible, .seg:focus-visible,
+.fd-dot:focus-visible, .btn:focus-visible, .rtab:focus-visible, .row-btn:focus-visible,
+.my-stat-btn:focus-visible, .my-hero-btn:focus-visible, .st-th:focus-visible, .st-row:focus-visible,
+.team-opt:focus-visible, .more-link:focus-visible, .link-btn:focus-visible, .mini-link:focus-visible,
+.send-btn:focus-visible, .composer-ico:focus-visible, .nick-chip:focus-visible, .fd-slide:focus-visible,
+.mcard-main:focus-visible, .mcard-bell:focus-visible, .bell-btn:focus-visible, .sr-item:focus-visible,
+.news-card:focus-visible, .hl-card:focus-visible, .recent-term:focus-visible, .recent-del:focus-visible,
+.search-clear:focus-visible, .kr-sheet-item:focus-visible, .team-match-link:focus-visible, .vote-btn:focus-visible,
+.notif-item:focus-visible, .cat-back:focus-visible, .filter-reset:focus-visible, .tracker-toggle:focus-visible,
+.sim-panel-btn:focus-visible, .switch:focus-visible, .search-input:focus-visible, .sheet-input:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+.appbar .icon-btn:focus-visible { outline-offset: -4px; border-radius: 11px; }
+.appbar { padding-right: 16px; }
+@media (max-width: 359px) { .appbar { padding-right: 14px; } }
+
+/* 2) 본문 하단 여백 — 탭바 높이(58px) + 홈 인디케이터 + 여유 24px */
+.view { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 24px); }
+body[data-view="match"] .view { padding-bottom: 0; }
+body[data-view="search"] .view { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.view > .home-footer { margin-bottom: 0; }
+.home-footer { padding-bottom: 4px; }
+.sched-list { padding-bottom: 4px; }
+.stand-note { padding-bottom: 4px; }
+.search-results { padding-bottom: 4px; }
+.news-credit { margin-bottom: 10px; }
+
+/* 3) 가로 칩 줄 — 부드러운 스크롤 + 오른쪽 페이드 힌트(넘치는 줄만) */
+.chips, .status-filter, .fd-kr-row { scroll-behavior: smooth; scroll-padding-right: 24px; }
+.chips.is-scrollable, .status-filter.is-scrollable, .fd-kr-row.is-scrollable {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 30px), rgba(0, 0, 0, 0) 100%);
+}
+.chips.is-scrollable.at-end, .status-filter.is-scrollable.at-end, .fd-kr-row.is-scrollable.at-end,
+.chips.is-scrollable.at-end, .status-filter.is-scrollable.at-end, .fd-kr-row.is-scrollable.at-end {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* 4) 홈 배너 — 다음 카드가 겹쳐 잘리지 않게 카드 한 장이 화면 폭에 딱 맞게 · 점·일시정지 터치 영역 36px */
+.fd-track { gap: 16px; }
+.fd-slide { flex: 0 0 100%; }
+.fd-dots { gap: 0; min-height: 36px; }
+.fd-dot { position: relative; width: 30px; height: 36px; border-radius: 8px; background: transparent; }
+.fd-dot::before {
+  content: '';
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 6px; height: 6px; border-radius: 999px; background: #C6CED9;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.fd-dot.active { width: 30px; background: transparent; }
+.fd-dot.active::before { width: 16px; background: var(--navy); }
+
+/* 5) 경기 카드 — 오른쪽 레일(알림 종 / LIVE 시계 / 종료)이 항상 같은 세로 위치(가운데) */
+.mcard-main { padding-right: 76px; }
+.mcard-rail { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 60px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.mcard-rail > * { pointer-events: auto; }
+.mcard-bell { position: static; transform: none; width: 36px; height: 36px; }
+.mcard-rail-chip {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 30px; max-width: 60px; padding: 4px 4px; border-radius: 9px;
+  font-size: calc(10px * var(--fs, 1)); font-weight: 800; line-height: 1.15; text-align: center;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em; word-break: keep-all;
+}
+.mcard-rail-chip.live { color: var(--live); background: #FDECEC; }
+.mcard-rail-chip.live .dot { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: livePulse 1.8s ease-in-out infinite; }
+.mcard-rail-chip.end { color: var(--sub); background: var(--soft); font-weight: 700; }
+html[data-theme="dark"] .mcard-rail-chip.live { background: #3A1F24; }
+html[data-theme="dark"] .mcard-rail-chip.end { background: #1C2738; }
+
+/* 6) 일정 — 못 누르는 필터의 대비·사유 안내 */
+.sched-filter-note { display: flex; align-items: flex-start; gap: 5px; margin: 0 2px; font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.4; }
+.sched-filter-note .ico { flex: 0 0 auto; margin-top: 1px; color: var(--navy); }
+.schip:disabled { opacity: 0.62; background: var(--soft); border: 1px dashed var(--line-strong); color: var(--sub); cursor: not-allowed; }
+html[data-theme="dark"] .schip:disabled { background: #1A2537; }
+
+/* 7) 순위표 — 숫자·순위 같은 오른쪽 기준선 · 화살표 분리(머리글 아래) · 핵심 열만 굵게 · 드래그 방지 · 오른쪽 여백 */
+.st-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stand-table .st-cell.rank, .stand-table .st-th.rank { text-align: right; padding-left: 0; padding-right: 4px; }
+.stand-table .st-th { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 5px 1px 4px; line-height: 1.15; overflow: visible; white-space: nowrap; }
+.stand-table .st-th.num, .stand-table .st-th.rank { align-items: flex-end; }
+.stand-table .st-th.team { align-items: flex-start; padding-left: 4px; }
+.stand-table .st-th-label { display: block; white-space: nowrap; }
+.stand-table .st-sort-ind { position: static; display: block; height: 9px; line-height: 9px; font-size: 0.68em; margin: 1px 0 0; vertical-align: 0; }
+.stand-table .st-sort-ind.is-empty { visibility: hidden; }
+.stand-table .st-row .st-cell.num.is-key { font-weight: 800; color: var(--ink); }
+.stand-table .st-row .st-cell.num:nth-last-child(1) { padding-right: 7px; }
+.stand-table .st-team-name { flex: 1 1 auto; min-width: 0; }
+.stand-note .sn-line { display: inline-block; }
+.stand-note .sn-meta { color: var(--sub); }
+
+/* 8) 뉴스 — 하이라이트 재생 버튼 우하단(축소 · 반투명) · 길이 배지 상단으로 */
+.hl-play { left: auto; top: auto; right: 10px; bottom: 10px; transform: none; width: 36px; height: 36px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 8px rgba(10, 18, 30, 0.3); }
+.hl-play .ico { width: 16px; height: 16px; }
+.hl-dur { right: 10px; top: 10px; bottom: auto; }
+.cat-total { white-space: nowrap; }
+
+/* 9) MY — 통계 3칸(누르는 칸만 버튼 모양) · 변경 버튼 40px · 보조 문구 줄바꿈 */
+.my-hero-stats { gap: 8px 8px; align-items: center; }
+.my-hero-stats .my-stat-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px;
+  border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88); font-size: calc(12px * var(--fs, 1)); font-weight: 700;
+}
+.my-hero-stats .my-stat-btn b { color: #fff; font-weight: 900; margin-left: 0; font-variant-numeric: tabular-nums; }
+.my-hero-stats .my-stat-btn .ico { color: rgba(255, 255, 255, 0.7); }
+.my-hero-stats .my-stat-btn:active { background: rgba(255, 255, 255, 0.22); }
+.my-hero-stats .my-stat-plain { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px; color: rgba(255, 255, 255, 0.68); font-weight: 600; }
+.my-hero-stats .my-stat-plain b { color: #fff; margin-left: 0; }
+.my-hero-btn { height: 40px; min-width: 60px; padding: 0 15px; }
+.pwa-left .sub, .sheet-desc, .guide-list li span, .about-note, .news-credit, .empty-card { word-break: keep-all; }
+
+/* 10) LIVE 스코어보드 우측 여백 · 스페셜 기록 보조 문구 줄바꿈 */
+.scoreboard.mh-live { padding-left: 16px; padding-right: 16px; }
+.mh-live-top { gap: 8px; }
+.special-head .sub { white-space: normal; text-align: right; }
+
+/* 11) 라인업 — 2열 세로 채움(타순·등번호 순서 지그재그 없음) + 라벨 */
+.lineup-key { display: flex; align-items: center; gap: 6px; padding: 4px 9px; background: #F7F9FC; border-bottom: 1px solid var(--line); font-size: calc(9.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); letter-spacing: 0.02em; }
+.lineup-key span + span::before { content: '·'; margin-right: 5px; color: var(--muted); }
+.lineup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--lp-rows, 6), auto); gap: 1px; background: var(--line); }
+.lineup-player { background: var(--card); border-bottom: none; border-right: none; min-height: 40px; }
+.lineup-player:nth-child(odd) { border-right: none; }
+.lineup-filler { background: var(--card); }
+.lineup-ord { flex: 0 0 auto; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--navy-tint); color: var(--navy); font-size: calc(9.5px * var(--fs, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+html[data-theme="dark"] .lineup-key { background: #1A2537; }
+
+/* 12) 응원톡 — 비활성 전송 버튼 대비 · 게스트 닉네임은 버튼처럼 보이지 않게 */
+.nick-chip { background: transparent; border: none; border-radius: 8px; padding: 8px 4px; min-height: 44px; color: var(--sub); font-weight: 700; max-width: 92px; }
+.nick-chip:active { color: var(--ink); }
+.send-btn:disabled { opacity: 1; background: var(--soft); color: #5F6B7A; border: 1px solid var(--line); cursor: not-allowed; }
+html[data-theme="dark"] .send-btn:disabled { background: #1C2738; color: #8A94A4; border-color: #263147; }
+
+/* 13) 야구 경기판 B·S·O — 글자·점 대비와 굵기 상향 */
+.tr-bso-label { font-size: 13px; font-weight: 900; fill: #FFFFFF; fill-opacity: 1; }
+.tr-bso-dot { stroke-width: 1.9; }
+.tr-bso-bg { fill: rgba(6, 16, 36, 0.55); }
+
+/* 14) 홈 2×2 종목 카드 보조 줄 — 좁은 화면·큰 글씨에서 'LIVE n · 예정 n'이 구분점 뒤에서 잘리지 않게 줄바꿈 허용 */
+.fd-cat-sub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+.lineup-filler { background: var(--card); min-height: 40px; }
