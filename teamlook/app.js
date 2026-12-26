@@ -15,7 +15,7 @@ import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.8.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -1722,8 +1722,9 @@ function standingViewColumns(tbl, mode) {
 }
 
 // v2.8.0 — 수치 열 최소 너비(px): 기본 보기는 큼직하게, 상세 보기는 전체 열이 360px에 들어가게 컴팩트하게
-const ST_COL_W_BASIC = { p: 36, w: 28, d: 28, l: 28, pts: 32, pct: 52, gb: 44, wl: 50, sr: 64, gf: 30, ga: 30, gd: 34, sd: 44 };
-const ST_COL_W_DETAIL = { p: 30, w: 20, d: 20, l: 20, pts: 26, pct: 42, gb: 42, gf: 30, ga: 30, gd: 38, sd: 52, sr: 62, wl: 46 };
+// v2.8.1 — 가운데 정렬·좌우 2px 패딩 기준으로 필요한 폭에 맞춰 재배분 (남는 폭은 팀 칸이 가져간다)
+const ST_COL_W_BASIC = { p: 36, w: 28, d: 28, l: 28, pts: 32, pct: 52, gb: 44, wl: 54, sr: 66, gf: 30, ga: 30, gd: 34, sd: 44 };
+const ST_COL_W_DETAIL = { p: 27, w: 21, d: 21, l: 21, pts: 25, pct: 40, gb: 40, gf: 29, ga: 29, gd: 36, sd: 44, sr: 57, wl: 46 };
 
 function standingColWidth(key, rows, mode) {
   const table = mode === 'detail' ? ST_COL_W_DETAIL : ST_COL_W_BASIC;
@@ -1810,7 +1811,7 @@ function renderStandings() {
   // v2.6.1 — 순위 minmax(26px) · 팀 minmax · 수치 열은 열마다 최소 너비(minmax) + fr 비례 확장
   // v2.8.0 — 기본 보기는 팀 칸이 남는 폭을 먼저 가져가고(fr 160), 상세 보기는 전체 열을 컴팩트하게
   const teamMin = mode === 'detail' ? 48 : 76;
-  const teamFr = mode === 'detail' ? 93.6 : 160;
+  const teamFr = mode === 'detail' ? 400 : 160;
   const stMinTotal = 26 + teamMin + cols.reduce((s, c) => s + c.w, 0);
   const gridStyle = `--cols: minmax(26px, 28fr) minmax(${teamMin}px, ${teamFr}fr) ${cols.map((c) => `minmax(${c.w}px, ${c.w}fr)`).join(' ')}; min-width: ${stMinTotal}px;`;
 
