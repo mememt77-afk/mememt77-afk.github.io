@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-25T23:40:37.586Z",
+ "updatedAt": "2026-12-26T20:34:27.293Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -26,7 +26,7 @@
    "desc": "대본·SEO 초안 · 실시간 웹검색 리서치",
    "avatar": "/img/team/gocheol.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "33편 동학농민운동 공개 발행",
+   "task": "34편 사르후 전투 공개 발행",
    "since": "",
    "schedule": [],
    "results": [
@@ -73,16 +73,16 @@
    ],
    "todayHistory": [
     {
-     "time": "2026-12-23T20:18:45.851Z",
-     "task": "33편 동학농민운동 공개 발행",
-     "title": "33편 동학농민운동 공개 발행",
+     "time": "2026-12-26T20:34:25.943Z",
+     "task": "34편 사르후 전투 공개 발행",
+     "title": "34편 사르후 전투 공개 발행",
      "url": ""
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18932,
+     "value": 18939,
      "unit": "회",
      "note": ""
     },
@@ -94,7 +94,7 @@
     },
     {
      "label": "영상",
-     "value": 34,
+     "value": 35,
      "unit": "개",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T23:40:13.400Z",
+   "metricsUpdatedAt": "2026-12-26T20:33:53.853Z",
    "metricsNote": ""
   },
   {
@@ -174,7 +174,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17269,
+     "value": 17279,
      "unit": "회",
      "note": ""
     },
@@ -197,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T23:40:13.400Z",
+   "metricsUpdatedAt": "2026-12-26T20:33:53.853Z",
    "metricsNote": "",
    "startedAt": "2026-12-24T20:51:02.012Z"
   },
@@ -267,7 +267,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 26587,
+     "value": 26589,
      "unit": "회",
      "note": ""
     },
@@ -290,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T23:40:13.400Z",
+   "metricsUpdatedAt": "2026-12-26T20:33:53.853Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +349,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T23:40:16Z",
+   "metricsUpdatedAt": "2026-12-26T20:33:46Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
