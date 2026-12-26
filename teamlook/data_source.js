@@ -833,6 +833,7 @@ export const STANDINGS = {
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
       { key: 'pct', label: '승률' },
+      { key: 'gb', label: '승차' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
       { key: 'gd', label: '득실차' },
@@ -859,6 +860,7 @@ export const STANDINGS = {
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
       { key: 'pct', label: '승률' },
+      { key: 'gb', label: '승차' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
       { key: 'gd', label: '득실차' },
@@ -885,24 +887,25 @@ export const STANDINGS = {
       { key: 'gb', label: '승차' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
+      { key: 'gd', label: '득실차' },
     ],
     rows: [
-      { teamId: 'nba-okc', p: 30, w: 24, l: 6, gf: 3560, ga: 3310, gd: 250 },
-      { teamId: 'nba-cle', p: 30, w: 21, l: 9, gf: 3470, ga: 3330, gd: 140 },
-      { teamId: 'nba-bos', p: 30, w: 20, l: 10, gf: 3465, ga: 3335, gd: 130 },
-      { teamId: 'nba-den', p: 30, w: 19, l: 11, gf: 3490, ga: 3380, gd: 110 },
-      { teamId: 'nba-nyk', p: 30, w: 18, l: 12, gf: 3440, ga: 3350, gd: 90 },
-      { teamId: 'nba-min', p: 30, w: 17, l: 13, gf: 3400, ga: 3330, gd: 70 },
-      { teamId: 'nba-mil', p: 30, w: 16, l: 14, gf: 3420, ga: 3365, gd: 55 },
-      { teamId: 'nba-lal', p: 30, w: 15, l: 15, gf: 3450, ga: 3390, gd: 60 },
-      { teamId: 'nba-dal', p: 30, w: 15, l: 15, gf: 3410, ga: 3380, gd: 30 },
-      { teamId: 'nba-gsw', p: 30, w: 14, l: 16, gf: 3405, ga: 3380, gd: 25 },
-      { teamId: 'nba-lac', p: 30, w: 13, l: 17, gf: 3370, ga: 3360, gd: 10 },
-      { teamId: 'nba-orl', p: 30, w: 12, l: 18, gf: 3320, ga: 3315, gd: 5 },
-      { teamId: 'nba-mia', p: 30, w: 12, l: 18, gf: 3330, ga: 3360, gd: -30 },
-      { teamId: 'nba-phx', p: 30, w: 11, l: 19, gf: 3350, ga: 3395, gd: -45 },
-      { teamId: 'nba-phi', p: 30, w: 9, l: 21, gf: 3300, ga: 3360, gd: -60 },
-      { teamId: 'nba-ind', p: 30, w: 4, l: 26, gf: 3340, ga: 3420, gd: -80 },
+      { teamId: 'nba-okc', conf: 'west', p: 30, w: 24, l: 6, gf: 3560, ga: 3310, gd: 250 },
+      { teamId: 'nba-cle', conf: 'east', p: 30, w: 21, l: 9, gf: 3470, ga: 3330, gd: 140 },
+      { teamId: 'nba-bos', conf: 'east', p: 30, w: 20, l: 10, gf: 3465, ga: 3335, gd: 130 },
+      { teamId: 'nba-den', conf: 'west', p: 30, w: 19, l: 11, gf: 3490, ga: 3380, gd: 110 },
+      { teamId: 'nba-nyk', conf: 'east', p: 30, w: 18, l: 12, gf: 3440, ga: 3350, gd: 90 },
+      { teamId: 'nba-min', conf: 'west', p: 30, w: 17, l: 13, gf: 3400, ga: 3330, gd: 70 },
+      { teamId: 'nba-mil', conf: 'east', p: 30, w: 16, l: 14, gf: 3420, ga: 3365, gd: 55 },
+      { teamId: 'nba-lal', conf: 'west', p: 30, w: 15, l: 15, gf: 3450, ga: 3390, gd: 60 },
+      { teamId: 'nba-dal', conf: 'west', p: 30, w: 15, l: 15, gf: 3410, ga: 3380, gd: 30 },
+      { teamId: 'nba-gsw', conf: 'west', p: 30, w: 14, l: 16, gf: 3405, ga: 3380, gd: 25 },
+      { teamId: 'nba-lac', conf: 'west', p: 30, w: 13, l: 17, gf: 3370, ga: 3360, gd: 10 },
+      { teamId: 'nba-orl', conf: 'east', p: 30, w: 12, l: 18, gf: 3320, ga: 3315, gd: 5 },
+      { teamId: 'nba-mia', conf: 'east', p: 30, w: 12, l: 18, gf: 3330, ga: 3360, gd: -30 },
+      { teamId: 'nba-phx', conf: 'west', p: 30, w: 11, l: 19, gf: 3350, ga: 3395, gd: -45 },
+      { teamId: 'nba-phi', conf: 'east', p: 30, w: 9, l: 21, gf: 3300, ga: 3360, gd: -60 },
+      { teamId: 'nba-ind', conf: 'east', p: 30, w: 4, l: 26, gf: 3340, ga: 3420, gd: -80 },
     ],
   },
   vleague_m: {
@@ -913,10 +916,11 @@ export const STANDINGS = {
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
-      { key: 'sd', label: '세트득실' },
+      { key: 'pct', label: '승률' },
+      { key: 'pts', label: '승점' },
+      { key: 'sr', label: '세트득실률' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
-      { key: 'pts', label: '승점' },
     ],
     rows: [
       { teamId: 'koreanair', p: 20, w: 15, l: 5, sd: 24, gf: 1821, ga: 1660, pts: 44 },
@@ -936,10 +940,11 @@ export const STANDINGS = {
       { key: 'p', label: '경기' },
       { key: 'w', label: '승' },
       { key: 'l', label: '패' },
-      { key: 'sd', label: '세트득실' },
+      { key: 'pct', label: '승률' },
+      { key: 'pts', label: '승점' },
+      { key: 'sr', label: '세트득실률' },
       { key: 'gf', label: '득점' },
       { key: 'ga', label: '실점' },
-      { key: 'pts', label: '승점' },
     ],
     rows: [
       { teamId: 'heungkuk', p: 20, w: 16, l: 4, sd: 27, gf: 1837, ga: 1648, pts: 46 },
@@ -1029,7 +1034,141 @@ derivePctGb(STANDINGS.mlb);
 // v2.7.0 — 국내 농구(KBL·WKBL)에도 승률 열 추가 (농구 핵심 지표 = 승률)
 derivePctGb(STANDINGS.kbl);
 derivePctGb(STANDINGS.wkbl);
+
+// v2.8.0 — 배구: 승률(pct) · 세트득실률(득세트/실세트) 파생
+//   경기당 양 팀 세트 수 합계를 약 4.1로 보고 세트득실(sd)과 맞물리게 계산한다(모의 데이터 기준)
+function deriveVolleyball(lg) {
+  if (!lg || !Array.isArray(lg.rows)) return;
+  for (const r of lg.rows) {
+    const w = Number(r.w) || 0;
+    const l = Number(r.l) || 0;
+    r.pct = w + l > 0 ? Math.round((w / (w + l)) * 1000) / 1000 : 0;
+    const total = Math.round((Number(r.p) || 0) * 4.1);
+    const sw = Math.max(0, Math.round((total + (Number(r.sd) || 0)) / 2));
+    const sl = Math.max(1, total - sw);
+    r.sw = sw;
+    r.sl = sl;
+    r.sr = Math.round((sw / sl) * 1000) / 1000;
+  }
+}
+deriveVolleyball(STANDINGS.vleague_m);
+deriveVolleyball(STANDINGS.vleague_w);
+
 export const STANDINGS_ORDER = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'kbl', 'wkbl', 'nba', 'vleague_m', 'vleague_w', 'kbo', 'mlb'];
+
+// -----------------------------------------------------------------------------
+// 2-b. v2.8.0 — 순위표 2단 탐색(종목 → 리그) · 시즌/기준일 · 진출/강등 구간 · 기본/상세 열
+// -----------------------------------------------------------------------------
+// NBA는 동부/서부 두 표로 나눠 보여 준다 (STANDINGS.nba 16팀을 실제 컨퍼런스로 분리)
+export const STANDINGS_SPORTS = [
+  { sport: 'football', label: '축구', leagues: ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'] },
+  { sport: 'basketball', label: '농구', leagues: ['kbl', 'wkbl', 'nba_east', 'nba_west'] },
+  { sport: 'volleyball', label: '배구', leagues: ['vleague_m', 'vleague_w'] },
+  { sport: 'baseball', label: '야구', leagues: ['kbo', 'mlb'] },
+];
+export const STANDINGS_TAB_ORDER = STANDINGS_SPORTS.flatMap((s) => s.leagues);
+
+export const STANDINGS_TAB_META = {
+  kleague1: { label: 'K리그1', season: '2026 시즌' },
+  kleague2: { label: 'K리그2', season: '2026 시즌' },
+  epl: { label: 'EPL', season: '2026/2027 시즌' },
+  laliga: { label: '라리가', season: '2026/2027 시즌' },
+  bundesliga: { label: '분데스리가', season: '2026/2027 시즌' },
+  seriea: { label: '세리에A', season: '2026/2027 시즌' },
+  ligue1: { label: '리그1', season: '2026/2027 시즌' },
+  kbl: { label: 'KBL', season: '2026/2027 시즌' },
+  wkbl: { label: 'WKBL', season: '2026/2027 시즌' },
+  nba_east: { label: 'NBA 동부', season: '2026/2027 시즌' },
+  nba_west: { label: 'NBA 서부', season: '2026/2027 시즌' },
+  vleague_m: { label: 'V리그 남자부', season: '2026/2027 시즌' },
+  vleague_w: { label: 'V리그 여자부', season: '2026/2027 시즌' },
+  kbo: { label: 'KBO 리그', season: '2026 시즌' },
+  mlb: { label: 'MLB', season: '2026 시즌' },
+};
+
+// 구간 색 띠 — tone: rose(직행·진출 최상위) · mint(플레이오프·2순위) · lavender(V리그 2위) · slate(강등·승강)
+export const STANDING_ZONES = {
+  kleague1: [
+    { from: 1, to: 3, tone: 'rose', label: '1~3위 AFC 챔피언스리그' },
+    { from: 4, to: 6, tone: 'mint', label: '4~6위 파이널A' },
+    { from: 10, to: 12, tone: 'slate', label: '10~12위 강등 · 승강 플레이오프' },
+  ],
+  kleague2: [
+    { from: 1, to: 1, tone: 'rose', label: '1위 K리그1 자동 승격' },
+    { from: 2, to: 5, tone: 'mint', label: '2~5위 승격 플레이오프' },
+  ],
+  epl: [
+    { from: 1, to: 4, tone: 'rose', label: '1~4위 챔피언스리그' },
+    { from: 5, to: 5, tone: 'mint', label: '5위 유로파리그' },
+    { from: 8, to: 10, tone: 'slate', label: '8~10위 강등' },
+  ],
+  laliga: [
+    { from: 1, to: 4, tone: 'rose', label: '1~4위 챔피언스리그' },
+    { from: 5, to: 6, tone: 'mint', label: '5~6위 유로파리그' },
+    { from: 8, to: 10, tone: 'slate', label: '8~10위 강등' },
+  ],
+  bundesliga: [
+    { from: 1, to: 4, tone: 'rose', label: '1~4위 챔피언스리그' },
+    { from: 5, to: 5, tone: 'mint', label: '5위 유로파리그' },
+    { from: 8, to: 10, tone: 'slate', label: '8~10위 강등' },
+  ],
+  seriea: [
+    { from: 1, to: 4, tone: 'rose', label: '1~4위 챔피언스리그' },
+    { from: 5, to: 5, tone: 'mint', label: '5위 유로파리그' },
+    { from: 8, to: 10, tone: 'slate', label: '8~10위 강등' },
+  ],
+  ligue1: [
+    { from: 1, to: 4, tone: 'rose', label: '1~4위 챔피언스리그' },
+    { from: 5, to: 5, tone: 'mint', label: '5위 유로파리그' },
+    { from: 8, to: 10, tone: 'slate', label: '8~10위 강등' },
+  ],
+  kbl: [
+    { from: 1, to: 2, tone: 'rose', label: '1~2위 4강 플레이오프 직행' },
+    { from: 3, to: 6, tone: 'mint', label: '3~6위 6강 플레이오프' },
+  ],
+  wkbl: [
+    { from: 1, to: 2, tone: 'rose', label: '1~2위 4강 플레이오프 직행' },
+    { from: 3, to: 4, tone: 'mint', label: '3~4위 4강 플레이오프' },
+  ],
+  nba_east: [
+    { from: 1, to: 6, tone: 'rose', label: '1~6위 플레이오프 직행' },
+    { from: 7, to: 8, tone: 'mint', label: '7~8위 플레이인 토너먼트' },
+  ],
+  nba_west: [
+    { from: 1, to: 6, tone: 'rose', label: '1~6위 플레이오프 직행' },
+    { from: 7, to: 8, tone: 'mint', label: '7~8위 플레이인 토너먼트' },
+  ],
+  vleague_m: [
+    { from: 1, to: 1, tone: 'rose', label: '1위 챔피언결정전 직행' },
+    { from: 2, to: 2, tone: 'lavender', label: '2위 플레이오프' },
+    { from: 3, to: 4, tone: 'mint', label: '3~4위 준플레이오프' },
+  ],
+  vleague_w: [
+    { from: 1, to: 1, tone: 'rose', label: '1위 챔피언결정전 직행' },
+    { from: 2, to: 2, tone: 'lavender', label: '2위 플레이오프' },
+    { from: 3, to: 4, tone: 'mint', label: '3~4위 준플레이오프' },
+  ],
+  kbo: [
+    { from: 1, to: 1, tone: 'rose', label: '1위 한국시리즈 직행' },
+    { from: 2, to: 5, tone: 'mint', label: '2~5위 포스트시즌 진출' },
+  ],
+  mlb: [
+    { from: 1, to: 1, tone: 'rose', label: '1위 디비전 시리즈 직행' },
+    { from: 2, to: 6, tone: 'mint', label: '2~6위 포스트시즌 진출' },
+  ],
+};
+
+// 기본(6열) 보기 — 종목별 핵심 4지표. 상세 보기는 리그의 전체 columns를 그대로 보여 준다.
+//   'wl' = 승-패 합친 표시(배구). 정렬·최고/최저 계산은 승(w) 기준.
+export const STANDING_BASIC_COLS = {
+  football: ['p', 'pts', 'w', 'd'],
+  basketball: ['p', 'w', 'l', 'pct'],
+  volleyball: ['p', 'wl', 'pts', 'sr'],
+  baseball: ['p', 'w', 'l', 'pct'],
+};
+export const STANDING_BASIC_EXTRA = {
+  wl: { key: 'wl', label: '승-패' },
+};
 
 // -----------------------------------------------------------------------------
 // 3. 선수 명단 (데모 라인업)

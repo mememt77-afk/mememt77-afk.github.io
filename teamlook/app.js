@@ -1,6 +1,7 @@
 // TEAMLOOK SPORTS — 앱 코어 (해시 라우팅 · 상태(localStorage) · 전체 메뉴 인터랙션)
 import {
-  SPORTS, SPORT_NAME, TEAMS, LEAGUES_META, LEAGUE_NAME, STANDINGS, STANDINGS_ORDER, ROSTERS,
+  SPORTS, SPORT_NAME, TEAMS, LEAGUES_META, LEAGUE_NAME, STANDINGS, STANDINGS_ORDER,
+  STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
 } from './data_source.js';
@@ -14,7 +15,7 @@ import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.8.0';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -545,6 +546,9 @@ function defaultState() {
       newsSport: 'all',
       newsTab: 'all',
       standingsLeague: 'kleague1',
+      // v2.8.0 — 순위표 보기 단위(기본 6열 / 상세 전체 열) · 종목별 마지막으로 보던 표
+      standingsMode: 'basic',
+      standingsBySport: { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo' },
       koreanFilter: 'all',
       finTab: {},
     },
@@ -586,6 +590,16 @@ function loadState() {
     merged.ui.schedDate = 'today';
     merged.ui.schedStatus = 'all';
     merged.standingsSort = {};
+    // v2.8.0 — 순위표: 예전 저장값 'nba'는 NBA 동부로, 모르는 표는 K리그1로 보정
+    if (!STANDINGS_TAB_META[merged.ui.standingsLeague]) merged.ui.standingsLeague = merged.ui.standingsLeague === 'nba' ? 'nba_east' : 'kleague1';
+    merged.ui.standingsMode = merged.ui.standingsMode === 'detail' ? 'detail' : 'basic';
+    const bySportDefault = { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo' };
+    const savedBySport = parsed.ui && parsed.ui.standingsBySport && typeof parsed.ui.standingsBySport === 'object' ? parsed.ui.standingsBySport : {};
+    merged.ui.standingsBySport = { ...bySportDefault };
+    for (const sp of STANDINGS_SPORTS) {
+      const v = savedBySport[sp.sport];
+      if (v && sp.leagues.includes(v)) merged.ui.standingsBySport[sp.sport] = v;
+    }
     return merged;
   } catch (err) {
     return defaultState();
@@ -1640,8 +1654,11 @@ function renderSchedule() {
 // v2.6.0 — 순위표: 승률·승차 등 파생 값을 화면용으로 포맷
 // v2.6.1 — 승차는 1위만 '-', 나머지는 항상 소수점 1자리(+3.5 · +9.0 · +12.5 …)로 통일해 자릿수 들쭉날쭉함 제거
 // v2.7.0 — 승률은 앞자리 0 포함(0.609) · 득실/세트득실은 양수에 +( +24 / -11 ) · 팀명 띄어쓰기 통일
-function standingCellText(key, v) {
-  if (key === 'pct') return Number(v).toFixed(3);
+// v2.8.0 — 배구 승-패(wl = "15-5") · 세트득실률(sr = 1.828, 소수점 3자리) 표시 추가
+function standingCellText(key, row) {
+  if (key === 'wl') return `${row.w}-${row.l}`;
+  const v = row[key];
+  if (key === 'pct' || key === 'sr') return Number(v).toFixed(3);
   if (key === 'gb') {
     const n = Math.round((Number(v) || 0) * 10) / 10;
     if (Math.abs(n) < 0.05) return '-';
@@ -1654,14 +1671,6 @@ function standingCellText(key, v) {
   return String(v);
 }
 
-// v2.7.0 — 순위표 강조 열 (리그별 핵심 지표 하나만 굵게): 축구·배구 승점, 농구·야구 승률
-const STANDINGS_KEY_COL = { football: 'pts', basketball: 'pct', volleyball: 'pts', baseball: 'pct' };
-function standingHighlightKey(leagueId) {
-  const lg = STANDINGS[leagueId];
-  if (!lg) return '';
-  const key = STANDINGS_KEY_COL[lg.sport] || '';
-  return lg.columns.some((c) => c.key === key) ? key : '';
-}
 // v2.7.0 — 순위표 팀명 띄어쓰기 통일: 한글↔영문 경계에 칸을 넣고, 붙여 쓴 시·구단 이름은 나눈다
 const TEAM_SHORT_SPACED = {
   수원FC: '수원 FC', 서울E: '서울 E', AC밀란: 'AC 밀란', OK저축은행: 'OK 저축은행', KB손해보험: 'KB 손해보험',
@@ -1674,21 +1683,54 @@ function standingsTeamShort(teamId) {
   return raw.replace(/([가-힣])([A-Za-z0-9])/g, '$1 $2').replace(/([A-Za-z0-9])([가-힣])/g, '$1 $2').replace(/\s+/g, ' ').trim();
 }
 
-// v2.6.1 — 순위표 수치 열 최소 너비(px)
-//   · 헤더·숫자가 1.25× 큰 글꼴에서도 서로 닿지 않도록 1.25× 실측 글자폭 + 여백으로 잡는다
-//   · 승률(0.609)·승차(+12.5)는 5글자, 득점·실점은 4자리 수(3560 등)면 넓게 쓴다
-//   · 마지막 열은 오른쪽 여백 7px를 따로 먹으므로 +5px를 더 넣는다(renderStandings에서)
-const ST_COL_W = { p: 29, w: 21, d: 21, l: 21, pct: 44, gb: 48, gf: 31, ga: 31, gd: 33, sd: 54, pts: 26 };
-
-function standingColWidth(key, rows) {
-  const base = ST_COL_W[key] || 30;
-  if (key === 'gf' || key === 'ga') {
-    const wide = rows.some((r) => standingCellText(key, r[key]).length >= 4);
-    return wide ? 37 : base;
+// v2.8.0 — 순위표 표 모델: 15개 표(축구 7 · 농구 4[KBL·WKBL·NBA 동부·NBA 서부] · 배구 2 · 야구 2)
+const STANDINGS_SPORT_OF_TAB = Object.fromEntries(STANDINGS_SPORTS.flatMap((s) => s.leagues.map((id) => [id, s.sport])));
+function normalizeStandingsTab(id) {
+  if (id === 'nba') return 'nba_east'; // v2.7 이하 저장값 → 동부
+  return STANDINGS_TAB_META[id] ? id : 'kleague1';
+}
+function standingsTable(tabId) {
+  const id = normalizeStandingsTab(tabId);
+  if (id === 'nba_east' || id === 'nba_west') {
+    const lg = STANDINGS.nba;
+    const conf = id === 'nba_east' ? 'east' : 'west';
+    const rows = lg.rows
+      .filter((r) => r.conf === conf)
+      .slice()
+      .sort((a, b) => (b.pct - a.pct) || (b.w - a.w) || (b.gd - a.gd));
+    // 승차(gb)는 컨퍼런스 1위 기준으로 다시 계산 (전체 16팀 표 기준 값은 컨퍼런스 안에서 어긋난다)
+    const lead = rows[0];
+    const fixed = rows.map((r) => ({ ...r, gb: ((lead.w - r.w) + (r.l - lead.l)) / 2 }));
+    return {
+      ...lg, id, name: STANDINGS_TAB_META[id].label, sport: lg.sport, rows: fixed,
+      note: `모의 데이터 · 2026-27 정규시즌 참고 · ${conf === 'east' ? '동부' : '서부'} 컨퍼런스`,
+    };
   }
-  if (key === 'gd' || key === 'sd') {
-    const wide = rows.some((r) => standingCellText(key, r[key]).length >= 4);
-    return wide ? base + 6 : base;
+  const lg = STANDINGS[id] || STANDINGS.kleague1;
+  return { ...lg, id, name: STANDINGS_TAB_META[id] ? STANDINGS_TAB_META[id].label : lg.name };
+}
+
+// v2.8.0 — 기본(6열) 보기 / 상세(전체 열) 보기
+//   기본: 축구 순위·팀·경기·승점·승·무 / 농구 순위·팀·경기·승·패·승률
+//         배구 순위·팀·경기·승-패·승점·세트득실률 / 야구 순위·팀·경기·승·패·승률
+function standingViewColumns(tbl, mode) {
+  const all = tbl.columns || [];
+  const byKey = Object.fromEntries(all.map((c) => [c.key, c]));
+  if (mode === 'detail') return all.map((c) => ({ ...c }));
+  const keys = STANDING_BASIC_COLS[tbl.sport] || [];
+  return keys.map((k) => (k === 'wl' ? { ...(STANDING_BASIC_EXTRA.wl || { key: 'wl', label: '승-패' }) } : { ...(byKey[k] || { key: k, label: k }) }));
+}
+
+// v2.8.0 — 수치 열 최소 너비(px): 기본 보기는 큼직하게, 상세 보기는 전체 열이 360px에 들어가게 컴팩트하게
+const ST_COL_W_BASIC = { p: 36, w: 28, d: 28, l: 28, pts: 32, pct: 52, gb: 44, wl: 50, sr: 64, gf: 30, ga: 30, gd: 34, sd: 44 };
+const ST_COL_W_DETAIL = { p: 30, w: 20, d: 20, l: 20, pts: 26, pct: 42, gb: 42, gf: 30, ga: 30, gd: 38, sd: 52, sr: 62, wl: 46 };
+
+function standingColWidth(key, rows, mode) {
+  const table = mode === 'detail' ? ST_COL_W_DETAIL : ST_COL_W_BASIC;
+  const base = table[key] || 30;
+  if (key === 'gf' || key === 'ga') {
+    const wide = rows.some((r) => standingCellText(key, r).length >= 4);
+    return wide ? base + 8 : base;
   }
   return base;
 }
@@ -1696,14 +1738,17 @@ function standingColWidth(key, rows) {
 function standSortInd(active, dir) {
   return active ? `<span class="st-sort-ind">${dir === 'asc' ? '▲' : '▼'}</span>` : `<span class="st-sort-ind is-empty" aria-hidden="true">▲</span>`;
 }
-
+function standingSortValue(row, key) {
+  if (key === 'wl') return (Number(row.w) || 0) * 100 - (Number(row.l) || 0);
+  return row[key];
+}
 function sortStandingRows(rows, sort) {
   const list = rows.slice();
   if (!sort || !sort.key || sort.key === 'rank') return list.sort((a, b) => a.rank - b.rank);
   const mul = sort.dir === 'asc' ? 1 : -1;
   return list.sort((a, b) => {
-    const va = a[sort.key];
-    const vb = b[sort.key];
+    const va = standingSortValue(a, sort.key);
+    const vb = standingSortValue(b, sort.key);
     if (typeof va === 'number' && typeof vb === 'number') {
       if (va !== vb) return (va - vb) * mul;
       return a.rank - b.rank;
@@ -1712,46 +1757,128 @@ function sortStandingRows(rows, sort) {
   });
 }
 
+// v2.8.0 — 진출·플레이오프·강등 구간: 표의 공식 순위 기준 (정렬을 바꿔도 색 띠는 순위를 따라간다)
+function standingZoneOf(tabId, rank) {
+  const zones = STANDING_ZONES[tabId] || [];
+  return zones.find((z) => rank >= z.from && rank <= z.to) || null;
+}
+
+// v2.8.0 — 지표별 최고(레드)/최저(블루) 자동 강조
+//   · 경기(p)는 팀마다 같은 일정이라 제외, 낮을수록 좋은 열(패·실점·승차)은 반전해서 '적은 쪽 = 최고(레드)'
+//   · 동률이면 모두 표시, 전부 같은 값이면 표시하지 않는다
+const STANDING_LOWER_BETTER = new Set(['l', 'ga', 'gb']);
+function standingHighlights(tbl, cols) {
+  const out = {};
+  for (const c of cols) {
+    const metric = c.key === 'wl' ? 'w' : c.key;
+    if (metric === 'p' || metric === 'rank') continue;
+    const vals = tbl.rows.map((r) => ({ id: r.teamId, v: Number(r[metric]) }));
+    if (!vals.length || vals.some((x) => !Number.isFinite(x.v))) continue;
+    const nums = vals.map((x) => x.v);
+    const hi = Math.max(...nums);
+    const lo = Math.min(...nums);
+    if (hi === lo) continue;
+    const lower = STANDING_LOWER_BETTER.has(metric);
+    const best = lower ? lo : hi;
+    const worst = lower ? hi : lo;
+    out[c.key] = {
+      max: new Set(vals.filter((x) => x.v === best).map((x) => x.id)),
+      min: new Set(vals.filter((x) => x.v === worst).map((x) => x.id)),
+    };
+  }
+  return out;
+}
+
 function renderStandings() {
-  const leagueId = state.ui.standingsLeague;
-  const lg = STANDINGS[leagueId] || STANDINGS.kleague1;
-  const sort = state.standingsSort[leagueId] || { key: 'rank', dir: 'asc' };
-  const base = lg.rows.map((r, i) => ({ ...r, rank: i + 1 }));
+  const tabId = normalizeStandingsTab(state.ui.standingsLeague);
+  const tbl = standingsTable(tabId);
+  const sport = tbl.sport;
+  const mode = state.ui.standingsMode === 'detail' ? 'detail' : 'basic';
+  const sort = state.standingsSort[tabId] || { key: 'rank', dir: 'asc' };
+  const base = tbl.rows.map((r, i) => ({ ...r, rank: i + 1 }));
   const rows = sortStandingRows(base, sort);
-  const keyCol = standingHighlightKey(leagueId);
-  const cols = lg.columns.map((c, i, arr) => ({ ...c, w: standingColWidth(c.key, lg.rows) + (i === arr.length - 1 ? 5 : 0) }));
-  // v2.6.1 — 순위 minmax(22px, 24fr) · 팀 minmax(50px, 93.6fr) · 수치 열은 열마다 최소 너비(minmax)
-  //   최소 너비 = 1.25× 글꼴에서도 헤더·숫자가 안 닿는 폭, fr = 최소 너비 → 넓은 화면에서는 열 비율을 지키며 고르게 늘어나고 남는 폭은 팀 칸이 먼저 가져간다
-  // v2.7.0 — 마지막 열은 오른쪽 여백(7px) 확보용 +5px 포함 · 순위·수치 열 모두 같은 오른쪽 기준선
-  const stMinTotal = 26 + 50 + cols.reduce((s, c) => s + c.w, 0);
-  const gridStyle = `--cols: minmax(26px, 28fr) minmax(50px, 93.6fr) ${cols.map((c) => `minmax(${c.w}px, ${c.w}fr)`).join(' ')}; min-width: ${stMinTotal}px;`;
-  const sortLabel = sort.key === 'rank' ? '공식 순위' : (cols.find((c) => c.key === sort.key) || { label: sort.key }).label;
+  const cols = standingViewColumns(tbl, mode).map((c, i, arr) => ({ ...c, w: standingColWidth(c.key, tbl.rows, mode) + (i === arr.length - 1 ? 5 : 0) }));
+  const hlMap = standingHighlights(tbl, cols);
+  const zones = STANDING_ZONES[tabId] || [];
+  const meta = STANDINGS_TAB_META[tabId] || { label: tbl.name, season: '' };
+  const sportDef = STANDINGS_SPORTS.find((s) => s.sport === sport) || STANDINGS_SPORTS[0];
+  const asOf = `${NOW0.getMonth() + 1}.${NOW0.getDate()}`;
+
+  const sportTabs = STANDINGS_SPORTS.map((s) => `<button class="seg ${sport === s.sport ? 'active' : ''}" type="button" data-act="standings-sport" data-sport="${s.sport}" aria-pressed="${sport === s.sport}" data-testid="standings-sport-${s.sport}">${esc(s.label)}</button>`).join('');
+  const leagueChips = sportDef.leagues.map((id) => `<button class="chip ${tabId === id ? 'active' : ''}" type="button" data-act="standings-league" data-league="${id}" aria-pressed="${tabId === id}" data-testid="league-tab-${id}">${esc(STANDINGS_TAB_META[id].label)}</button>`).join('');
+
+  // v2.6.1 — 순위 minmax(26px) · 팀 minmax · 수치 열은 열마다 최소 너비(minmax) + fr 비례 확장
+  // v2.8.0 — 기본 보기는 팀 칸이 남는 폭을 먼저 가져가고(fr 160), 상세 보기는 전체 열을 컴팩트하게
+  const teamMin = mode === 'detail' ? 48 : 76;
+  const teamFr = mode === 'detail' ? 93.6 : 160;
+  const stMinTotal = 26 + teamMin + cols.reduce((s, c) => s + c.w, 0);
+  const gridStyle = `--cols: minmax(26px, 28fr) minmax(${teamMin}px, ${teamFr}fr) ${cols.map((c) => `minmax(${c.w}px, ${c.w}fr)`).join(' ')}; min-width: ${stMinTotal}px;`;
+
+  const sortCol = cols.find((c) => c.key === sort.key);
+  const sortLabel = sort.key === 'rank' ? '공식 순위' : (sortCol ? sortCol.label : sort.key === 'wl' ? '승-패' : sort.key);
   const sortDirLabel = sort.dir === 'asc' ? '낮은 순' : '높은 순';
-  const lgNote = lg.note || '모의 데이터 · 12/30 실데이터 연결 예정';
+  const lgNote = tbl.note || '모의 데이터 · 12/30 실데이터 연결 예정';
+
+  const legendItems = zones
+    .map((z) => `<span class="legend-item" data-zone="${z.tone}" data-testid="legend-zone-${z.tone}-${z.from}"><i class="legend-dot" aria-hidden="true"></i>${esc(z.label)}</span>`)
+    .join('');
+  const hlLegend = `<span class="legend-item legend-hl" data-testid="legend-hl"><b class="legend-hl-max">최고</b><b class="legend-hl-min">최저</b>값 강조</span>`;
+
   return `
     <section class="subhero" data-testid="standings-hero">
-      <div class="subhero-top"><span class="subhero-kicker">${esc(lg.name)}</span><span class="subhero-date">${new Date().getMonth() + 1}.${new Date().getDate()} 기준</span></div>
+      <div class="subhero-top"><span class="subhero-kicker">${esc(sportDef.label)} · ${esc(meta.label)}</span></div>
       <h2 class="subhero-title">순위표</h2>
-      <div class="subhero-stats" data-testid="standings-summary"><span>리그 <b data-testid="standings-league-count">${STANDINGS_ORDER.length}</b>개</span><span>12/30 실데이터 순위표 연결 예정</span></div>
+      <div class="subhero-stats" data-testid="standings-summary"><span>리그 <b data-testid="standings-league-count">${STANDINGS_TAB_ORDER.length}</b>개</span><span>12/30 실데이터 순위표 연결 예정</span></div>
     </section>
-    <div class="chips league-chips">${STANDINGS_ORDER.map((id) => `<button class="chip ${leagueId === id ? 'active' : ''}" type="button" data-act="standings-league" data-league="${id}" aria-pressed="${leagueId === id}" data-testid="league-tab-${id}">${esc(STANDINGS[id].name)}</button>`).join('')}</div>
-    <div class="stand-card">
+    <div class="seg-row stand-sport-tabs" role="tablist" aria-label="종목 선택" data-testid="standings-sport-tabs">${sportTabs}</div>
+    <div class="chips league-chips" data-testid="standings-league-chips">${leagueChips}</div>
+    <div class="stand-card" data-testid="stand-card" data-mode="${mode}">
+      <div class="stand-meta" data-testid="stand-meta-row">
+        <span class="stand-season" data-testid="stand-season">${esc(meta.season)}</span>
+        <span class="stand-asof" data-testid="stand-asof">기준 ${esc(asOf)}</span>
+      </div>
       <div class="stand-scroll">
-        <div class="stand-table" style="${gridStyle}" data-testid="standings-table" data-league="${esc(leagueId)}" data-sort-key="${esc(sort.key)}" data-sort-dir="${esc(sort.dir)}" data-key-col="${esc(keyCol)}">
+        <div class="stand-table mode-${mode}" style="${gridStyle}" data-testid="standings-table" data-league="${esc(tabId)}" data-mode="${mode}" data-sort-key="${esc(sort.key)}" data-sort-dir="${esc(sort.dir)}">
           <div class="st-row st-head" role="row">
             <button class="st-cell st-th rank ${sort.key === 'rank' ? 'active' : ''}" type="button" data-act="sort-standings" data-key="rank" aria-label="순위로 정렬" data-testid="sort-rank"><span class="st-th-label">순위</span>${standSortInd(sort.key === 'rank', sort.dir)}</button>
             <span class="st-cell st-th team">팀</span>
             ${cols.map((c) => `<button class="st-cell st-th num ${sort.key === c.key ? 'active' : ''}" type="button" data-act="sort-standings" data-key="${c.key}" aria-label="${esc(c.label + josaRo(c.label))} 정렬" data-testid="sort-${c.key}"><span class="st-th-label">${esc(c.label)}</span>${standSortInd(sort.key === c.key, sort.dir)}</button>`).join('')}
           </div>
-          ${rows.map((r) => `<div class="st-row st-click ${r.rank <= 3 ? 'top' : ''}" role="button" tabindex="0" data-act="open-team-sheet" data-team="${r.teamId}" aria-label="${esc(TEAMS[r.teamId].name)} 팀 정보 보기" data-testid="st-row-${r.teamId}">
-            <span class="st-cell rank">${r.rank}</span>
+          ${rows.map((r) => {
+            const zone = standingZoneOf(tabId, r.rank);
+            const zCls = zone ? ` zone-${zone.tone}` : '';
+            const zAttr = zone ? ` data-zone="${zone.tone}"` : '';
+            const numCells = cols.map((c) => {
+              const hl = hlMap[c.key];
+              const cls = ['st-cell', 'num'];
+              if (c.key === 'pct' || c.key === 'gb') cls.push('is-new');
+              let hlAttr = '';
+              if (hl && hl.max.has(r.teamId)) { cls.push('is-max'); hlAttr = ' data-hl="max"'; }
+              else if (hl && hl.min.has(r.teamId)) { cls.push('is-min'); hlAttr = ' data-hl="min"'; }
+              return `<span class="${cls.join(' ')}" data-col="${c.key}"${hlAttr}>${esc(standingCellText(c.key, r))}</span>`;
+            }).join('');
+            return `<div class="st-row st-click${zCls}"${zAttr} role="button" tabindex="0" data-act="open-team-sheet" data-team="${r.teamId}" aria-label="${esc(TEAMS[r.teamId].name)} 팀 정보 보기" data-testid="st-row-${r.teamId}">
+            <span class="st-cell rank"><span class="st-rank-n">${r.rank}</span></span>
             <span class="st-cell team">${emblem(r.teamId, 18)}<span class="st-team-name">${esc(standingsTeamShort(r.teamId))}</span></span>
-            ${cols.map((c) => `<span class="st-cell num${c.key === 'pct' || c.key === 'gb' ? ' is-new' : ''}${c.key === keyCol ? ' is-key' : ''}" data-col="${c.key}">${esc(standingCellText(c.key, r[c.key]))}</span>`).join('')}
-          </div>`).join('')}
+            ${numCells}
+          </div>`;
+          }).join('')}
         </div>
       </div>
+      <div class="stand-pager" data-testid="stand-pager">
+        <span class="stand-pager-side" aria-hidden="true"></span>
+        <div class="stand-dots" role="tablist" aria-label="순위표 보기 전환">
+          <button class="stand-dot ${mode === 'basic' ? 'active' : ''}" type="button" role="tab" aria-selected="${mode === 'basic'}" aria-label="기본 보기" data-act="standings-mode" data-mode="basic" data-testid="stand-dot-basic"></button>
+          <button class="stand-dot ${mode === 'detail' ? 'active' : ''}" type="button" role="tab" aria-selected="${mode === 'detail'}" aria-label="상세 보기" data-act="standings-mode" data-mode="detail" data-testid="stand-dot-detail"></button>
+        </div>
+        <div class="seg-row seg-inline stand-mode" role="group" aria-label="보기 단위">
+          <button class="seg ${mode === 'basic' ? 'active' : ''}" type="button" data-act="standings-mode" data-mode="basic" aria-pressed="${mode === 'basic'}" data-testid="stand-mode-basic">기본</button>
+          <button class="seg ${mode === 'detail' ? 'active' : ''}" type="button" data-act="standings-mode" data-mode="detail" aria-pressed="${mode === 'detail'}" data-testid="stand-mode-detail">상세</button>
+        </div>
+      </div>
+      <div class="stand-legend" data-testid="stand-legend" aria-label="구간 범례">${legendItems}${hlLegend}</div>
     </div>
-    <p class="stand-note" data-testid="stand-note"><span class="sn-line">열 제목을 누르면 정렬돼요 · 팀 행을 누르면 팀 정보가 열려요</span><br><span class="sn-line">현재 정렬: <b data-testid="stand-sort-state">${esc(sortLabel)} ${sort.dir === 'asc' ? '▲' : '▼'} ${sortDirLabel}${sort.key === 'rank' ? ' (1위부터)' : ''}</b></span><br><span class="sn-line sn-meta" data-testid="stand-meta">${esc(lgNote)}</span></p>
+    <p class="stand-note" data-testid="stand-note"><span class="sn-line">열 제목을 누르면 정렬돼요 · 팀 행을 누르면 팀 정보가 열려요</span><br><span class="sn-line">현재 정렬: <b data-testid="stand-sort-state">${esc(sortLabel)} ${sort.dir === 'asc' ? '▲' : '▼'} ${sortDirLabel}${sort.key === 'rank' ? ' (1위부터)' : ''}</b></span><br><span class="sn-line sn-meta" data-testid="stand-note-meta">${esc(lgNote)}</span></p>
   `;
 }
 
@@ -4085,8 +4212,16 @@ function renderSheet() {
     const lg = STANDINGS[t.leagueId];
     let rankLine = '';
     if (lg) {
-      const idx = lg.rows.findIndex((r) => r.teamId === t.id);
-      if (idx >= 0) rankLine = `${lg.name} ${idx + 1}위`;
+      // v2.8.0 — NBA는 동부/서부 컨퍼런스 순위로 표기 (16팀 통합 순위가 아니라 보이는 표와 같은 기준)
+      if (t.leagueId === 'nba') {
+        const conf = (lg.rows.find((r) => r.teamId === t.id) || {}).conf;
+        const tbl = standingsTable(conf === 'west' ? 'nba_west' : 'nba_east');
+        const idx = tbl.rows.findIndex((r) => r.teamId === t.id);
+        if (idx >= 0) rankLine = `${tbl.name} ${idx + 1}위`;
+      } else {
+        const idx = lg.rows.findIndex((r) => r.teamId === t.id);
+        if (idx >= 0) rankLine = `${lg.name} ${idx + 1}위`;
+      }
     }
     const ms = (TEAM_MATCHES[t.id] || []).slice().sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
     const liveMs = ms.filter((m) => effectiveStatus(m) === 'live');
@@ -4676,15 +4811,45 @@ const ACTIONS = {
     render();
     toast('일정 필터를 초기화했어요');
   },
+  'standings-sport': (el) => {
+    // v2.8.0 — 1차 탭(축구·농구·배구·야구): 종목의 마지막으로 보던 표(없으면 첫 리그)로 바로 연다
+    const sport = el.dataset.sport;
+    const def = STANDINGS_SPORTS.find((s) => s.sport === sport);
+    if (!def) return;
+    const cur = normalizeStandingsTab(state.ui.standingsLeague);
+    if (STANDINGS_SPORT_OF_TAB[cur] === sport) return;
+    const bySport = state.ui.standingsBySport || {};
+    const next = def.leagues.includes(bySport[sport]) ? bySport[sport] : def.leagues[0];
+    state.ui.standingsLeague = next;
+    state.standingsSort[next] = { key: 'rank', dir: 'asc' };
+    saveState();
+    render();
+  },
   'standings-league': (el) => {
-    state.ui.standingsLeague = el.dataset.league;
+    const id = normalizeStandingsTab(el.dataset.league);
+    state.ui.standingsLeague = id;
+    const sport = STANDINGS_SPORT_OF_TAB[id];
+    if (sport) state.ui.standingsBySport = { ...(state.ui.standingsBySport || {}), [sport]: id };
     // v2.7.0 — 리그를 바꾸면 정렬을 초기화해 항상 1위부터 연다 (NBA 16위·V리그 7위부터 열리던 문제)
-    state.standingsSort[state.ui.standingsLeague] = { key: 'rank', dir: 'asc' };
+    state.standingsSort[id] = { key: 'rank', dir: 'asc' };
+    saveState();
+    render();
+  },
+  'standings-mode': (el) => {
+    // v2.8.0 — 기본(6열) ↔ 상세(전체 열) 전환. 지금 정렬 기준이 새 보기에 없으면 공식 순위로 되돌린다
+    const mode = el.dataset.mode === 'detail' ? 'detail' : 'basic';
+    if ((state.ui.standingsMode || 'basic') === mode) return;
+    state.ui.standingsMode = mode;
+    const id = normalizeStandingsTab(state.ui.standingsLeague);
+    const tbl = standingsTable(id);
+    const visKeys = standingViewColumns(tbl, mode).map((c) => c.key);
+    const sort = state.standingsSort[id];
+    if (sort && sort.key !== 'rank' && !visKeys.includes(sort.key)) state.standingsSort[id] = { key: 'rank', dir: 'asc' };
     saveState();
     render();
   },
   'sort-standings': (el) => {
-    const leagueId = state.ui.standingsLeague;
+    const leagueId = normalizeStandingsTab(state.ui.standingsLeague);
     const key = el.dataset.key;
     const cur = state.standingsSort[leagueId];
     let dir;

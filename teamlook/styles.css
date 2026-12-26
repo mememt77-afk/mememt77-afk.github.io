@@ -1996,3 +1996,95 @@ html[data-theme="dark"] .send-btn:disabled { background: #1C2738; color: #8A94A4
 /* 14) 홈 2×2 종목 카드 보조 줄 — 좁은 화면·큰 글씨에서 'LIVE n · 예정 n'이 구분점 뒤에서 잘리지 않게 줄바꿈 허용 */
 .fd-cat-sub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
 .lineup-filler { background: var(--card); min-height: 40px; }
+
+/* ============================================================================
+   v2.8.0 — 순위표 개편: 진출·강등 구간 색 띠 + 하단 범례 · 지표별 최고(레드)/최저(블루)
+   2단 탐색(종목 탭 → 리그 칩) · NBA 동부/서부 분리 · 시즌/기준일 · 기본 6열 ↔ 상세 (• •)
+   ============================================================================ */
+:root {
+  --z-rose-badge: #B44355; --z-rose-tint: #FBF0F1; --z-rose-bar: #C85566; --z-rose-text: #8E2F3E;
+  --z-mint-badge: #14705D; --z-mint-tint: #EBF7F2; --z-mint-bar: #23947B; --z-mint-text: #125C4C;
+  --z-lavender-badge: #6C56B0; --z-lavender-tint: #F3F0FB; --z-lavender-bar: #7E68C4; --z-lavender-text: #54408E;
+  --z-slate-badge: #56667D; --z-slate-tint: #F1F4F8; --z-slate-bar: #6D7E96; --z-slate-text: #43526A;
+  --z-badge-ink: #FFFFFF;
+  --hl-max: #C0273F; --hl-min: #1F4FA8;
+}
+html[data-theme="dark"] {
+  --z-rose-badge: #E5808E; --z-rose-tint: #2A1A21; --z-rose-bar: #E5808E; --z-rose-text: #FFB7C0;
+  --z-mint-badge: #4DC2A4; --z-mint-tint: #142B25; --z-mint-bar: #4DC2A4; --z-mint-text: #96E8D2;
+  --z-lavender-badge: #A18CE4; --z-lavender-tint: #221E39; --z-lavender-bar: #A18CE4; --z-lavender-text: #D2C6FF;
+  --z-slate-badge: #93A7C4; --z-slate-tint: #1A2332; --z-slate-bar: #93A7C4; --z-slate-text: #C5D3E6;
+  --z-badge-ink: #11161D;
+  --hl-max: #FF8E9E; --hl-min: #8AB8FF;
+}
+
+/* 1) 1차 종목 탭 · 2차 리그 칩 */
+.stand-sport-tabs { margin-top: 2px; }
+.stand-sport-tabs .seg { font-size: calc(13px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; }
+
+/* 2) 표 상단 — 시즌 배지 · 기준일 */
+.stand-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--card); }
+.stand-season { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--navy-tint); color: var(--navy); font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stand-asof { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 3) 순위 배지 + 구간 색 띠 (순위 배지 = 진한 색 · 행 전체 = 연한 파스텔 틴트 · 왼쪽 3px 선) */
+.stand-table .st-cell.rank { display: flex; align-items: center; justify-content: flex-end; }
+.st-rank-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 7px; font-size: calc(11px * var(--fs, 1)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--sub); }
+.stand-table .st-row[data-zone] { box-shadow: inset 3px 0 0 var(--z-bar, transparent); }
+.stand-table .st-row.zone-rose { background: var(--z-rose-tint); --z-bar: var(--z-rose-bar); }
+.stand-table .st-row.zone-mint { background: var(--z-mint-tint); --z-bar: var(--z-mint-bar); }
+.stand-table .st-row.zone-lavender { background: var(--z-lavender-tint); --z-bar: var(--z-lavender-bar); }
+.stand-table .st-row.zone-slate { background: var(--z-slate-tint); --z-bar: var(--z-slate-bar); }
+.stand-table .st-row.zone-rose .st-rank-n { background: var(--z-rose-badge); color: var(--z-badge-ink); }
+.stand-table .st-row.zone-mint .st-rank-n { background: var(--z-mint-badge); color: var(--z-badge-ink); }
+.stand-table .st-row.zone-lavender .st-rank-n { background: var(--z-lavender-badge); color: var(--z-badge-ink); }
+.stand-table .st-row.zone-slate .st-rank-n { background: var(--z-slate-badge); color: var(--z-badge-ink); }
+.stand-table .st-row.zone-rose .st-cell.rank,
+.stand-table .st-row.zone-mint .st-cell.rank,
+.stand-table .st-row.zone-lavender .st-cell.rank,
+.stand-table .st-row.zone-slate .st-cell.rank { color: var(--z-badge-ink); }
+.stand-table .st-row[data-zone].st-click:active { filter: brightness(0.97); }
+html[data-theme="dark"] .stand-table .st-row[data-zone].st-click:active { filter: brightness(1.15); }
+
+/* 4) 지표별 최고값(크림슨 레드 굵게) · 최저값(딥 블루 굵게) */
+.stand-table .st-row .st-cell.num.is-max { color: var(--hl-max); font-weight: 800; }
+.stand-table .st-row .st-cell.num.is-min { color: var(--hl-min); font-weight: 800; }
+
+/* 5) 기본(6열) 보기 — 큼직하고 시원한 여백 / 상세 보기 — 전체 열 컴팩트 */
+.stand-table.mode-basic .st-row .st-cell { padding-top: 12px; padding-bottom: 12px; }
+.stand-table.mode-basic .st-row .st-cell.num { font-size: calc(13px * var(--fs, 1)); letter-spacing: -0.01em; }
+.stand-table.mode-basic .st-row .st-cell.num.is-new { color: var(--ink); font-weight: 700; }
+.stand-table.mode-basic .st-row .st-cell.num.is-max { color: var(--hl-max); font-weight: 800; }
+.stand-table.mode-basic .st-row .st-cell.num.is-min { color: var(--hl-min); font-weight: 800; }
+.stand-table.mode-basic .st-row .st-team-name { font-size: calc(13px * var(--fs, 1)); }
+.stand-table.mode-basic .st-row .st-cell.rank { padding-right: 4px; }
+.stand-table.mode-basic .st-head .st-cell { padding-top: 10px; padding-bottom: 6px; }
+.stand-table.mode-detail .st-row .st-cell.num { font-size: calc(11px * var(--fs, 1)); }
+
+/* 6) 표 아래 페이지 도트(• •) + 기본/상세 토글 */
+.stand-pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 6px 10px 6px 12px; border-top: 1px solid var(--line); background: var(--card); }
+.stand-dots { display: flex; align-items: center; justify-content: center; }
+.stand-dot { position: relative; width: 28px; height: 32px; border: none; background: transparent; padding: 0; }
+.stand-dot::before { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); transition: width 0.18s ease, background 0.18s ease; }
+.stand-dot.active::before { width: 18px; border-radius: 999px; background: var(--navy); }
+.stand-pager .stand-mode { justify-self: end; }
+.stand-pager .stand-mode .seg { height: 28px; padding: 0 9px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; }
+.stand-dot:focus-visible { outline: 2px solid var(--navy); outline-offset: -4px; border-radius: 8px; }
+
+/* 7) 하단 컬러 도트 범례 */
+.stand-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px 12px; border-top: 1px solid var(--line); background: #FAFBFD; }
+html[data-theme="dark"] .stand-legend { background: #131C2A; }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: calc(11px * var(--fs, 1)); font-weight: 700; line-height: 1.3; color: var(--sub); white-space: nowrap; letter-spacing: -0.01em; }
+.legend-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 3px; background: var(--sub); }
+.legend-item[data-zone="rose"] { color: var(--z-rose-text); }
+.legend-item[data-zone="rose"] .legend-dot { background: var(--z-rose-bar); }
+.legend-item[data-zone="mint"] { color: var(--z-mint-text); }
+.legend-item[data-zone="mint"] .legend-dot { background: var(--z-mint-bar); }
+.legend-item[data-zone="lavender"] { color: var(--z-lavender-text); }
+.legend-item[data-zone="lavender"] .legend-dot { background: var(--z-lavender-bar); }
+.legend-item[data-zone="slate"] { color: var(--z-slate-text); }
+.legend-item[data-zone="slate"] .legend-dot { background: var(--z-slate-bar); }
+.legend-hl { margin-left: auto; font-weight: 600; color: var(--sub); gap: 3px; }
+.legend-hl-max, .legend-hl-min { font-weight: 800; }
+.legend-hl-max { color: var(--hl-max); margin-left: 3px; }
+.legend-hl-min { color: var(--hl-min); }
