@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-26T20:34:27.293Z",
+ "updatedAt": "2026-12-26T20:49:04.895Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -117,9 +117,9 @@
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
    "desc": "27편 · 51.63초 · 1080×1920 · −14.02 LUFS · 썸네일 0초 후킹 프레임 · AI 사용 표시 예",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
-   "status": "done",
-   "task": "EP37 안면홍조·식도암 TV하이브리드v2 쇼츠 공개 발행",
-   "since": "2026-12-24T20:51:02.012Z",
+   "status": "working",
+   "task": "오늘의 이슈 1분 12/27 회차 제작·업로드",
+   "since": "2026-12-26T20:48:57.224Z",
    "schedule": [],
    "results": [
     {
@@ -199,7 +199,7 @@
    ],
    "metricsUpdatedAt": "2026-12-26T20:33:53.853Z",
    "metricsNote": "",
-   "startedAt": "2026-12-24T20:51:02.012Z"
+   "startedAt": "2026-12-26T20:48:57.224Z"
   },
   {
    "id": "haeun",
@@ -368,7 +368,7 @@
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-25T22:43:40.141Z",
+     "time": "2026-12-26T20:43:40.808Z",
      "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.21) — 중간 카드 프레임 노출 의심",
      "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
@@ -395,12 +395,12 @@
     },
     {
      "label": "오늘 점검",
-     "value": "07:43",
+     "value": "05:43",
      "unit": "",
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-25T22:43:39Z",
+   "metricsUpdatedAt": "2026-12-26T20:43:40Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
