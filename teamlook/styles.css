@@ -2145,3 +2145,191 @@ html[data-theme="dark"] .stand-table .st-row.st-head { background: var(--st-head
 .stand-table.mode-detail .st-head .st-cell { font-size: min(calc(10px * var(--fs, 1)), 10.6px); }
 .stand-table.mode-detail .st-row .st-cell.team,
 .stand-table.mode-detail .st-th.team { padding-left: 5px; padding-right: 4px; gap: 3px; }
+
+/* ============================================================================
+   v2.8.2 — 순위표 상세 sticky(순위·팀 고정) + 숫자 열 가로 스크롤 · 머리글 한 줄(라벨+화살표)
+   · 행 높이만큼 늘어난 셀(칸선 끊김 0) · 파스텔/배지 정리 · 무승부·동률 강조 정리
+   · 기본|상세 알약 토글 하나 · 팀 팝업 요약 · 히어로 관심 배지 · 전 화면 소소한 UX 마감
+   ============================================================================ */
+:root {
+  --st-edge: rgba(15, 23, 42, 0.12);
+  --z-rose-badge-bg: #F7DEE2; --z-rose-badge-ink: #8E2F3E;
+  --z-mint-badge-bg: #D7EFE6; --z-mint-badge-ink: #0F5A49;
+  --z-lavender-badge-bg: #E6E0F8; --z-lavender-badge-ink: #54408E;
+  --z-slate-badge-bg: #DFE5EE; --z-slate-badge-ink: #43526A;
+  /* 회색(강등) 띠가 카드 흰색과 섞여 사라지지 않게 한 단계 또렷하게 */
+  --z-slate-tint: #E9EDF5; --z-slate-bar: #7B8BA3;
+}
+html[data-theme="dark"] {
+  --st-edge: rgba(255, 255, 255, 0.14);
+  --z-rose-badge-bg: #47262E; --z-rose-badge-ink: #FFC3CB;
+  --z-mint-badge-bg: #1C3A32; --z-mint-badge-ink: #9BEAD5;
+  --z-lavender-badge-bg: #30294F; --z-lavender-badge-ink: #D6CBFF;
+  --z-slate-badge-bg: #26324A; --z-slate-badge-ink: #C5D3E6;
+  --z-slate-tint: #1B2536; --z-slate-bar: #93A7C4;
+}
+
+/* 1) 셀 = 행 높이만큼 늘린다 → 세로 칸선이 행 경계마다 끊기지 않는다 */
+.stand-table .st-row { align-items: stretch; }
+.stand-table .st-cell { display: flex; align-items: center; }
+.stand-table .st-cell.rank { justify-content: center; }
+.stand-table .st-cell.team { justify-content: flex-start; }
+.stand-table .st-cell.num { justify-content: center; }
+
+/* 2) 머리글 — 라벨 + 화살표 한 줄(인라인 고정 슬롯) · 순위·팀·숫자 모두 같은 높이/기준선 */
+.stand-table .st-th { flex-direction: row; align-items: center; justify-content: center; gap: 1px; padding-top: 9px; padding-bottom: 9px; }
+.stand-table .st-th.rank { justify-content: center; }
+.stand-table .st-th.team { justify-content: flex-start; padding-left: 8px; }
+.stand-table .st-th.num { align-items: center; }
+.stand-table .st-sort-ind { position: static; display: inline-block; width: 6px; margin: 0; font-size: 0.7em; line-height: 1; overflow: hidden; flex: 0 0 auto; }
+.stand-table .st-th,
+.stand-table .st-head .st-cell,
+.stand-table.mode-detail .st-head .st-cell { font-size: min(calc(10.5px * var(--fs, 1)), 11px); line-height: 1.2; }
+.stand-table.mode-basic .st-head .st-cell,
+.stand-table.mode-detail .st-head .st-cell { padding-top: 9px; padding-bottom: 9px; }
+
+/* 3) 상세 보기 — 순위·팀 sticky 고정 + 오른쪽 숫자 열만 가로 스크롤 */
+.stand-scroll { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.stand-scroll::-webkit-scrollbar { display: none; }
+.stand-scroll-wrap { position: relative; }
+.stand-table.mode-detail .st-row > .st-cell:nth-child(1),
+.stand-table.mode-detail .st-row > .st-cell:nth-child(2) { position: sticky; z-index: 2; background: var(--card); }
+.stand-table.mode-detail .st-row > .st-cell:nth-child(1) { left: 0; }
+.stand-table.mode-detail .st-row > .st-cell:nth-child(2) { left: var(--st-rank-w, 34px); box-shadow: inset 1px 0 0 var(--st-grid), 1px 0 0 var(--st-edge); }
+.stand-table.mode-detail .st-row.st-head > .st-cell:nth-child(1),
+.stand-table.mode-detail .st-row.st-head > .st-cell:nth-child(2) { background: var(--st-head-bg); z-index: 3; }
+.stand-table.mode-detail .st-row[data-zone] > .st-cell:nth-child(1) { box-shadow: inset 3px 0 0 var(--z-bar, transparent); }
+.stand-table.mode-detail .st-row.zone-rose > .st-cell:nth-child(2) { background: var(--z-rose-tint); }
+.stand-table.mode-detail .st-row.zone-mint > .st-cell:nth-child(2) { background: var(--z-mint-tint); }
+.stand-table.mode-detail .st-row.zone-lavender > .st-cell:nth-child(2) { background: var(--z-lavender-tint); }
+.stand-table.mode-detail .st-row.zone-slate > .st-cell:nth-child(2) { background: var(--z-slate-tint); }
+.stand-table.mode-detail .st-team-name { font-size: min(calc(12px * var(--fs, 1)), 13px); }
+
+/* 4) 공식 순위 외 정렬 — 파스텔 행 띠·왼쪽 선은 숨기고(배지 색으로만 구간 표시) 범례와 어긋나 보이지 않게 */
+.stand-table.is-offrank .st-row[data-zone] { background: transparent; box-shadow: none; }
+.stand-table.is-offrank.mode-detail .st-row[data-zone] > .st-cell:nth-child(2) { background: var(--card); }
+.stand-table.is-offrank.mode-detail .st-row[data-zone] > .st-cell:nth-child(1) { box-shadow: none; }
+
+/* 5) 구간 배지 — 진한 원색 대신 은은한 파스텔 배경 + 같은 계열 진한 글씨 */
+.stand-table .st-row.zone-rose .st-rank-n { background: var(--z-rose-badge-bg); color: var(--z-rose-badge-ink); }
+.stand-table .st-row.zone-mint .st-rank-n { background: var(--z-mint-badge-bg); color: var(--z-mint-badge-ink); }
+.stand-table .st-row.zone-lavender .st-rank-n { background: var(--z-lavender-badge-bg); color: var(--z-lavender-badge-ink); }
+.stand-table .st-row.zone-slate .st-rank-n { background: var(--z-slate-badge-bg); color: var(--z-slate-badge-ink); }
+
+/* 6) 범례 — 최고/최저 색 견본 + 반전 규칙 2줄 안내 */
+.legend-hl { flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; white-space: normal; text-align: right; }
+.legend-hl .hl-key { display: inline-flex; align-items: center; gap: 4px; }
+.hl-swatch { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 2px; }
+.hl-swatch.hl-max { background: var(--hl-max); }
+.hl-swatch.hl-min { background: var(--hl-min); margin-left: 5px; }
+.legend-hl .hl-sub { font-size: 0.92em; font-weight: 600; color: var(--sub); }
+
+/* 7) 표 아래 기본 | 상세 알약 토글 하나 (36px 터치 영역) · 점(dot) 탭 제거 */
+.stand-pager { display: flex; justify-content: center; align-items: center; padding: 8px 12px; }
+.stand-pager .stand-mode .seg { height: 36px; min-width: 70px; padding: 0 18px; font-size: calc(12.5px * var(--fs, 1)); }
+
+/* 8) 상세 보기 오른쪽 스크롤 힌트 페이드 */
+.stand-fade { position: absolute; top: 0; right: 0; bottom: 0; width: 26px; pointer-events: none; opacity: 0; transition: opacity 0.16s ease; background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--card) 82%); }
+html[data-theme="dark"] .stand-fade { background: linear-gradient(to right, rgba(22, 32, 47, 0), var(--card) 82%); }
+.stand-scroll.is-scrollable:not(.at-end) + .stand-fade { opacity: 1; }
+
+/* 9) 정렬 토스트 — 하단 탭바 바로 위로 바짝 */
+.toast { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+
+/* 10) 일정 — LIVE 배지 점(dot)과 시계 글자를 한 줄에 수직 중앙 정렬 */
+.mcard-main { padding-right: 88px; }
+.mcard-rail { width: 74px; right: 6px; }
+.mcard-rail-chip.live { flex-direction: row; gap: 4px; max-width: 74px; padding: 4px 6px; white-space: nowrap; }
+.mcard-rail-chip.live span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subhero-stats .sh-live { line-height: 1; }
+
+/* 11) 일정 — 필터 줄 라벨(종목·리그·상태)로 구분 명확히 */
+.sched-filter-line { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.sched-filter-line > .chips { flex: 1 1 auto; min-width: 0; }
+.sched-filter-label { flex: 0 0 auto; width: 28px; font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--sub); letter-spacing: 0.02em; white-space: nowrap; }
+
+/* 12) 경기 상세 — 카운트다운은 버튼이 아닌 정보 배지로 */
+.match-hero-actions { gap: 6px 10px; }
+.mh-count { flex: 0 1 auto; height: auto; min-width: 0; padding: 0 2px; justify-content: flex-start; gap: 7px; border: none; border-radius: 0; background: transparent; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: rgba(255, 255, 255, 0.86); letter-spacing: -0.01em; }
+.mh-count::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #8FD3FF; box-shadow: 0 0 0 3px rgba(143, 211, 255, 0.22); }
+.mh-bell { margin-left: auto; }
+
+/* 13) 구간별 점수표 — 현재 구간 표시는 머리글 밑줄 하나로 통일 (칸 네모 강조 제거 · 전/후반 같은 기준) */
+.ps-h, .pd-h { position: relative; }
+.ps-n.is-cur, .pd-n.is-cur { background: transparent; box-shadow: none; color: var(--ink); font-weight: 700; }
+.ps-h.is-cur::after, .pd-h.is-cur::after { content: ''; position: absolute; left: 26%; right: 26%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--navy); }
+html[data-theme="dark"] .ps-h.is-cur::after, html[data-theme="dark"] .pd-h.is-cur::after { background: #8AB8FF; }
+
+/* 14) 비교 바 — 파울·경고 등 중립 지표는 같은 중립 색 · 0 : 0 항목은 빈 기준선 하나 */
+.stat-row.is-neutral .bar-half.home .bar-fill,
+.stat-row.is-neutral .bar-half.away .bar-fill { background: #97A2B1; }
+html[data-theme="dark"] .stat-row.is-neutral .bar-half.home .bar-fill,
+html[data-theme="dark"] .stat-row.is-neutral .bar-half.away .bar-fill { background: #5C6B82; }
+.stat-row.is-neutral .bar-half { background: #EDF0F3; }
+html[data-theme="dark"] .stat-row.is-neutral .bar-half { background: #1F2C41; }
+.stat-row.is-zero .bars-zero { display: block; height: 2px; margin: 4px 0; border-radius: 999px; background: var(--line-strong); }
+.stat-row.is-zero .stat-val { color: var(--sub); }
+
+/* 15) 응원톡 입력창 — 하단 안전 여백(홈 인디케이터·키보드) + 여유 */
+.composer { padding-top: 10px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+
+/* 16) 팀 팝업 — 순위·전적·최근 폼 요약 카드 */
+.team-stand { display: flex; flex-direction: column; gap: 9px; margin: 2px 0 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #FAFBFD; }
+html[data-theme="dark"] .team-stand { background: #17212F; }
+.ts-top { display: flex; align-items: center; gap: 6px; }
+.ts-rank { display: inline-flex; align-items: baseline; gap: 1px; font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--navy); }
+.ts-rank b { font-size: calc(24px * var(--fs, 1)); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+html[data-theme="dark"] .ts-rank { color: #8AB8FF; }
+.ts-total { font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); }
+.ts-zone { margin-left: auto; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: calc(11px * var(--fs, 1)); font-weight: 800; white-space: nowrap; }
+.ts-zone[data-zone="rose"] { background: var(--z-rose-badge-bg); color: var(--z-rose-badge-ink); }
+.ts-zone[data-zone="mint"] { background: var(--z-mint-badge-bg); color: var(--z-mint-badge-ink); }
+.ts-zone[data-zone="lavender"] { background: var(--z-lavender-badge-bg); color: var(--z-lavender-badge-ink); }
+.ts-zone[data-zone="slate"] { background: var(--z-slate-badge-bg); color: var(--z-slate-badge-ink); }
+.ts-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.ts-stats span { display: inline-flex; align-items: baseline; gap: 4px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); }
+.ts-stats b { font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ts-form { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: calc(11.5px * var(--fs, 1)); }
+.ts-form-label { margin-right: 2px; font-weight: 700; color: var(--sub); }
+.ts-form .fb { width: 20px; height: 20px; font-size: calc(10px * var(--fs, 1)); border-radius: 5px; }
+.ts-form em { margin-left: 3px; font-style: normal; font-weight: 700; color: var(--sub); }
+
+/* 17) 기사 팝업 — 종목 + 출처 한 줄 · 시트 드래그 핸들 */
+.sheet-news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.sheet-news-meta .sheet-source { margin-top: 0; }
+.sheet-grip { display: flex; justify-content: center; padding: 2px 0 8px; touch-action: none; cursor: grab; }
+.sheet-grip span { width: 40px; height: 4px; border-radius: 999px; background: var(--line-strong); }
+
+/* 18) MY — 눌리는 통계 vs 기록(정적) 구분 · 접기 버튼 상단에도 · 닉네임 버튼 라벨 */
+.my-hero-stats .my-stat-plain { opacity: 0.72; padding: 0 2px; cursor: default; }
+.my-hero-stats .my-stat-plain .ico { opacity: 0.8; }
+.my-hero-btn { min-width: 0; padding: 0 14px; }
+.team-more-row { display: flex; justify-content: flex-end; margin: -4px 0 6px; }
+.team-more-row .team-more-btn { font-size: calc(12px * var(--fs, 1)); }
+
+/* 19) 검색 — 입력창 이중 테두리 제거(상자 하나만 포커스 표시) · 추천 칩 줄바꿈으로 잘림 방지 */
+.search-input:focus-visible { outline: none; }
+.search-box:focus-within { border-color: #AFC1DA; box-shadow: 0 0 0 3px rgba(27, 59, 111, 0.1); }
+.search-suggest-chips { flex-wrap: wrap; overflow: visible; }
+
+/* 20) 앵커로 섹션을 열어도 상단 고정 헤더에 제목이 가리지 않게 */
+#view .card, #view .news-section, #view .search-empty-head, #view .subhero, #view .card-head { scroll-margin-top: 68px; }
+
+/* 21) 홈 히어로 — 회원 관심 경기 배지 */
+.fd-interest { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #FFD36B; color: #3B2A00; font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+
+/* 22) 뉴스 썸네일 — 하이라이트 배지는 좌상단, 실사 썸네일 재생 버튼은 우상단(아래쪽 유튜브 글자·길이 표시를 가리지 않게) */
+.hl-badge { top: 10px; bottom: auto; }
+.hl-card.hl-live .hl-play { top: 10px; right: 10px; bottom: auto; left: auto; }
+
+/* 23) 기본 보기 팀 칸 — 로고·이름 여백을 살짝 줄여 'IBK 기업은행' 같은 긴 이름도 104px 안에 온전히 (360px에서도 넘침 0) */
+.stand-table.mode-basic .st-row .st-cell.team { gap: 5px; padding-left: 8px; padding-right: 4px; }
+.stand-table.mode-basic .st-head .st-cell.team { padding-left: 8px; padding-right: 4px; }
+
+/* 24) 머리글 글자 크기 — 행 셀 규칙(13px×글자크기)에 밀리지 않게 같은 우선순위로 뒤에서 고정(최대 11px) */
+.stand-table.mode-basic .st-head .st-cell,
+.stand-table.mode-detail .st-head .st-cell { font-size: min(calc(10.5px * var(--fs, 1)), 11px); line-height: 1.2; }
+.stand-table.mode-basic .st-row.st-head .st-cell.num,
+.stand-table.mode-detail .st-row.st-head .st-cell.num,
+.stand-table.mode-basic .st-row.st-head .st-cell.rank,
+.stand-table.mode-detail .st-row.st-head .st-cell.rank { font-size: min(calc(10.5px * var(--fs, 1)), 11px); }

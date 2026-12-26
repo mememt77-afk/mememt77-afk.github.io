@@ -21,7 +21,13 @@ export function hasBatchim(word) {
   if (!w) return false;
   const code = w.charCodeAt(w.length - 1);
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
-  // 숫자·영문으로 끝나면 받침 없음으로 처리 (예: FC서울 → 'ㄹ'은 한글이라 위에서 처리)
+  // v2.8.2 — 숫자로 끝나면 읽는 소리 기준 받침으로 판단: 0 영·1 일·3 삼·6 육·7 칠·8 팔은 받침 있음 (K리그1이 · KBO 9는 → '이/은')
+  if (code >= 48 && code <= 57) return [1, 1, 0, 1, 0, 0, 1, 1, 1, 0][code - 48] === 1;
+  // 영문 약자 끝 글자(D=디, L=엘 …)도 읽는 소리 기준: L·M·N·R·K 등 받침 있음 (EPL이 · NBA는 → '가' 아님)
+  if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) {
+    const up = String.fromCharCode(code).toUpperCase();
+    return 'LMNR'.includes(up);
+  }
   return false;
 }
 
@@ -352,7 +358,7 @@ export function templateCommentary(ev, ctx = {}) {
       if (ev.detail === 'second_half') {
         return `후반 시작! ${withJosa(home, '과와')} ${away}, ${scoreText ? scoreText + '에서' : '같은 스코어에서'} 후반전이 시작됩니다.`;
       }
-      return `킥오프! ${withJosa(home, '과와')} ${away}의 ${ctx.league || '경기'}가 시작됐습니다.`;
+      return `킥오프! ${withJosa(home, '과와')} ${away}의 ${withJosa(ctx.league || '경기', '이가')} 시작됐습니다.`;
     }
     case EVENT.HALF:
       return `전반 종료! ${scoreText ? scoreText + '로 전반을 마칩니다.' : '전반을 마칩니다.'} 후반 시작까지 잠시 쉬어갑니다.`;
