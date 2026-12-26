@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-26T21:01:54.768Z",
+ "updatedAt": "2026-12-26T21:15:59.162Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:01:27.308Z",
+   "metricsUpdatedAt": "2026-12-26T21:15:29.579Z",
    "metricsNote": ""
   },
   {
@@ -115,13 +115,18 @@
    "short": "영상·성우",
    "emoji": "🎬",
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
-   "desc": "27편 · 51.63초 · 1080×1920 · −14.02 LUFS · 썸네일 0초 후킹 프레임 · AI 사용 표시 예",
+   "desc": "공정위 2026년 과징금 4조 7,853억 원 역대 최대(작년의 14배·8년치보다 9,820억 많음) · 국고채 담합 1조 6,265억 · 이 대통령 \"법대로 성과\" 격려·인력 확충 vs 기업 행정소송 · 51.63초 −14.02 LUFS · 썸네일 자동 미리보기 1(0초 후킹) · AI 사용 표시 예",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "EP38 이명 롱폼 공개 발행",
+   "task": "오늘의 이슈 1분 28편 — 공정위 과징금 4조 7,853억 역대 최대",
    "since": "2026-12-26T20:48:57.224Z",
    "schedule": [],
    "results": [
+    {
+     "title": "공정위 과징금 4조 7,853억 역대 최대…이 대통령 \"법·원칙대로 성과\", 기업들 행정소송 예고",
+     "url": "https://youtube.com/shorts/k3NGs2WKuXs",
+     "at": "2026-12-26T21:15:57.715Z"
+    },
     {
      "title": "EP38 이명 롱폼 공개 발행",
      "url": "https://youtu.be/dNSxeltADnA",
@@ -156,14 +161,15 @@
      "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
      "url": "https://youtu.be/h2bjNoXg3Tk",
      "at": "2026-12-21T20:56:00.328Z"
-    },
-    {
-     "title": "이 대통령 \"한은 대구·세종 이전\"…한은 반발 \"1조원·8년 걸린다\" #Shorts",
-     "url": "https://youtube.com/shorts/GPzFD75zQhM",
-     "at": "2026-12-20T20:59:32.196Z"
     }
    ],
    "todayHistory": [
+    {
+     "time": "2026-12-26T21:15:57.715Z",
+     "task": "오늘의 이슈 1분 28편 — 공정위 과징금 4조 7,853억 역대 최대",
+     "title": "공정위 과징금 4조 7,853억 역대 최대…이 대통령 \"법·원칙대로 성과\", 기업들 행정소송 예고",
+     "url": "https://youtube.com/shorts/k3NGs2WKuXs"
+    },
     {
      "time": "2026-12-26T21:01:52.949Z",
      "task": "EP38 이명 롱폼 공개 발행",
@@ -197,7 +203,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:01:27.308Z",
+   "metricsUpdatedAt": "2026-12-26T21:15:29.579Z",
    "metricsNote": "",
    "startedAt": "2026-12-26T20:48:57.224Z"
   },
@@ -290,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:01:27.308Z",
+   "metricsUpdatedAt": "2026-12-26T21:15:29.579Z",
    "metricsNote": ""
   },
   {
@@ -349,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T20:33:46Z",
+   "metricsUpdatedAt": "2026-12-26T21:15:34Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
