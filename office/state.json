@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-26T21:15:59.162Z",
+ "updatedAt": "2026-12-27T20:44:20.585Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,13 +82,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18939,
+     "value": 18942,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 63,
+     "value": 64,
      "unit": "명",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:15:29.579Z",
+   "metricsUpdatedAt": "2026-12-27T09:32:21.978Z",
    "metricsNote": ""
   },
   {
@@ -117,9 +117,9 @@
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
    "desc": "공정위 2026년 과징금 4조 7,853억 원 역대 최대(작년의 14배·8년치보다 9,820억 많음) · 국고채 담합 1조 6,265억 · 이 대통령 \"법대로 성과\" 격려·인력 확충 vs 기업 행정소송 · 51.63초 −14.02 LUFS · 썸네일 자동 미리보기 1(0초 후킹) · AI 사용 표시 예",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
-   "status": "done",
+   "status": "working",
    "task": "오늘의 이슈 1분 28편 — 공정위 과징금 4조 7,853억 역대 최대",
-   "since": "2026-12-26T20:48:57.224Z",
+   "since": "2026-12-27T20:44:14.134Z",
    "schedule": [],
    "results": [
     {
@@ -180,7 +180,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17279,
+     "value": 17280,
      "unit": "회",
      "note": ""
     },
@@ -203,9 +203,9 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:15:29.579Z",
+   "metricsUpdatedAt": "2026-12-27T09:32:21.978Z",
    "metricsNote": "",
-   "startedAt": "2026-12-26T20:48:57.224Z"
+   "startedAt": "2026-12-27T20:44:14.134Z"
   },
   {
    "id": "haeun",
@@ -273,7 +273,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 26589,
+     "value": 26729,
      "unit": "회",
      "note": ""
     },
@@ -285,7 +285,7 @@
     },
     {
      "label": "영상",
-     "value": 43,
+     "value": 42,
      "unit": "개",
      "note": ""
     },
@@ -296,7 +296,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:15:29.579Z",
+   "metricsUpdatedAt": "2026-12-27T09:32:21.978Z",
    "metricsNote": ""
   },
   {
@@ -355,7 +355,7 @@
      "note": "3채널 합"
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T21:15:34Z",
+   "metricsUpdatedAt": "2026-12-27T20:44:16Z",
    "metricsNote": "인스타는 마지막 로그인 확인값 · 유튜브 댓글은 3채널 합"
   },
   {
@@ -368,14 +368,14 @@
    "desc": "유튜브 4채널 쇼츠·롱폼 + 인스타·페북 릴스 + 스레드 발행물을 매시간 감시(썸네일·영상 어색함·공개 상태)",
    "avatar": "/img/team/comments.jpg?v=20261220bikiniv2",
    "status": "done",
-   "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.21) — 중간 카드 프레임 노출 의심",
+   "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 2건 — //www.instagram.com/memem.t77/reel/DhZFQXaJkDQ/; //www.instagram.com/owl.31011625/reel/DhZ",
    "since": "",
    "schedule": [],
    "results": [],
    "todayHistory": [
     {
-     "time": "2026-12-26T20:43:40.808Z",
-     "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 1건 — 썸네일 이상 — Shorts 탭 대표 프레임이 앵커 썸네일과 다름(유사도 0.21) — 중간 카드 프레임 노출 의심",
+     "time": "2026-12-27T20:43:48.729Z",
+     "task": "유튜브 4채널·릴스·스레드 점검 완료 · 이상 2건 — //www.instagram.com/memem.t77/reel/DhZFQXaJkDQ/; //www.instagram.com/owl.31011625/reel/DhZ",
      "title": "유튜브 4채널·릴스·스레드 품질 점검",
      "url": ""
     }
@@ -383,13 +383,13 @@
    "metrics": [
     {
      "label": "유튜브 4채널",
-     "value": "이상 1건",
+     "value": "정상",
      "unit": "",
      "note": "쇼츠 썸네일·공개상태·길이·Shorts 탭"
     },
     {
      "label": "릴스",
-     "value": "정상",
+     "value": "이상 2건",
      "unit": "",
      "note": "인스타 2계정·페북"
     },
@@ -406,7 +406,7 @@
      "note": "매시간 자동 감시"
     }
    ],
-   "metricsUpdatedAt": "2026-12-26T20:43:40Z",
+   "metricsUpdatedAt": "2026-12-27T20:43:48Z",
    "metricsNote": "유튜브 4채널 최신 쇼츠 썸네일·공개상태·길이 + 인스타/페북 릴스 + 스레드",
    "title": "품질 감시"
   },
