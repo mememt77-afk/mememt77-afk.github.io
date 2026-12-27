@@ -607,6 +607,14 @@ body[data-view="match"] .tabbar, body[data-view="search"] .tabbar { display: non
 .switch.on .knob { transform: translateX(18px); }
 .notif-test-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .notif-log-link { margin-top: 10px; }
+/* v3.0.2 — 알림 설정: 경기 푸시 알림 / 팬 · 활동 알림 두 섹션 분리 */
+.notif-sec { padding: 2px 0 0; }
+.notif-sec + .notif-sec { margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--line-strong, var(--line)); }
+.notif-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 4px; }
+.notif-sec-head h3 { font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.notif-sec-tag { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--navy-tint); color: var(--navy); font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; line-height: 1.5; white-space: nowrap; }
+.notif-sec-note { display: flex; align-items: flex-start; gap: 5px; margin: 0 0 4px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+.notif-sec-note svg { flex: 0 0 auto; margin-top: 2px; }
 
 .pwa-card { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pwa-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 160px; color: var(--navy); }
@@ -878,6 +886,9 @@ body[data-view="match"] .tabbar, body[data-view="search"] .tabbar { display: non
 }
 @keyframes sheetUp { from { transform: translateY(18px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.sheet-head-side { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.notif-set-link { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--navy); font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; white-space: nowrap; line-height: 1.4; }
+.notif-set-link:active { opacity: 0.7; }
 .sheet-title { font-size: calc(16.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); }
 .sheet-sub { font-size: calc(12px * var(--fs, 1)); font-weight: 600; color: var(--sub); margin-bottom: 10px; }
 .sheet-desc { font-size: calc(12.5px * var(--fs, 1)); line-height: 1.6; color: var(--sub); margin: 4px 0 12px; }
@@ -2638,6 +2649,7 @@ html[data-theme="dark"] .appbar .icon-btn.rank-entry { color: #E0B25C; }
 .v3-reason-input::placeholder { color: var(--muted); }
 .v3-reason-input:focus { border-color: var(--navy); }
 .v3-act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.v3-act-row.solo { grid-template-columns: 1fr; }
 .v3-share-btn, .v3-submit-btn { width: 100%; height: 44px; padding: 0 8px; font-size: min(calc(13px * var(--fs, 1)), 14px); }
 .v3-list-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px; }
 .v3-list-head h2 { font-size: calc(15px * var(--fs, 1)); font-weight: 800; }

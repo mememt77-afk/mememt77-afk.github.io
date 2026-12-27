@@ -21,7 +21,12 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.0.2';
+// v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
+const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
+const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
+const FAN_NOTIF_PREF_LABEL = { fanPred: '팬가입한 회원의 새 예상', myGrade: '내 예상 적중·채점 결과', newFan: '새 팬 생김' };
+const FAN_NOTIF_MAX = 20;
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -541,10 +546,11 @@ function defaultState() {
     votes: {},
     subscribedMatches: [],
     settings: { start: true, goal: true, end: true },
+    // v3.0.2 — 알림함(notificationLog)에는 팬 · 활동 알림만. 경기 시작·득점·종료 알림은 저장하지 않는다.
     notificationLog: [
-      { id: 'seed-1', type: 'goal', matchId: 'fbl-incheon-fcseoul', title: '인천 유나이티드 2 : 1 FC서울', body: "64' 무고사 골! 홈팀이 앞서갑니다.", at: t - 120000, read: false },
-      { id: 'seed-2', type: 'start', matchId: 'fbl-incheon-fcseoul', title: '경기 시작', body: '인천 유나이티드 vs FC서울 · K리그1 28라운드', at: t - 4200000, read: false },
-      { id: 'seed-3', type: 'end', matchId: 'fbl-daejeon-gwangju', title: '경기 종료', body: '대전 하나시티즌 1 : 1 광주 FC', at: t - 46800000, read: true },
+      { id: 'seed-fanpred', kind: 'fanPred', type: 'fanPred', matchId: 'fbl-incheon-fcseoul', fanId: 'fan-001', title: '인천직관러님이 K리그1 예상을 올렸어요', body: '인천 vs FC서울 · 인천 승 (2:1) 예상', at: t - 120000, read: false },
+      { id: 'seed-grade', kind: 'myGrade', type: 'myGrade', matchId: null, fanId: '', title: '인천 vs FC서울 예상이 적중했어요 ✓', body: '인천 승 (2:1) 예상 · 실제 2 : 1', at: t - 4200000, read: false },
+      { id: 'seed-newfan', kind: 'newFan', type: 'newFan', matchId: null, fanId: 'fan-002', title: '전술분석김님이 회원님 팬클럽에 가입했어요', body: '내 팬 8명 · 회원 팬클럽에서 확인해 보세요', at: t - 46800000, read: true },
     ],
     blockedUsers: [],
     reportedUsers: [],
@@ -564,6 +570,9 @@ function defaultState() {
       fanClubJoined: [],
       fanClubCheers: {},
       analysis: {},
+      // v3.0.2 — 팬 · 활동 알림 항목별 ON/OFF · 중복 알림 방지 키
+      fanNotifPrefs: { ...FAN_NOTIF_PREF_DEFAULT },
+      fanNotifSeen: [],
     },
     ui: {
       homeSport: 'all',
@@ -614,7 +623,10 @@ function loadState() {
       ...parsed,
       settings: { ...d.settings, ...(parsed.settings || {}) },
       ui: { ...d.ui, ...(parsed.ui || {}) },
-      notificationLog: Array.isArray(parsed.notificationLog) ? parsed.notificationLog : d.notificationLog,
+      // v3.0.2 — 예전 경기(시작·득점·종료·테스트) 알림은 버리고 팬 · 활동 알림만 최근 20건 유지
+      notificationLog: (Array.isArray(parsed.notificationLog) ? parsed.notificationLog : d.notificationLog)
+        .filter((n) => n && FAN_NOTIF_KINDS.includes(n.kind))
+        .slice(0, FAN_NOTIF_MAX),
       blockedUsers: Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [],
       reportedUsers: Array.isArray(parsed.reportedUsers) ? parsed.reportedUsers : [],
       likedIds: Array.isArray(parsed.likedIds) ? parsed.likedIds : [],
@@ -890,23 +902,21 @@ class LiveSim {
     // v2.8.2 — 제목(스코어)과 본문이 같은 점수를 두 번 적지 않게 본문에서 스코어 반복을 뺀다
     const sc = `${this.score.home} : ${this.score.away}`;
     let body = notice.split(sc).join(' ').replace(/\s*·\s*$/, '').replace(/\s{2,}/g, ' ').trim();
-    pushNotification({
-      type: 'goal',
-      matchId: m.id,
-      title: `${TEAMS[m.homeId].short} ${this.score.home} : ${this.score.away} ${TEAMS[m.awayId].short}`,
-      body,
-    });
+    // v3.0.2 — 득점 알림은 알림함에 저장하지 않는다 (폰 푸시·알림음만)
+    fireMatchPush('goal', m, `${TEAMS[m.homeId].short} ${this.score.home} : ${this.score.away} ${TEAMS[m.awayId].short}`, body);
   }
 
   notifyEnd() {
     if (!state.subscribedMatches.includes(this.match.id) || !state.settings.end) return;
     const m = this.match;
-    pushNotification({
-      type: 'end',
-      matchId: m.id,
-      title: '경기 종료',
-      body: `${TEAMS[m.homeId].name} ${this.score.home} : ${this.score.away} ${TEAMS[m.awayId].name}`,
-    });
+    // v3.0.2 — 경기 종료 알림도 알림함에 저장하지 않는다 (폰 푸시·알림음만)
+    fireMatchPush('end', m, '경기 종료', `${TEAMS[m.homeId].name} ${this.score.home} : ${this.score.away} ${TEAMS[m.awayId].name}`);
+    // 경기가 끝나면 내 예상 채점 결과를 팬 · 활동 알림으로 남긴다
+    try {
+      syncMyGradeNotifications();
+    } catch (err) {
+      /* 채점 동기화 실패는 경기 종료 처리에 영향을 주지 않는다 */
+    }
   }
 
   tick(dtSec) {
@@ -1283,17 +1293,99 @@ function highlightUrl(hl) {
 }
 
 // -----------------------------------------------------------------------------
-// 5. 알림
+// 5. 알림 (v3.0.2 — 경기 푸시알림과 팬 · 활동 알림 완전 분리)
+//    · 경기 푸시 알림(시작·득점·종료) : 알림함(notificationLog)에 저장 0건. 폰 푸시·알림음으로만
+//    · 팬 · 활동 알림(알림함)         : fanPred · myGrade · newFan 3종 · 최근 20건 · 본인 설정(state.v3.fanNotifPrefs)
 // -----------------------------------------------------------------------------
-function unreadCount() {
-  return state.notificationLog.filter((n) => !n.read).length;
+function normalizeFanNotifPrefs(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  return {
+    fanPred: r.fanPred !== false,
+    myGrade: r.myGrade !== false,
+    newFan: r.newFan !== false,
+  };
 }
-function pushNotification(n) {
-  const item = { id: `n-${Date.now()}-${Math.floor(Math.random() * 10000)}`, at: Date.now(), read: false, ...n };
-  state.notificationLog.unshift(item);
-  if (state.notificationLog.length > 40) state.notificationLog.length = 40;
+function fanNotifPrefOn(kind) {
+  if (!FAN_NOTIF_KINDS.includes(kind)) return false;
+  const p = (state.v3 && state.v3.fanNotifPrefs) || FAN_NOTIF_PREF_DEFAULT;
+  return p[kind] !== false;
+}
+// 알림함에 보이는 알림 — 꺼 둔 항목은 목록·배지 카운트에서 제외
+function fanNotifications() {
+  return (state.notificationLog || []).filter((n) => n && FAN_NOTIF_KINDS.includes(n.kind) && fanNotifPrefOn(n.kind));
+}
+function unreadCount() {
+  return fanNotifications().filter((n) => !n.read).length;
+}
+// 팬 · 활동 알림 추가 — 최대 20건 상한(slice(0, 20)) · 끈 항목은 생성하지 않는다 · 중복 키 방지
+function pushFanNotification(kind, data = {}) {
+  if (!FAN_NOTIF_KINDS.includes(kind)) return null;
+  if (!fanNotifPrefOn(kind)) return null;
+  if (!state.v3.fanNotifPrefs || typeof state.v3.fanNotifPrefs !== 'object') state.v3.fanNotifPrefs = normalizeFanNotifPrefs(state.v3.fanNotifPrefs);
+  const seen = Array.isArray(state.v3.fanNotifSeen) ? state.v3.fanNotifSeen : (state.v3.fanNotifSeen = []);
+  const key = data.key ? String(data.key) : '';
+  if (key && seen.includes(key)) return null;
+  if (key) {
+    seen.unshift(key);
+    if (seen.length > 100) seen.length = 100;
+  }
+  const item = {
+    id: `fn-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+    kind,
+    type: kind,
+    at: Date.now(),
+    read: false,
+    matchId: null,
+    fanId: '',
+    title: '',
+    body: '',
+    ...data,
+  };
+  delete item.key;
+  state.notificationLog = [item, ...(state.notificationLog || [])].slice(0, FAN_NOTIF_MAX);
   saveState();
   updateHeaderBadge();
+  if (ui.sheet && ui.sheet.type === 'notif') renderSheet();
+  return item;
+}
+// 경기 푸시 알림 — 저장하지 않는다. 폰 푸시(Notification) + 알림음(Web Audio) + 진동으로만 한 번 울리고 끝
+const MATCH_PUSH_LOG = [];
+function fireMatchPush(type, match, title, body = '') {
+  const key = type === 'start' || type === 'goal' || type === 'end' ? type : '';
+  if (key && !state.settings[key]) return { type, skipped: true, pushed: false, sounded: false, vibrated: false };
+  let sounded = false;
+  try {
+    if (feedSoundOn()) sounded = !!playFeedChime();
+  } catch (err) {
+    sounded = false;
+  }
+  let vibrated = false;
+  try {
+    if (navigator.vibrate) {
+      navigator.vibrate(type === 'goal' ? 180 : 120);
+      vibrated = true;
+    }
+  } catch (err) {
+    vibrated = false;
+  }
+  let pushed = false;
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      new Notification('TEAMLOOK SPORTS', {
+        body: `${title}${body ? ` · ${body}` : ''}`,
+        icon: './icons/icon-192.png',
+        tag: `match-${type}-${match ? match.id : ''}`,
+      });
+      pushed = true;
+    }
+  } catch (err) {
+    pushed = false;
+  }
+  // 디버그·검증용 메모리 기록 (localStorage 저장 ✗)
+  MATCH_PUSH_LOG.unshift({ type, matchId: match ? match.id : '', title, body, at: Date.now(), pushed, sounded, vibrated });
+  if (MATCH_PUSH_LOG.length > 30) MATCH_PUSH_LOG.length = 30;
+  if (shell) shell.dataset.matchPush = String(Number(shell.dataset.matchPush || 0) + 1);
+  return { type, skipped: false, pushed, sounded, vibrated };
 }
 // v2.8.2 — 알림함 본문에서 제목과 겹치는 부분을 덜어 낸다 (제목·본문 중복 정리)
 function notifBodyText(n) {
@@ -2703,11 +2795,13 @@ function renderMy() {
   const fs = FONT_SCALE[state.fontSize] ? state.fontSize : 'normal';
   const theme = state.theme === 'dark' ? 'dark' : 'light';
   const notifSupported = typeof Notification !== 'undefined';
-  const swRow = (key, title, desc) => {
-    const on = !!state.settings[key];
+  const swRow = (key, title, desc, opt = {}) => {
+    const on = opt.on != null ? !!opt.on : !!state.settings[key];
+    const act = opt.act || 'toggle-setting';
+    const testid = opt.testid || `switch-${key}`;
     return `<div class="set-row">
       <div class="set-text"><strong>${title}</strong><span>${desc}</span></div>
-      <button class="switch ${on ? 'on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="${title}" data-act="toggle-setting" data-key="${key}" data-testid="switch-${key}"><span class="knob"></span></button>
+      <button class="switch ${on ? 'on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="${title}" data-act="${act}" data-key="${key}" data-testid="${testid}"><span class="knob"></span></button>
     </div>`;
   };
   const segBtn = (act, value, label, cur, testid) => `<button class="seg ${cur === value ? 'active' : ''}" type="button" data-act="${act}" data-value="${value}" aria-pressed="${cur === value}" data-testid="${testid}">${label}</button>`;
@@ -2756,18 +2850,33 @@ function renderMy() {
       ${orderedTeams.length > 6 ? `<button class="link-btn team-more-btn" type="button" data-act="my-toggle-teams" data-testid="my-toggle-teams">${expanded ? '팀 목록 접기' : `전체 팀 보기 (${orderedTeams.length})`} ${ico('chevron', 14)}</button>` : ''}
     </section>
 
+    <!-- v3.0.2 — 알림 설정: 경기 푸시 알림(저장 0건) 과 팬 · 활동 알림(최근 20건 · 본인 설정) 완전 분리 -->
     <section class="card" data-testid="my-notif">
-      <div class="card-head"><h2>경기 알림 설정</h2><span class="sub">알림 종을 켠 경기에 적용</span></div>
-      ${swRow('start', '경기 시작 알림', '경기 시작 전에 알려드려요')}
-      ${swRow('goal', '득점 알림', '골·득점이 나오면 바로 알려드려요')}
-      ${swRow('end', '경기 종료 알림', '최종 결과를 알려드려요')}
-      <div class="notif-test-row">
-        <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
-        <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
+      <div class="card-head"><h2>알림 설정</h2><span class="sub">경기 푸시와 팬 활동을 따로 켜고 꺼요</span></div>
+
+      <div class="notif-sec" data-testid="notif-sec-match">
+        <div class="notif-sec-head"><h3>경기 푸시 알림</h3><span class="notif-sec-tag">알림함 저장 안 함</span></div>
+        <p class="notif-sec-note" data-testid="notif-match-note">${ico('info', 13)} 폰 푸시·알림음으로만 울리고 알림함에 저장하지 않아요</p>
+        ${swRow('start', '경기 시작', '경기 시작 전에 알려드려요')}
+        ${swRow('goal', '득점·주요 이벤트', '골·득점이 나오면 바로 알려드려요')}
+        ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
+        ${swRow('sound', '알림음', '득점·종료 때 알림음으로 울려요', { act: 'toggle-sound', on: feedSoundOn(), testid: 'switch-sound' })}
+        <div class="notif-test-row">
+          <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
+          <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
+        </div>
+        ${notifSupported ? '' : `<p class="notif-unsupported" data-testid="notif-unsupported">${ico('info', 14)} 이 브라우저는 시스템 알림을 지원하지 않아요. 경기 알림은 앱 안에서 알림음으로만 울려요.</p>`}
       </div>
-      ${notifSupported ? '' : `<p class="notif-unsupported" data-testid="notif-unsupported">${ico('info', 14)} 이 브라우저는 시스템 알림을 지원하지 않아요. 앱 안 알림함에는 계속 쌓여요.</p>`}
-      <div class="notif-log-link">
-        <button class="link-btn" type="button" data-act="open-notif" data-testid="my-open-notif">알림함 열기 (안 읽은 알림 ${unreadCount()}개) ${ico('chevron', 14)}</button>
+
+      <div class="notif-sec" data-testid="notif-sec-fan">
+        <div class="notif-sec-head"><h3>팬 · 활동 알림</h3><span class="notif-sec-tag">최근 20건 보관</span></div>
+        <p class="notif-sec-note" data-testid="notif-fan-note">${ico('bell', 13)} 헤더 종 아이콘 알림함에 최근 20건만 보관해요</p>
+        ${swRow('fanPred', '팬가입한 회원의 새 예상', '내가 팬가입한 회원이 예상을 올리면 알려드려요', { act: 'toggle-fan-notif', on: fanNotifPrefOn('fanPred'), testid: 'switch-fan-fanPred' })}
+        ${swRow('myGrade', '내 예상 적중·채점 결과', '내 예상이 채점되면 적중·빗나감을 알려드려요', { act: 'toggle-fan-notif', on: fanNotifPrefOn('myGrade'), testid: 'switch-fan-myGrade' })}
+        ${swRow('newFan', '새 팬 생김', '회원님 팬클럽에 새 팬이 가입하면 알려드려요', { act: 'toggle-fan-notif', on: fanNotifPrefOn('newFan'), testid: 'switch-fan-newFan' })}
+        <div class="notif-log-link">
+          <button class="link-btn" type="button" data-act="open-notif" data-testid="my-open-notif">팬 · 활동 알림함 열기 (안 읽은 알림 ${unreadCount()}개) ${ico('chevron', 14)}</button>
+        </div>
       </div>
     </section>
 
@@ -4052,7 +4161,7 @@ function renderAppbar(route) {
       ${withShare ? shareBtn : ''}
       <button class="icon-btn${spinning}" type="button" data-act="refresh-app" aria-label="새로고침" title="새로고침" aria-busy="${REFRESH.busy ? 'true' : 'false'}" data-testid="refresh-btn">${ico('refresh', 20)}</button>
       <a class="icon-btn" href="#/search" aria-label="검색" data-testid="open-search">${ico('search', 21)}</a>
-      <button class="icon-btn" type="button" data-act="open-notif" aria-label="알림함" data-testid="open-notif">${ico('bell', 21)}${unreadCount() ? `<span class="badge" data-testid="notif-badge">${unreadCount() > 99 ? '99+' : unreadCount()}</span>` : ''}</button>
+      <button class="icon-btn" type="button" data-act="open-notif" aria-label="팬 · 활동 알림함" data-testid="open-notif">${ico('bell', 21)}${unreadCount() ? `<span class="badge" data-testid="notif-badge">${unreadCount() > 99 ? '99+' : unreadCount()}</span>` : ''}</button>
     </div>`;
   const right = makeRight(true);
   const rightHome = makeRight(false);
@@ -4585,10 +4694,11 @@ window.addEventListener('popstate', () => {
   if (ui.sheet) closeSheet({ fromPop: true });
 });
 
-const NOTIF_TYPE_LABEL = { goal: '득점', start: '시작', end: '종료', test: '테스트' };
+// v3.0.2 — 알림함은 팬 · 활동 알림 전용 (경기 시작·득점·종료 알림은 여기에 쌓이지 않는다)
+const NOTIF_TYPE_LABEL = { fanPred: '새 예상', myGrade: '내 예상 채점', newFan: '새 팬' };
 
-function sheetHead(title) {
-  return `<div class="sheet-head"><h3 class="sheet-title" id="sheetTitle">${esc(title)}</h3><button class="icon-btn" type="button" data-act="close-sheet" aria-label="닫기" data-testid="sheet-close">${ico('close', 20)}</button></div>`;
+function sheetHead(title, extra = '') {
+  return `<div class="sheet-head"><h3 class="sheet-title" id="sheetTitle">${esc(title)}</h3><div class="sheet-head-side">${extra}<button class="icon-btn" type="button" data-act="close-sheet" aria-label="닫기" data-testid="sheet-close">${ico('close', 20)}</button></div></div>`;
 }
 
 function availableUsers(matchId) {
@@ -4611,20 +4721,20 @@ function renderSheet() {
   const s = ui.sheet;
   let html = '';
   if (s.type === 'notif') {
-    const list = state.notificationLog;
+    const list = fanNotifications();
     const unread = unreadCount();
-    html = `${sheetHead('알림함')}
-      <div class="sheet-sub">안 읽은 알림 ${unread}개 · 전체 ${list.length}개</div>
+    html = `${sheetHead('팬 · 활동 알림', `<button class="notif-set-link" type="button" data-act="notif-go-settings" data-testid="notif-settings-link">설정</button>`)}
+      <div class="sheet-sub" data-testid="notif-sub">안 읽은 알림 ${unread}개 · 최근 ${list.length}/${FAN_NOTIF_MAX}건</div>
       ${list.length
         ? `<div class="notif-list">${list
             .map(
-              (n) => `<button class="notif-item ${n.read ? '' : 'unread'}" type="button" data-act="notif-open" data-id="${n.id}" data-testid="notif-${n.id}">
+              (n) => `<button class="notif-item ${n.read ? '' : 'unread'}" type="button" data-act="notif-open" data-id="${n.id}" data-kind="${esc(n.kind)}" data-testid="notif-${n.id}">
               <span class="notif-dot ${n.read ? 'off' : ''}"></span>
-              <span class="notif-body"><strong>${esc(n.title)}</strong>${notifBodyText(n) ? `<span>${esc(notifBodyText(n))}</span>` : ''}<em>${relTime(n.at)} · ${NOTIF_TYPE_LABEL[n.type] || '알림'}</em></span>
+              <span class="notif-body"><strong>${esc(n.title)}</strong>${notifBodyText(n) ? `<span>${esc(notifBodyText(n))}</span>` : ''}<em>${relTime(n.at)} · ${NOTIF_TYPE_LABEL[n.kind] || '활동'}</em></span>
             </button>`
             )
             .join('')}</div>`
-        : '<div class="sheet-empty">알림이 없어요. 관심 경기 알림을 켜면 여기에 쌓입니다.</div>'}
+        : '<div class="sheet-empty">팬 · 활동 알림이 없어요. 회원을 팬가입하거나 예상을 올리면 여기에 쌓여요.</div>'}
       <div class="sheet-actions notif-actions" data-testid="notif-actions">
         <button class="btn navy" type="button" data-act="notif-read-all" data-testid="notif-read-all">모두 읽음</button>
         <button class="btn ghost-danger" type="button" data-act="notif-clear" data-testid="notif-clear">모두 지우기</button>
@@ -4860,7 +4970,7 @@ function renderSheet() {
       <a class="btn navy wide" href="mailto:teamlook.sports@gmail.com?subject=${encodeURIComponent('[TEAMLOOK SPORTS] 문의')}" data-testid="support-mailto">메일로 문의하기 ${ico('external', 15)}</a>
       <div class="safety-sub">자주 묻는 질문</div>
       <ul class="guide-list">
-        <li><strong>알림이 안 와요</strong><span>MY → 경기 알림 설정에서 원하는 항목을 켜고, 브라우저 알림 권한을 허용해 주세요.</span></li>
+        <li><strong>알림이 안 와요</strong><span>MY → 알림 설정에서 원하는 항목을 켜고, 브라우저 알림 권한을 허용해 주세요.</span></li>
         <li><strong>응원톡이 안 보여요</strong><span>차단한 사용자는 신고·차단 창에서 차단 해제할 수 있어요.</span></li>
         <li><strong>저장된 데이터를 지우고 싶어요</strong><span>MY → 고객지원 & 정책 → 앱 데이터 초기화를 눌러 주세요.</span></li>
       </ul>
@@ -4967,6 +5077,9 @@ function normalizeV3State(d3, p3) {
     fanClubJoined: Array.isArray(p.fanClubJoined) ? p.fanClubJoined.filter((x) => typeof x === 'string') : [],
     fanClubCheers: p.fanClubCheers && typeof p.fanClubCheers === 'object' && !Array.isArray(p.fanClubCheers) ? p.fanClubCheers : {},
     analysis: p.analysis && typeof p.analysis === 'object' && !Array.isArray(p.analysis) ? p.analysis : {},
+    // v3.0.2 — 팬 · 활동 알림 항목별 ON/OFF(localStorage 영속) · 중복 알림 방지 키
+    fanNotifPrefs: normalizeFanNotifPrefs(p.fanNotifPrefs || base.fanNotifPrefs),
+    fanNotifSeen: Array.isArray(p.fanNotifSeen) ? p.fanNotifSeen.filter((x) => typeof x === 'string').slice(0, 100) : [],
   };
 }
 function v3Fans() {
@@ -5352,8 +5465,8 @@ function predictFormHtml(m, draft, mine) {
         </div>
       </div>
       <input class="v3-reason-input" id="v3ReasonInput" name="reason" type="text" maxlength="60" value="${esc(draft.reason || '')}" placeholder="예상 이유 한 줄 남기기 (링크·광고 자동 차단)" aria-label="예상 이유" data-testid="v3-reason-input">
-      <div class="v3-act-row">
-        <button class="btn v3-share-btn" type="button" data-act="v3-share-predict" data-testid="v3-share-predict">${ico('share', 15)} 이미지 공유</button>
+      <!-- v3.0.2 — 승부 예상 PNG 공유 카드 제거: 예상 등록/수정 버튼 하나만 풀폭 -->
+      <div class="v3-act-row solo">
         <button class="btn navy v3-submit-btn" type="submit" data-testid="v3-predict-submit">${submitLabel}</button>
       </div>
     </form>
@@ -5483,6 +5596,8 @@ function handlePredictSubmit(form) {
   const now = Date.now();
   state.v3.predicts[matchId] = { pick, h, a, reason: reasonRaw, at: had ? state.v3.predicts[matchId].at : now, updatedAt: now };
   saveState();
+  // v3.0.2 — 예상을 새로 올리면 새 팬이 내 팬클럽에 가입 (끈 항목이면 생성 안 됨)
+  if (!had) simulateNewFan();
   rerenderKeepScroll();
   toast(had ? '승부 예상을 수정했어요' : '승부 예상을 등록했어요 · 종료 후 자동 채점');
 }
@@ -5625,7 +5740,6 @@ function renderFanProfile(fan) {
   const dots = (fan.recent10 || [])
     .map((r) => `<span class="fan-dot ${r}" data-res="${r}" aria-label="${r === 'w' ? '승' : r === 'd' ? '무' : '패'}">${r === 'w' ? '승' : r === 'd' ? '무' : '패'}</span>`)
     .join('');
-  const pv = fanPreviewFromHistory(fan, hist);
   return `<div class="fan-page" data-testid="fan-profile" data-fan="${esc(fan.id)}">
     <section class="card fan-head-card">
       <div class="fan-head-top">
@@ -5661,13 +5775,6 @@ function renderFanProfile(fan) {
         )
         .join('')}
     </div>
-
-    <div class="fan-sec-head"><h2>내 예상 공유 카드 미리보기</h2></div>
-    <section class="fan-share-card" data-testid="fan-share-preview">
-      <div class="fs-top">${ico('trophy', 15)}<span>${esc(fan.name)}의 픽 · ${esc(pv.leagueName)}</span></div>
-      <div class="fs-main" data-testid="fan-share-headline">${esc(pv.homeShort)} <b class="fs-score">${pv.h}</b> : <b class="fs-score">${pv.a}</b> ${esc(pv.awayShort)} ${esc(pv.pickSuffix)}</div>
-      <div class="fs-bottom"><span>적중률 ${fan.hitRate}% · ${fan.streak}연승 중</span><button class="fs-btn" type="button" data-act="fan-share-card" data-fan="${esc(fan.id)}" data-testid="fan-share-card-open">${ico('download', 14)} 카드 저장·공유</button></div>
-    </section>
   </div>`;
 }
 
@@ -5885,19 +5992,102 @@ function myFansSheetHtml() {
     <div class="sheet-actions"><a class="btn navy" href="#/ranking">팬 랭킹 보기</a><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
 }
 
+// ── v3.0.2 — 팬 · 활동 알림 3종 생성 (경기 이벤트 알림은 저장하지 않는다) ─────
+// ① 내 예상 적중/채점 결과 : 종료된 경기의 내 예상이 채점되면 알림 (경기마다 1회)
+function syncMyGradeNotifications() {
+  if (!fanNotifPrefOn('myGrade')) return 0;
+  let created = 0;
+  for (const [mid, p] of Object.entries(state.v3.predicts || {})) {
+    const m = MATCH_MAP[mid];
+    if (!m || !p) continue;
+    if (effectiveStatus(m) !== 'finished') continue;
+    const sc = finishedScoreOf(m);
+    if (!sc) continue;
+    const g = gradePick(m.sport, p.pick, sc.home, sc.away);
+    if (g !== 'hit' && g !== 'miss') continue;
+    const h = TEAMS[m.homeId];
+    const a = TEAMS[m.awayId];
+    const hit = g === 'hit';
+    const item = pushFanNotification('myGrade', {
+      key: `grade|${mid}|${p.updatedAt || p.at || 0}|${g}`,
+      title: `${h.short} vs ${a.short} 예상이 ${hit ? '적중했어요 ✓' : '빗나갔어요'}`,
+      body: `${pickLabel(p.pick, h.short, a.short)} (${p.h}:${p.a}) 예상 · 실제 ${sc.home} : ${sc.away}`,
+      matchId: mid,
+    });
+    if (item) created += 1;
+  }
+  return created;
+}
+// ② 팬가입한 회원의 새 예상 : 내가 팬가입한 회원이 진행 중·예정 경기에 예상을 올리면 알림 (회원 · 경기마다 1회)
+function syncFanPredictionNotifications(onlyFanId = '') {
+  if (!fanNotifPrefOn('fanPred')) return 0;
+  const ids = (state.v3.fanOf || []).filter((id) => !onlyFanId || id === onlyFanId);
+  if (!ids.length) return 0;
+  let created = 0;
+  const pool = MATCHES.filter((m) => ['live', 'upcoming'].includes(effectiveStatus(m))).sort((x, y) => new Date(x.kickoff) - new Date(y.kickoff));
+  const predCache = new Map();
+  for (const fid of ids) {
+    if (!fanNotifPrefOn('fanPred')) break;
+    const fan = fanById(v3Fans(), fid);
+    if (!fan) continue;
+    // 회원의 전문 리그(칩) 경기를 먼저 보고, 없으면 다른 종목 경기로 이어진다
+    const sameChip = pool.filter((m) => chipLeague(m.leagueId) === fan.chip);
+    const tryPool = sameChip.length ? [...sameChip, ...pool.filter((m) => !sameChip.includes(m))] : pool;
+    for (const m of tryPool) {
+      if (!predCache.has(m.id)) predCache.set(m.id, buildPredictions(m, v3Fans()));
+      const p = predCache.get(m.id).find((x) => x.fanId === fid);
+      if (!p) continue;
+      const h = TEAMS[m.homeId];
+      const a = TEAMS[m.awayId];
+      const chip = LEAGUE_CHIPS.find((c) => c.id === fan.chip);
+      const leagueLabel = chip ? chip.label : '스포츠';
+      const item = pushFanNotification('fanPred', {
+        key: `fanpred|${fid}|${m.id}`,
+        title: `${fan.name}님이 ${leagueLabel} 예상을 올렸어요`,
+        body: `${h.short} vs ${a.short} · ${pickLabel(p.pick, h.short, a.short)} (${p.h}:${p.a}) 예상`,
+        matchId: m.id,
+        fanId: fid,
+      });
+      if (item) created += 1;
+      break;
+    }
+  }
+  return created;
+}
+// ③ 새 팬 생김 : 출석 체크·예상 등록 같은 활동을 하면 새 팬이 내 팬클럽에 가입한다 (데모 · 팬마다 1회)
+function simulateNewFan() {
+  if (!fanNotifPrefOn('newFan')) return null;
+  const fans = v3Fans();
+  const seen = Array.isArray(state.v3.fanNotifSeen) ? state.v3.fanNotifSeen : [];
+  // 이미 새 팬 알림에 나온 회원은 건너뛴다 (기본 예시 알림의 전술분석김 등)
+  const used = new Set((state.notificationLog || []).filter((n) => n && n.kind === 'newFan' && n.fanId).map((n) => n.fanId));
+  // 전술분석김 다음으로 랭킹 순서대로, 인천직관러는 맨 뒤
+  const order = fans[1] ? [...fans.slice(1), fans[0]] : fans;
+  const fan = order.find((f) => f && !seen.includes(`newfan|${f.id}`) && !used.has(f.id));
+  if (!fan) return null;
+  return pushFanNotification('newFan', {
+    key: `newfan|${fan.id}`,
+    title: `${fan.name}님이 회원님 팬클럽에 가입했어요`,
+    body: `내 팬 ${myFanCount()}명 · 회원 팬클럽에서 확인해 보세요`,
+    fanId: fan.id,
+  });
+}
+
 function toggleV3List(key, fanId) {
   if (!fanId) return;
   if (!Array.isArray(state.v3[key])) state.v3[key] = [];
   const arr = state.v3[key];
   const i = arr.indexOf(fanId);
-  if (i === -1) arr.push(fanId);
+  const on = i === -1;
+  if (on) arr.push(fanId);
   else arr.splice(i, 1);
   saveState();
+  // v3.0.2 — 팬가입한 회원이 예상을 올리면 팬 · 활동 알림 (끈 항목이면 생성 안 됨)
+  if (key === 'fanOf' && on) syncFanPredictionNotifications(fanId);
   rerenderKeepScroll();
   if (ui.sheet) renderSheet();
   const fan = fanById(v3Fans(), fanId);
   const name = fan ? fan.name : '회원';
-  const on = i === -1;
   if (key === 'fanOf') toast(on ? `${name} 팬클럽에 팬가입했어요` : `${name} 팬클럽 팬가입을 취소했어요`);
   else toast(on ? `${name} 님을 팔로우했어요` : `${name} 님 팔로우를 취소했어요`);
 }
@@ -5924,7 +6114,7 @@ function toast(text) {
 }
 
 function setSettingLabel(key) {
-  return key === 'start' ? '경기 시작 알림' : key === 'goal' ? '득점 알림' : '경기 종료 알림';
+  return key === 'start' ? '경기 시작' : key === 'goal' ? '득점·주요 이벤트' : key === 'end' ? '경기 종료' : '알림';
 }
 
 async function doInstall() {
@@ -5948,36 +6138,16 @@ async function doInstall() {
 }
 
 async function doNotifTest() {
-  const item = {
-    id: `test-${Date.now()}`,
-    type: 'test',
-    matchId: null,
-    title: '알림 테스트',
-    body: '알림이 정상적으로 도착했어요. 관심 경기의 시작·득점·종료를 이렇게 알려드려요.',
-    at: Date.now(),
-    read: false,
-  };
-  state.notificationLog.unshift(item);
-  saveState();
-  updateHeaderBadge();
-  if (ui.sheet && ui.sheet.type === 'notif') renderSheet();
-  toast('테스트 알림을 보냈어요');
+  // v3.0.2 — 알림 테스트도 알림함에 저장하지 않는다. 폰 푸시·알림음으로만 한 번 울린다.
   try {
-    if (navigator.vibrate) navigator.vibrate(180);
-  } catch (err) {
-    /* 진동 미지원 기기 무시 */
-  }
-  try {
-    if (typeof Notification !== 'undefined') {
-      if (Notification.permission === 'default') await Notification.requestPermission().catch(() => 'default');
-      if (Notification.permission === 'granted') {
-        new Notification('TEAMLOOK SPORTS', { body: item.body, icon: './icons/icon-192.png' });
-      }
-    }
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') await Notification.requestPermission().catch(() => 'default');
   } catch (err) {
     /* 브라우저 알림 미지원/거부 환경 무시 */
   }
+  const res = fireMatchPush('test', null, '알림 테스트', '알림이 정상적으로 도착했어요. 경기 알림은 폰 푸시·알림음으로만 울리고 알림함에 저장하지 않아요.');
   if (ui.route && ui.route.name === 'my') render();
+  toast(res && res.pushed ? '테스트 알림을 보냈어요 · 알림함에는 저장하지 않아요' : '알림음·진동으로 테스트했어요 · 알림함에는 저장하지 않아요');
+  return res;
 }
 
 function doDeleteAccount() {
@@ -6184,6 +6354,21 @@ const ACTIONS = {
   },
 
   'open-notif': () => openSheet('notif'),
+  'notif-go-settings': () => {
+    // v3.0.2 — 알림함 우측 상단 `설정` 링크 → MY 알림 설정 카드로 이동
+    closeSheet({ nav: true });
+    const focus = () => {
+      const card = document.querySelector('[data-testid="my-notif"]');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+    };
+    if (location.hash === '#/my') {
+      render();
+      setTimeout(focus, 60);
+    } else {
+      navigateTo('#/my');
+      setTimeout(focus, 380);
+    }
+  },
   'notif-open': (el) => {
     const item = state.notificationLog.find((n) => n.id === el.dataset.id);
     if (item) {
@@ -6193,6 +6378,8 @@ const ACTIONS = {
     closeSheet({ nav: true });
     if (item && item.matchId && MATCH_MAP[item.matchId]) {
       navigateTo(`#/match/${item.matchId}`);
+    } else if (item && item.kind === 'newFan' && item.fanId && fanById(v3Fans(), item.fanId)) {
+      navigateTo(`#/fan/${item.fanId}`);
     } else {
       updateHeaderBadge();
       render();
@@ -6668,6 +6855,30 @@ const ACTIONS = {
     render();
     toast(`${setSettingLabel(key)} ${state.settings[key] ? '켜짐' : '꺼짐'}`);
   },
+  // v3.0.2 — 경기 푸시 알림의 `알림음` 스위치(홈 피드 알림음과 같은 설정)
+  'toggle-sound': () => {
+    const on = !feedSoundOn();
+    state.ui.feedSound = on;
+    saveState();
+    if (on) playFeedChime();
+    render();
+    toast(on ? '알림음을 켰어요' : '알림음을 껐어요');
+  },
+  // v3.0.2 — 팬 · 활동 알림 항목별 ON/OFF (localStorage 영속 · 끈 항목은 생성·배지 카운트 제외)
+  'toggle-fan-notif': (el) => {
+    const key = el.dataset.key;
+    if (!FAN_NOTIF_KINDS.includes(key)) return;
+    state.v3.fanNotifPrefs = normalizeFanNotifPrefs(state.v3.fanNotifPrefs);
+    const next = state.v3.fanNotifPrefs[key] === false;
+    state.v3.fanNotifPrefs[key] = next;
+    saveState();
+    if (next) {
+      if (key === 'myGrade') syncMyGradeNotifications();
+      else if (key === 'fanPred') syncFanPredictionNotifications();
+    }
+    render();
+    toast(`${FAN_NOTIF_PREF_LABEL[key]} 알림을 ${next ? '켰어요' : '껐어요'}`);
+  },
   'notif-test': () => {
     if (typeof Notification === 'undefined') {
       toast('이 브라우저는 알림을 지원하지 않아요');
@@ -6926,7 +7137,6 @@ Object.assign(ACTIONS, {
     if (inp) inp.focus();
     toast('아래 내 승부 예상에서 고친 뒤 예상 수정을 눌러 주세요');
   },
-  'v3-share-predict': (el) => openPredictShare(el),
   'v3-predict-sort': (el) => {
     const s = el.dataset.sort;
     if (!['hit', 'popular', 'latest'].includes(s)) return;
@@ -6961,6 +7171,8 @@ Object.assign(ACTIONS, {
       if (i === -1) arr.push(fanId);
       else arr.splice(i, 1);
       saveState();
+      // v3.0.2 — 팬가입한 회원이 예상을 올리면 팬 · 활동 알림
+      if (i === -1) syncFanPredictionNotifications(fanId);
       refreshCheerButtons();
       const fan = fanById(v3Fans(), fanId);
       toast(i === -1 ? `${fan ? fan.name : '회원'} 팬을 눌렀어요 · 팬 +1` : `${fan ? fan.name : '회원'} 팬을 취소했어요 · 팬 −1`);
@@ -7022,8 +7234,10 @@ Object.assign(ACTIONS, {
     if (!state.v3.attendance.includes(key)) {
       state.v3.attendance.push(key);
       saveState();
+      // v3.0.2 — 출석 체크하면 새 팬이 내 팬클럽에 가입 (끈 항목이면 생성 안 됨)
+      const nf = simulateNewFan();
       rerenderKeepScroll();
-      toast(`출석 체크 완료! 연속 출석 ${attendStreak()}일 · 출석 완료 +1`);
+      toast(`출석 체크 완료! 연속 출석 ${attendStreak()}일 · 출석 완료 +1${nf ? ' · 새 팬이 가입했어요' : ''}`);
     } else {
       toast('오늘 출석은 이미 완료했어요');
     }
@@ -7077,7 +7291,6 @@ Object.assign(ACTIONS, {
     if (!c) return;
     toggleV3List('fanOf', c.fanId);
   },
-  'fan-share-card': (el) => openFanShare(el.dataset.fan),
 });
 
 
@@ -7654,6 +7867,10 @@ initNavDepth();
 applyAppearance();
 render();
 loadLiveNews();
+// v3.0.2 — 시작 시 내 예상 채점 · 팬가입 회원의 새 예상 알림 동기화 (끈 항목이면 생성 안 됨)
+syncMyGradeNotifications();
+syncFanPredictionNotifications();
+updateHeaderBadge();
 
 window.__teamlook = { 
   syncRules: () => JSON.parse(JSON.stringify(SYNC_RULES)),
@@ -7692,6 +7909,19 @@ window.__teamlook = {
   }),
   shareCardInfo: () => (ui.lastShareCard ? { text: ui.lastShareCard.text, width: ui.lastShareCard.width, height: ui.lastShareCard.height, len: (ui.lastShareCard.dataUrl || '').length, kind: ui.lastShareCard.kind || '' } : null),
   spamCheck: (text) => spamCheck(text),
+  // v3.0.2 — 알림 분리 검증용: 팬 · 활동 알림 3종 · 본인 설정 · 최근 20건 · 경기 푸시(비저장) 기록
+  fanNotifInfo: () => ({
+    kinds: FAN_NOTIF_KINDS.slice(),
+    labels: { ...FAN_NOTIF_PREF_LABEL },
+    prefs: normalizeFanNotifPrefs(state.v3.fanNotifPrefs),
+    seen: (state.v3.fanNotifSeen || []).slice(),
+    stored: (state.notificationLog || []).map((n) => ({ id: n.id, kind: n.kind, title: n.title, body: n.body, read: !!n.read, at: n.at, matchId: n.matchId || null })),
+    storedCount: (state.notificationLog || []).length,
+    visibleCount: fanNotifications().length,
+    unread: unreadCount(),
+    matchPushLog: JSON.parse(JSON.stringify(MATCH_PUSH_LOG)),
+    matchPushCount: Number((shell && shell.dataset.matchPush) || 0),
+  }),
   // v2.9.0 — 홈 압축 피드 상태(검증용)
   feedInfo: () => {
     const fu = feedUi();
