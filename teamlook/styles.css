@@ -2942,3 +2942,34 @@ a.podium-name { text-decoration: none; color: inherit; }
 /* 11) v3.0.1 — 하단 응원톡 입력창: 안드로이드 3버튼 내비바·제스처 바에 가리지 않게 하단 여백·최소 높이 확보 */
 .room-foot .composer { min-height: 82px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 .view > .composer-wrap .composer { min-height: 78px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+/* 12) v3.0.2 — 내 프로필 사진·아이콘 (MY 네임카드 · 응원톡 · 승부 예상 내 카드 · 랭킹 내 순위 바 공통) */
+.avatar, .vc-avatar, .v3-avatar-sm, .rank-mybar-avatar { overflow: hidden; }
+.avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.avatar-ico { display: block; flex: 0 0 auto; }
+button.avatar-edit { position: relative; border: none; padding: 0; cursor: pointer; overflow: visible; font-family: inherit; }
+button.avatar-edit .avatar-img { border-radius: 50%; }
+.avatar-edit-badge { position: absolute; right: -3px; bottom: -3px; width: 19px; height: 19px; border-radius: 50%; background: #fff; color: var(--navy); display: grid; place-items: center; box-shadow: 0 1px 4px rgba(16, 33, 58, 0.3); }
+.my-hero .avatar-edit-badge { background: rgba(255, 255, 255, 0.94); }
+.avatar-sheet-preview { display: flex; align-items: center; gap: 12px; padding: 4px 2px 10px; }
+.avatar-sheet-preview .avatar { width: 64px; height: 64px; font-size: calc(24px * var(--fs, 1)); }
+.avatar-preview-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.avatar-preview-info strong { font-size: calc(15px * var(--fs, 1)); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avatar-preview-info span { font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); }
+.avatar-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 0 6px; }
+.avatar-sec-head h3 { font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--ink); }
+.avatar-sec-head span { font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.avatar-upload-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; cursor: pointer; overflow: hidden; }
+.avatar-file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.avatar-note { margin: 6px 0 0; font-size: calc(11px * var(--fs, 1)); color: var(--sub); font-weight: 600; line-height: 1.45; }
+.avatar-icon-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.avatar-icon-opt { display: grid; place-items: center; height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 0; }
+.avatar-icon-opt .avatar-icon-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.avatar-icon-opt.active { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy-tint); }
+.avatar-color-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-color { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; display: grid; place-items: center; color: #fff; padding: 0; }
+.avatar-color.active { border-color: var(--ink); }
+.avatar-actions { flex-wrap: wrap; }
+.avatar-actions .btn { flex: 1 1 auto; }
+.nick-avatar-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.nick-avatar-row .btn { flex: 1; height: 42px; }

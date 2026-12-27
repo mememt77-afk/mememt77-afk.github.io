@@ -27,6 +27,21 @@ const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
 const FAN_NOTIF_PREF_LABEL = { fanPred: '팬가입한 회원의 새 예상', myGrade: '내 예상 적중·채점 결과', newFan: '새 팬 생김' };
 const FAN_NOTIF_MAX = 20;
+// v3.0.2 — 내 프로필 사진·아이콘 (MY 네임카드 · 응원톡 · 승부 예상 내 카드 · 랭킹 내 순위 바 공통)
+const AVATAR_ICONS = [
+  { id: 'sport-football', label: '축구' },
+  { id: 'sport-basketball', label: '농구' },
+  { id: 'sport-volleyball', label: '배구' },
+  { id: 'sport-baseball', label: '야구' },
+  { id: 'trophy', label: '트로피' },
+  { id: 'bolt', label: '번개' },
+  { id: 'star', label: '별' },
+  { id: 'crown', label: '왕관' },
+  { id: 'heart', label: '하트' },
+  { id: 'live', label: '라이브' },
+];
+const AVATAR_COLORS = ['#1B3B6F', '#C8102E', '#0B7A4B', '#B7791F', '#5B4B8A', '#1E5AA8', '#0F7B8A', '#B23A48'];
+const AVATAR_PHOTO_MAX = 30000;
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -422,6 +437,8 @@ const ICONS = {
   minus: '<path d="M5 12h14"/>',
   crown: '<path d="M4 17.5h16L18.5 8l-4.2 3.6L12 5.5 9.7 11.6 5.5 8 4 17.5Z"/>',
   edit: '<path d="M4.5 19.5h4l10-10-4-4-10 10v4Z"/><path d="M13.2 6.8l4 4"/>',
+  // v3.0.2 — 프로필 아이콘용 번개
+  bolt: '<path d="M13 3 6.5 13h4.4L9.8 21 17 10.4h-4.5L13 3Z"/>',
 };
 function ico(name, size = 20, cls = '') {
   const p = ICONS[name] || ICONS.dot;
@@ -573,6 +590,8 @@ function defaultState() {
       // v3.0.2 — 팬 · 활동 알림 항목별 ON/OFF · 중복 알림 방지 키
       fanNotifPrefs: { ...FAN_NOTIF_PREF_DEFAULT },
       fanNotifSeen: [],
+      // v3.0.2 — 내 프로필 사진·아이콘 (기본은 이니셜)
+      myAvatar: { type: 'initial', photo: '', icon: '', color: AVATAR_COLORS[0] },
     },
     ui: {
       homeSport: 'all',
@@ -2808,7 +2827,7 @@ function renderMy() {
   return `
     <section class="my-hero" data-testid="my-hero">
       <div class="my-hero-top">
-        <span class="avatar big my-avatar">${esc(initial)}</span>
+        <button class="avatar big my-avatar avatar-edit" type="button" data-act="open-avatar" aria-label="프로필 사진·아이콘 변경" title="프로필 사진·아이콘 변경" data-testid="my-avatar"${myAvatarAttrs()}>${myAvatarInner(48)}<i class="avatar-edit-badge" aria-hidden="true">${ico('edit', 11)}</i></button>
         <div class="profile-info">
           <span class="my-hero-kicker">응원톡 닉네임</span>
           <strong data-testid="my-nickname">${esc(nick)}</strong>
@@ -4767,9 +4786,48 @@ function renderSheet() {
             .join('')}</ul>`
         : '<div class="sheet-empty">아직 차단한 사용자가 없어요.</div>'}
       <div class="sheet-actions"><button class="btn navy" type="button" data-act="close-sheet">확인</button></div>`;
+  } else if (s.type === 'avatar') {
+    // v3.0.2 — 내 프로필 사진·아이콘 변경 바텀 시트
+    const a = myAvatarSpec();
+    const iconMeta = AVATAR_ICONS.find((x) => x.id === a.icon);
+    const modeLabel = a.type === 'photo' ? '내 사진 · 160×160 JPEG' : a.type === 'icon' ? `기본 아이콘 · ${iconMeta ? iconMeta.label : ''}` : '기본 이니셜';
+    const dotColor = a.type === 'icon' ? a.color : AVATAR_COLORS[0];
+    html = `${sheetHead('프로필 사진·아이콘')}
+      <div class="avatar-sheet-preview">
+        <span class="avatar avatar-preview" data-testid="avatar-preview"${myAvatarAttrs()}>${myAvatarInner(64)}</span>
+        <div class="avatar-preview-info">
+          <strong>${esc(state.nickname)}</strong>
+          <span data-testid="avatar-mode-label">${esc(modeLabel)}</span>
+        </div>
+      </div>
+
+      <div class="avatar-sec-head"><h3>사진 올리기</h3><span>160×160 · JPEG · 30KB 이하</span></div>
+      <label class="btn navy avatar-upload-btn">${ico('plus', 15)}<span>사진 올리기</span>
+        <input class="avatar-file-input" type="file" accept="image/*" data-testid="avatar-file" aria-label="프로필 사진 올리기">
+      </label>
+      <p class="avatar-note">고른 사진은 정사각형 가운데로 잘라서 이 기기에만 저장해요.</p>
+
+      <div class="avatar-sec-head"><h3>기본 아이콘</h3><span>10종 · 누르면 바로 적용</span></div>
+      <div class="avatar-icon-grid" role="group" aria-label="기본 아이콘 선택" data-testid="avatar-icon-grid">
+        ${AVATAR_ICONS.map((x) => `<button class="avatar-icon-opt ${a.type === 'icon' && a.icon === x.id ? 'active' : ''}" type="button" data-act="avatar-icon" data-icon="${x.id}" aria-pressed="${a.type === 'icon' && a.icon === x.id}" aria-label="${esc(x.label)} 아이콘" data-testid="avatar-icon-${x.id}"><span class="avatar-icon-dot" style="background:${esc(dotColor)}">${ico(x.id, 18)}</span></button>`).join('')}
+      </div>
+
+      <div class="avatar-sec-head"><h3>배경 컬러</h3><span>${AVATAR_COLORS.length}색</span></div>
+      <div class="avatar-color-row" role="group" aria-label="아이콘 배경 컬러" data-testid="avatar-color-row">
+        ${AVATAR_COLORS.map((c) => `<button class="avatar-color ${a.type === 'icon' && a.color === c ? 'active' : ''}" type="button" data-act="avatar-color" data-color="${c}" aria-pressed="${a.type === 'icon' && a.color === c}" aria-label="배경색 ${c}" data-testid="avatar-color-${c.slice(1)}" style="background:${c}">${a.type === 'icon' && a.color === c ? ico('check', 14) : ''}</button>`).join('')}
+      </div>
+
+      <div class="sheet-actions avatar-actions">
+        <button class="btn" type="button" data-act="avatar-reset" data-testid="avatar-reset">기본 이니셜로 되돌리기</button>
+        <button class="btn navy" type="button" data-act="close-sheet" data-testid="avatar-close">닫기</button>
+      </div>`;
   } else if (s.type === 'nick') {
     html = `${sheetHead('닉네임 변경')}
       <p class="sheet-desc">응원톡에 표시될 이름이에요. 최대 12자까지 쓸 수 있어요.</p>
+      <div class="nick-avatar-row">
+        <span class="avatar big" data-testid="nick-avatar-preview"${myAvatarAttrs()}>${myAvatarInner(48)}</span>
+        <button class="btn" type="button" data-act="open-avatar" data-testid="nick-open-avatar">프로필 사진·아이콘 변경</button>
+      </div>
       <input class="sheet-input" id="nickInput" type="text" maxlength="12" value="${esc(state.nickname)}" aria-label="닉네임 입력" autocomplete="off" data-testid="nick-input">
       <div class="sheet-actions">
         <button class="btn" type="button" data-act="close-sheet">취소</button>
@@ -5080,6 +5138,8 @@ function normalizeV3State(d3, p3) {
     // v3.0.2 — 팬 · 활동 알림 항목별 ON/OFF(localStorage 영속) · 중복 알림 방지 키
     fanNotifPrefs: normalizeFanNotifPrefs(p.fanNotifPrefs || base.fanNotifPrefs),
     fanNotifSeen: Array.isArray(p.fanNotifSeen) ? p.fanNotifSeen.filter((x) => typeof x === 'string').slice(0, 100) : [],
+    // v3.0.2 — 내 프로필 사진·아이콘
+    myAvatar: normalizeMyAvatar(p.myAvatar || base.myAvatar),
   };
 }
 function v3Fans() {
@@ -5200,6 +5260,94 @@ function myTitleText() {
   return on.length ? `${on[on.length - 1].label} 칭호` : '아직 칭호 없음';
 }
 
+// ── v3.0.2 — 내 프로필 사진 · 아이콘 (MY 네임카드 · 응원톡 내 글 · 승부 예상 내 카드 · 랭킹 내 순위 바) ──
+function normalizeMyAvatar(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const color = AVATAR_COLORS.includes(r.color) ? r.color : AVATAR_COLORS[0];
+  const icon = AVATAR_ICONS.some((x) => x.id === r.icon) ? r.icon : '';
+  const photo = typeof r.photo === 'string' && r.photo.startsWith('data:image/') ? r.photo : '';
+  let type = ['initial', 'icon', 'photo'].includes(r.type) ? r.type : 'initial';
+  if (type === 'photo' && !photo) type = 'initial';
+  if (type === 'icon' && !icon) type = 'initial';
+  return { type, photo: type === 'photo' ? photo : '', icon: type === 'icon' ? icon : '', color };
+}
+function myAvatarSpec() {
+  return normalizeMyAvatar(state.v3 && state.v3.myAvatar);
+}
+function myInitial() {
+  return String(state.nickname || '?').trim().charAt(0) || '?';
+}
+// 색 배경 + 흰색 아이콘·사진이 필요한 세 자리(네임카드·내 글·내 예상·랭킹 바)는 공통으로 이 알갱이를 쓴다
+function myAvatarInner(size = 32) {
+  const a = myAvatarSpec();
+  if (a.type === 'photo' && a.photo) return `<img class="avatar-img" src="${esc(a.photo)}" alt="내 프로필 사진">`;
+  if (a.type === 'icon' && a.icon) return ico(a.icon, Math.max(12, Math.round(size * 0.56)), 'avatar-ico');
+  return esc(myInitial());
+}
+function myAvatarAttrs() {
+  const a = myAvatarSpec();
+  if (a.type === 'icon' && a.icon) return ` style="background:${esc(a.color)};color:#fff;" data-avatar="icon" data-icon="${esc(a.icon)}"`;
+  if (a.type === 'photo' && a.photo) return ' data-avatar="photo"';
+  return ' data-avatar="initial"';
+}
+function setMyAvatar(patch) {
+  const cur = myAvatarSpec();
+  state.v3.myAvatar = normalizeMyAvatar({ ...cur, ...patch });
+  saveState();
+  if (ui.sheet && ui.sheet.type === 'avatar') renderSheet();
+  render();
+  return state.v3.myAvatar;
+}
+// 올린 사진을 160×160 정사각 가운데 크롭 + JPEG 압축(dataURL ≤ 30KB 수준)해서 localStorage 데이터URL로 저장
+function handleAvatarFile(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (!/^image\//.test(file.type || '')) {
+    toast('사진 파일(jpg·png·webp)만 올릴 수 있어요');
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    toast('20MB 이하 사진만 올릴 수 있어요');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const size = 160;
+        const cv = document.createElement('canvas');
+        cv.width = size;
+        cv.height = size;
+        const g = cv.getContext('2d');
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const side = Math.min(w, h);
+        const sx = Math.max(0, (w - side) / 2);
+        const sy = Math.max(0, (h - side) / 2);
+        g.fillStyle = '#10213A';
+        g.fillRect(0, 0, size, size);
+        g.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        let url = cv.toDataURL('image/jpeg', 0.82);
+        const ladder = [0.72, 0.62, 0.52, 0.44, 0.36, 0.28];
+        for (let i = 0; i < ladder.length && url.length > AVATAR_PHOTO_MAX; i++) url = cv.toDataURL('image/jpeg', ladder[i]);
+        state.v3.myAvatar = normalizeMyAvatar({ type: 'photo', photo: url, icon: '', color: AVATAR_COLORS[0] });
+        saveState();
+        if (shell) shell.dataset.avatarBytes = String(url.length);
+        if (ui.sheet && ui.sheet.type === 'avatar') renderSheet();
+        render();
+        toast('프로필 사진을 등록했어요 · 이 기기에만 저장돼요');
+      } catch (err) {
+        toast('사진을 처리하지 못했어요 · 다른 사진으로 다시 시도해 주세요');
+      }
+    };
+    img.onerror = () => toast('사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요');
+    img.src = String(reader.result || '');
+  };
+  reader.onerror = () => toast('사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요');
+  reader.readAsDataURL(file);
+}
+
 // ── 랭킹 데이터 ────────────────────────────────────────────────────────────
 function rankingFans(tab, league) {
   let list = v3Fans().slice();
@@ -5271,7 +5419,7 @@ function v3ChatItemHtml(it, locked = false) {
   const baseN = hasSide ? (fan ? fan.fans : 20) : 12 + (v3Hash(String(msgId)) % 180);
   const shownN = baseN + (pressed ? 1 : 0);
   const badge = fan ? `적중 ${fan.hitRate}%${fan.streak >= 2 ? ` · ${fan.streak}연승` : ''}` : '';
-  const ava = fan ? `<span class="vc-avatar" style="background:${esc(fan.color)}" aria-hidden="true">${esc(initial)}</span>` : `<span class="vc-avatar me" aria-hidden="true">${esc(initial)}</span>`;
+  const ava = fan ? `<span class="vc-avatar" style="background:${esc(fan.color)}" aria-hidden="true">${esc(initial)}</span>` : `<span class="vc-avatar me" aria-hidden="true" data-testid="my-chat-avatar"${myAvatarAttrs()}>${myAvatarInner(32)}</span>`;
   const atext = String(it.text || '');
   return `<article class="vc-item ${isMe ? 'me' : 'fan'} side-${sideCls}" data-kind="${isMe ? 'me' : 'fan'}" data-msg-id="${esc(msgId)}" data-user="${esc(user)}" data-fan="${esc(fanId)}" data-testid="v3-msg-${esc(msgId)}">
     <span class="vc-ava">${ava}${isMe ? '' : `<i class="vc-dot ${sideCls}" aria-hidden="true"></i>`}</span>
@@ -5478,7 +5626,7 @@ function myLivePredCardHtml(m, mine) {
   const initial = String(state.nickname || '?').trim().charAt(0) || '?';
   return `<article class="v3-pred-card mine" data-testid="v3-my-pred-card">
     <div class="v3-pred-top">
-      <span class="v3-avatar-sm mine" aria-hidden="true">${esc(initial)}</span>
+      <span class="v3-avatar-sm mine" aria-hidden="true" data-testid="my-pred-avatar"${myAvatarAttrs()}>${myAvatarInner(28)}</span>
       <strong class="v3-pred-name">${esc(state.nickname)}</strong>
       <span class="v3-my-tag">내 예상</span>
       <span class="v3-pred-state" data-testid="v3-my-pred-state">진행중 · 종료 후 자동 채점</span>
@@ -5493,6 +5641,7 @@ function myGradedCardHtml(m, mine, resultScore, graded) {
   const a = TEAMS[m.awayId];
   return `<article class="v3-pred-card mine graded ${graded || ''}" data-testid="v3-my-graded-card" data-result="${graded || 'none'}">
     <div class="v3-pred-top">
+      <span class="v3-avatar-sm mine" aria-hidden="true" data-testid="my-graded-avatar"${myAvatarAttrs()}>${myAvatarInner(28)}</span>
       <strong class="v3-pred-name">${esc(state.nickname)}</strong>
       <span class="v3-my-tag">내 예상</span>
       <span class="v3-grade-badge ${graded || 'live'}" data-testid="v3-my-grade">${graded === 'hit' ? '적중 ✓' : graded === 'miss' ? '빗나감' : '진행중'}</span>
@@ -5866,7 +6015,7 @@ function renderRanking() {
       ${rest.map((it, idx) => rankRowHtml(it, idx + 4, tab)).join('')}
     </div>
     <a class="rank-mybar" href="#/my" data-testid="rank-mybar">
-      <span class="rank-mybar-avatar" aria-hidden="true">${esc(String(state.nickname || '?').charAt(0))}</span>
+      <span class="rank-mybar-avatar" aria-hidden="true" data-testid="rank-mybar-avatar"${myAvatarAttrs()}>${myAvatarInner(30)}</span>
       <span class="rank-mybar-text">내 순위 <b data-testid="rank-my-rank">${my.rank}위</b> · 팬 <b data-testid="rank-my-fans">${my.fans}명</b> · 이번 주 <b class="plus" data-testid="rank-my-weekly">+${my.weekly}</b></span>
       <span class="rank-mybar-go" aria-hidden="true">${ico('chevron', 16)}</span>
     </a>
@@ -6404,6 +6553,28 @@ const ACTIONS = {
 
   'open-nick': () => openSheet('nick'),
   'nick-save': () => saveNickname(),
+  // v3.0.2 — 내 프로필 사진·아이콘 변경
+  'open-avatar': () => openSheet('avatar'),
+  'avatar-icon': (el) => {
+    const id = el.dataset.icon;
+    const meta = AVATAR_ICONS.find((x) => x.id === id);
+    if (!meta) return;
+    const cur = myAvatarSpec();
+    setMyAvatar({ type: 'icon', icon: id, color: cur.color });
+    toast(`프로필 아이콘을 바꿨어요 · ${meta.label}`);
+  },
+  'avatar-color': (el) => {
+    const c = el.dataset.color;
+    if (!AVATAR_COLORS.includes(c)) return;
+    const cur = myAvatarSpec();
+    // 색을 먼저 고르면 기본 축구 아이콘으로 아이콘 모드를 켠다
+    setMyAvatar({ type: 'icon', icon: cur.type === 'icon' && cur.icon ? cur.icon : 'sport-football', color: c });
+    toast('아이콘 배경색을 바꿨어요');
+  },
+  'avatar-reset': () => {
+    setMyAvatar({ type: 'initial', photo: '', icon: '', color: AVATAR_COLORS[0] });
+    toast('기본 이니셜로 되돌렸어요');
+  },
 
   'open-safety': (el) => openSheet('safety', { matchId: el.dataset.match || (ui.route.name === 'match' ? ui.route.id : '') }),
   'safety-report': (el) => {
@@ -7416,6 +7587,11 @@ document.addEventListener('submit', (e) => {
   bumpAction('chat-send');
 });
 
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('avatar-file-input')) handleAvatarFile(t);
+});
+
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (!t) return;
@@ -7909,6 +8085,11 @@ window.__teamlook = {
   }),
   shareCardInfo: () => (ui.lastShareCard ? { text: ui.lastShareCard.text, width: ui.lastShareCard.width, height: ui.lastShareCard.height, len: (ui.lastShareCard.dataUrl || '').length, kind: ui.lastShareCard.kind || '' } : null),
   spamCheck: (text) => spamCheck(text),
+  // v3.0.2 — 내 프로필 사진·아이콘 검증용
+  avatarInfo: () => {
+    const a = myAvatarSpec();
+    return { type: a.type, icon: a.icon, color: a.color, photoLen: (a.photo || '').length, photoPrefix: (a.photo || '').slice(0, 23), stored: JSON.parse(JSON.stringify(state.v3.myAvatar || null)) };
+  },
   // v3.0.2 — 알림 분리 검증용: 팬 · 활동 알림 3종 · 본인 설정 · 최근 20건 · 경기 푸시(비저장) 기록
   fanNotifInfo: () => ({
     kinds: FAN_NOTIF_KINDS.slice(),
