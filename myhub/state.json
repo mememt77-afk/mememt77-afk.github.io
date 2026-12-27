@@ -7,7 +7,7 @@
       "metricType": "youtube",
       "order": 7,
       "title": "유튜브 크림월드",
-      "updatedAt": "2026-12-27T09:32:21.978Z",
+      "updatedAt": "2026-12-27T21:07:19.126Z",
       "url": "https://studio.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA"
     },
     {
@@ -17,7 +17,7 @@
       "metricType": "youtube",
       "order": 8,
       "title": "유튜브 메디컬 아카이브",
-      "updatedAt": "2026-12-27T09:32:21.978Z",
+      "updatedAt": "2026-12-27T21:07:19.126Z",
       "url": "https://www.youtube.com/@medicalarchives_kr"
     },
     {
@@ -27,7 +27,7 @@
       "metricType": "youtube",
       "order": 9,
       "title": "유튜브 고철 할아버지",
-      "updatedAt": "2026-12-27T09:32:21.978Z",
+      "updatedAt": "2026-12-27T21:07:19.126Z",
       "url": "https://www.youtube.com/@gocheol_grandpa"
     },
     {
@@ -37,7 +37,7 @@
       "metricType": "youtube",
       "order": 10,
       "title": "유튜브 오늘의 이슈 1분",
-      "updatedAt": "2026-12-27T09:32:21.978Z",
+      "updatedAt": "2026-12-27T21:07:19.126Z",
       "url": "https://www.youtube.com/@dailyissue_1min"
     },
     {
@@ -47,7 +47,7 @@
       "metricType": "youtube",
       "order": 12,
       "title": "유튜브 이건 뭐꼬!",
-      "updatedAt": "2026-12-27T09:20:41.294Z",
+      "updatedAt": "2026-12-27T21:00:31.862Z",
       "url": "https://www.youtube.com/@igonmwokko"
     },
     {
@@ -57,7 +57,7 @@
       "metricType": "none",
       "order": 15,
       "title": "🏢 밤순이 오피스",
-      "updatedAt": "2026-12-27T09:20:41.294Z",
+      "updatedAt": "2026-12-27T21:00:31.862Z",
       "url": "https://night-office.replit.app"
     },
     {
@@ -67,7 +67,7 @@
       "metricType": "none",
       "order": 16,
       "title": "ElevenLabs",
-      "updatedAt": "2026-12-27T09:20:41.295Z",
+      "updatedAt": "2026-12-27T21:00:31.862Z",
       "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech"
     },
     {
@@ -77,7 +77,7 @@
       "metricType": "none",
       "order": 17,
       "title": "Buffer (자동발행)",
-      "updatedAt": "2026-12-27T09:20:41.295Z",
+      "updatedAt": "2026-12-27T21:00:31.862Z",
       "url": "https://publish.buffer.com/"
     },
     {
@@ -87,95 +87,11 @@
       "metricType": "none",
       "order": 18,
       "title": "Replit (내 앱 관리)",
-      "updatedAt": "2026-12-27T09:20:41.295Z",
+      "updatedAt": "2026-12-27T21:00:31.862Z",
       "url": "https://replit.com/@mememt77"
     }
   ],
   "events": [
-    {
-      "ack": true,
-      "cardId": "yt3",
-      "cardTitle": "유튜브 고철 할아버지",
-      "createdAt": "2026-12-01T12:11:11.215Z",
-      "delta": 2,
-      "id": 86,
-      "metricKey": "subscribers",
-      "metricLabel": "구독자",
-      "newValue": 8,
-      "oldValue": 6,
-      "source": "myhub-hourly",
-      "unit": "명"
-    },
-    {
-      "ack": true,
-      "cardId": "blog1",
-      "cardTitle": "네이버 블로그 1호점 · 주부9단",
-      "createdAt": "2026-12-01T12:11:11.215Z",
-      "delta": 4,
-      "id": 87,
-      "metricKey": "today",
-      "metricLabel": "오늘 방문",
-      "newValue": 9,
-      "oldValue": 5,
-      "source": "myhub-hourly",
-      "unit": "명"
-    },
-    {
-      "ack": true,
-      "cardId": "blog1",
-      "cardTitle": "네이버 블로그 1호점 · 주부9단",
-      "createdAt": "2026-12-01T12:11:11.215Z",
-      "delta": 4,
-      "id": 88,
-      "metricKey": "total",
-      "metricLabel": "누적 방문",
-      "newValue": 75,
-      "oldValue": 71,
-      "source": "myhub-hourly",
-      "unit": "명"
-    },
-    {
-      "ack": true,
-      "cardId": "blog2",
-      "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
-      "createdAt": "2026-12-01T12:11:11.215Z",
-      "delta": 1,
-      "id": 89,
-      "metricKey": "today",
-      "metricLabel": "오늘 방문",
-      "newValue": 9,
-      "oldValue": 8,
-      "source": "myhub-hourly",
-      "unit": "명"
-    },
-    {
-      "ack": true,
-      "cardId": "blog2",
-      "cardTitle": "네이버 블로그 2호점 · 오늘의 가성비",
-      "createdAt": "2026-12-01T12:11:11.215Z",
-      "delta": 1,
-      "id": 90,
-      "metricKey": "total",
-      "metricLabel": "누적 방문",
-      "newValue": 38,
-      "oldValue": 37,
-      "source": "myhub-hourly",
-      "unit": "명"
-    },
-    {
-      "ack": true,
-      "cardId": "yt1",
-      "cardTitle": "유튜브 크림월드",
-      "createdAt": "2026-12-01T20:34:32.248Z",
-      "delta": 366,
-      "id": 91,
-      "metricKey": "views",
-      "metricLabel": "조회수",
-      "newValue": 8097,
-      "oldValue": 7731,
-      "source": "myhub-all",
-      "unit": "회"
-    },
     {
       "ack": true,
       "cardId": "yt1",
@@ -7091,6 +7007,90 @@
       "oldValue": 34794,
       "source": "myhub-all",
       "unit": "회"
+    },
+    {
+      "ack": false,
+      "cardId": "yt1",
+      "cardTitle": "유튜브 크림월드",
+      "createdAt": "2026-12-27T21:07:19.125Z",
+      "delta": 1,
+      "id": 586,
+      "metricKey": "views",
+      "metricLabel": "조회수",
+      "newValue": 26730,
+      "oldValue": 26729,
+      "source": "myhub-all",
+      "unit": "회"
+    },
+    {
+      "ack": false,
+      "cardId": "yt2",
+      "cardTitle": "유튜브 메디컬 아카이브",
+      "createdAt": "2026-12-27T21:07:19.126Z",
+      "delta": 1,
+      "id": 587,
+      "metricKey": "views",
+      "metricLabel": "조회수",
+      "newValue": 17281,
+      "oldValue": 17280,
+      "source": "myhub-all",
+      "unit": "회"
+    },
+    {
+      "ack": false,
+      "cardId": "yt3",
+      "cardTitle": "유튜브 고철 할아버지",
+      "createdAt": "2026-12-27T21:07:19.126Z",
+      "delta": 1,
+      "id": 588,
+      "metricKey": "views",
+      "metricLabel": "조회수",
+      "newValue": 18943,
+      "oldValue": 18942,
+      "source": "myhub-all",
+      "unit": "회"
+    },
+    {
+      "ack": false,
+      "cardId": "yt3",
+      "cardTitle": "유튜브 고철 할아버지",
+      "createdAt": "2026-12-27T21:07:19.126Z",
+      "delta": -1,
+      "id": 589,
+      "metricKey": "subscribers",
+      "metricLabel": "구독자",
+      "newValue": 63,
+      "oldValue": 64,
+      "source": "myhub-all",
+      "unit": "명"
+    },
+    {
+      "ack": false,
+      "cardId": "yt4",
+      "cardTitle": "유튜브 오늘의 이슈 1분",
+      "createdAt": "2026-12-27T21:07:19.126Z",
+      "delta": 7,
+      "id": 590,
+      "metricKey": "views",
+      "metricLabel": "조회수",
+      "newValue": 35832,
+      "oldValue": 35825,
+      "source": "myhub-all",
+      "unit": "회"
+    },
+    {
+      "ack": false,
+      "cardId": "yt4",
+      "cardTitle": "유튜브 오늘의 이슈 1분",
+      "createdAt": "2026-12-27T21:07:19.126Z",
+      "delta": 1,
+      "id": 591,
+      "metricKey": "videos",
+      "metricLabel": "영상",
+      "newValue": 29,
+      "oldValue": 28,
+      "source": "myhub-all",
+      "unit": "개"
     }
   ],
   "lastCoupang": null,
@@ -7098,90 +7098,90 @@
     "yt1": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 74
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 42
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
-        "value": 26729
+        "updatedAt": "2026-12-27T21:07:19.125Z",
+        "value": 26730
       }
     },
     "yt2": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 21
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 37
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
-        "value": 17280
+        "updatedAt": "2026-12-27T21:07:19.126Z",
+        "value": 17281
       }
     },
     "yt3": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
-        "value": 64
+        "updatedAt": "2026-12-27T21:07:19.126Z",
+        "value": 63
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 35
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
-        "value": 18942
+        "updatedAt": "2026-12-27T21:07:19.126Z",
+        "value": 18943
       }
     },
     "yt4": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 78
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
-        "value": 28
+        "updatedAt": "2026-12-27T21:07:19.126Z",
+        "value": 29
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
-        "value": 35825
+        "updatedAt": "2026-12-27T21:07:19.126Z",
+        "value": 35832
       }
     },
     "yt6": {
       "subscribers": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 1
       },
       "videos": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 5
       },
       "views": {
         "source": "myhub-all",
-        "updatedAt": "2026-12-27T09:32:21.978Z",
+        "updatedAt": "2026-12-27T21:07:19.126Z",
         "value": 2704
       }
     }
   },
-  "savedAt": "2026-12-27T09:32:22.895Z",
+  "savedAt": "2026-12-27T21:07:19.530Z",
   "storeId": "s_4d8f95306b00279a",
   "version": 2
 }
