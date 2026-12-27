@@ -3009,3 +3009,27 @@ html[data-theme="dark"] .feed-tag.end { background: rgba(255, 122, 122, 0.16); c
   .feed-top-left .feed-bell { width: 30px; margin-left: -7px; }
   .feed-league { font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); }
 }
+
+/* 18) v3.0.8 — 상태별 경기방 탭(진행 중·종료 3탭 · 예정 4탭) + 예정 경기방 랭킹 TOP 회원 픽 */
+.room-tabs-v3.room-tabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fin-tabs, .fin-tabs.room-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v3-topicks { display: flex; flex-direction: column; min-width: 0; }
+.v3-topick-cards { gap: 10px; }
+.v3-pred-card.topick { padding-bottom: 10px; border-color: #D5DFEC; }
+.v3-topick-rank { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; display: inline-grid; place-items: center; background: var(--navy); color: #fff; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.v3-pred-card.topick[data-rank="1"] .v3-topick-rank { background: #C99500; }
+.v3-pred-card.topick[data-rank="2"] .v3-topick-rank { background: #6B7A90; }
+.v3-pred-card.topick[data-rank="3"] .v3-topick-rank { background: #A66B3A; }
+.v3-topick-ava { text-decoration: none; }
+.v3-topick-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.v3-topick-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 800; white-space: nowrap; }
+.v3-topick-badge.hit { background: var(--navy-tint); color: var(--navy); }
+.v3-topick-badge.streak { background: #FFF1DA; color: #B45309; }
+.v3-pred-card.topick .v3-fan-btn { margin-left: auto; height: 30px; }
+.v3-closed-note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--soft); color: var(--sub); font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 700; }
+html[data-theme="dark"] .v3-pred-card.topick { border-color: #263147; }
+html[data-theme="dark"] .v3-topick-badge.hit { background: #1D2C45; color: #9DC0F5; }
+html[data-theme="dark"] .v3-topick-badge.streak { background: #3A2A12; color: #FFC46B; }
+html[data-theme="dark"] .v3-pred-card.topick[data-rank="1"] .v3-topick-rank,
+html[data-theme="dark"] .v3-pred-card.topick[data-rank="2"] .v3-topick-rank,
+html[data-theme="dark"] .v3-pred-card.topick[data-rank="3"] .v3-topick-rank { color: #16202F; }

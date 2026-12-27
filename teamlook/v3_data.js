@@ -3,7 +3,7 @@
 // 모든 값은 경기 ID·회원 이름 해시 시드(mulberry32)로 결정적으로 만들어진다.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.0.7';
+export const V3_VERSION = '3.0.8';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {
@@ -326,9 +326,9 @@ export function predictionReason(sport, pick, homeShort, awayShort, rng) {
   const A = awayShort;
   const bank = {
     football: {
-      home: [`홈 이점 살아난 ${H}, 측면 공격이 살아나면 충분히 이긴다`, `최근 흐름은 ${H}가 앞선다. 후반 체력에서도 우위`, `${A} 원정 득점력이 떨어져 ${H} 쪽이 앞선다`, `중원 싸움에서 ${H}가 밀리지 않으면 주도권 가져간다`, `${H} 세트피스 집중력이 한 골을 만든다`],
+      home: [`홈 이점 살아난 ${H}, 측면 공격이 살아나면 충분히 이긴다`, `최근 흐름은 ${withJosa(H, '이가')} 앞선다. 후반 체력에서도 우위`, `${A} 원정 득점력이 떨어져 ${H} 쪽이 앞선다`, `중원 싸움에서 ${withJosa(H, '이가')} 밀리지 않으면 주도권 가져간다`, `${H} 세트피스 집중력이 한 골을 만든다`],
       draw: [`전력이 비슷해 한 골 승부, 무승부 가능성 높다`, `서로 수비가 단단해 팽팽한 경기 예상`, `홈·원정 차이가 크지 않아 무승부 쪽으로 본다`],
-      away: [`${A} 수비 조직력이 단단해 원정에서도 해볼 만하다`, `${H} 수비 불안이 겹치면 ${A}가 잡는다`, `${A} 역습 속도가 좋아 원정 승 쪽으로 본다`, `${A} 중원 패스 전개가 ${H}보다 낫다`],
+      away: [`${A} 수비 조직력이 단단해 원정에서도 해볼 만하다`, `${H} 수비 불안이 겹치면 ${withJosa(A, '이가')} 잡는다`, `${A} 역습 속도가 좋아 원정 승 쪽으로 본다`, `${A} 중원 패스 전개가 ${H}보다 낫다`],
     },
     basketball: {
       home: [`${H} 리바운드 우위와 홈 코트 이점을 봤다`, `${H} 외곽슛이 터지면 주도권을 잡는다`, `${H} 골밑 득점력이 꾸준하다`],
@@ -461,6 +461,38 @@ export function buildFanHistory(fan, matches) {
   pickFinished(true);
   pickFinished(false);
   return out;
+}
+
+// -----------------------------------------------------------------------------
+// 6-b. v3.0.8 — 랭킹 TOP 회원 픽 (예정 경기방 승부 예상 탭)
+//    랭킹(적중률순) 상위 회원의 이 경기 예상 — 닉네임·적중률·연승은 buildFans() 랭킹과 똑같이 재사용
+// -----------------------------------------------------------------------------
+export function rankingOrder(fans = []) {
+  return fans.slice().sort((a, b) => b.hitRate - a.hitRate || b.streak - a.streak || b.fans - a.fans);
+}
+export function buildTopFanPicks(m, fans = [], limit = 5) {
+  const ranked = rankingOrder(fans).slice(0, limit);
+  const hShort = (TEAMS[m.homeId] && TEAMS[m.homeId].short) || m.homeId || '홈';
+  const aShort = (TEAMS[m.awayId] && TEAMS[m.awayId].short) || m.awayId || '원정';
+  const hasDraw = m.sport === 'football';
+  return ranked.map((fan, i) => {
+    const rng = mulberry32(v3Hash('topick|' + m.id + '|' + fan.id));
+    const r = rng();
+    let pick;
+    if (hasDraw && r > 0.82) pick = 'draw';
+    else if (r < 0.55) pick = 'home';
+    else pick = 'away';
+    const sc = makeScore(m.sport, pick, rng);
+    return {
+      id: `topick-${m.id}-${fan.id}`,
+      rank: i + 1,
+      fanId: fan.id,
+      pick,
+      h: sc.h,
+      a: sc.a,
+      reason: predictionReason(m.sport, pick, hShort, aShort, rng),
+    };
+  });
 }
 
 // -----------------------------------------------------------------------------

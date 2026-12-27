@@ -15,13 +15,14 @@ import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
   buildFans, fanByName, fanById, fanForUser, recentRecord, recentRecordText, buildClubs, buildPredictions, buildFanHistory,
+  buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
 } from './v3_data.js';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.7';
+const APP_VERSION = '3.0.8';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -691,6 +692,8 @@ const ui = {
   navDepth: 0,
   feedLeagueDraft: null,
   liveTab: {},
+  // v3.0.8 — 예정 경기방 탭(분석 / 승부 예상 / 라인업 / 응원톡)
+  upTab: {},
   sheet: null,
   demoOpen: {},
   predictDraft: {},
@@ -2177,6 +2180,21 @@ function rerenderKeepScroll() {
   });
 }
 
+// v3.0.8 — 경기방 탭 바 바로 아래에 패널 첫 카드가 오도록 스크롤 정렬 (live-tab · up-tab 공용)
+function alignRoomPanelToTabs() {
+  requestAnimationFrame(() => {
+    const tabsEl = document.querySelector('#view .room-tabs');
+    const panel = document.querySelector('#view .room-panels');
+    if (!tabsEl || !panel) {
+      viewEl.scrollTop = 0;
+      return;
+    }
+    const tabsH = tabsEl.getBoundingClientRect().height;
+    const offsetInView = panel.getBoundingClientRect().top - viewEl.getBoundingClientRect().top;
+    viewEl.scrollTop = Math.max(0, Math.round(viewEl.scrollTop + offsetInView - tabsH));
+  });
+}
+
 // 리그 선택 바텀 시트 — 현재 데이터의 전체 리그 체크/해제 · 전체 선택 · 적용
 function feedLeagueSheetHtml() {
   const draft = Array.isArray(ui.feedLeagueDraft) ? ui.feedLeagueDraft : FEED_ALL_LEAGUES;
@@ -3346,27 +3364,17 @@ function voteCardHtml(m) {
   </section>`;
 }
 
-function renderPreview(m) {
+// v3.0.8 — 예정 경기방: 분석 / 승부 예상 / 라인업 / 응원톡 4탭
+function previewAnalysisPanelHtml(m) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
   const pv = m.preview;
-  const on = bellSubbed(m.id);
-  const chatCount = previewChatItems(m).length;
-  return `
-    <section class="match-hero mh-upcoming" data-testid="preview-head">
-      <div class="match-hero-top"><span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span><span class="mh-pill">예정</span></div>
-      <div class="match-hero-teams">
-        <div class="match-hero-team">${emblem(m.homeId, 52)}<strong>${esc(h.short)}</strong><span>홈</span></div>
-        <div class="match-hero-center"><span class="mh-vs">VS</span><time class="mh-time">${fmtTime(m.kickoff)}</time></div>
-        <div class="match-hero-team">${emblem(m.awayId, 52)}<strong>${esc(a.short)}</strong><span>원정</span></div>
-      </div>
-      <p class="match-hero-sub">${esc(slideAccent(m))}</p>
-      <div class="match-hero-meta"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
-      <div class="match-hero-actions">
-        <span class="mh-count" data-testid="countdown">${countdownText(m.kickoff)}</span>
-        <button class="mh-bell ${on ? 'on' : ''}" type="button" data-act="toggle-bell" data-match="${m.id}" aria-pressed="${on}" data-testid="preview-bell">${ico(on ? 'bellFill' : 'bell', 15)} ${on ? '알림 켜짐 · 끄기' : '이 경기 알림 받기'}</button>
-      </div>
-      ${m.focusPlayer ? `<div class="mh-focus"><span class="fp-label">한국인 선수</span><strong>${esc(m.focusPlayer.name)}</strong><span>${esc(m.focusPlayer.note)}</span></div>` : ''}
+  return `${analysisAiCardHtml(m, null)}
+    ${analysisCompareCardHtml(m, null)}
+
+    <section class="card ai-preview" data-testid="preview-ai">
+      <div class="ai-head"><span class="ai-badge">AI 프리뷰</span><span class="sub">기록·흐름 요약 3줄</span></div>
+      <ul class="ai-lines">${pv.ai.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
     </section>
 
     <section class="card" data-testid="preview-form">
@@ -3375,13 +3383,6 @@ function renderPreview(m) {
       ${formRow(a, pv.form.away, pv.avg.away)}
       <div class="form-legend"><span><i class="fb w">승</i>승리</span><span><i class="fb d">무</i>무승부</span><span><i class="fb l">패</i>패배</span></div>
     </section>
-
-    <section class="card ai-preview" data-testid="preview-ai">
-      <div class="ai-head"><span class="ai-badge">AI 프리뷰</span><span class="sub">기록·흐름 요약 3줄</span></div>
-      <ul class="ai-lines">${pv.ai.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-    </section>
-
-    ${voteCardHtml(m)}
 
     <section class="card" data-testid="preview-h2h">
       <div class="card-head"><h2>최근 맞대결 전적</h2><span class="sub">최근 5경기</span></div>
@@ -3406,19 +3407,69 @@ function renderPreview(m) {
         </li>`
         )
         .join('')}</ul>
-    </section>
+    </section>`;
+}
 
-    <section class="card" data-testid="preview-lineup">
+function previewLineupPanelHtml(m) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  return `<section class="card" data-testid="preview-lineup">
       <div class="card-head"><h2>예상 라인업</h2><span class="sub">주요 선수</span></div>
       ${lineupBlock(h, m.sport)}
       ${lineupBlock(a, m.sport)}
-    </section>
+    </section>`;
+}
 
+function previewChatPanelHtml(m) {
+  const chatCount = previewChatItems(m).length;
+  return `${voteCardHtml(m)}
     <section class="card chat-card" data-testid="preview-chat">
       <div class="card-head"><h2>사전 응원톡</h2><span class="sub" data-chat-count>${chatCount}개 메시지</span></div>
       <div class="chat-list" id="chatList" data-testid="chat-list">${chatListHtml(m)}</div>
+    </section>`;
+}
+
+function renderPreview(m) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const on = bellSubbed(m.id);
+  // v3.0.8 — 예정 경기방 4탭: 분석 / 승부 예상 / 라인업 / 응원톡
+  const tab = ['analysis', 'predict', 'lineup', 'chat'].includes(ui.upTab[m.id]) ? ui.upTab[m.id] : 'analysis';
+  const tabs = [
+    { id: 'analysis', label: '분석' },
+    { id: 'predict', label: '승부 예상' },
+    { id: 'lineup', label: '라인업' },
+    { id: 'chat', label: '응원톡' },
+  ];
+  let panel = '';
+  if (tab === 'analysis') panel = previewAnalysisPanelHtml(m);
+  else if (tab === 'predict') panel = predictPanelHtml(m, null);
+  else if (tab === 'lineup') panel = previewLineupPanelHtml(m);
+  else panel = previewChatPanelHtml(m);
+  return `
+    <section class="match-hero mh-upcoming" data-testid="preview-head">
+      <div class="match-hero-top"><span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span><span class="mh-pill">예정</span></div>
+      <div class="match-hero-teams">
+        <div class="match-hero-team">${emblem(m.homeId, 52)}<strong>${esc(h.short)}</strong><span>홈</span></div>
+        <div class="match-hero-center"><span class="mh-vs">VS</span><time class="mh-time">${fmtTime(m.kickoff)}</time></div>
+        <div class="match-hero-team">${emblem(m.awayId, 52)}<strong>${esc(a.short)}</strong><span>원정</span></div>
+      </div>
+      <p class="match-hero-sub">${esc(slideAccent(m))}</p>
+      <div class="match-hero-meta"><span>${ico('calendar', 14)} ${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}</span><span>${ico('flag', 14)} ${esc(m.venue)}</span></div>
+      <div class="match-hero-actions">
+        <span class="mh-count" data-testid="countdown">${countdownText(m.kickoff)}</span>
+        <button class="mh-bell ${on ? 'on' : ''}" type="button" data-act="toggle-bell" data-match="${m.id}" aria-pressed="${on}" data-testid="preview-bell">${ico(on ? 'bellFill' : 'bell', 15)} ${on ? '알림 켜짐 · 끄기' : '이 경기 알림 받기'}</button>
+      </div>
+      ${m.focusPlayer ? `<div class="mh-focus"><span class="fp-label">한국인 선수</span><strong>${esc(m.focusPlayer.name)}</strong><span>${esc(m.focusPlayer.note)}</span></div>` : ''}
     </section>
-    <div class="composer-wrap sticky-bottom" data-testid="preview-composer">${composerHtml(m.id)}</div>
+
+    <div class="room-tabs room-tabs-v3 up-tabs" role="tablist" aria-label="예정 경기방 메뉴">
+      ${tabs
+        .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="up-tab" data-tab="${t.id}" data-match="${m.id}" data-testid="up-tab-${t.id}">${t.label}</button>`)
+        .join('')}
+    </div>
+    <div class="room-panels room-panels-v3" data-tab="${tab}">${panel}</div>
+    ${tab === 'chat' ? `<div class="room-foot" id="roomFoot" data-testid="preview-composer">${composerHtml(m.id)}</div>` : ''}
   `;
 }
 
@@ -4142,18 +4193,18 @@ function liveControlsHtml(sim) {
 
 function renderLiveRoom(m) {
   const sim = ensureSim(m);
-  // v3.0.0 — 경기방 4탭: 중계·응원 / 분석 / 승부 예상 / 라인업
-  const tab = ['chat', 'analysis', 'predict', 'lineup'].includes(ui.liveTab[m.id]) ? ui.liveTab[m.id] : 'chat';
+  // v3.0.8 — 진행 중 경기방 3탭: 중계·응원 / 분석 / 라인업
+  //   승부 예상 탭·등록 폼 제거(예정 경기 전용) — 딥링크나 이전 상태로 predict가 들어와도 자동으로 중계·응원으로 되돌린다
+  if (ui.liveTab[m.id] === 'predict') ui.liveTab[m.id] = 'chat';
+  const tab = ['chat', 'analysis', 'lineup'].includes(ui.liveTab[m.id]) ? ui.liveTab[m.id] : 'chat';
   const tabs = [
     { id: 'chat', label: '중계·응원' },
     { id: 'analysis', label: '분석' },
-    { id: 'predict', label: '승부 예상' },
     { id: 'lineup', label: '라인업' },
   ];
   let panel = '';
   if (tab === 'chat') panel = liveChatPanelHtml(m, sim);
   else if (tab === 'analysis') panel = analysisPanelHtml(m, sim);
-  else if (tab === 'predict') panel = predictPanelHtml(m, sim);
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">* 데모 시나리오 기준 라인업입니다.</p></div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   const demoToggle = `<button class="tracker-toggle sim-panel-btn ${demoOpen ? 'open' : ''}" type="button" data-act="sim-panel-toggle" data-testid="sim-panel-toggle" aria-expanded="${demoOpen ? 'true' : 'false'}" aria-controls="simControls">시연 제어</button>`;
@@ -4166,7 +4217,7 @@ function renderLiveRoom(m) {
       ${periodStripHtml(m, sim)}
       ${tr.html(sim, demoToggle)}
     </div>
-    <div class="room-tabs room-tabs-v3" role="tablist" aria-label="경기방 메뉴">
+    <div class="room-tabs room-tabs-v3 room-tabs-3" role="tablist" aria-label="경기방 메뉴">
       ${tabs
         .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="live-tab" data-tab="${t.id}" data-testid="live-tab-${t.id}">${t.label}</button>`)
         .join('')}
@@ -4193,15 +4244,14 @@ function renderFinished(m) {
   const hasReplay = !!m.live;
   const sim = simStore[m.id] || null;
   const finTabs = state.ui.finTab || {};
-  // v3.0.0 — 종료 경기에도 '승부 예상' 탭: 내 예상 자동 채점 결과 + 팬 예상
-  const ft = ['summary', 'timeline', 'lineup', 'predict'].includes(finTabs[m.id]) ? finTabs[m.id] : 'summary';
+  // v3.0.8 — 종료 경기방 3탭: 결과·응원 / 분석 / 라인업 (승부 예상 탭 제거 — 신규 예상 마감)
+  const ft = ['summary', 'analysis', 'lineup'].includes(finTabs[m.id]) ? finTabs[m.id] : 'summary';
   const tabs = [
-    { id: 'summary', label: '리포트' },
-    { id: 'timeline', label: '타임라인' },
+    { id: 'summary', label: '결과·응원' },
+    { id: 'analysis', label: '분석' },
     { id: 'lineup', label: '라인업' },
-    { id: 'predict', label: '승부 예상' },
   ];
-  const tabBar = `<div class="room-tabs fin-tabs" role="tablist" aria-label="종료 경기 메뉴">${tabs
+  const tabBar = `<div class="room-tabs fin-tabs fin-tabs-3" role="tablist" aria-label="종료 경기 메뉴">${tabs
     .map((t) => `<button class="rtab ${ft === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${ft === t.id}" data-act="fin-tab" data-tab="${t.id}" data-match="${m.id}" data-testid="fin-tab-${t.id}">${t.label}</button>`)
     .join('')}</div>`;
   const hero = `
@@ -4217,20 +4267,24 @@ function renderFinished(m) {
     </section>`;
 
   let body = '';
-  if (ft === 'predict') {
-    body = `<div class="room-panels room-panels-v3" data-tab="predict">${predictPanelHtml(m, null, { finished: true })}</div>`;
-  } else if (ft === 'timeline') {
-    body = `<section class="card" data-testid="finished-timeline">
-      <div class="card-head"><h2>타임라인</h2><span class="sub">${sim ? '이벤트 기록' : '기록 없음'}</span></div>
-      ${sim ? `<ul class="tl-list" id="timelineList" data-testid="finished-timeline-list">${timelineHtml(m)}</ul>` : '<div class="empty-card" data-testid="finished-timeline-empty">이 경기는 이벤트 타임라인 기록이 없어요. 중계 이벤트가 있는 경기는 AI 중계 다시 보기에서 하나씩 볼 수 있어요.</div>'}
-    </section>`;
+  if (ft === 'analysis') {
+    body = `<div class="room-panels room-panels-v3" data-tab="analysis">${finishedAnalysisPanelHtml(m)}</div>`;
   } else if (ft === 'lineup') {
-    body = `<section class="card" data-testid="finished-lineup">
+    body = `<div class="room-panels room-panels-v3" data-tab="lineup">
+    <section class="card" data-testid="finished-lineup">
       <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
       <div class="lineup-wrap" id="lineupBody">${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}<p class="lineup-note">* 데모 기준 라인업입니다.</p></div>
-    </section>`;
+    </section></div>`;
   } else {
-    body = `
+    const mine = myPredictionOf(m.id);
+    const resultScore = finishedScoreOf(m);
+    const graded = mine && resultScore ? gradePick(m.sport, mine.pick, resultScore.home, resultScore.away) : null;
+    body = `<div class="room-panels room-panels-v3" data-tab="summary">
+    <p class="v3-closed-note" data-testid="finish-closed-note">${ico('lock', 13)} 경기 종료 · 새 예상은 마감됐어요</p>
+    ${mine ? `<section class="card v3-fin-my-card" data-testid="finish-my-predict">
+      <div class="card-head"><h2>내 예상 결과</h2><span class="v3-pill">종료 후 자동 채점</span></div>
+      ${myGradedCardHtml(m, mine, resultScore, graded)}
+    </section>` : ''}
     <section class="card" data-testid="finished-key">
       <div class="card-head"><h2>주요 기록</h2><span class="sub">득점자 · MVP</span></div>
       <ul class="key-list">${data.keyPlayers
@@ -4265,7 +4319,8 @@ function renderFinished(m) {
       <p class="chat-closed">종료된 경기라 응원톡 작성과 좋아요를 마감했어요.</p>
     </section>
 
-    ${hasReplay ? `<button class="btn navy wide" type="button" data-act="sim-replay" data-match="${m.id}" data-testid="sim-replay">${ico('reset', 15)} AI 중계 다시 보기</button>` : ''}`;
+    ${hasReplay ? `<button class="btn navy wide" type="button" data-act="sim-replay" data-match="${m.id}" data-testid="sim-replay">${ico('reset', 15)} AI 중계 다시 보기</button>` : ''}
+    </div>`;
   }
   return `${hero}${tabBar}${body}`;
 }
@@ -4398,18 +4453,59 @@ function renderView(route) {
 let lastHash = '';
 function render() {
   const route = parseRoute();
-  const h = location.hash || '#/home';
+  let h = location.hash || '#/home';
   const prevRoute = ui.route;
   if (ui.route && ['home', 'schedule', 'standings', 'news', 'my', 'search'].includes(ui.route.name) && h !== lastHash) {
     ui.listHash = lastHash || '#/home';
   }
-  // v2.6.0 — 경기 상세도 새로 들어올 때는 기본 탭(응원톡/리포트)으로 초기화
+  // v2.6.0 — 경기 상세도 새로 들어올 때는 기본 탭으로 초기화
   // v3.0.0 — MY '내 승부 예상' 등에서 특정 탭으로 바로 들어올 때(pendingMatchTab)는 그 탭을 연다
+  // v3.0.8 — 상태별 경기방 탭: 예정 4탭(분석/승부 예상/라인업/응원톡) · 진행 중 3탭(중계·응원/분석/라인업) · 종료 3탭(결과·응원/분석/라인업)
+  //   승부 예상 탭은 예정 경기 전용 — 해시 딥링크(?tab=predict)로 들어와도 진행 중·종료 경기에서는 자동으로 기본 탭으로 되돌린다
   if (route.name === 'match' && route.id && (!prevRoute || prevRoute.name !== 'match' || prevRoute.id !== route.id)) {
     if (!state.ui.finTab) state.ui.finTab = {};
+    const mm = MATCH_MAP[route.id];
+    const mSt = mm ? (mm.status === 'upcoming' ? 'upcoming' : effectiveStatus(mm)) : '';
     const pend = ui.pendingMatchTab && ui.pendingMatchTab.id === route.id ? ui.pendingMatchTab : null;
-    ui.liveTab[route.id] = pend && ['chat', 'analysis', 'predict', 'lineup'].includes(pend.tab) ? pend.tab : 'chat';
-    state.ui.finTab[route.id] = pend && pend.finTab ? pend.finTab : 'summary';
+    const rawHash = (location.hash || '').replace(/^#\/?/, '');
+    const qi = rawHash.indexOf('?');
+    const qtab = qi >= 0 ? new URLSearchParams(rawHash.slice(qi + 1)).get('tab') || '' : '';
+    const UP_TABS = ['analysis', 'predict', 'lineup', 'chat'];
+    const LIVE_TABS = ['chat', 'analysis', 'lineup'];
+    const FIN_TABS = ['summary', 'analysis', 'lineup'];
+    const fromProfile = !!(prevRoute && (prevRoute.name === 'fan' || prevRoute.name === 'ranking'));
+    if (fromProfile && mm) {
+      // 팬 프로필·랭킹에서 돌아올 때는 보던 탭을 그대로 연다
+      if (mSt === 'upcoming') ui.upTab[route.id] = UP_TABS.includes(ui.upTab[route.id]) ? ui.upTab[route.id] : 'analysis';
+      else if (mSt === 'live') ui.liveTab[route.id] = LIVE_TABS.includes(ui.liveTab[route.id]) ? ui.liveTab[route.id] : 'chat';
+      else if (mSt === 'finished') state.ui.finTab[route.id] = FIN_TABS.includes(state.ui.finTab[route.id]) ? state.ui.finTab[route.id] : 'summary';
+    } else if (mSt === 'upcoming') {
+      const want = pend && UP_TABS.includes(pend.tab) ? pend.tab : qtab;
+      ui.upTab[route.id] = UP_TABS.includes(want) ? want : 'analysis';
+      ui.liveTab[route.id] = 'chat';
+      state.ui.finTab[route.id] = 'summary';
+    } else if (mSt === 'live') {
+      const want = pend && LIVE_TABS.includes(pend.tab) ? pend.tab : qtab;
+      // 진행 중 경기의 predict 요청은 자동으로 중계·응원 탭으로 → 등록 폼이 렌더링되지 않는다
+      ui.liveTab[route.id] = LIVE_TABS.includes(want) ? want : 'chat';
+      state.ui.finTab[route.id] = 'summary';
+    } else if (mSt === 'finished') {
+      const want = pend && FIN_TABS.includes(pend.finTab) ? pend.finTab : qtab;
+      state.ui.finTab[route.id] = FIN_TABS.includes(want) ? want : 'summary';
+      ui.liveTab[route.id] = 'chat';
+    }
+    if (qtab) {
+      const allowed = mSt === 'upcoming' ? UP_TABS : mSt === 'live' ? LIVE_TABS : FIN_TABS;
+      if (!allowed.includes(qtab)) {
+        // 허용되지 않는 탭 딥링크는 주소에서도 지운다 (예: 진행 중 ?tab=predict → #/match/<id>)
+        try {
+          history.replaceState(history.state, '', `#/match/${encodeURIComponent(route.id)}`);
+        } catch (err) {
+          /* ignore */
+        }
+        h = location.hash || '#/home';
+      }
+    }
     ui.pendingMatchTab = null;
   }
   ui.route = route;
@@ -5644,7 +5740,17 @@ function getMatchAnalysis(m, sim) {
   saveState();
   return { ...entry, cached: false, key };
 }
-function analysisPanelHtml(m, sim) {
+// v3.0.8 — AI 경기 분석 카드(하루 1회 캐싱) · 전력 비교 5지표 카드를 따로도 쓸 수 있게 분리 (예정·종료 분석 탭에서 재사용)
+function analysisAiCardHtml(m, sim) {
+  const a = getMatchAnalysis(m, sim);
+  return `<section class="card v3-ai-card" data-testid="v3-analysis-card" data-cached="${a.cached ? '1' : '0'}" data-key="${esc(a.key || '')}">
+    <div class="v3-ai-head"><h2>AI 경기 분석 · 하루 1회 생성</h2><span class="v3-pill" data-testid="v3-analysis-updated">${esc(a.updatedLabel)}</span></div>
+    <ul class="v3-ai-lines" data-testid="v3-analysis-lines">
+      ${a.lines.map((ln, i) => `<li data-testid="v3-analysis-line-${i}"><b>${esc(ln.label)}:</b> ${esc(ln.text)}</li>`).join('')}
+    </ul>
+  </section>`;
+}
+function analysisCompareCardHtml(m, sim) {
   const a = getMatchAnalysis(m, sim);
   const h = TEAMS[m.homeId];
   const aw = TEAMS[m.awayId];
@@ -5665,22 +5771,37 @@ function analysisPanelHtml(m, sim) {
       </div>`;
     })
     .join('');
-  return `
-  <section class="card v3-ai-card" data-testid="v3-analysis-card" data-cached="${a.cached ? '1' : '0'}" data-key="${esc(a.key || '')}">
-    <div class="v3-ai-head"><h2>AI 경기 분석 · 하루 1회 생성</h2><span class="v3-pill" data-testid="v3-analysis-updated">${esc(a.updatedLabel)}</span></div>
-    <ul class="v3-ai-lines" data-testid="v3-analysis-lines">
-      ${a.lines.map((ln, i) => `<li data-testid="v3-analysis-line-${i}"><b>${esc(ln.label)}:</b> ${esc(ln.text)}</li>`).join('')}
-    </ul>
-  </section>
-  <section class="card v3-cmp-card" data-testid="v3-compare-card">
+  return `<section class="card v3-cmp-card" data-testid="v3-compare-card" data-metrics="${a.metrics.length}">
     <div class="card-head"><h2>전력 &amp; 최근 흐름 비교</h2><span class="cmp-legend"><i class="cmp-dot home"></i>${esc(h.short)} <i class="cmp-dot away"></i>${esc(aw.short)}</span></div>
     ${rows}
     <p class="v3-disclaimer" data-testid="v3-analysis-disclaimer">데이터 기반 관전 분석 · 데모 데이터 · 도박/배당 정보 없음</p>
-  </section>
+  </section>`;
+}
+function analysisPanelHtml(m, sim) {
+  return `${analysisAiCardHtml(m, sim)}
+  ${analysisCompareCardHtml(m, sim)}
   <section class="card v3-stats-card" data-testid="v3-analysis-stats">
     <div class="card-head"><h2>세부 경기 기록</h2><span class="sub">실시간 갱신</span></div>
     <div class="stats-wrap" id="statsBody" data-testid="live-stats" data-sig="${statsBodySig(m, sim)}">${statsBodyHtml(m, sim)}</div>
   </section>`;
+}
+// v3.0.8 — 종료 경기방 분석 탭: AI 경기 분석 + 전력 비교 5지표 + (다시보기 기록이 있으면) 세부 기록·타임라인
+function finishedAnalysisPanelHtml(m) {
+  const replay = !!(m.live && simStore[m.id]);
+  const sim = replay ? simStore[m.id] : null;
+  const statsCard = replay
+    ? `<section class="card v3-stats-card" data-testid="v3-analysis-stats">
+    <div class="card-head"><h2>세부 경기 기록</h2><span class="sub">경기 종료</span></div>
+    <div class="stats-wrap" id="statsBody" data-testid="live-stats" data-sig="${statsBodySig(m, sim)}">${statsBodyHtml(m, sim)}</div>
+  </section>`
+    : '';
+  const tlCard = replay
+    ? `<section class="card" data-testid="finished-timeline">
+    <div class="card-head"><h2>타임라인</h2><span class="sub">중계 이벤트 기록</span></div>
+    <ul class="tl-list" id="timelineList" data-testid="finished-timeline-list">${timelineHtml(m)}</ul>
+  </section>`
+    : '';
+  return `${analysisAiCardHtml(m, replay ? sim : null)}${analysisCompareCardHtml(m, replay ? sim : null)}${statsCard}${tlCard}`;
 }
 
 // ── 경기방 · 승부 예상 탭 ─────────────────────────────────────────────────────
@@ -5806,17 +5927,57 @@ function predCardHtml(m, p, finished) {
     </div>
   </article>`;
 }
+// v3.0.8 — 랭킹 TOP 회원 픽 (예정 경기방 승부 예상 탭): 적중률순 랭킹 상위 5명의 이 경기 예상
+function topFanPicksHtml(m, picks) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const cards = picks
+    .map((p) => {
+      const fan = fanById(v3Fans(), p.fanId);
+      if (!fan) return '';
+      const isFan = (state.v3.fanOf || []).includes(fan.id);
+      return `<article class="v3-pred-card topick" data-fan="${esc(fan.id)}" data-rank="${p.rank}" data-pick="${esc(p.pick)}" data-testid="v3-topick-${esc(fan.id)}">
+        <div class="v3-pred-top">
+          <span class="v3-topick-rank" data-testid="v3-topick-rank-${esc(fan.id)}" aria-label="랭킹 ${p.rank}위">${p.rank}</span>
+          <a class="v3-avatar-sm topick-ava" href="#/fan/${esc(fan.id)}" style="background:${esc(fan.color)}" aria-label="${esc(fan.name)} 예상 프로필" data-testid="v3-topick-ava-${esc(fan.id)}">${esc(fan.initial)}</a>
+          <a class="v3-pred-fanlink" href="#/fan/${esc(fan.id)}" data-testid="v3-topick-name-${esc(fan.id)}">${esc(fan.name)}</a>
+          <button class="v3-fan-btn ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(fan.id)}" aria-pressed="${isFan}" data-testid="v3-topick-fanbtn-${esc(fan.id)}">${isFan ? '가입됨 ✓' : '팬가입'}</button>
+        </div>
+        <div class="v3-topick-badges">
+          <span class="v3-topick-badge hit" data-testid="v3-topick-hit-${esc(fan.id)}">적중률 ${fan.hitRate}%</span>
+          <span class="v3-topick-badge streak" data-testid="v3-topick-streak-${esc(fan.id)}">${fan.streak}연승</span>
+        </div>
+        <div class="v3-pred-pick">
+          <span class="v3-pick-pill ${esc(p.pick)}" data-testid="v3-topick-pick-${esc(fan.id)}">${esc(pickLabel(p.pick, h.short, a.short))} (${p.h}:${p.a})</span>
+        </div>
+        <p class="v3-pred-reason" data-testid="v3-topick-reason-${esc(fan.id)}">${esc(p.reason)}</p>
+      </article>`;
+    })
+    .join('');
+  return `<section class="v3-topicks" data-testid="v3-top-picks" data-count="${picks.length}">
+      <div class="v3-list-head">
+        <h2>랭킹 TOP 회원 픽</h2>
+        <a class="v3-rank-link" href="#/ranking" data-testid="v3-top-picks-rank-link">팬 랭킹 · TOP 100 ${ico('chevron', 12)}</a>
+      </div>
+      <div class="v3-pred-cards v3-topick-cards" data-testid="v3-top-pick-cards">${cards}</div>
+    </section>`;
+}
 function predictPanelHtml(m, sim, opts = {}) {
   const finished = !!opts.finished;
   const mine = myPredictionOf(m.id);
   const resultScore = finished ? finishedScoreOf(m) : null;
   const graded = mine && resultScore ? gradePick(m.sport, mine.pick, resultScore.home, resultScore.away) : null;
   const sort = ['hit', 'popular', 'latest'].includes(state.ui.v3PredSort) ? state.ui.v3PredSort : 'hit';
-  const cards = buildPredictions(m, v3Fans()).map((p) => ({
-    ...p,
-    fan: fanById(v3Fans(), p.fanId),
-    grade: finished && resultScore ? gradePick(m.sport, p.pick, resultScore.home, resultScore.away) : null,
-  }));
+  // v3.0.8 — 랭킹 TOP 회원 픽(적중률순 상위 5명)은 예정 경기 승부 예상 탭에만 — 관심 많은 팬 예상 목록과 회원 중복 0
+  const topPicks = finished ? [] : buildTopFanPicks(m, v3Fans(), 5);
+  const topIds = new Set(topPicks.map((p) => p.fanId));
+  const cards = buildPredictions(m, v3Fans())
+    .filter((p) => !topIds.has(p.fanId))
+    .map((p) => ({
+      ...p,
+      fan: fanById(v3Fans(), p.fanId),
+      grade: finished && resultScore ? gradePick(m.sport, p.pick, resultScore.home, resultScore.away) : null,
+    }));
   if (sort === 'popular') cards.sort((x, y) => y.likes - x.likes);
   else if (sort === 'latest') cards.sort((x, y) => x.minutesAgo - y.minutesAgo);
   else cards.sort((x, y) => (y.fan ? y.fan.hitRate : 0) - (x.fan ? x.fan.hitRate : 0));
@@ -5831,6 +5992,7 @@ function predictPanelHtml(m, sim, opts = {}) {
   <div class="v3-predict-wrap" data-testid="v3-predict-panel" data-finished="${finished ? '1' : '0'}">
     <div class="v3-predict-topline"><span class="v3-free">100% 무료 승부 예상 · 칭호·배지 명예 시스템</span><a class="v3-rank-link" href="#/ranking" data-testid="predict-rank-link">팬 랭킹 · TOP 100 ${ico('chevron', 12)}</a></div>
     ${finished ? '' : predictFormHtml(m, predictDraftOf(m), mine)}
+    ${finished ? '' : topFanPicksHtml(m, topPicks)}
     <section class="v3-pred-list" data-testid="v3-pred-list">
       <div class="v3-list-head">
         <h2>관심 많은 팬 예상</h2>
@@ -5861,8 +6023,9 @@ function handlePredictSubmit(form) {
   }
   const pick = m.sport === 'football' ? d.pick : d.pick === 'draw' ? 'home' : d.pick;
   if (!['home', 'draw', 'away'].includes(pick)) return;
-  if (m.status === 'finished' || effectiveStatus(m) === 'finished') {
-    toast('종료된 경기에는 새 예상을 올릴 수 없어요');
+  // v3.0.8 — 승부 예상은 경기 시작 전(예정 경기)에만 등록·수정할 수 있다
+  if (m.status !== 'upcoming' || effectiveStatus(m) !== 'upcoming') {
+    toast('예정된 경기에서만 승부 예상을 남길 수 있어요');
     return;
   }
   const max = scoreMaxOf(m.sport);
@@ -6443,6 +6606,7 @@ function doDeleteAccount() {
   state.nickname = '게스트';
   for (const k of Object.keys(simStore)) delete simStore[k];
   ui.liveTab = {};
+  ui.upTab = {};
   saveState();
   closeSheet({ nav: true });
   ui.listHash = '#/home';
@@ -6456,6 +6620,7 @@ function doResetData() {
   for (const k of Object.keys(simStore)) delete simStore[k];
   for (const k of Object.keys(trackers)) delete trackers[k];
   ui.liveTab = {};
+  ui.upTab = {};
   saveState();
   closeSheet();
   render();
@@ -6936,7 +7101,8 @@ const ACTIONS = {
     const id = el.dataset.match || (ui.route && ui.route.id);
     if (!id) return;
     if (!state.ui.finTab) state.ui.finTab = {};
-    state.ui.finTab[id] = ['summary', 'timeline', 'lineup', 'predict'].includes(el.dataset.tab) ? el.dataset.tab : 'summary';
+    // v3.0.8 — 종료 경기방 3탭: 결과·응원(summary) / 분석(analysis) / 라인업(lineup)
+    state.ui.finTab[id] = ['summary', 'analysis', 'lineup'].includes(el.dataset.tab) ? el.dataset.tab : 'summary';
     render();
   },
   'set-fontsize': (el) => {
@@ -7207,24 +7373,24 @@ const ACTIONS = {
 
   'live-tab': (el) => {
     const id = ui.route.id;
-    const tab = el.dataset.tab;
+    // v3.0.8 — 진행 중 경기방 3탭: 중계·응원(chat) / 분석(analysis) / 라인업(lineup) — 승부 예상 탭 없음
+    const tab = ['chat', 'analysis', 'lineup'].includes(el.dataset.tab) ? el.dataset.tab : 'chat';
     ui.liveTab[id] = tab;
     render();
-    // v2.8.2 — 통계·타임라인·라인업 탭: 내용이 위 sticky 헤더에 가리지 않고 바로 보이게 스크롤을 맞춘다
+    // v2.8.2 — 통계·라인업 탭: 내용이 위 sticky 헤더에 가리지 않고 바로 보이게 스크롤을 맞춘다
     // v3.0.1 — sticky 헤더가 탭 바 하나로 줄어서, 탭 바 바로 아래에 패널 첫 카드가 오도록 맞춘다
-    if (tab !== 'chat') {
-      requestAnimationFrame(() => {
-        const tabsEl = document.querySelector('#view .room-tabs');
-        const panel = document.querySelector('#view .room-panels');
-        if (!tabsEl || !panel) {
-          viewEl.scrollTop = 0;
-          return;
-        }
-        const tabsH = tabsEl.getBoundingClientRect().height;
-        const offsetInView = panel.getBoundingClientRect().top - viewEl.getBoundingClientRect().top;
-        viewEl.scrollTop = Math.max(0, Math.round(viewEl.scrollTop + offsetInView - tabsH));
-      });
-    }
+    if (tab !== 'chat') alignRoomPanelToTabs();
+  },
+  'up-tab': (el) => {
+    // v3.0.8 — 예정 경기방 탭 전환: 분석 / 승부 예상 / 라인업 / 응원톡
+    const id = el.dataset.match || (ui.route && ui.route.id);
+    const mm = id ? MATCH_MAP[id] : null;
+    if (!mm || mm.status !== 'upcoming') return;
+    const tab = el.dataset.tab;
+    if (!['analysis', 'predict', 'lineup', 'chat'].includes(tab)) return;
+    ui.upTab[id] = tab;
+    render();
+    alignRoomPanelToTabs();
   },
   like: (el) => {
     // 종료된 경기(응원방 마감)에서는 좋아요를 받지 않는다
@@ -7402,7 +7568,8 @@ Object.assign(ACTIONS, {
   // ── 승부 예상 ───────────────────────────────────────────────────────────
   'v3-pick': (el) => {
     const m = curMatch();
-    if (!m) return;
+    // v3.0.8 — 승부 예상 입력은 예정 경기에서만 (진행 중·종료 경기는 폼 자체가 없다)
+    if (!m || m.status !== 'upcoming') return;
     const d = predictDraftOf(m);
     const pick = el.dataset.pick;
     if (!['home', 'draw', 'away'].includes(pick)) return;
@@ -7417,7 +7584,7 @@ Object.assign(ACTIONS, {
   },
   'v3-score': (el) => {
     const m = curMatch();
-    if (!m) return;
+    if (!m || m.status !== 'upcoming') return;
     const d = predictDraftOf(m);
     const side = el.dataset.side === 'away' ? 'a' : 'h';
     const delta = Number(el.dataset.delta) || 0;
@@ -7429,6 +7596,8 @@ Object.assign(ACTIONS, {
     refreshPredictDraftUI();
   },
   'v3-edit-predict': () => {
+    const cm = curMatch();
+    if (!cm || cm.status !== 'upcoming') return;
     const form = document.querySelector('[data-testid="v3-predict-form"]');
     const inp = $('v3ReasonInput');
     if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -7547,7 +7716,9 @@ Object.assign(ACTIONS, {
     if (!m) return;
     closeSheet({ nav: true });
     const finished = effectiveStatus(m) === 'finished' || m.status === 'finished';
-    ui.pendingMatchTab = { id, tab: finished ? 'chat' : 'predict', finTab: finished ? 'predict' : null };
+    const upcoming = m.status === 'upcoming' && !finished;
+    // v3.0.8 — 승부 예상 탭은 예정 경기방에만: 진행 중·종료 경기는 기본 탭으로 연다
+    ui.pendingMatchTab = { id, tab: upcoming ? 'predict' : 'chat', finTab: finished ? 'summary' : null };
     navigateTo(`#/match/${id}`);
     if (location.hash === `#/match/${id}`) render();
   },
