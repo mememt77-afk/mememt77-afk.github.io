@@ -3,7 +3,7 @@
 // 모든 값은 경기 ID·회원 이름 해시 시드(mulberry32)로 결정적으로 만들어진다.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.0.8';
+export const V3_VERSION = '3.0.9';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {
@@ -470,6 +470,80 @@ export function buildFanHistory(fan, matches) {
 export function rankingOrder(fans = []) {
   return fans.slice().sort((a, b) => b.hitRate - a.hitRate || b.streak - a.streak || b.fans - a.fans);
 }
+
+// -----------------------------------------------------------------------------
+// 6-c. v3.0.9 — 승리 폭 · 총 득점 흐름 (예정 경기 승부 예상 선택 칩 + TOP 회원 픽 태그)
+//    종목별 자체 평균 기준: 축구 2골 · 농구 165점 · 배구 4세트 · 야구 7점
+//    (기존 승부 예상 용어를 쓰지 않고 '승리 폭 · 총 득점 흐름'이라는 관전 분석 표현만 사용)
+// -----------------------------------------------------------------------------
+const MARGIN_BANK = {
+  football: [
+    { value: 'close', label: '접전 (1골 차)', tag: '1골 차' },
+    { value: 'wide', label: '완승 (2골 차+)', tag: '2골 차+' },
+  ],
+  basketball: [
+    { value: 'close', label: '접전 (5점 차 이내)', tag: '5점 차 이내' },
+    { value: 'wide', label: '완승 (6점 차+)', tag: '6점 차+' },
+  ],
+  volleyball: [
+    { value: 'close', label: '풀세트 접전', tag: '풀세트 접전' },
+    { value: 'wide', label: '1세트+ 차 완승', tag: '1세트 차+' },
+  ],
+  baseball: [
+    { value: 'close', label: '접전 (1~2점 차)', tag: '1~2점 차' },
+    { value: 'wide', label: '완승 (3점 차+)', tag: '3점 차+' },
+  ],
+};
+const FLOW_BANK = {
+  football: [
+    { value: 'low', label: '저득점 (2골 이하)', tag: '저득점' },
+    { value: 'high', label: '다득점 (3골 이상)', tag: '다득점' },
+  ],
+  basketball: [
+    { value: 'low', label: '수비전 (저득점)', tag: '수비전' },
+    { value: 'high', label: '난타전 (다득점)', tag: '난타전' },
+  ],
+  volleyball: [
+    { value: 'low', label: '빠른 종료 (저득점)', tag: '빠른 종료' },
+    { value: 'high', label: '장기전 (다득점)', tag: '장기전' },
+  ],
+  baseball: [
+    { value: 'low', label: '투수전 (저득점)', tag: '투수전' },
+    { value: 'high', label: '타격전 (다득점)', tag: '타격전' },
+  ],
+};
+export function marginOptionsOf(sport) {
+  return (MARGIN_BANK[sport] || MARGIN_BANK.football).map((o) => ({ ...o }));
+}
+export function flowOptionsOf(sport) {
+  return (FLOW_BANK[sport] || FLOW_BANK.football).map((o) => ({ ...o }));
+}
+export function marginTagOf(sport, value) {
+  if (value === 'draw') return '무승부';
+  const o = (MARGIN_BANK[sport] || MARGIN_BANK.football).find((x) => x.value === value);
+  return o ? o.tag : '';
+}
+export function flowTagOf(sport, value) {
+  const o = (FLOW_BANK[sport] || FLOW_BANK.football).find((x) => x.value === value);
+  return o ? o.tag : '';
+}
+// 예상 스코어 → 종목 평균 기준으로 승리 폭·총 득점 흐름 판정 (TOP 회원 픽 태그)
+export function marginOfScore(sport, pick, h, a) {
+  if (sport === 'football' && pick === 'draw') return 'draw';
+  const d = Math.abs(h - a);
+  if (sport === 'basketball') return d <= 5 ? 'close' : 'wide';
+  if (sport === 'volleyball') return d === 1 ? 'close' : 'wide';
+  if (sport === 'baseball') return d <= 2 ? 'close' : 'wide';
+  return d <= 1 ? 'close' : 'wide';
+}
+export function flowOfScore(sport, h, a) {
+  const t = h + a;
+  if (sport === 'basketball') return t <= 165 ? 'low' : 'high';
+  if (sport === 'volleyball') return t <= 4 ? 'low' : 'high';
+  if (sport === 'baseball') return t <= 7 ? 'low' : 'high';
+  return t <= 2 ? 'low' : 'high';
+}
+
 export function buildTopFanPicks(m, fans = [], limit = 5) {
   const ranked = rankingOrder(fans).slice(0, limit);
   const hShort = (TEAMS[m.homeId] && TEAMS[m.homeId].short) || m.homeId || '홈';
@@ -490,6 +564,8 @@ export function buildTopFanPicks(m, fans = [], limit = 5) {
       pick,
       h: sc.h,
       a: sc.a,
+      margin: marginOfScore(m.sport, pick, sc.h, sc.a),
+      flow: flowOfScore(m.sport, sc.h, sc.a),
       reason: predictionReason(m.sport, pick, hShort, aShort, rng),
     };
   });

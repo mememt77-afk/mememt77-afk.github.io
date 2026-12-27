@@ -17,12 +17,13 @@ import {
   buildFans, fanByName, fanById, fanForUser, recentRecord, recentRecordText, buildClubs, buildPredictions, buildFanHistory,
   buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
+  marginOptionsOf, flowOptionsOf, marginTagOf, flowTagOf,
 } from './v3_data.js';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.8';
+const APP_VERSION = '3.0.9';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -5821,24 +5822,44 @@ function predictDraftOf(m) {
   let d = ui.predictDraft[m.id];
   if (!d) {
     const mine = myPredictionOf(m.id);
-    if (mine) d = { pick: mine.pick, h: mine.h, a: mine.a, reason: mine.reason || '' };
+    if (mine) d = { pick: mine.pick, h: mine.h, a: mine.a, reason: mine.reason || '', margin: mine.margin || null, flow: mine.flow || null };
     else {
       const sc = defaultScoreOf(m.sport);
-      d = { pick: 'home', h: sc.h, a: sc.a, reason: '' };
+      d = { pick: 'home', h: sc.h, a: sc.a, reason: '', margin: null, flow: null };
     }
     ui.predictDraft[m.id] = d;
   }
   if (m.sport !== 'football' && d.pick === 'draw') d.pick = 'home';
+  // v3.0.9 — 승리 폭·총 득점 흐름: 종목에 없는 값은 비우고, 무승부 예상이면 승리 폭 없음
+  if (!['close', 'wide'].includes(d.margin)) d.margin = null;
+  if (!['low', 'high'].includes(d.flow)) d.flow = null;
+  if (d.pick === 'draw') d.margin = null;
   return d;
+}
+// v3.0.9 — 승리 폭 · 총 득점 흐름 태그 (선택한 값만 표시 · inner: 카드 span / 시트 em)
+function predictExtraTagsHtml(sport, src, testPrefix, inner = 'span') {
+  const list = [];
+  if (src && src.margin) {
+    const t = marginTagOf(sport, src.margin);
+    if (t) list.push(`<${inner} class="v3-atag margin" data-testid="${testPrefix}-margin">${esc(t)}</${inner}>`);
+  }
+  if (src && src.flow) {
+    const t = flowTagOf(sport, src.flow);
+    if (t) list.push(`<${inner} class="v3-atag flow" data-testid="${testPrefix}-flow">${esc(t)}</${inner}>`);
+  }
+  return list.length ? `<span class="v3-atags" data-testid="${testPrefix}-tags">${list.join('')}</span>` : '';
 }
 function predictFormHtml(m, draft, mine) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
   const hasDraw = m.sport === 'football';
+  const isDraw = draft.pick === 'draw';
+  const marginOpts = marginOptionsOf(m.sport);
+  const flowOpts = flowOptionsOf(m.sport);
   const submitLabel = mine ? '예상 수정' : '예상 등록';
   return `<section class="card v3-my-pred" data-testid="v3-predict-form">
     <div class="card-head"><h2>내 승부 예상</h2><span class="v3-pill">무료 · 종료 후 자동 채점</span></div>
-    <form data-form="predict" data-match="${esc(m.id)}" autocomplete="off">
+    <form data-form="predict" data-match="${esc(m.id)}" data-sport="${esc(m.sport)}" autocomplete="off">
       <div class="v3-pick-row" role="group" aria-label="승부 예상 선택">
         <button class="v3-pick-btn ${draft.pick === 'home' ? 'active' : ''}" type="button" data-act="v3-pick" data-pick="home" aria-pressed="${draft.pick === 'home'}" data-testid="v3-pick-home">${esc(h.short)} 승</button>
         ${hasDraw ? `<button class="v3-pick-btn ${draft.pick === 'draw' ? 'active' : ''}" type="button" data-act="v3-pick" data-pick="draw" aria-pressed="${draft.pick === 'draw'}" data-testid="v3-pick-draw">무승부</button>` : ''}
@@ -5858,6 +5879,21 @@ function predictFormHtml(m, draft, mine) {
             <b class="v3-score-num" data-testid="v3-score-away">${draft.a}</b>
             <button class="v3-step" type="button" data-act="v3-score" data-side="away" data-delta="1" aria-label="원정 점수 늘리기" data-testid="v3-score-away-plus">${ico('plus', 13)}</button>
           </span>
+        </div>
+      </div>
+      <!-- v3.0.9 — 승리 폭 · 총 득점 흐름 (선택 칩 · 무승부 예상이면 승리 폭 비활성) -->
+      <div class="v3-extra-grid">
+        <div class="v3-extra-group" data-testid="v3-margin-group" data-disabled="${isDraw ? '1' : '0'}">
+          <div class="v3-extra-head"><span class="v3-extra-lbl">승리 폭</span><span class="v3-extra-opt" data-testid="v3-margin-hint">${isDraw ? '무승부 예상' : '선택'}</span></div>
+          <div class="v3-extra-chips" role="group" aria-label="승리 폭 선택">
+            ${marginOpts.map((o) => { const on = !isDraw && draft.margin === o.value; return `<button class="v3-xchip ${on ? 'active' : ''}" type="button" data-act="v3-margin" data-val="${esc(o.value)}" aria-pressed="${on}" data-testid="v3-margin-${esc(o.value)}"${isDraw ? ' disabled aria-disabled="true"' : ''}>${esc(o.label)}</button>`; }).join('')}
+          </div>
+        </div>
+        <div class="v3-extra-group" data-testid="v3-flow-group" data-disabled="0">
+          <div class="v3-extra-head"><span class="v3-extra-lbl">총 득점 흐름</span><span class="v3-extra-opt" data-testid="v3-flow-hint">선택</span></div>
+          <div class="v3-extra-chips" role="group" aria-label="총 득점 흐름 선택">
+            ${flowOpts.map((o) => { const on = draft.flow === o.value; return `<button class="v3-xchip ${on ? 'active' : ''}" type="button" data-act="v3-flow" data-val="${esc(o.value)}" aria-pressed="${on}" data-testid="v3-flow-${esc(o.value)}">${esc(o.label)}</button>`; }).join('')}
+          </div>
         </div>
       </div>
       <input class="v3-reason-input" id="v3ReasonInput" name="reason" type="text" maxlength="60" value="${esc(draft.reason || '')}" placeholder="예상 이유 한 줄 남기기 (링크·광고 자동 차단)" aria-label="예상 이유" data-testid="v3-reason-input">
@@ -5880,7 +5916,7 @@ function myLivePredCardHtml(m, mine) {
       <span class="v3-pred-state" data-testid="v3-my-pred-state">진행중 · 종료 후 자동 채점</span>
       <button class="v3-follow-btn" type="button" data-act="v3-edit-predict" data-testid="v3-edit-predict">${ico('edit', 12)} 수정</button>
     </div>
-    <div class="v3-pred-pick"><span class="v3-pick-pill ${esc(mine.pick)}">${esc(pickLabel(mine.pick, h.short, a.short))} (${mine.h}:${mine.a})</span></div>
+    <div class="v3-pred-pick"><span class="v3-pick-pill ${esc(mine.pick)}">${esc(pickLabel(mine.pick, h.short, a.short))} (${mine.h}:${mine.a})</span>${predictExtraTagsHtml(m.sport, mine, 'v3-my-pred')}</div>
     <p class="v3-pred-reason">${esc(mine.reason || '이유 없이 등록한 예상')}</p>
   </article>`;
 }
@@ -5894,7 +5930,7 @@ function myGradedCardHtml(m, mine, resultScore, graded) {
       <span class="v3-my-tag">내 예상</span>
       <span class="v3-grade-badge ${graded || 'live'}" data-testid="v3-my-grade">${graded === 'hit' ? '적중 ✓' : graded === 'miss' ? '빗나감' : '진행중'}</span>
     </div>
-    <div class="v3-pred-pick"><span class="v3-pick-pill ${esc(mine.pick)}">${esc(pickLabel(mine.pick, h.short, a.short))} (${mine.h}:${mine.a}) 예상</span><span class="v3-actual">실제 결과 <b>${resultScore ? `${resultScore.home} : ${resultScore.away}` : '-'}</b></span></div>
+    <div class="v3-pred-pick"><span class="v3-pick-pill ${esc(mine.pick)}">${esc(pickLabel(mine.pick, h.short, a.short))} (${mine.h}:${mine.a}) 예상</span>${predictExtraTagsHtml(m.sport, mine, 'v3-my-graded')}<span class="v3-actual">실제 결과 <b>${resultScore ? `${resultScore.home} : ${resultScore.away}` : '-'}</b></span></div>
     <p class="v3-pred-reason">${esc(mine.reason || '이유 없이 등록한 예상')}</p>
   </article>`;
 }
@@ -5936,7 +5972,9 @@ function topFanPicksHtml(m, picks) {
       const fan = fanById(v3Fans(), p.fanId);
       if (!fan) return '';
       const isFan = (state.v3.fanOf || []).includes(fan.id);
-      return `<article class="v3-pred-card topick" data-fan="${esc(fan.id)}" data-rank="${p.rank}" data-pick="${esc(p.pick)}" data-testid="v3-topick-${esc(fan.id)}">
+      const mTag = marginTagOf(m.sport, p.margin);
+      const fTag = flowTagOf(m.sport, p.flow);
+      return `<article class="v3-pred-card topick" data-fan="${esc(fan.id)}" data-rank="${p.rank}" data-pick="${esc(p.pick)}" data-margin="${esc(p.margin || '')}" data-flow="${esc(p.flow || '')}" data-testid="v3-topick-${esc(fan.id)}">
         <div class="v3-pred-top">
           <span class="v3-topick-rank" data-testid="v3-topick-rank-${esc(fan.id)}" aria-label="랭킹 ${p.rank}위">${p.rank}</span>
           <a class="v3-avatar-sm topick-ava" href="#/fan/${esc(fan.id)}" style="background:${esc(fan.color)}" aria-label="${esc(fan.name)} 예상 프로필" data-testid="v3-topick-ava-${esc(fan.id)}">${esc(fan.initial)}</a>
@@ -5949,6 +5987,10 @@ function topFanPicksHtml(m, picks) {
         </div>
         <div class="v3-pred-pick">
           <span class="v3-pick-pill ${esc(p.pick)}" data-testid="v3-topick-pick-${esc(fan.id)}">${esc(pickLabel(p.pick, h.short, a.short))} (${p.h}:${p.a})</span>
+          <span class="v3-atags v3-topick-tags" data-testid="v3-topick-tags-${esc(fan.id)}">
+            <span class="v3-atag margin" data-testid="v3-topick-margin-${esc(fan.id)}">${esc(mTag)}</span>
+            <span class="v3-atag flow" data-testid="v3-topick-flow-${esc(fan.id)}">${esc(fTag)}</span>
+          </span>
         </div>
         <p class="v3-pred-reason" data-testid="v3-topick-reason-${esc(fan.id)}">${esc(p.reason)}</p>
       </article>`;
@@ -6033,7 +6075,10 @@ function handlePredictSubmit(form) {
   const a = Math.max(0, Math.min(max, Math.round(Number(d.a) || 0)));
   const had = !!myPredictionOf(matchId);
   const now = Date.now();
-  state.v3.predicts[matchId] = { pick, h, a, reason: reasonRaw, at: had ? state.v3.predicts[matchId].at : now, updatedAt: now };
+  // v3.0.9 — 승리 폭 · 총 득점 흐름 (선택 값만 저장 · 무승부 예상이면 승리 폭 없음)
+  const margin = pick === 'draw' ? null : ['close', 'wide'].includes(d.margin) ? d.margin : null;
+  const flow = ['low', 'high'].includes(d.flow) ? d.flow : null;
+  state.v3.predicts[matchId] = { pick, h, a, reason: reasonRaw, margin, flow, at: had ? state.v3.predicts[matchId].at : now, updatedAt: now };
   saveState();
   // v3.0.2 — 예상을 새로 올리면 새 팬이 내 팬클럽에 가입 (끈 항목이면 생성 안 됨)
   if (!had) simulateNewFan();
@@ -6405,8 +6450,9 @@ function myPredictsSheetHtml() {
       const a = TEAMS[m.awayId];
       const badge = grade === 'hit' ? '<em class="v3-mini-badge hit">적중 ✓</em>' : grade === 'miss' ? '<em class="v3-mini-badge miss">빗나감</em>' : '<em class="v3-mini-badge live">진행중</em>';
       const actual = status === 'finished' && score ? ` · 실제 ${score.home}:${score.away}` : '';
+      const tags = predictExtraTagsHtml(m.sport, p, `my-pred-${matchId}`, 'em');
       return `<button class="kr-sheet-item" type="button" data-act="my-pred-open" data-match="${esc(matchId)}" data-testid="my-pred-${esc(matchId)}">
-        <span class="fd-kr-body"><strong>${esc(m.leagueName)} · ${esc(h.short)} vs ${esc(a.short)}</strong><span>${esc(pickLabel(p.pick, h.short, a.short))} (${p.h}:${p.a}) 예상${esc(actual)}</span></span>
+        <span class="fd-kr-body"><strong>${esc(m.leagueName)} · ${esc(h.short)} vs ${esc(a.short)}</strong><span>${esc(pickLabel(p.pick, h.short, a.short))} (${p.h}:${p.a}) 예상${esc(actual)}</span>${tags}</span>
         ${badge}
       </button>`;
     })
@@ -7553,6 +7599,7 @@ function refreshPredictDraftUI() {
   const m = curMatch();
   if (!m) return;
   const d = predictDraftOf(m);
+  if (d.pick === 'draw') d.margin = null;
   document.querySelectorAll('.v3-pick-btn').forEach((b) => {
     const on = b.dataset.pick === d.pick;
     b.classList.toggle('active', on);
@@ -7562,6 +7609,24 @@ function refreshPredictDraftUI() {
   const aEl = document.querySelector('[data-testid="v3-score-away"]');
   if (hEl) hEl.textContent = String(d.h);
   if (aEl) aEl.textContent = String(d.a);
+  // v3.0.9 — 승리 폭 · 총 득점 흐름 칩 상태 (무승부 예상이면 승리 폭 비활성)
+  const isDraw = d.pick === 'draw';
+  document.querySelectorAll('.v3-xchip[data-act="v3-margin"]').forEach((b) => {
+    const on = !isDraw && b.dataset.val === d.margin;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.disabled = isDraw;
+    b.setAttribute('aria-disabled', String(isDraw));
+  });
+  document.querySelectorAll('.v3-xchip[data-act="v3-flow"]').forEach((b) => {
+    const on = b.dataset.val === d.flow;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const mg = document.querySelector('[data-testid="v3-margin-group"]');
+  if (mg) mg.dataset.disabled = isDraw ? '1' : '0';
+  const mh = document.querySelector('[data-testid="v3-margin-hint"]');
+  if (mh) mh.textContent = isDraw ? '무승부 예상' : '선택';
 }
 
 Object.assign(ACTIONS, {
@@ -7580,6 +7645,26 @@ Object.assign(ACTIONS, {
     if (pick === 'draw') d.a = d.h;
     else if (pick === 'home' && d.h <= d.a) d.h = Math.min(max, d.a + 1);
     else if (pick === 'away' && d.a <= d.h) d.a = Math.min(max, d.h + 1);
+    refreshPredictDraftUI();
+  },
+  // v3.0.9 — 승리 폭 · 총 득점 흐름 선택 칩 (다시 누르면 선택 해제 = 저장 안 함)
+  'v3-margin': (el) => {
+    const m = curMatch();
+    if (!m || m.status !== 'upcoming') return;
+    const d = predictDraftOf(m);
+    if (d.pick === 'draw') return;
+    const val = el.dataset.val;
+    if (!['close', 'wide'].includes(val)) return;
+    d.margin = d.margin === val ? null : val;
+    refreshPredictDraftUI();
+  },
+  'v3-flow': (el) => {
+    const m = curMatch();
+    if (!m || m.status !== 'upcoming') return;
+    const d = predictDraftOf(m);
+    const val = el.dataset.val;
+    if (!['low', 'high'].includes(val)) return;
+    d.flow = d.flow === val ? null : val;
     refreshPredictDraftUI();
   },
   'v3-score': (el) => {
