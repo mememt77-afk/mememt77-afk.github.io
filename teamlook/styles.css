@@ -2463,8 +2463,12 @@ html[data-theme="dark"] body[data-view="home"] .app-shell { background: var(--pa
 .feed-sec-band { display: flex; align-items: baseline; gap: 6px; margin: 6px -14px 0; padding: 9px 16px; background: var(--feed-band); font-size: min(calc(13px * var(--fs, 1)), 14px); font-weight: 800; color: var(--feed-ink); }
 .feed-sec-band em { font-style: normal; font-weight: 600; font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); color: var(--sub); }
 .feed-card { position: relative; background: var(--card); border: 1px solid var(--feed-line); border-radius: 14px; padding: 9px 12px 4px; box-shadow: 0 1px 2px rgba(16, 33, 58, 0.04); min-width: 0; }
-.feed-top { position: relative; z-index: 2; pointer-events: none; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.feed-top { position: relative; z-index: 2; pointer-events: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 6px; min-width: 0; }
 .feed-top > * { pointer-events: auto; }
+.feed-top-left { grid-column: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.feed-top > .feed-top-left { pointer-events: none; }
+.feed-top-left > * { pointer-events: auto; }
+.feed-top::after { content: ''; grid-column: 3; pointer-events: none; }
 .feed-bell { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: -6px 0 -6px -7px; padding: 0; border: none; border-radius: 999px; background: transparent; color: var(--muted); }
 .feed-bell.on { color: var(--navy); }
 .feed-bell:active { background: var(--soft); }
@@ -2982,9 +2986,11 @@ button.avatar-edit .avatar-img { border-radius: 50%; }
 }
 
 /* 14) v3.0.4 — 홈 피드 카드 상단 상태 구분 태그: 상태별 컬러 태그 ([중계중] / [예정] / [중계 마감])
-   15) v3.0.5 — 카드 상단 2줄 구조: 1줄째 왼쪽 리그명(+관심) · 오른쪽 상태 태그(세로 정중앙), 2줄째 공식 한 줄 카드 가로 정중앙 정렬 */
+   15) v3.0.5 — 카드 상단 2줄 구조: 1줄째 리그명(+관심) + 상태 태그, 2줄째 공식 한 줄 카드 가로 정중앙 정렬
+   16) v3.0.6 — 1줄째 상태 태그를 카드 가로 정중앙으로 이동: .feed-top 3열 그리드 가운데 칸 · justify-self: center · margin-left: 0
+            (왼쪽 칸 벨+리그명(+관심) · 가운데 칸 상태 태그 · 오른쪽 칸 빈 스페이서 → 아래 해설·점수와 일직선) */
 .feed-tag {
-  flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; justify-content: center;
+  grid-column: 2; justify-self: center; margin-left: 0; display: inline-flex; align-items: center; justify-content: center;
   height: 19px; padding: 0 6px; border-radius: 5px;
   font-size: min(calc(10px * var(--fs, 1)), 11px); font-weight: 900; letter-spacing: -0.02em;
   line-height: 1; white-space: nowrap;
@@ -2995,3 +3001,11 @@ button.avatar-edit .avatar-img { border-radius: 50%; }
 html[data-theme="dark"] .feed-tag.live { background: #FF7A7A; color: #2A0B0B; }
 html[data-theme="dark"] .feed-tag.up { background: #1D2C45; color: #9DC0F5; box-shadow: inset 0 0 0 1px rgba(138, 176, 240, 0.28); }
 html[data-theme="dark"] .feed-tag.end { background: rgba(255, 122, 122, 0.16); color: #FF9494; box-shadow: inset 0 0 0 1px rgba(255, 122, 122, 0.24); }
+
+/* 17) v3.0.6 — 390px 미만: 1줄째 양옆 칸이 좁아져도 왼쪽 리그명(+관심)이 잘리지 않게 여유 확보 */
+@media (max-width: 389px) {
+  .feed-top { column-gap: 4px; }
+  .feed-top-left { gap: 4px; }
+  .feed-top-left .feed-bell { width: 30px; margin-left: -7px; }
+  .feed-league { font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); }
+}
