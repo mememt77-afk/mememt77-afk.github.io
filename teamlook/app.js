@@ -21,7 +21,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.3';
+const APP_VERSION = '3.0.4';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1888,31 +1888,58 @@ function feedRankText(teamId) {
   return sum && sum.rank ? `(${sum.rank}위)` : '';
 }
 
-// v3.0.3 — 홈 피드 카드 상단 줄: 유저 응원톡(닉네임·내용) 전면 제거 → 공식 정보만 표시
-//   · 진행 중: 최신 공식 타임라인 이벤트(기존 득점 티커) 또는 '진행 중'
-//   · 예정: "28라운드 · 19:00 시작 예정" (리그명은 feed-league가 표시)
-//   · 종료: 공식 한 줄 하이라이트 ("누구의 활약으로 승리" · 점수 알약 '종료'와 중복 문구 없음)
+// v3.0.4 — 홈 피드 카드 상단 줄: 리그명(+관심)과 뒤따르는 공식 한 줄 사이에 상태별 컬러 구분 태그를 끼워
+// '리그명 + 텍스트'가 한 덩어리로 이어져 보이지 않게 끊어 준다.
+//   · 진행 중: 빨간 [중계중]   + 최신 공식 타임라인 이벤트(예: "64' 무고사 (도움 제르소)") 또는 경기 시계 문구("7회말 진행" · "3쿼터 진행" · "3세트 진행")
+//   · 예정:    네이비 [예정]   + "29라운드 · 17:07 시작" (태그와 '예정' 중복 제거)
+//   · 종료:    빨간 [중계 마감] + 공식 한 줄 하이라이트 ("누구의 활약으로 승리" · 점수 알약 '종료'와 중복 문구 없음)
+function feedStatusTag(st) {
+  if (st === 'live') return { cls: 'live', text: '[중계중]' };
+  if (st === 'upcoming') return { cls: 'up', text: '[예정]' };
+  return { cls: 'end', text: '[중계 마감]' };
+}
+
 function feedTalkLine(m) {
   const st = effectiveStatus(m);
-  if (st === 'live') return feedLiveOfficialLine(m) || '진행 중';
+  if (st === 'live') return feedLiveOfficialLine(m) || feedLiveClockLine(m);
   if (st === 'upcoming') {
     const t = fmtTime(m.kickoff);
-    return `${m.round ? `${m.round} · ` : ''}${t} 시작 예정`;
+    return `${m.round ? `${m.round} · ` : ''}${t} 시작`;
   }
   return feedFinishLine(m);
 }
 
-// 진행 중 경기 상단 공식 정보 — 기존 득점 티커(최신 공식 타임라인 이벤트)에서 점수 나열을 덜어낸 한 줄
+// 진행 중 경기 상단 공식 정보 — 기존 득점 티커(최신 공식 타임라인 이벤트)에서 시계·점수 나열을 덜어낸 이벤트 한 줄
 function feedLiveOfficialLine(m) {
   const snap = liveSnapshot(m);
   const raw = String((snap && snap.ticker) || '').replace(/\s+/g, ' ').trim();
   if (!raw) return '';
   if (m.sport === 'football') return raw; // "64' 무고사 (도움 제르소)"
   const parts = raw.split(' · ').map((s) => s.trim()).filter(Boolean);
-  // 농구·야구 티커: "3Q 09:00 · 칼앤서니 타운스 자유투 · 58 : 53" → 점수 조각을 뺀 이벤트 부분만
-  if (parts.length >= 3 && /\d+\s*:\s*\d+/.test(parts[parts.length - 1])) return `${parts[0]} · ${parts[1]}`;
-  // 배구·야구 초기 티커("3세트 · 흥국생명 18 : 16 현대건설")처럼 점수 나열뿐이면 빈 값 → '진행 중'
+  // 농구·야구 티커: "3Q 09:00 · 칼앤서니 타운스 자유투 · 58 : 53" → 시계·점수를 뺀 이벤트 부분만
+  if (parts.length >= 3 && /\d+\s*:\s*\d+/.test(parts[parts.length - 1])) return parts[1];
+  // 배구·야구 초기 티커("3세트 · 흥국생명 18 : 16 현대건설")처럼 점수 나열뿐이면 빈 값 → 경기 시계 문구로 대체
   return '';
+}
+
+// 진행 중 경기 이벤트가 없을 때 — 경기 시계에서 만든 진행 문구 ("7회말 진행" · "3쿼터 진행" · "3세트 진행" · "64' 진행")
+function feedLiveClockLine(m) {
+  const snap = liveSnapshot(m);
+  const clock = String((snap && snap.clock) || '').trim();
+  if (m.sport === 'football') {
+    const min = parseInt(clock, 10);
+    return Number.isFinite(min) ? `${min}' 진행` : '경기 진행 중';
+  }
+  if (m.sport === 'basketball') {
+    const q = clock.match(/^(\d+)\s*Q/i);
+    return q ? `${q[1]}쿼터 진행` : '경기 진행 중';
+  }
+  if (m.sport === 'volleyball') {
+    const s = clock.match(/^(\d+)\s*세트/);
+    return s ? `${s[1]}세트 진행` : '경기 진행 중';
+  }
+  if (m.sport === 'baseball') return /회/.test(clock) ? `${clock} 진행` : '경기 진행 중';
+  return '경기 진행 중';
 }
 
 // 종료 경기 상단 공식 한 줄 하이라이트 — keyPlayers(MVP·결승 기록)와 결과로 "누구의 활약으로 승리" 한 줄
@@ -1994,6 +2021,7 @@ function feedCardHtml(m) {
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
+  const tag = feedStatusTag(st);
   const bellLabel = `${h.name} 대 ${a.name} 관심 경기 ${subbed ? '해제' : '추가'}`;
   const bell = `<button class="feed-bell ${subbed ? 'on' : ''}" type="button" data-act="feed-bell" data-match="${m.id}" aria-pressed="${subbed}" aria-label="${esc(bellLabel)}" data-testid="feed-bell-${m.id}">${ico(subbed ? 'bellFill' : 'bell', 19)}</button>`;
   let foot = '';
@@ -2014,7 +2042,7 @@ function feedCardHtml(m) {
       <a class="feed-room" href="#/match/${m.id}" data-testid="feed-room-${m.id}">${esc(roomTxt)} ${ico('chevron', 14)}</a>`;
   }
   return `<article class="feed-card" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-interest="${interest}" data-testid="feed-card-${m.id}">
-    <div class="feed-top">${bell}<span class="feed-league" data-testid="feed-league-${m.id}">${esc(m.leagueName)}${interest ? '<span class="feed-int"> · 관심</span>' : ''}</span>${talk ? `<span class="feed-talk" data-testid="feed-talk-${m.id}">${esc(talk)}</span>` : ''}</div>
+    <div class="feed-top">${bell}<span class="feed-league" data-testid="feed-league-${m.id}">${esc(m.leagueName)}${interest ? '<span class="feed-int"> · 관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span>${talk ? `<span class="feed-talk" data-testid="feed-talk-${m.id}">${esc(talk)}</span>` : ''}</div>
     <a class="feed-main" href="#/match/${m.id}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong title="${esc(h.name)}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div><span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span></div>
