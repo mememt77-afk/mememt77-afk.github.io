@@ -8,15 +8,15 @@
 
   var DATA_URL = "assets/data/youtube_stats.json";
 
-  /* JSON을 못 읽을 때만 쓰는 사본 — 2026-12-27 18:32 기준 */
+  /* JSON을 못 읽을 때만 쓰는 사본 — 2026-12-28 06:07 기준 */
   var FALLBACK = {
-    updatedAtKst: "2026-12-27 18:32",
-    baselineDate: "2026-12-26",
+    updatedAtKst: "2026-12-28 06:07",
+    baselineDate: "2026-12-27",
     channels: [
-    {"name": "고철 할아버지", "handle": "@gocheol_grandpa", "badge": "1일 1편", "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠", "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA", "subscribers": 64, "views": 18942, "comments": 20, "videos": 35, "delta": {"subscribers": 2, "views": 7, "comments": 0, "videos": 1}},
-    {"name": "메디컬 아카이브", "handle": "@medicalarchives_kr", "badge": "주말 롱폼", "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)", "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q", "subscribers": 21, "views": 17280, "comments": 8, "videos": 37, "delta": {"subscribers": 0, "views": 2, "comments": 0, "videos": 1}},
-    {"name": "오늘의 이슈 1분", "handle": "@dailyissue_1min", "badge": "1일 1편", "desc": "매일 05:40 · 시사 핫이슈 1분 정리", "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw", "subscribers": 78, "views": 35825, "comments": 65, "videos": 28, "delta": {"subscribers": 1, "views": 1052, "comments": 7, "videos": 1}},
-    {"name": "크림월드", "handle": "@크림월드1", "badge": "1일 1편", "desc": "매일 08:00 · 건강·생활 쇼츠", "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA", "subscribers": 74, "views": 26729, "comments": 3, "videos": 42, "delta": {"subscribers": 0, "views": 141, "comments": 0, "videos": -1}}
+    {"name": "고철 할아버지", "handle": "@gocheol_grandpa", "badge": "1일 1편", "desc": "매일 05:00 · 한국사 정사 팩트 쇼츠", "url": "https://www.youtube.com/channel/UCLczf15gFx8ciM8iS2BdsjA", "subscribers": 63, "views": 18943, "comments": 20, "videos": 35, "delta": {"subscribers": -1, "views": 1, "comments": 0, "videos": 0}},
+    {"name": "메디컬 아카이브", "handle": "@medicalarchives_kr", "badge": "주말 롱폼", "desc": "매일 05:20 · 의학·건강 쇼츠 (주말 5분 롱폼)", "url": "https://www.youtube.com/channel/UC1r339NrYUE6bkoYbiu3A-Q", "subscribers": 21, "views": 17281, "comments": 8, "videos": 37, "delta": {"subscribers": 0, "views": 1, "comments": 0, "videos": 0}},
+    {"name": "오늘의 이슈 1분", "handle": "@dailyissue_1min", "badge": "1일 1편", "desc": "매일 05:40 · 시사 핫이슈 1분 정리", "url": "https://www.youtube.com/channel/UC5sX4jeo09lFO_c4K9gEFRw", "subscribers": 78, "views": 35832, "comments": 65, "videos": 29, "delta": {"subscribers": 0, "views": 7, "comments": 0, "videos": 1}},
+    {"name": "크림월드", "handle": "@크림월드1", "badge": "1일 1편", "desc": "매일 08:00 · 건강·생활 쇼츠", "url": "https://www.youtube.com/channel/UCpCSdsBVsYgCDeK2xvdfOPA", "subscribers": 74, "views": 26730, "comments": 3, "videos": 42, "delta": {"subscribers": 0, "views": 1, "comments": 0, "videos": 0}}
     ]
   };
   function esc(s) {
