@@ -15,7 +15,7 @@ import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.9.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -2014,18 +2014,15 @@ function renderHome() {
       ${empty ? `<div class="empty-card feed-empty" data-testid="feed-empty">조건에 맞는 경기가 없어요. 필터를 바꿔 보세요.<button class="mini-btn navy feed-reset" type="button" data-act="feed-reset" data-testid="feed-reset">필터 초기화</button></div>` : ''}
     </div>
   </section>`;
-  const news = NEWS.slice(0, 2);
   const footText = LIVE_NEWS.loaded
     ? `TEAMLOOK SPORTS · 뉴스·영상 실시간 업데이트 (Google 뉴스 RSS · 공식 YouTube) · 경기 데이터는 데모`
     : `TEAMLOOK SPORTS · 데모 데이터 · 12/30 실데이터 연결 예정`;
+  // v2.9.1 — 홈 하단 '오늘의 코리안리거'(homeKoreans) · '최신 주요 소식'(home-news) 섹션 호출 중단.
+  //   두 모듈(homeKoreans · newsMiniCard)은 원복·재활용을 위해 위에 그대로 남겨 두고 홈에서는 부르지 않는다.
+  //   홈은 오늘 경기 압축 피드(진행 중 → 예정 → 종료)로 끝나고, 뉴스는 '뉴스' 탭(#/news, live_news.json) 그대로.
   return `
     ${installBannerHtml()}
     ${feedHtml}
-    ${homeKoreans()}
-    <section class="fd-section" data-testid="home-news">
-      <div class="fd-sec-head"><h2>최신 주요 소식</h2><a class="more-link" href="#/news" data-testid="home-news-more">뉴스 전체 보기 ${ico('chevron', 14)}</a></div>
-      <div class="news-mini-list">${news.map(newsMiniCard).join('')}</div>
-    </section>
     <div class="home-footer">${footText}</div>
   `;
 }
