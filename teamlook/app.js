@@ -21,7 +21,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.4';
+const APP_VERSION = '3.0.5';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1888,8 +1888,8 @@ function feedRankText(teamId) {
   return sum && sum.rank ? `(${sum.rank}위)` : '';
 }
 
-// v3.0.4 — 홈 피드 카드 상단 줄: 리그명(+관심)과 뒤따르는 공식 한 줄 사이에 상태별 컬러 구분 태그를 끼워
-// '리그명 + 텍스트'가 한 덩어리로 이어져 보이지 않게 끊어 준다.
+// v3.0.5 — 홈 피드 카드 상단 2줄 구조: 1줄째는 왼쪽 리그명(+관심) · 오른쪽 상태 태그, 2줄째 바로 아래에 공식 한 줄을 카드 가로 정중앙에 전체 폭으로 표시
+// (v3.0.4에서 만든 상태별 컬러 구분 태그는 그대로 1줄째 오른쪽 끝으로 이동)
 //   · 진행 중: 빨간 [중계중]   + 최신 공식 타임라인 이벤트(예: "64' 무고사 (도움 제르소)") 또는 경기 시계 문구("7회말 진행" · "3쿼터 진행" · "3세트 진행")
 //   · 예정:    네이비 [예정]   + "29라운드 · 17:07 시작" (태그와 '예정' 중복 제거)
 //   · 종료:    빨간 [중계 마감] + 공식 한 줄 하이라이트 ("누구의 활약으로 승리" · 점수 알약 '종료'와 중복 문구 없음)
@@ -2042,7 +2042,8 @@ function feedCardHtml(m) {
       <a class="feed-room" href="#/match/${m.id}" data-testid="feed-room-${m.id}">${esc(roomTxt)} ${ico('chevron', 14)}</a>`;
   }
   return `<article class="feed-card" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-interest="${interest}" data-testid="feed-card-${m.id}">
-    <div class="feed-top">${bell}<span class="feed-league" data-testid="feed-league-${m.id}">${esc(m.leagueName)}${interest ? '<span class="feed-int"> · 관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span>${talk ? `<span class="feed-talk" data-testid="feed-talk-${m.id}">${esc(talk)}</span>` : ''}</div>
+    <div class="feed-top">${bell}<span class="feed-league" data-testid="feed-league-${m.id}">${esc(m.leagueName)}${interest ? '<span class="feed-int"> · 관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
+    ${talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : ''}
     <a class="feed-main" href="#/match/${m.id}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong title="${esc(h.name)}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div><span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span></div>
