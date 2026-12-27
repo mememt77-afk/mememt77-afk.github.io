@@ -21,7 +21,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.6';
+const APP_VERSION = '3.0.7';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -883,7 +883,10 @@ class LiveSim {
     const scoring = isScoringEvent(this.clockType, ev);
     if (!ev.silent) {
       const text = sportCommentary(this.clockType, ev, ctx);
-      this.feed.push({ kind: 'ai', id: `ai_${ev.id || this.events.length}`, text, label, eventId: ev.id || '' });
+      // v3.0.7 — ev 를 함께 담아 홈 카드 2줄째용 짧은 한 줄(축구 이벤트 헤드라인 등)을 바로 만들고,
+      //          새 멘트가 올라오면 홈 카드가 열려 있는 경우 2줄째도 즉시 교체한다
+      this.feed.push({ kind: 'ai', id: `ai_${ev.id || this.events.length}`, text, label, eventId: ev.id || '', ev });
+      syncHomeFeedAiLine(this.match);
     }
     if (scoring) {
       this.ticker = sportTicker(this.clockType, ev, this.score, ctx);
@@ -1891,7 +1894,9 @@ function feedRankText(teamId) {
 // v3.0.5 — 홈 피드 카드 상단 2줄 구조: 1줄째는 리그명(+관심)과 상태 태그, 2줄째 바로 아래에 공식 한 줄을 카드 가로 정중앙에 전체 폭으로 표시
 // v3.0.6 — 1줄째 상태 태그([중계중]/[예정]/[중계 마감])를 오른쪽 끝에서 카드 가로 정중앙으로 이동
 //          (.feed-top 3열 그리드: 왼쪽 칸 벨+리그명(+관심) · 가운데 칸 상태 태그 · 오른쪽 칸 빈 스페이서 → 아래 해설·점수와 한 줄로 일직선)
-//   · 진행 중: 빨간 [중계중]   + 최신 공식 타임라인 이벤트(예: "64' 무고사 (도움 제르소)") 또는 경기 시계 문구("7회말 진행" · "3쿼터 진행" · "3세트 진행")
+// v3.0.7 — 진행 중 카드 2줄째를 "경기 시계 문구"("7회말 진행"·"3쿼터 진행"·"3세트 진행")에서
+//          해당 경기 [AI 중계] 챗봇의 가장 최신 멘트 한 줄로 교체 (아래 빨간 시계 배지와 겹치는 문구 완전 제거 · 유저 응원톡 0건)
+//   · 진행 중: 빨간 [중계중]   + 최신 [AI 중계] 공식 멘트 한 줄 (예: "64' 무고사 (도움 제르소)" · "칼앤서니 타운스, 자유투를 차분하게 성공합니다.")
 //   · 예정:    네이비 [예정]   + "29라운드 · 17:07 시작" (태그와 '예정' 중복 제거)
 //   · 종료:    빨간 [중계 마감] + 공식 한 줄 하이라이트 ("누구의 활약으로 승리" · 점수 알약 '종료'와 중복 문구 없음)
 function feedStatusTag(st) {
@@ -1902,7 +1907,7 @@ function feedStatusTag(st) {
 
 function feedTalkLine(m) {
   const st = effectiveStatus(m);
-  if (st === 'live') return feedLiveOfficialLine(m) || feedLiveClockLine(m);
+  if (st === 'live') return feedLiveAiLine(m);
   if (st === 'upcoming') {
     const t = fmtTime(m.kickoff);
     return `${m.round ? `${m.round} · ` : ''}${t} 시작`;
@@ -1910,37 +1915,115 @@ function feedTalkLine(m) {
   return feedFinishLine(m);
 }
 
-// 진행 중 경기 상단 공식 정보 — 기존 득점 티커(최신 공식 타임라인 이벤트)에서 시계·점수 나열을 덜어낸 이벤트 한 줄
-function feedLiveOfficialLine(m) {
-  const snap = liveSnapshot(m);
-  const raw = String((snap && snap.ticker) || '').replace(/\s+/g, ' ').trim();
-  if (!raw) return '';
-  if (m.sport === 'football') return raw; // "64' 무고사 (도움 제르소)"
-  const parts = raw.split(' · ').map((s) => s.trim()).filter(Boolean);
-  // 농구·야구 티커: "3Q 09:00 · 칼앤서니 타운스 자유투 · 58 : 53" → 시계·점수를 뺀 이벤트 부분만
-  if (parts.length >= 3 && /\d+\s*:\s*\d+/.test(parts[parts.length - 1])) return parts[1];
-  // 배구·야구 초기 티커("3세트 · 흥국생명 18 : 16 현대건설")처럼 점수 나열뿐이면 빈 값 → 경기 시계 문구로 대체
+// v3.0.7 — 진행 중 경기 2줄째: 해당 경기 [AI 중계] 챗봇의 가장 최신 멘트 한 줄
+//   · 시뮬레이션(ensureSim)의 'ai' 피드에서 가장 최근 1건 → 아직 없으면(배구 시작 직후 등) 최근 이벤트로 만든 AI 중계 첫 멘트
+//   · 유저 응원톡(kind 'fan'·'me')은 절대 쓰지 않는다 — kind 'ai' 공식 멘트만
+//   · 경기 시계 문구("7회말 진행"·"3쿼터 진행"·"3세트 진행")는 아래 빨간 시계 배지와 겹쳐 완전 제거
+function feedLiveAiLine(m) {
+  const sim = simStore[m.id] || ensureSim(m);
+  if (!sim) return '';
+  for (let i = sim.feed.length - 1; i >= 0; i--) {
+    const it = sim.feed[i];
+    if (it && it.kind === 'ai') {
+      const line = feedAiLineFromItem(m, sim, it);
+      if (line) return line;
+    }
+  }
+  const ev = sim.events.length ? sim.events[sim.events.length - 1] : null;
+  if (ev) {
+    const line = feedAiLineFromItem(m, sim, { text: sportCommentary(sim.clockType, ev, sim.ctx()), ev });
+    if (line) return line;
+  }
   return '';
 }
 
-// 진행 중 경기 이벤트가 없을 때 — 경기 시계에서 만든 진행 문구 ("7회말 진행" · "3쿼터 진행" · "3세트 진행" · "64' 진행")
-function feedLiveClockLine(m) {
-  const snap = liveSnapshot(m);
-  const clock = String((snap && snap.clock) || '').trim();
-  if (m.sport === 'football') {
-    const min = parseInt(clock, 10);
-    return Number.isFinite(min) ? `${min}' 진행` : '경기 진행 중';
+// [AI 중계] 피드 1건 → 홈 카드 2줄째용 짧은 한 줄 (360px 1.25배 글자에서도 잘리지 않는 길이)
+function feedAiLineFromItem(m, sim, item) {
+  const ev = item && item.ev ? item.ev : null;
+  if (ev && (ev.type === 'FullTime' || ev.type === EVENT.FULL)) {
+    const h = TEAMS[m.homeId];
+    const a = TEAMS[m.awayId];
+    const sc = sim && sim.score ? `${sim.score.home}-${sim.score.away}` : '';
+    return `경기 종료 · ${h ? h.short : ''} ${sc} ${a ? a.short : ''}`.replace(/\s+/g, ' ').trim();
   }
-  if (m.sport === 'basketball') {
-    const q = clock.match(/^(\d+)\s*Q/i);
-    return q ? `${q[1]}쿼터 진행` : '경기 진행 중';
+  if (m.sport === 'football' && ev) {
+    const fl = feedFootballAiLine(m, sim, ev);
+    if (fl) return fl;
   }
-  if (m.sport === 'volleyball') {
-    const s = clock.match(/^(\d+)\s*세트/);
-    return s ? `${s[1]}세트 진행` : '경기 진행 중';
+  return feedAiShortText(item && item.text);
+}
+
+// 축구 [AI 중계] → 공식 이벤트 한 줄: "64' 무고사 (도움 제르소)" · "26' 오스마르 옐로카드" · "57' VAR · 득점 취소" · "12' 흐름 정리 · 점유율 53-47"
+function feedFootballAiLine(m, sim, ev) {
+  const min = minuteLabel(ev);
+  const player = ev.player || '';
+  const assist = ev.assist || '';
+  const sc = sim && sim.score ? `${sim.score.home}-${sim.score.away}` : '';
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const hs = h ? h.short : '';
+  const as = a ? a.short : '';
+  const prefix = min ? `${min} ` : '';
+  if (ev.type === EVENT.GOAL) {
+    if (ev.detail === 'own') return `${prefix}${player} (자책골)`;
+    if (ev.detail === 'penalty') return `${prefix}${player} (페널티킥)`;
+    if (ev.detail === 'missed_penalty') return `${prefix}${player} (PK 실축)`;
+    return assist ? `${prefix}${player} (도움 ${assist})` : `${prefix}${player}`;
   }
-  if (m.sport === 'baseball') return /회/.test(clock) ? `${clock} 진행` : '경기 진행 중';
-  return '경기 진행 중';
+  if (ev.type === EVENT.CARD) {
+    if (ev.detail === 'second_yellow') return `${prefix}${player} 경고 누적 퇴장`;
+    if (ev.detail === 'red') return `${prefix}${player} 레드카드`;
+    return `${prefix}${player} 옐로카드`;
+  }
+  if (ev.type === EVENT.SUBST) return assist ? `${prefix}${player} 교체 투입` : `${prefix}${player} 교체`;
+  if (ev.type === EVENT.VAR) {
+    const map = { goal_cancelled: '득점 취소', goal_confirmed: '득점 인정', penalty_confirmed: '페널티킥 선언', penalty_cancelled: '페널티킥 취소', check: '체크' };
+    return `${prefix}VAR · ${map[ev.detail] || '체크'}`;
+  }
+  if (ev.type === EVENT.FLOW) {
+    const p = ev.stats && ev.stats.possession ? ev.stats.possession : null;
+    return p ? `${prefix}흐름 정리 · 점유율 ${p.home}-${p.away}` : `${prefix}흐름 정리`;
+  }
+  if (ev.type === EVENT.START) {
+    if (ev.detail === 'second_half') return `후반 시작 · ${sc}`;
+    return `킥오프! ${hs} vs ${as}`;
+  }
+  if (ev.type === EVENT.HALF) return `전반 종료 · ${sc}`;
+  if (ev.type === EVENT.FULL) return `경기 종료 · ${hs} ${sc} ${as}`;
+  return '';
+}
+
+// 농구·배구·야구 [AI 중계] 문장 → 홈 카드 2줄째용 짧은 한 줄
+//   · 꼬리에 붙은 점수 나열("LAL 33 : 28 뉴욕" · "3세트 19-16" · "세트 스코어 …")은 카드 점수판과 겹쳐 떼어낸다 (표기 'N : M' → 'N-M')
+//   · 쿼터·회·세트 종료 멘트는 점수를 짧게 붙여 남긴다 ("1쿼터 종료! LAL 30-26 뉴욕" · "3세트 종료! 인천 흥국생명 25-23")
+//   · 두 문장 이상으로 길면 첫 문장만 ("제일런 브런슨의 2점슛 성공! 뉴욕 닉스 공격이 …" → "제일런 브런슨의 2점슛 성공!")
+function feedAiShortText(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const tidy = (s) => s.replace(/(\d+)\s*:\s*(\d+)/g, '$1-$2');
+  const setEnd = t.match(/^(\d+세트 종료!)\s*(.+?)이\s*(\d+-\d+)로/);
+  if (setEnd) return `${setEnd[1]} ${setEnd[2]} ${setEnd[3]}`;
+  let parts = t.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  const isScoreTail = (s) => /^\d+세트\s+\d+-\d+$/.test(s) || /^세트 스코어/.test(s) || /\d+\s*:\s*\d+/.test(s);
+  if (parts.length > 1 && isScoreTail(parts[parts.length - 1])) {
+    if (/(종료|재개)!$/.test(parts[0]) && parts.length === 2) return tidy(parts.join(' '));
+    parts = parts.slice(0, -1);
+  }
+  let line = tidy(parts.join(' '));
+  if (line.length > 30 && parts.length > 1) line = tidy(parts[0]);
+  return line;
+}
+
+// v3.0.7 — 시뮬레이션 중 새 [AI 중계] 멘트가 올라오면 홈 카드 2줄째도 즉시 최신 멘트로 교체한다
+function syncHomeFeedAiLine(match) {
+  if (!match || !ui.route || ui.route.name !== 'home') return false;
+  const card = document.querySelector(`.feed-card[data-match="${match.id}"]`);
+  if (!card || card.dataset.status !== 'live') return false;
+  const el = card.querySelector('.feed-subline');
+  const next = feedLiveAiLine(match);
+  if (!el || !next || el.textContent === next) return false;
+  el.textContent = next;
+  return true;
 }
 
 // 종료 경기 상단 공식 한 줄 하이라이트 — keyPlayers(MVP·결승 기록)와 결과로 "누구의 활약으로 승리" 한 줄
