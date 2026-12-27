@@ -4,6 +4,8 @@
 // 그 위치·궤적 애니메이션이 반응한다. 대기 상태에서는 현재 스코어/세트/베이스/카운트만 유지.
 
 export const TRACKER_SPORT_LABEL = { football: '축구', basketball: '농구', volleyball: '배구', baseball: '야구' };
+// v3.0.1 — 접힌 경기판 1줄 바 앞 아이콘
+const TRACKER_SPORT_EMOJI = { football: '⚽', basketball: '🏀', volleyball: '🏐', baseball: '⚾' };
 
 const esc = (s) =>
   String(s ?? '')
@@ -875,11 +877,20 @@ export class EventTracker {
 
   html(sim, extraFoot = '') {
     const label = TRACKER_SPORT_LABEL[this.sport] || '';
-    return `<section class="tracker" id="eventTracker" data-testid="event-tracker" data-sport="${this.sport}" data-collapsed="false" data-state="idle" aria-label="${esc(label)} 이벤트 반응형 경기판">
+    const emoji = TRACKER_SPORT_EMOJI[this.sport] || '⚽';
+    const collapsed = this.collapsed ? 'true' : 'false';
+    // v3.0.1 — 기본은 접힌 1줄 바(⚽ 축구 경기판 열기 ▾ · 직전 83' 퇴장). 누르면 기존 애니메이션 경기판 + 시연 제어가 펼쳐진다.
+    return `<section class="tracker" id="eventTracker" data-testid="event-tracker" data-sport="${this.sport}" data-collapsed="${collapsed}" data-state="idle" aria-label="${esc(label)} 이벤트 반응형 경기판">
+      <button class="tracker-open-bar" type="button" data-act="tracker-toggle" data-testid="tracker-open-btn" aria-expanded="${collapsed === 'false' ? 'true' : 'false'}" aria-controls="trackerStage">
+        <span class="tr-open-ico" aria-hidden="true">${emoji}</span>
+        <span class="tr-open-label">${esc(label)} 경기판 열기</span>
+        <span class="tr-open-caret" aria-hidden="true">▾</span>
+        <span class="tracker-last tracker-last-mini" data-role="last-mini">이벤트 대기 중</span>
+      </button>
       <div class="tracker-bar tracker-bar-top">
         <span class="tracker-kicker">${esc(label)} 경기판</span>
         <span class="tracker-badge" data-testid="tracker-badge" title="실제 중계 이벤트가 발생할 때만 반응합니다">이벤트 반응형</span>
-        <button class="tracker-toggle" type="button" data-act="tracker-toggle" data-testid="tracker-toggle" aria-expanded="true" aria-controls="trackerStage">경기판 접기</button>
+        <button class="tracker-toggle" type="button" data-act="tracker-toggle" data-testid="tracker-toggle" aria-expanded="${collapsed === 'false' ? 'true' : 'false'}" aria-controls="trackerStage">${collapsed === 'true' ? '경기판 펼치기' : '경기판 접기'}</button>
       </div>
       <div class="tracker-stage" id="trackerStage" data-testid="tracker-stage">
         ${this.svgHtml()}
@@ -908,6 +919,8 @@ export class EventTracker {
       runners: {},
       bso: {},
       toggle: this.root.querySelector('[data-testid="tracker-toggle"]'),
+      openBar: this.root.querySelector('[data-testid="tracker-open-btn"]'),
+      lastMini: this.root.querySelector('[data-role="last-mini"]'),
     };
     for (const n of [1, 2, 3]) {
       this.el.bases[n] = this.root.querySelector(`[data-role="base"][data-base="${n}"]`);
@@ -931,6 +944,7 @@ export class EventTracker {
       btn.textContent = this.collapsed ? '경기판 펼치기' : '경기판 접기';
       btn.setAttribute('aria-expanded', this.collapsed ? 'false' : 'true');
     }
+    if (this.el.openBar) this.el.openBar.setAttribute('aria-expanded', this.collapsed ? 'false' : 'true');
   }
 
   toggle() {
@@ -959,6 +973,7 @@ export class EventTracker {
   setLast(text) {
     this.lastText = text;
     if (this.el.last) this.el.last.textContent = text;
+    if (this.el.lastMini) this.el.lastMini.textContent = text;
   }
 
   setBanner(text, tone) {

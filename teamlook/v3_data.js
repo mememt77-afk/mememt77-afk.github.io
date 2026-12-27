@@ -3,7 +3,7 @@
 // 모든 값은 경기 ID·회원 이름 해시 시드(mulberry32)로 결정적으로 만들어진다.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.0.0';
+export const V3_VERSION = '3.0.1';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {
@@ -257,36 +257,31 @@ export function fanForUser(fans, name) {
 }
 
 // -----------------------------------------------------------------------------
-// 4. 팬클럽 TOP 100 (150개 팀 기반, 이름 중복 0)
+// 4. 회원 팬클럽 TOP 100 (v3.0.1 — 팀 팬클럽 → 분석률·적중률 높은 '회원' 개인 팬클럽)
+//    기존 100명 회원(buildFans)을 그대로 재사용한다: 회원 1명 = 개인 팬클럽 1개(이름 중복 0)
 // -----------------------------------------------------------------------------
-const LEAGUE_PRIORITY = ['kleague1', 'kbl', 'vleague_w', 'vleague_m', 'kbo', 'wkbl', 'epl', 'nba', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'mlb', 'kleague2'];
-const CLUB_SUFFIX = ['서포터즈', '팬클럽', '응원연합', '커뮤니티', '브리게이드', '유니온', '얼트라스', '팬즈', '서포터', '클럽'];
-export function buildClubs() {
-  const teams = Object.values(TEAMS);
-  const ordered = [];
-  for (const lg of LEAGUE_PRIORITY) for (const t of teams) if (t.leagueId === lg) ordered.push(t);
-  for (const t of teams) if (!ordered.includes(t)) ordered.push(t);
-  const clubs = [];
-  ordered.slice(0, 100).forEach((t, i) => {
-    const rng = mulberry32(v3Hash('club|' + t.id));
-    const suffix = CLUB_SUFFIX[i % CLUB_SUFFIX.length];
-    const members = 260 + Math.floor(rng() * 2400);
-    const weeklyScore = Math.floor(members * (0.35 + rng() * 1.0));
-    const hitRate = 55 + Math.floor(rng() * 22);
-    clubs.push({
+export function buildClubs(matches = []) {
+  const fans = buildFans(matches);
+  return fans.slice(0, 100).map((f, i) => {
+    const rng = mulberry32(v3Hash('club|' + f.id));
+    const weeklyScore = Math.floor((f.fans || 0) * (0.35 + rng() * 0.75)) + f.hitRate * 3 + f.streak * 12;
+    return {
       id: `club-${String(i + 1).padStart(3, '0')}`,
-      name: `${t.short} ${suffix}`,
-      teamName: t.name,
-      teamId: t.id,
-      leagueId: t.leagueId,
-      chip: chipLeague(t.leagueId),
-      color: t.color || '#1B3B6F',
-      members,
+      fanId: f.id,
+      fanName: f.name,
+      name: `${f.name} 팬클럽`,
+      initial: f.initial,
+      color: f.color,
+      chip: f.chip,
+      leagueId: f.leagueId,
+      teamId: f.teamId,
+      hitRate: f.hitRate,
+      streak: f.streak,
+      games: f.games,
+      members: f.fans, // 팬 N명
       weeklyScore,
-      hitRate,
-    });
+    };
   });
-  return clubs;
 }
 
 // -----------------------------------------------------------------------------

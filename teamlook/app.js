@@ -21,7 +21,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 const STORAGE_KEY = 'teamlook.app.v1';
 const NOW0 = new Date();
 const MATCHES = buildMatches(NOW0);
@@ -588,6 +588,8 @@ function defaultState() {
       v3RankTab: 'hit',
       v3RankLeague: 'all',
       v3PredSort: 'hit',
+      // v3.0.1 — 경기방 이벤트 경기판 펼침 상태
+      trackerOpen: {},
     },
   };
 }
@@ -3847,7 +3849,7 @@ function liveScoreboardHtml(m, sim) {
   return `<section class="scoreboard mh-live" data-testid="live-scoreboard" data-sync-pending="${sim.sync ? sim.sync.pending() : 0}">
     <div class="mh-live-top">
       <span class="match-hero-eyebrow">${esc(m.leagueName)} · ${esc(m.round)}</span>
-      <div class="sb-updated" title="출처: TEAMLOOK 데모 데이터 · 지연 0초(가상) · 12/30 실데이터 연결 예정"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">데모 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">마지막 갱신 · 0초 전</span></div>
+      <div class="sb-updated" title="출처: TEAMLOOK 데모 데이터 · 지연 0초(가상) · 12/30 실데이터 연결 예정"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">데모 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">0초 전</span></div>
       <span class="sb-sync" id="liveSync" data-testid="live-sync" hidden></span>
       <span class="mh-live-pill" id="livePill"><i class="dot"></i><span id="liveState">${sim.finished ? '경기 종료' : 'LIVE'}</span></span>
     </div>
@@ -3900,16 +3902,19 @@ function renderLiveRoom(m) {
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">* 데모 시나리오 기준 라인업입니다.</p></div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   const demoToggle = `<button class="tracker-toggle sim-panel-btn ${demoOpen ? 'open' : ''}" type="button" data-act="sim-panel-toggle" data-testid="sim-panel-toggle" aria-expanded="${demoOpen ? 'true' : 'false'}" aria-controls="simControls">시연 제어</button>`;
+  // v3.0.1 — 이벤트 반응형 경기판은 기본 접힘(1줄 바). 펼친 상태는 localStorage(state.ui.trackerOpen)에 유지
+  const tr = trackerFor(m);
+  tr.collapsed = !(state.ui.trackerOpen && state.ui.trackerOpen[m.id]);
   return `
-    <div class="room-head" id="roomHead">
+    <div class="room-head room-head-v3" id="roomHead">
       ${liveScoreboardHtml(m, sim)}
       ${periodStripHtml(m, sim)}
-      ${trackerFor(m).html(sim, demoToggle)}
-      <div class="room-tabs room-tabs-v3" role="tablist" aria-label="경기방 메뉴">
-        ${tabs
-          .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="live-tab" data-tab="${t.id}" data-testid="live-tab-${t.id}">${t.label}</button>`)
-          .join('')}
-      </div>
+      ${tr.html(sim, demoToggle)}
+    </div>
+    <div class="room-tabs room-tabs-v3" role="tablist" aria-label="경기방 메뉴">
+      ${tabs
+        .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="live-tab" data-tab="${t.id}" data-testid="live-tab-${t.id}">${t.label}</button>`)
+        .join('')}
     </div>
     <div class="room-panels room-panels-v3" data-tab="${tab}">${panel}</div>
     <div class="room-foot" id="roomFoot">
@@ -4442,7 +4447,8 @@ function updateLiveDom(sim, meta = {}) {
   const tickEl = $('liveTicker');
   if (tickEl) tickEl.textContent = sim.ticker || '';
   const updEl = $('liveUpdated');
-  if (updEl) updEl.textContent = `마지막 갱신 · ${Math.max(0, Math.floor((Date.now() - sim.updatedAt) / 1000))}초 전`;
+  // v3.0.1 — 상단 줄 절약: '데모 중계 · 4초 전' 형태로 짧게
+  if (updEl) updEl.textContent = `${Math.max(0, Math.floor((Date.now() - sim.updatedAt) / 1000))}초 전`;
   updateSyncIndicator(sim);
   syncChatCount(sim);
   // v3.0.0 — 응원방 접속자 수 실시간 반영 (스코어보드 + 응원톡 카드 머리말)
@@ -4968,7 +4974,7 @@ function v3Fans() {
   return V3_FANS_CACHE;
 }
 function v3Clubs() {
-  if (!V3_CLUBS_CACHE) V3_CLUBS_CACHE = buildClubs();
+  if (!V3_CLUBS_CACHE) V3_CLUBS_CACHE = buildClubs(MATCHES);
   return V3_CLUBS_CACHE;
 }
 function chipLabelOf(chip) {
@@ -5091,16 +5097,21 @@ function rankingFans(tab, league) {
   return list;
 }
 function rankingClubs(league) {
+  // v3.0.1 — 회원 개인 팬클럽: 적중률(분석률) 높고 팬 많은 순
   let list = v3Clubs().slice();
   if (league && league !== 'all') list = list.filter((c) => c.chip === league);
-  list.sort((a, b) => b.weeklyScore - a.weeklyScore || b.members - a.members);
+  list.sort((a, b) => b.hitRate - a.hitRate || b.members - a.members || b.streak - a.streak);
   return list;
 }
 function clubScoreView(c) {
   return c.weeklyScore + (state.v3.fanClubCheers && state.v3.fanClubCheers[c.id] ? 1 : 0);
 }
+function clubIsJoined(c) {
+  // v3.0.1 — 회원 개인 팬클럽 가입 = 그 회원의 팬가입(state.v3.fanOf)과 같은 상태
+  return (state.v3.fanOf || []).includes(c.fanId);
+}
 function clubMembersView(c) {
-  return c.members + ((state.v3.fanClubJoined || []).includes(c.id) ? 1 : 0);
+  return c.members + (clubIsJoined(c) ? 1 : 0);
 }
 function myRankInfo(tab, league) {
   const myFans = myFanCount();
@@ -5109,7 +5120,7 @@ function myRankInfo(tab, league) {
   let rank = 101;
   if (tab === 'club') {
     const clubs = rankingClubs(league);
-    const idx = clubs.findIndex((c) => (state.v3.fanClubJoined || []).includes(c.id));
+    const idx = clubs.findIndex((c) => clubIsJoined(c));
     rank = idx >= 0 ? idx + 1 : clubs.length + 1;
   } else {
     const list = rankingFans(tab, league);
@@ -5401,7 +5412,7 @@ function predCardHtml(m, p, finished) {
     <p class="v3-pred-reason">${esc(p.reason)}</p>
     <div class="v3-pred-actions">
       <button class="v3-like-btn ${liked ? 'on' : ''}" type="button" data-act="v3-like" data-id="${esc(p.id)}" data-base="${p.likes}" aria-pressed="${liked}" data-testid="v3-like-${esc(fan.id)}">${ico(liked ? 'heartFill' : 'heart', 14)} <b>${likesShown}</b></button>
-      <button class="v3-fan-btn ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(fan.id)}" aria-pressed="${isFan}" data-testid="v3-fan-${esc(fan.id)}">${isFan ? '팬 ✓' : '팬'}</button>
+      <button class="v3-fan-btn ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(fan.id)}" aria-pressed="${isFan}" data-testid="v3-fan-${esc(fan.id)}">${isFan ? '가입됨 ✓' : '팬가입'}</button>
       <button class="v3-report-btn" type="button" data-act="open-report" data-kind="pred" data-target="${esc(fan.id)}" data-text="${esc(p.reason)}" data-testid="v3-report-${esc(fan.id)}">신고</button>
     </div>
   </article>`;
@@ -5626,7 +5637,7 @@ function renderFanProfile(fan) {
       </div>
       <div class="fan-head-btns">
         <button class="fan-follow ${isFollowing ? 'on' : ''}" type="button" data-act="v3-follow" data-fan="${esc(fan.id)}" aria-pressed="${isFollowing}" data-testid="fan-follow-btn">${isFollowing ? '팔로잉' : '팔로우'}</button>
-        <button class="fan-fanbtn ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(fan.id)}" aria-pressed="${isFan}" data-testid="fan-fan-btn">${isFan ? '팬 ✓' : '팬 누르기'}</button>
+        <button class="fan-fanbtn ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(fan.id)}" aria-pressed="${isFan}" data-testid="fan-fan-btn">${isFan ? '가입됨 ✓' : '팬가입'}</button>
       </div>
       <div class="fan-stats" data-testid="fan-stats">
         <div><span>최근 10경기</span><b data-testid="fan-stat-recent">${esc(recTxt)}</b></div>
@@ -5666,7 +5677,7 @@ function podiumFanInner(fan, tab) {
   return { name: fan.name, initial: fan.initial, color: fan.color, sub };
 }
 function podiumClubInner(c) {
-  return { name: c.name, initial: String(c.name).charAt(0), color: c.color, sub: `주간 ${clubScoreView(c)}점 · 회원 ${clubMembersView(c)}명` };
+  return { name: c.name, initial: c.initial, color: c.color, href: `#/fan/${c.fanId}`, sub: `적중률 ${c.hitRate}% · 팬 ${clubMembersView(c)}명` };
 }
 function podiumHtml(top3, tab) {
   if (top3.length < 3) return '';
@@ -5677,10 +5688,10 @@ function podiumHtml(top3, tab) {
       .map((it, i) => {
         const p = place[i];
         const inner = it.kind === 'club' ? podiumClubInner(it.club) : podiumFanInner(it.fan, tab);
-        return `<div class="podium-col p${p}" data-id="${esc(it.key)}" data-place="${p}" data-testid="podium-${p}">
+        return `<div class="podium-col p${p}${it.kind === 'club' ? ' club' : ''}" data-id="${esc(it.key)}" data-place="${p}" data-testid="podium-${p}">
         ${p === 1 ? `<span class="podium-crown" aria-hidden="true">${ico('crown', 20)}</span>` : ''}
         <span class="podium-av" style="background:${esc(inner.color)}" aria-hidden="true">${esc(inner.initial)}<i class="podium-rank">${p}</i></span>
-        <strong class="podium-name">${esc(inner.name)}</strong>
+        ${inner.href ? `<a class="podium-name" href="${esc(inner.href)}" data-testid="podium-link-${p}">${esc(inner.name)}</a>` : `<strong class="podium-name">${esc(inner.name)}</strong>`}
         <span class="podium-sub">${esc(inner.sub)}</span>
         <div class="podium-base"><b>${p}</b></div>
       </div>`;
@@ -5690,20 +5701,17 @@ function podiumHtml(top3, tab) {
 }
 function rankRowHtml(it, rank, tab) {
   if (it.kind === 'club') {
+    // v3.0.1 — 회원 개인 팬클럽 행: 분석률·적중률 높은 회원의 팬클럽 · 행을 누르면 #/fan/:id 프로필 · 버튼은 팬가입/가입됨 ✓
     const c = it.club;
-    const joined = (state.v3.fanClubJoined || []).includes(c.id);
-    const cheered = !!(state.v3.fanClubCheers || {})[c.id];
-    return `<article class="rank-row club${cheered ? ' cheered' : ''}" data-club="${esc(c.id)}" data-rank="${rank}" data-testid="rank-row-${rank}">
+    const joined = clubIsJoined(c);
+    return `<article class="rank-row club${joined ? ' joined' : ''}" data-club="${esc(c.id)}" data-fan="${esc(c.fanId)}" data-rank="${rank}" data-testid="rank-row-${rank}">
       <span class="rank-num">${rank}</span>
-      <span class="rank-av" style="background:${esc(c.color)}" aria-hidden="true">${esc(String(c.name).charAt(0))}</span>
+      <a class="rank-av" style="background:${esc(c.color)}" href="#/fan/${esc(c.fanId)}" aria-label="${esc(c.fanName)} 프로필" data-testid="rank-club-link-${esc(c.id)}">${esc(c.initial)}</a>
       <div class="rank-info">
-        <strong class="rank-name">${esc(c.name)} <em class="rank-tag">${esc(chipLabelOf(c.chip))}</em></strong>
-        <span class="rank-sub">회원 ${clubMembersView(c)}명 · 주간 응원 <b data-testid="club-score-${esc(c.id)}">${clubScoreView(c)}</b>점 · 평균 적중률 ${c.hitRate}%</span>
+        <span class="rank-name-line"><a class="rank-name" href="#/fan/${esc(c.fanId)}" data-testid="rank-club-name-${esc(c.id)}">${esc(c.name)}</a><em class="rank-tag">${esc(chipLabelOf(c.chip))}</em></span>
+        <span class="rank-sub">적중률 ${c.hitRate}% · 팬 <b data-testid="club-members-${esc(c.id)}">${clubMembersView(c)}</b>명${c.streak >= 2 ? ` · ${c.streak}연승` : ''}</span>
       </div>
-      <div class="rank-actions">
-        <button class="rank-btn cheer ${cheered ? 'on' : ''}" type="button" data-act="club-cheer" data-club="${esc(c.id)}" aria-pressed="${cheered}" data-testid="club-cheer-${esc(c.id)}">${cheered ? '응원 ✓' : '응원 +1'}</button>
-        <button class="rank-btn join ${joined ? 'on' : ''}" type="button" data-act="club-join" data-club="${esc(c.id)}" aria-pressed="${joined}" data-testid="club-join-${esc(c.id)}">${joined ? '가입됨' : '가입'}</button>
-      </div>
+      <button class="rank-btn join ${joined ? 'on' : ''}" type="button" data-act="club-join" data-club="${esc(c.id)}" data-fan="${esc(c.fanId)}" aria-pressed="${joined}" data-testid="club-join-${esc(c.id)}">${joined ? '가입됨 ✓' : '팬가입'}</button>
     </article>`;
   }
   const f = it.fan;
@@ -5721,7 +5729,7 @@ function rankRowHtml(it, rank, tab) {
       <span class="rank-name-line"><a class="rank-name" href="#/fan/${esc(f.id)}" data-testid="rank-name-${esc(f.id)}">${esc(f.name)}</a><em class="rank-tag">${esc(chipLabelOf(f.chip))}</em></span>
       <span class="rank-sub">${esc(sub)}</span>
     </div>
-    <button class="rank-btn fan ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(f.id)}" aria-pressed="${isFan}" data-testid="rank-fan-${esc(f.id)}">${isFan ? '팬 ✓' : '팬 누르기'}</button>
+    <button class="rank-btn fan ${isFan ? 'on' : ''}" type="button" data-act="v3-fan" data-fan="${esc(f.id)}" aria-pressed="${isFan}" data-testid="rank-fan-${esc(f.id)}">${isFan ? '가입됨 ✓' : '팬가입'}</button>
   </article>`;
 }
 function renderRanking() {
@@ -5731,7 +5739,7 @@ function renderRanking() {
     { id: 'hit', label: '적중률' },
     { id: 'streak', label: '연승' },
     { id: 'popular', label: '인기 팬' },
-    { id: 'club', label: '팬클럽 TOP 100' },
+    { id: 'club', label: '회원 팬클럽' },
   ];
   const isClub = tab === 'club';
   const list = isClub ? rankingClubs(league).map((c) => ({ kind: 'club', club: c, key: c.id })) : rankingFans(tab, league).map((f) => ({ kind: 'fan', fan: f, key: f.id }));
@@ -5745,7 +5753,7 @@ function renderRanking() {
     <div class="chips rank-league-chips" role="group" aria-label="리그 필터" data-testid="rank-league-chips">
       ${LEAGUE_CHIPS.map((c) => `<button class="chip ${league === c.id ? 'active' : ''}" type="button" data-act="rank-league" data-league="${c.id}" aria-pressed="${league === c.id}" data-testid="rank-league-${c.id}">${esc(c.label)}</button>`).join('')}
     </div>
-    <div class="rank-note" data-testid="rank-note">데모 회원 랭킹 · 매주 월요일 초기화</div>
+    <div class="rank-note" data-testid="rank-note">${isClub ? '분석률·인기 기준 회원 팬클럽 TOP 100 (데모)' : '데모 회원 랭킹 · 매주 월요일 초기화'}</div>
     ${podiumHtml(top3, tab)}
     <div class="rank-list" data-testid="rank-list" data-count="${rest.length}" data-total="${list.length}">
       ${rest.map((it, idx) => rankRowHtml(it, idx + 4, tab)).join('')}
@@ -5837,9 +5845,9 @@ function shareSheetHtml(s) {
 function rankingInfoSheetHtml() {
   return `${sheetHead('팬 랭킹 안내')}
     <div class="policy-list">
-      <section class="policy-sec"><h4>랭킹 기준</h4><p>적중률·연승·인기 팬·팬클럽 TOP 100은 모두 무료 승부 예상과 응원 활동으로 쌓이는 명예 지표예요. 금전·상품 보상은 없습니다.</p></section>
+      <section class="policy-sec"><h4>랭킹 기준</h4><p>적중률·연승·인기 팬은 무료 승부 예상과 응원 활동으로 쌓이는 명예 지표이고, 회원 팬클럽 TOP 100은 분석률(적중률)과 인기가 높은 회원의 개인 팬클럽 순서예요. 금전·상품 보상은 없습니다.</p></section>
       <section class="policy-sec"><h4>초기화</h4><p>주간 응원·팬 점수는 매주 월요일 초기화되고, 종료된 경기의 예상은 자동 채점돼 적중률에 반영됩니다.</p></section>
-      <section class="policy-sec"><h4>데이터</h4><p>지금은 데모 회원 100명·팬클럽 100개의 데모 데이터예요. 12/30 실데이터 연결 시 실제 회원 활동으로 바뀝니다.</p></section>
+      <section class="policy-sec"><h4>데이터</h4><p>지금은 데모 회원 100명과 그 회원들의 개인 팬클럽 100개의 데모 데이터예요. 12/30 실데이터 연결 시 실제 회원 활동으로 바뀝니다.</p></section>
     </div>
     <div class="sheet-actions"><button class="btn navy" type="button" data-act="close-sheet">확인</button></div>`;
 }
@@ -5867,11 +5875,11 @@ function myFansSheetHtml() {
   const fanOf = (state.v3.fanOf || []).map((id) => fanById(fans, id)).filter(Boolean);
   const following = (state.v3.following || []).map((id) => fanById(fans, id)).filter(Boolean);
   const row = (f, kind) => `<li class="safety-row"><a class="m-name" href="#/fan/${esc(f.id)}" data-testid="my-fan-link-${esc(f.id)}">${esc(f.name)}</a>
-    <button class="mini-btn danger" type="button" data-act="${kind === 'fan' ? 'v3-fan' : 'v3-follow'}" data-fan="${esc(f.id)}" data-testid="my-fan-${kind === 'fan' ? 'unfan' : 'unfollow'}-${esc(f.id)}">${kind === 'fan' ? '팬 취소' : '팔로우 취소'}</button></li>`;
+    <button class="mini-btn danger" type="button" data-act="${kind === 'fan' ? 'v3-fan' : 'v3-follow'}" data-fan="${esc(f.id)}" data-testid="my-fan-${kind === 'fan' ? 'unfan' : 'unfollow'}-${esc(f.id)}">${kind === 'fan' ? '팬가입 취소' : '팔로우 취소'}</button></li>`;
   return `${sheetHead('내 팬 · 팔로우 관리')}
-    <div class="sheet-sub">내가 팬 누른 회원 ${fanOf.length}명 · 팔로우 ${following.length}명</div>
-    <div class="safety-sub">내 팬 (팬 누른 회원)</div>
-    ${fanOf.length ? `<ul class="safety-list" data-testid="my-fanof-list">${fanOf.map((f) => row(f, 'fan')).join('')}</ul>` : '<div class="sheet-empty">아직 팬을 누른 회원이 없어요. 랭킹이나 예상 카드에서 팬을 눌러 보세요.</div>'}
+    <div class="sheet-sub">내가 팬가입한 회원 ${fanOf.length}명 · 팔로우 ${following.length}명</div>
+    <div class="safety-sub">내 팬클럽 (팬가입한 회원)</div>
+    ${fanOf.length ? `<ul class="safety-list" data-testid="my-fanof-list">${fanOf.map((f) => row(f, 'fan')).join('')}</ul>` : '<div class="sheet-empty">아직 팬가입한 회원이 없어요. 랭킹이나 예상 카드에서 팬가입을 눌러 보세요.</div>'}
     <div class="safety-sub">팔로우</div>
     ${following.length ? `<ul class="safety-list" data-testid="my-follow-list">${following.map((f) => row(f, 'follow')).join('')}</ul>` : '<div class="sheet-empty">아직 팔로우한 회원이 없어요.</div>'}
     <div class="sheet-actions"><a class="btn navy" href="#/ranking">팬 랭킹 보기</a><button class="btn" type="button" data-act="close-sheet">닫기</button></div>`;
@@ -5890,7 +5898,7 @@ function toggleV3List(key, fanId) {
   const fan = fanById(v3Fans(), fanId);
   const name = fan ? fan.name : '회원';
   const on = i === -1;
-  if (key === 'fanOf') toast(on ? `${name} 팬을 눌렀어요` : `${name} 팬을 취소했어요`);
+  if (key === 'fanOf') toast(on ? `${name} 팬클럽에 팬가입했어요` : `${name} 팬클럽 팬가입을 취소했어요`);
   else toast(on ? `${name} 님을 팔로우했어요` : `${name} 님 팔로우를 취소했어요`);
 }
 
@@ -6466,6 +6474,12 @@ const ACTIONS = {
     if (!m) return;
     const tr = trackers[m.id];
     if (tr) tr.toggle();
+    // v3.0.1 — 경기판 펼침 상태를 localStorage에 유지
+    if (tr) {
+      if (!state.ui.trackerOpen) state.ui.trackerOpen = {};
+      state.ui.trackerOpen[m.id] = !tr.collapsed;
+      saveState();
+    }
   },
   'sim-panel-toggle': () => {
     const id = ui.route && ui.route.name === 'match' ? ui.route.id : '';
@@ -6687,17 +6701,19 @@ const ACTIONS = {
     const tab = el.dataset.tab;
     ui.liveTab[id] = tab;
     render();
-    // v2.8.2 — 통계·타임라인·라인업 탭: 내용이 위 sticky 경기 헤더에 가리지 않고 바로 보이게 스크롤을 맞춘다
+    // v2.8.2 — 통계·타임라인·라인업 탭: 내용이 위 sticky 헤더에 가리지 않고 바로 보이게 스크롤을 맞춘다
+    // v3.0.1 — sticky 헤더가 탭 바 하나로 줄어서, 탭 바 바로 아래에 패널 첫 카드가 오도록 맞춘다
     if (tab !== 'chat') {
       requestAnimationFrame(() => {
-        const head = document.getElementById('roomHead');
+        const tabsEl = document.querySelector('#view .room-tabs');
         const panel = document.querySelector('#view .room-panels');
-        if (!head || !panel) {
+        if (!tabsEl || !panel) {
           viewEl.scrollTop = 0;
           return;
         }
-        const delta = panel.getBoundingClientRect().top - head.getBoundingClientRect().bottom;
-        viewEl.scrollTop = Math.max(0, Math.round(viewEl.scrollTop + delta));
+        const tabsH = tabsEl.getBoundingClientRect().height;
+        const offsetInView = panel.getBoundingClientRect().top - viewEl.getBoundingClientRect().top;
+        viewEl.scrollTop = Math.max(0, Math.round(viewEl.scrollTop + offsetInView - tabsH));
       });
     }
   },
@@ -7054,14 +7070,12 @@ Object.assign(ACTIONS, {
     toast(on ? '응원을 취소했어요' : '응원 +1 · 주간 응원 점수에 더했어요');
   },
   'club-join': (el) => {
+    // v3.0.1 — 회원 개인 팬클럽 팬가입: 그 회원의 팬가입(state.v3.fanOf)과 같은 상태·토글
     const id = el.dataset.club;
     if (!id) return;
-    const i = state.v3.fanClubJoined.indexOf(id);
-    if (i === -1) state.v3.fanClubJoined.push(id);
-    else state.v3.fanClubJoined.splice(i, 1);
-    saveState();
-    rerenderKeepScroll();
-    toast(i === -1 ? '팬클럽에 가입했어요' : '팬클럽 가입을 취소했어요');
+    const c = v3Clubs().find((x) => x.id === id);
+    if (!c) return;
+    toggleV3List('fanOf', c.fanId);
   },
   'fan-share-card': (el) => openFanShare(el.dataset.fan),
 });
@@ -7663,6 +7677,8 @@ window.__teamlook = {
     clubs: v3Clubs().length,
     clubIds: v3Clubs().map((c) => c.id),
     clubNames: v3Clubs().map((c) => c.name),
+    clubFanIds: v3Clubs().map((c) => c.fanId),
+    clubFanNames: v3Clubs().map((c) => c.fanName),
     analysisGenerate: V3_CALLS.analysisGenerate,
     analysisKeys: Object.keys(state.v3.analysis || {}),
     lastShareCard: ui.lastShareCard ? { text: ui.lastShareCard.text, width: ui.lastShareCard.width, height: ui.lastShareCard.height, len: (ui.lastShareCard.dataUrl || '').length } : null,

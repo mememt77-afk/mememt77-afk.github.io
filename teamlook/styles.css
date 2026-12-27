@@ -2844,3 +2844,89 @@ html[data-theme="dark"] .v3-timeline-card .tl-item.goal { background: #1A2537; }
 .scoreboard.mh-live .sb-vote-track .home { background: #8AB0F0; }
 .scoreboard.mh-live .sb-vote-track .away { background: #FF7A7A; }
 .my-hero-sub { white-space: normal; display: block; line-height: 1.35; }
+
+/* ============================================================================
+   v3.0.1 — 경기방 우측 잘림 0 · 접힌 경기판 · 상단 sticky 탭 · 채팅 공간 확보
+   ============================================================================ */
+/* 1) 경기방 머리: 통째로 sticky 하지 않는다(스크롤하면 내려감) · 탭 바만 상단 sticky */
+.room-head-v3 { position: static; overflow: visible; }
+.view > .room-tabs { margin: 0; }
+.room-tabs-v3 {
+  position: sticky; top: 0; z-index: 28;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(16, 33, 58, 0.06);
+}
+.room-tabs-v3 .rtab { padding: 10px 2px 9px; font-size: clamp(11.5px, 3.35vw, 13.5px); letter-spacing: -0.015em; }
+html[data-theme="dark"] .room-tabs-v3 { background: #121B2A; }
+
+/* 2) 스코어보드 슬림화 + 상단 줄(리그 · 데모 중계 · LIVE) 한 줄 고정 */
+.room-head-v3 .scoreboard.mh-live { padding: 8px 14px 5px; }
+.mh-live-top { flex-wrap: nowrap; gap: 5px; }
+.mh-live-top .match-hero-eyebrow { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: min(calc(10.5px * var(--fs, 1)), 11.5px); }
+.scoreboard.mh-live .sb-updated { flex: 0 1 auto; min-width: 0; margin-left: 0; justify-content: flex-start; }
+.scoreboard.mh-live .sb-updated .sb-updated-label { flex: 0 0 auto; }
+.scoreboard.mh-live .sb-updated #liveUpdated { flex: 0 1 auto; }
+.mh-live-pill { flex: 0 0 auto; }
+.scoreboard.mh-live .sb-row { margin-top: 1px; }
+.scoreboard.mh-live .sb-vote { margin-top: 6px; }
+.scoreboard.mh-live .sb-vote-text { margin-top: 4px; }
+.sb-vote-left { flex: 1 1 auto; }
+.sb-viewers { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.scoreboard.mh-live .sb-ticker { margin-top: 4px; padding-top: 4px; }
+.sb-meta { font-size: min(calc(9px * var(--fs, 1)), 9.5px); }
+
+/* 3) 구간별 점수표 슬림 */
+.room-head-v3 .period-strip { padding: 3px 12px 4px; }
+.room-head-v3 .ps-h { line-height: 14px; }
+.room-head-v3 .ps-team, .room-head-v3 .ps-n, .room-head-v3 .ps-rhe-n { line-height: 17px; }
+
+/* 4) 접힌 경기판 1줄 바 */
+.tracker-open-bar { display: none; width: 100%; align-items: center; gap: 6px; min-width: 0; min-height: 34px; padding: 6px 12px; border: none; background: var(--card); color: var(--navy); text-align: left; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: -0.01em; }
+.tracker-open-bar:active { background: var(--soft); }
+.tr-open-ico { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+.tr-open-label { flex: 0 0 auto; white-space: nowrap; }
+.tr-open-caret { flex: 0 0 auto; font-size: 0.85em; color: var(--sub); }
+.tracker-last-mini { flex: 1 1 auto; min-width: 0; text-align: right; font-weight: 600; color: var(--sub); font-size: min(calc(11.5px * var(--fs, 1)), 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracker[data-collapsed="true"] .tracker-open-bar { display: flex; }
+.tracker[data-collapsed="true"] .tracker-bar-top { display: none; }
+.tracker[data-collapsed="true"] .tracker-stage,
+.tracker[data-collapsed="true"] .tracker-bar-foot { display: none; }
+
+/* 5) 펼친 경기판 헤더·하단 줄: 1.25×에서도 버튼 안 잘리게 */
+.tracker-bar { column-gap: 5px; }
+.tracker-kicker, .tracker-badge, .tracker-toggle { flex-shrink: 0; }
+.tracker-toggle { padding: 0 7px; }
+.tracker-bar-foot { flex-wrap: nowrap; }
+.sim-panel-btn { padding: 0 9px; }
+
+/* 6) 채팅 공간 확보: 패널 여백 살짝 줄이고 마지막 메시지가 입력창에 가리지 않게 */
+.room-panels-v3 { padding: 10px 12px 18px; }
+.v3-timeline-card, .v3-livechat-card { padding: 12px 14px; }
+.v3-timeline-card .tl-item { padding: 8px 0; }
+.v3-feed { gap: 8px; }
+
+/* 7) 하단 입력창: 화면 하단 고정(세이프 에어리어는 .composer padding-bottom에 포함) */
+.room-foot { position: sticky; bottom: 0; z-index: 30; }
+
+/* 8) 종료 리포트 4탭(승부 예상 추가) 4열 고정 */
+.fin-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* 9) v3.0.1 — 회원 개인 팬클럽(포디움 2줄 · 팬가입 버튼) */
+.podium-col.club .podium-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; text-decoration: none; }
+a.podium-name { text-decoration: none; color: inherit; }
+.rank-row.club .rank-btn.join { min-width: 66px; }
+
+/* 10) v3.0.1 — 야구 이닝 점수표(1~9 · R · H · E): 360px에서도 가로 스크롤 없이 한 번에, E열이 끝에 붙지 않게 */
+.room-head-v3 .period-strip[data-sport="baseball"] .ps-grid { grid-template-columns: minmax(36px, 0.8fr) repeat(9, minmax(20px, 0.62fr)); column-gap: 1px; }
+.room-head-v3 .period-strip[data-sport="baseball"] .ps-rhe { grid-template-columns: repeat(3, minmax(18px, auto)); padding-left: 5px; }
+.room-head-v3 .period-strip[data-sport="baseball"] .ps-n,
+.room-head-v3 .period-strip[data-sport="baseball"] .ps-rhe-n,
+.room-head-v3 .period-strip[data-sport="baseball"] .ps-rhe-head span { font-size: min(calc(11px * var(--fs, 1)), 11.5px); }
+.room-head-v3 .period-strip[data-sport="baseball"] .ps-team { font-size: min(calc(10.5px * var(--fs, 1)), 11px); gap: 3px; }
+
+/* 11) v3.0.1 — 하단 응원톡 입력창: 안드로이드 3버튼 내비바·제스처 바에 가리지 않게 하단 여백·최소 높이 확보 */
+.room-foot .composer { min-height: 82px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.view > .composer-wrap .composer { min-height: 78px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
