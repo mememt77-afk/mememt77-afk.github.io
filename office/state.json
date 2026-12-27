@@ -1,6 +1,6 @@
 {
  "version": 3,
- "updatedAt": "2026-12-27T20:44:20.585Z",
+ "updatedAt": "2026-12-27T21:08:20.969Z",
  "updatedBy": "office_metrics",
  "director": {
   "id": "director",
@@ -82,13 +82,13 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 18942,
+     "value": 18943,
      "unit": "회",
      "note": ""
     },
     {
      "label": "구독자",
-     "value": 64,
+     "value": 63,
      "unit": "명",
      "note": ""
     },
@@ -105,7 +105,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-27T09:32:21.978Z",
+   "metricsUpdatedAt": "2026-12-27T21:07:19.126Z",
    "metricsNote": ""
   },
   {
@@ -115,13 +115,18 @@
    "short": "영상·성우",
    "emoji": "🎬",
    "role": "ElevenLabs v4 + FFmpeg · 쇼츠·롱폼·릴스 조립",
-   "desc": "공정위 2026년 과징금 4조 7,853억 원 역대 최대(작년의 14배·8년치보다 9,820억 많음) · 국고채 담합 1조 6,265억 · 이 대통령 \"법대로 성과\" 격려·인력 확충 vs 기업 행정소송 · 51.63초 −14.02 LUFS · 썸네일 자동 미리보기 1(0초 후킹) · AI 사용 표시 예",
+   "desc": "서울대병원 주치의 A 교수 살인·마약류관리법 위반 입건, 의료진 추가 입건·사직 의사 2명 내사, 29일 세 번째 영장심의위 (51.63초 · −14.04 LUFS)",
    "avatar": "/img/team/medical.jpg?v=20261220bikiniv2",
-   "status": "working",
-   "task": "오늘의 이슈 1분 28편 — 공정위 과징금 4조 7,853억 역대 최대",
+   "status": "done",
+   "task": "오늘의 이슈 1분 29편 — 故 조석래 효성 명예회장 사망 의혹, 서울대병원 교수 '살인' 입건, 29일 영장심의위",
    "since": "2026-12-27T20:44:14.134Z",
    "schedule": [],
    "results": [
+    {
+     "title": "故 조석래 효성 명예회장 사망 의혹…서울대병원 교수 '살인' 입건, 29일 영장심의위 #Shorts",
+     "url": "https://youtube.com/shorts/6IOssyl6J1s",
+     "at": "2026-12-27T21:08:19.450Z"
+    },
     {
      "title": "공정위 과징금 4조 7,853억 역대 최대…이 대통령 \"법·원칙대로 성과\", 기업들 행정소송 예고",
      "url": "https://youtube.com/shorts/k3NGs2WKuXs",
@@ -156,31 +161,20 @@
      "title": "투표 끝나고 나흘 뒤 선관위가 투표록 조작…3급 부이사관 구속, 영장 14건 중 2건 #Shorts",
      "url": "https://youtube.com/shorts/SrlnYPI1PK4",
      "at": "2026-12-22T20:53:16.996Z"
-    },
-    {
-     "title": "EP36 요로결석 TV하이브리드v2 쇼츠 공개 발행",
-     "url": "https://youtu.be/h2bjNoXg3Tk",
-     "at": "2026-12-21T20:56:00.328Z"
     }
    ],
    "todayHistory": [
     {
-     "time": "2026-12-26T21:15:57.715Z",
-     "task": "오늘의 이슈 1분 28편 — 공정위 과징금 4조 7,853억 역대 최대",
-     "title": "공정위 과징금 4조 7,853억 역대 최대…이 대통령 \"법·원칙대로 성과\", 기업들 행정소송 예고",
-     "url": "https://youtube.com/shorts/k3NGs2WKuXs"
-    },
-    {
-     "time": "2026-12-26T21:01:52.949Z",
-     "task": "EP38 이명 롱폼 공개 발행",
-     "title": "EP38 이명 롱폼 공개 발행",
-     "url": "https://youtu.be/dNSxeltADnA"
+     "time": "2026-12-27T21:08:19.450Z",
+     "task": "오늘의 이슈 1분 29편 — 故 조석래 효성 명예회장 사망 의혹, 서울대병원 교수 '살인' 입건, 29일 영장심의위",
+     "title": "故 조석래 효성 명예회장 사망 의혹…서울대병원 교수 '살인' 입건, 29일 영장심의위 #Shorts",
+     "url": "https://youtube.com/shorts/6IOssyl6J1s"
     }
    ],
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 17280,
+     "value": 17281,
      "unit": "회",
      "note": ""
     },
@@ -203,7 +197,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-27T09:32:21.978Z",
+   "metricsUpdatedAt": "2026-12-27T21:07:19.126Z",
    "metricsNote": "",
    "startedAt": "2026-12-27T20:44:14.134Z"
   },
@@ -273,7 +267,7 @@
    "metrics": [
     {
      "label": "총 조회수",
-     "value": 26729,
+     "value": 26730,
      "unit": "회",
      "note": ""
     },
@@ -296,7 +290,7 @@
      "note": ""
     }
    ],
-   "metricsUpdatedAt": "2026-12-27T09:32:21.978Z",
+   "metricsUpdatedAt": "2026-12-27T21:07:19.126Z",
    "metricsNote": ""
   },
   {
