@@ -2973,3 +2973,10 @@ button.avatar-edit .avatar-img { border-radius: 50%; }
 .avatar-actions .btn { flex: 1 1 auto; }
 .nick-avatar-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
 .nick-avatar-row .btn { flex: 1; height: 42px; }
+
+/* 13) v3.0.3 — 홈 상단 헤더 워드마크 'TEAMLOOK SPORTS' 360px 전체 표시 (트로피·새로고침·검색·종 아이콘과 충돌 0) */
+@media (max-width: 389px) {
+  .appbar { padding-left: 16px; padding-right: 14px; gap: 2px; }
+  .appbar .brand, .appbar .brand span { font-size: min(calc(15.5px * var(--fs, 1)), 15.5px); }
+  .appbar .brand { gap: 4px; }
+}

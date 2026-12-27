@@ -21,7 +21,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.0.2';
+const APP_VERSION = '3.0.3';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1888,46 +1888,60 @@ function feedRankText(teamId) {
   return sum && sum.rank ? `(${sum.rank}위)` : '';
 }
 
-// 최신 한줄 응원톡 — 기존 경기방 응원톡 데이터(LIVE fan·예정 preview.chat·종료 result.chat)에서 한 줄, 없으면 대체 문구
+// v3.0.3 — 홈 피드 카드 상단 줄: 유저 응원톡(닉네임·내용) 전면 제거 → 공식 정보만 표시
+//   · 진행 중: 최신 공식 타임라인 이벤트(기존 득점 티커) 또는 '진행 중'
+//   · 예정: "28라운드 · 19:00 시작 예정" (리그명은 feed-league가 표시)
+//   · 종료: 공식 한 줄 하이라이트 ("누구의 활약으로 승리" · 점수 알약 '종료'와 중복 문구 없음)
 function feedTalkLine(m) {
   const st = effectiveStatus(m);
-  const blocked = (u) => state.blockedUsers.includes(u);
-  if (st === 'live') {
-    const sim = simStore[m.id];
-    if (sim && Array.isArray(sim.feed)) {
-      for (let i = sim.feed.length - 1; i >= 0; i--) {
-        const f = sim.feed[i];
-        if ((f.kind === 'fan' || f.kind === 'me') && f.text && !blocked(f.user)) return `[${f.user}] ${f.text}`;
-      }
-    }
-    const fans = m.live && Array.isArray(m.live.fans) ? m.live.fans.slice().sort((a, b) => a.at - b.at) : [];
-    if (fans.length) {
-      const cur = m.live && Number.isFinite(Number(m.live.startClock)) ? Number(m.live.startClock) : Infinity;
-      let pick = null;
-      for (const f of fans) {
-        if (f.at <= cur && f.text && !blocked(f.user)) pick = f;
-      }
-      if (!pick) pick = fans.find((f) => f.text && !blocked(f.user)) || null;
-      if (pick) return `[${pick.user}] ${pick.text}`;
-    }
-    return (m.live && m.live.ticker) || '';
-  }
+  if (st === 'live') return feedLiveOfficialLine(m) || '진행 중';
   if (st === 'upcoming') {
-    const chat = (m.preview && m.preview.chat) || [];
-    for (let i = chat.length - 1; i >= 0; i--) {
-      const c = chat[i];
-      if (c && c[2] && !blocked(c[0])) return `[${c[0]}] ${c[2]}`;
-    }
-    const ai = (m.preview && m.preview.ai) || [];
-    return ai[0] || '';
+    const t = fmtTime(m.kickoff);
+    return `${m.round ? `${m.round} · ` : ''}${t} 시작 예정`;
   }
-  const chat = (m.result && m.result.chat) || [];
-  for (let i = chat.length - 1; i >= 0; i--) {
-    const c = chat[i];
-    if (c && c[2] && !blocked(c[0])) return `[${c[0]}] ${c[2]}`;
-  }
+  return feedFinishLine(m);
+}
+
+// 진행 중 경기 상단 공식 정보 — 기존 득점 티커(최신 공식 타임라인 이벤트)에서 점수 나열을 덜어낸 한 줄
+function feedLiveOfficialLine(m) {
+  const snap = liveSnapshot(m);
+  const raw = String((snap && snap.ticker) || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+  if (m.sport === 'football') return raw; // "64' 무고사 (도움 제르소)"
+  const parts = raw.split(' · ').map((s) => s.trim()).filter(Boolean);
+  // 농구·야구 티커: "3Q 09:00 · 칼앤서니 타운스 자유투 · 58 : 53" → 점수 조각을 뺀 이벤트 부분만
+  if (parts.length >= 3 && /\d+\s*:\s*\d+/.test(parts[parts.length - 1])) return `${parts[0]} · ${parts[1]}`;
+  // 배구·야구 초기 티커("3세트 · 흥국생명 18 : 16 현대건설")처럼 점수 나열뿐이면 빈 값 → '진행 중'
+  return '';
+}
+
+// 종료 경기 상단 공식 한 줄 하이라이트 — keyPlayers(MVP·결승 기록)와 결과로 "누구의 활약으로 승리" 한 줄
+function feedFinishLine(m) {
   try {
-    return (m.result && m.result.summary) || finishedData(m).summary || '';
+    const data = finishedData(m);
+    const sc = data.score || {};
+    const hg = Number(sc.home);
+    const ag = Number(sc.away);
+    if (!Number.isFinite(hg) || !Number.isFinite(ag)) return '';
+    const h = TEAMS[m.homeId];
+    const a = TEAMS[m.awayId];
+    const kp = (Array.isArray(data.keyPlayers) ? data.keyPlayers : []).filter((p) => p && p.name && p.line);
+    const clean = (s) => String(s || '').replace(/\d+'(?:\s*,\s*\d+')*\s*/g, '').replace(/\s+/g, ' ').trim();
+    const hero = kp.find((p) => p.tag === 'MVP') || kp[0] || null;
+    if (hg === ag) {
+      const eq = kp.find((p) => /동점/.test(p.line));
+      if (eq) return `${eq.name} ${clean(eq.line)}로 ${hg}-${ag} 무승부`;
+      if (hero) return `${hero.name} ${clean(hero.line)} 활약 · ${hg}-${ag} 무승부`;
+      return `${hg}-${ag} 무승부`;
+    }
+    const winner = hg > ag ? h : a;
+    const dec = kp.find((p) => /결승/.test(p.line));
+    const pick = hero || dec;
+    if (!pick) return `${winner.short} 승리`;
+    const line = clean(pick.line);
+    if (!line) return `${winner.short} 승리`;
+    if (/결승/.test(line) || /활약$/.test(line)) return `${pick.name} ${line}으로 승리`;
+    return `${pick.name} ${line} 활약으로 승리`;
   } catch (err) {
     return '';
   }
