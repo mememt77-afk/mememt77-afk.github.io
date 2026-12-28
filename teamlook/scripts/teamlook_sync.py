@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""TEAMLOOK SPORTS v3.1.0 — API-Sports 실데이터 수집 스크립트
+"""TEAMLOOK SPORTS v3.1.1 — API-Sports 실데이터 수집 스크립트
+
+v3.1.1 — 응답에 원래 들어 있는 팀 logo · 리그 logo · 국가 flag URL을 추가 저장한다(추가 API 호출 0).
 
 GitHub Actions(teamlook-sync.yml)에서 하루 12회 실행되어 오늘(KST) 4종목 경기와
 진행 중 라이브 스코어를 teamlook/data/live_matches.json 으로 저장한다.
 
   · 종목당 1콜(오늘 날짜 전체 조회) — 실행당 총 4콜, 하루 48콜 이하
+  · 팀 `logo` · 경기 `league_logo` · `country_flag` 는 같은 응답 필드에서 그대로 꺼낸다
     (API-Sports Free 플랜 기준 종목별 일 100회 한도 → 여유 50% 이상)
   · 빈 결과·호출 실패·한도 초과 시 기존 유효 JSON을 덮어쓰지 않는다.
   · 순수 정보 데이터만 저장한다(배당·핸디·언오버·기준점 등 금지 용어 0건 자체 검사).
@@ -196,11 +199,25 @@ def team_badge(short):
     return (letters or '?')[:3]
 
 
+def clean_logo_url(u):
+    """API-Sports 응답에 원래 들어 있는 공개 로고·국기 URL만 통과시킨다(추가 호출 0)."""
+    s = str(u or '').strip()
+    if s.startswith('https://media.api-sports.io/') and len(s) <= 300 and ' ' not in s:
+        return s
+    return ''
+
+
 def team_obj(sport, t):
     tid = f"api-{SPORT_CODE[sport]}-t{t.get('id')}"
     name = re.sub(r'\s+', ' ', str(t.get('name') or '').strip())
     short = team_short(name)
-    return {'id': tid, 'name': name, 'short': short or name, 'badge': team_badge(short or name)}
+    return {
+        'id': tid,
+        'name': name,
+        'short': short or name,
+        'badge': team_badge(short or name),
+        'logo': clean_logo_url(t.get('logo')),
+    }
 
 
 # ── 공통 ──────────────────────────────────────────────────────────────────────
@@ -213,6 +230,19 @@ def league_info(sport, api_league):
         app_id, ko, major = None, str(api_league.get('name') or ''), False
     league_id = app_id or f"api-{SPORT_CODE[sport]}-l{lid}"
     return league_id, ko, major
+
+
+def league_logo_of(api_league):
+    return clean_logo_url((api_league or {}).get('logo'))
+
+
+def country_flag_of(obj, api_league=None):
+    flag = ''
+    if isinstance(obj, dict):
+        flag = clean_logo_url(obj.get('flag'))
+    if not flag and isinstance(api_league, dict):
+        flag = clean_logo_url(api_league.get('flag'))
+    return flag
 
 
 def to_int(v):
@@ -316,6 +346,8 @@ def norm_football(x, date_kst):
         'league_id': league_id,
         'league': league_ko,
         'league_raw': lg.get('name') or '',
+        'league_logo': league_logo_of(lg),
+        'country_flag': country_flag_of(lg),
         'country': country_ko(lg.get('country')),
         'country_raw': lg.get('country') or '',
         'round': norm_round(lg.get('round')),
@@ -452,6 +484,8 @@ def norm_basketball(x, date_kst):
         'league_id': league_id,
         'league': league_ko,
         'league_raw': lg.get('name') or '',
+        'league_logo': league_logo_of(lg),
+        'country_flag': country_flag_of(x.get('country'), lg),
         'country': country_ko((x.get('country') or {}).get('name')),
         'country_raw': (x.get('country') or {}).get('name') or '',
         'round': '',
@@ -549,6 +583,8 @@ def norm_volleyball(x, date_kst):
         'league_id': league_id,
         'league': league_ko,
         'league_raw': lg.get('name') or '',
+        'league_logo': league_logo_of(lg),
+        'country_flag': country_flag_of(x.get('country'), lg),
         'country': country_ko((x.get('country') or {}).get('name')),
         'country_raw': (x.get('country') or {}).get('name') or '',
         'round': '',
@@ -657,6 +693,8 @@ def norm_baseball(x, date_kst):
         'league_id': league_id,
         'league': league_ko,
         'league_raw': lg.get('name') or '',
+        'league_logo': league_logo_of(lg),
+        'country_flag': country_flag_of(x.get('country'), lg),
         'country': country_ko((x.get('country') or {}).get('name')),
         'country_raw': (x.get('country') or {}).get('name') or '',
         'round': '',

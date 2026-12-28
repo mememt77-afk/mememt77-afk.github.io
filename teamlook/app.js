@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.1.1';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -85,6 +85,8 @@ const LIVE_MATCHES = {
   lastFetchT: 0,
   bucketMs: 5 * 60 * 1000,
 };
+// v3.1.1 — API-Sports 리그 로고 URL(리그 id → URL). 실데이터 응답의 league_logo 를 그대로 저장한다.
+const LEAGUE_LOGOS = {};
 let MATCH_MAP = Object.fromEntries(MATCHES.map((m) => [m.id, m]));
 const TEAM_MATCHES = {};
 function rebuildMatchIndex() {
@@ -401,7 +403,11 @@ function kstDateKey(d = new Date()) {
 }
 function registerRealTeam(t) {
   if (!t || !t.id) return null;
-  if (TEAMS[t.id]) return TEAMS[t.id];
+  if (TEAMS[t.id]) {
+    // v3.1.1 — 같은 팀이 나중에 로고 URL과 함께 다시 들어오면 로고를 채운다
+    if (t.logo && TEAMS[t.id].logo !== t.logo) TEAMS[t.id].logo = t.logo;
+    return TEAMS[t.id];
+  }
   const h = hashStr(t.id);
   TEAMS[t.id] = {
     id: t.id,
@@ -410,6 +416,7 @@ function registerRealTeam(t) {
     name: t.name,
     short: t.short || t.name,
     badge: t.badge || String(t.short || t.name).slice(0, 2),
+    logo: t.logo || '',
     color: AVATAR_COLORS[h % AVATAR_COLORS.length],
     color2: '#111827',
     ...realTeamStyle(t.id, hashStr),
@@ -419,6 +426,7 @@ function registerRealTeam(t) {
 function registerRealLeague(lg) {
   if (!lg || !lg.id) return;
   if (!LEAGUE_NAME[lg.id]) LEAGUE_NAME[lg.id] = lg.name;
+  if (lg.logo) LEAGUE_LOGOS[lg.id] = lg.logo;
   if (!LEAGUES_META.some((l) => l.id === lg.id)) LEAGUES_META.push({ id: lg.id, sport: lg.sport, name: lg.name });
 }
 function revertToSampleMatches() {
@@ -705,10 +713,13 @@ function emblem(teamId, size = 40) {
   if (!t) return '';
   const uid = `em${++emblemSeq}`;
   const vbH = t.sport === 'football' ? 52 : 48;
-  const crest = `<svg class="emblem${USE_REAL_LOGOS && TEAM_LOGOS[teamId] ? ' emblem-fb' : ''}" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;
-  // v2.3 — TheSportsDB 공개 실사 로고(USE_REAL_LOGOS 1줄 스위치) · 로드 실패 시 즉시 벡터 크레스트 폴백
-  if (!USE_REAL_LOGOS || !TEAM_LOGOS[teamId]) return crest;
-  return `<i class="emblem-real" data-logo="${esc(teamId)}" style="width:${size}px;height:${size}px"><img class="emblem-img" src="${esc(TEAM_LOGOS[teamId])}" alt="${esc(t.name)} 로고" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()">${crest}</i>`;
+  // v3.1.1 — API-Sports 팀 로고(team.logo) 우선 → 정적 실사 로고(TEAM_LOGOS) → 로드 실패 시 벡터 크레스트 폴백
+  const apiLogo = t.logo && /^https:\/\//.test(t.logo) ? t.logo : '';
+  const staticLogo = !apiLogo && USE_REAL_LOGOS && TEAM_LOGOS[teamId] ? TEAM_LOGOS[teamId] : '';
+  const logoUrl = apiLogo || staticLogo;
+  const crest = `<svg class="emblem${logoUrl ? ' emblem-fb' : ''}" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;
+  if (!logoUrl) return crest;
+  return `<i class="emblem-real${apiLogo ? ' emblem-api' : ''}" data-logo="${esc(teamId)}" style="width:${size}px;height:${size}px"><img class="emblem-img" src="${esc(logoUrl)}" alt="${esc(t.name)} 로고" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()">${crest}</i>`;
 }
 
 // -----------------------------------------------------------------------------
@@ -1694,7 +1705,7 @@ function matchCard(m) {
   const foot = st === 'upcoming' ? `${m.venue} · ${fmtKickoff(m.kickoff)}` : dayDiff !== 0 ? `${m.venue} · ${fmtDay(m.kickoff)}` : m.venue;
   return `<article class="mcard" data-status="${st}" data-match="${m.id}" data-testid="match-card">
     <a class="mcard-main" href="#/match/${m.id}" data-testid="match-link-${m.id}">
-      <div class="mcard-top"><span class="mcard-league">${esc(leagueLine(m))}</span></div>
+      <div class="mcard-top"><span class="mcard-league">${leagueLabelHtml(m)}</span></div>
       <div class="mcard-row">
         <span class="m-emblem">${emblem(m.homeId, 26)}</span><span class="m-name ${winH ? 'win' : ''}">${esc(h.name)}</span><span class="m-score">${scores.home}</span>
       </div>
@@ -1763,6 +1774,22 @@ function slideAccent(m) {
 function leagueLine(m) {
   if (!m) return '';
   return m.round ? `${m.leagueName} · ${m.round}` : m.leagueName || '';
+}
+// v3.1.1 — 리그 로고(16px) · 국가 국기(14px). 실패하면 깔끔하게 사라진다(onerror remove)
+function leagueLogoImg(m) {
+  if (!m) return '';
+  const url = m.leagueLogo || LEAGUE_LOGOS[m.leagueId] || '';
+  if (!url || !/^https:\/\//.test(url)) return '';
+  return `<img class="league-logo" src="${esc(url)}" alt="" width="16" height="16" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-testid="league-logo-${esc(m.id || m.leagueId || '')}" onerror="this.remove()">`;
+}
+function leagueLabelHtml(m) {
+  if (!m) return '';
+  return `${leagueLogoImg(m)}${esc(leagueLine(m))}`;
+}
+function countryFlagImg(m, cls = 'country-flag') {
+  const url = m && m.countryFlag ? String(m.countryFlag) : '';
+  if (!url || !/^https:\/\//.test(url)) return '';
+  return `<img class="${esc(cls)}" src="${esc(url)}" alt="" width="15" height="11" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
 }
 function realUpdatedText(m) {
   if (!m || !m.real) return '';
@@ -2381,7 +2408,7 @@ function feedCardHtml(m) {
       <a class="feed-room" href="#/match/${m.id}" data-testid="feed-room-${m.id}">${esc(roomTxt)} ${ico('chevron', 14)}</a>`;
   }
   return `<article class="feed-card" data-real="${m.real ? '1' : '0'}" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-interest="${interest}" data-testid="feed-card-${m.id}">
-    <div class="feed-top"><span class="feed-top-left">${bell}<span class="feed-league" data-testid="feed-league-${m.id}">${esc(m.leagueName)}${interest ? '<span class="feed-int"> · 관심</span>' : ''}</span></span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
+    <div class="feed-top"><span class="feed-top-left">${bell}<span class="feed-league" data-testid="feed-league-${m.id}">${leagueLogoImg(m)}${esc(m.leagueName)}${interest ? '<span class="feed-int"> · 관심</span>' : ''}</span></span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : ''}
     <a class="feed-main" href="#/match/${m.id}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${String(h.short).length > 8 ? 'is-long' : ''}" title="${esc(h.name)}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
@@ -3568,7 +3595,7 @@ function composerHtml(matchId) {
   return `<form class="composer" data-form="chat" data-match="${matchId}" autocomplete="off">
     <button class="composer-ico" type="button" data-act="open-safety" data-match="${matchId}" aria-label="응원톡 신고·차단" title="응원톡 신고·차단" data-testid="open-safety"><span aria-hidden="true">${ico('shield', 18)}</span></button>
     <button class="nick-chip" type="button" data-act="open-nick" aria-label="닉네임 변경" data-testid="composer-nick">${esc(state.nickname)}</button>
-    <input class="chat-input" id="chatInput" name="chat" type="text" maxlength="200" placeholder="응원톡 남기기 (스팸·링크 차단)" enterkeyhint="send" aria-label="응원 메시지 입력" data-testid="chat-input">
+    <input class="chat-input" id="chatInput" name="chat" type="text" maxlength="200" placeholder="응원톡 남기기" enterkeyhint="send" aria-label="응원 메시지 입력" data-testid="chat-input">
     <button class="send-btn" type="submit" aria-label="보내기" data-testid="chat-send" disabled aria-disabled="true">${ico('send', 18)}</button>
   </form>`;
 }
@@ -3759,7 +3786,7 @@ function renderPreview(m) {
   else panel = previewChatPanelHtml(m);
   return `
     <section class="match-hero mh-upcoming" data-testid="preview-head">
-      <div class="match-hero-top"><span class="match-hero-eyebrow">${esc(leagueLine(m))}</span><span class="mh-pill">예정</span></div>
+      <div class="match-hero-top"><span class="match-hero-eyebrow">${leagueLabelHtml(m)}</span><span class="mh-pill">예정</span></div>
       <div class="match-hero-teams">
         <div class="match-hero-team">${emblem(m.homeId, 52)}<strong>${esc(h.short)}</strong><span>홈</span></div>
         <div class="match-hero-center"><span class="mh-vs">VS</span><time class="mh-time">${fmtTime(m.kickoff)}</time></div>
@@ -4499,7 +4526,7 @@ function liveScoreboardHtml(m, sim) {
   const vap = vRaw ? 100 - vhp : 0;
   return `<section class="scoreboard mh-live" data-testid="live-scoreboard" data-real="${m.real ? '1' : '0'}" data-sync-pending="${sim.sync ? sim.sync.pending() : 0}">
     <div class="mh-live-top">
-      <span class="match-hero-eyebrow">${esc(leagueLine(m))}</span>
+      <span class="match-hero-eyebrow">${leagueLabelHtml(m)}</span>
       ${m.real
         ? `<div class="sb-updated" title="출처: API-Sports 실데이터 · ${esc(LIVE_MATCHES.updatedAt || '')}"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">실데이터 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">${esc(m.realUpdatedLabel || '')} 갱신</span></div>`
         : `<div class="sb-updated" title="출처: TEAMLOOK 데모 데이터 · 지연 0초(가상) · 12/30 실데이터 연결 예정"><span class="live-dot ${sim.finished ? 'ended' : ''}" id="liveDot"></span><span class="sb-updated-label">데모 중계</span><span class="dot-sep">·</span><span id="liveUpdated" data-testid="live-updated">0초 전</span></div>`}
@@ -4518,7 +4545,7 @@ function liveScoreboardHtml(m, sim) {
       <button class="sb-vote-track${vRaw ? '' : ' is-empty'}" type="button" data-act="feed-vote-open" data-match="${m.id}" aria-label="응원 투표 참여" data-testid="sb-vote-btn">${vRaw ? `<span class="home" style="width:${vhp}%"></span><span class="away" style="width:${vap}%"></span>` : ''}</button>
       <div class="sb-vote-text"><span class="sb-vote-left">${vRaw ? `<b>${esc(h.short)} ${vhp}%</b><span> · 응원 투표 · </span><b class="away">${vap}% ${esc(a.short)}</b>` : `<b>응원 투표</b><span> · 아직 표가 없어요 · 첫 표를 남겨 보세요</span>`}</span><span class="sb-viewers" data-testid="sb-viewers">응원방 ${sim.chatCount}명 접속</span></div>
     </div>
-    <div class="sb-ticker" id="liveTicker">${esc(m.real ? (sim.infoLine || '') : (sim.ticker || ''))}</div>
+    <div class="sb-ticker" id="liveTicker">${m.real ? countryFlagImg(m) : ''}${esc(m.real ? (sim.infoLine || '') : (sim.ticker || ''))}</div>
     <div class="sb-meta" data-testid="live-meta">${m.real
       ? `<span data-testid="live-source">출처 · API-Sports 실데이터</span><span class="dot-sep">·</span><span data-testid="live-delay">자동 갱신</span><span class="dot-sep">·</span><span>${esc(m.realUpdatedLabel || '')} 기준</span>`
       : `<span data-testid="live-source">출처 · TEAMLOOK 데모 데이터</span><span class="dot-sep">·</span><span data-testid="live-delay">지연 0초(가상)</span><span class="dot-sep">·</span><span>12/30 실데이터 연결 예정</span>`}</div>
@@ -4612,7 +4639,7 @@ function renderFinished(m) {
     .join('')}</div>`;
   const hero = `
     <section class="match-hero mh-finished" data-testid="finished-report">
-      <div class="match-hero-top"><span class="match-hero-eyebrow">${esc(leagueLine(m))}</span><span class="mh-pill">경기 종료</span></div>
+      <div class="match-hero-top"><span class="match-hero-eyebrow">${leagueLabelHtml(m)}</span><span class="mh-pill">경기 종료</span></div>
       <div class="match-hero-teams">
         <div class="match-hero-team">${emblem(m.homeId, 52)}<strong>${esc(h.short)}</strong><span>홈</span></div>
         <div class="match-hero-center"><div class="res-score" data-testid="final-score">${scoreMarkup(data.score.home, data.score.away)}</div></div>

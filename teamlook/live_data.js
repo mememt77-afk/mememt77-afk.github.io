@@ -1,6 +1,7 @@
-// TEAMLOOK SPORTS — v3.1.0 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.1.1 API-Sports 실데이터 어댑터
 // · GitHub Actions(teamlook-sync.yml)가 만든 ./data/live_matches.json 을 읽어
 //   앱의 경기 스키마(v3.0.9 MATCHES 와 동일한 모양)로 변환한다.
+// · v3.1.1 — 응답에 원래 들어 있는 팀 logo · 리그 logo · 국가 flag URL을 그대로 옮긴다(추가 호출 0).
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
 
@@ -83,13 +84,15 @@ function fmtKickoffKst(isoStr) {
 export function buildAppMatch(r, updatedAt) {
   const sport = r.sport;
   const leagueId = str(r.league_id) || `api-${sport}-l0`;
-  const league = { id: leagueId, name: str(r.league) || str(r.league_raw) || '리그', sport };
+  const leagueLogo = str(r.league_logo);
+  const league = { id: leagueId, name: str(r.league) || str(r.league_raw) || '리그', sport, logo: leagueLogo };
   const teams = [
     {
       id: r.home.id,
       name: str(r.home.name),
       short: str(r.home.short) || str(r.home.name),
       badge: str(r.home.badge),
+      logo: str(r.home.logo),
       sport,
       leagueId,
     },
@@ -98,6 +101,7 @@ export function buildAppMatch(r, updatedAt) {
       name: str(r.away.name),
       short: str(r.away.short) || str(r.away.name),
       badge: str(r.away.badge),
+      logo: str(r.away.logo),
       sport,
       leagueId,
     },
@@ -111,7 +115,9 @@ export function buildAppMatch(r, updatedAt) {
     leagueId,
     leagueName: league.name,
     leagueRaw: str(r.league_raw),
+    leagueLogo,
     country: str(r.country),
+    countryFlag: str(r.country_flag),
     round: str(r.round),
     venue: str(r.venue),
     status: r.status,

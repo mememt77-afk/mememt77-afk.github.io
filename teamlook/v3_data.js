@@ -3,7 +3,7 @@
 // 모든 값은 경기 ID·회원 이름 해시 시드(mulberry32)로 결정적으로 만들어진다.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.1.0';
+export const V3_VERSION = '3.1.1';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {
