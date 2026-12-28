@@ -4036,6 +4036,15 @@ function fmt1(n) {
   const v = Number(n);
   return Number.isFinite(v) ? v.toFixed(1) : '0.0';
 }
+function josaOf(word, withBatchim, withoutBatchim) {
+  const s = String(word || '').trim();
+  if (!s) return withoutBatchim;
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) return ((c - 0xac00) % 28) !== 0 ? withBatchim : withoutBatchim;
+  if (c >= 48 && c <= 57) return [1, 1, 0, 1, 0, 0, 1, 1, 1, 0][c - 48] ? withBatchim : withoutBatchim;
+  if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) return 'LMNR'.includes(String.fromCharCode(c).toUpperCase()) ? withBatchim : withoutBatchim;
+  return withoutBatchim;
+}
 function restDaysOf(ts, kickTs) {
   if (!ts || !kickTs) return null;
   const day = (t) => Math.floor((t + 9 * 3600) / 86400);
@@ -4060,12 +4069,12 @@ function buildRealPreview(m) {
     const hr = rating(homeRec);
     const ar = rating(awayRec) - 2.2; // 홈 이점 약간
     const total = hr + ar;
-    homePct = Math.max(30, Math.min(70, Math.round((hr / total) * 100)));
+    homePct = Math.max(38, Math.min(62, Math.round((hr / total) * 100)));
     balanceLabel = `최근 ${homeRec.n + awayRec.n}경기 실제 기록 기반`;
     foot = `최근 3일 공식 경기 기록 ${homeRec.n + awayRec.n}경기 기준 · 무료 요약`;
     const edge = homePct - 50;
-    if (edge >= 5) lines.push(`${h.short}이(가) 홈 이점과 최근 득점 흐름 덕에 약간 우세해 보이는 경기예요.`);
-    else if (edge <= -5) lines.push(`${a.short}이(가) 최근 득점 흐름이 좋아 원정에서도 약간 우세해 보여요.`);
+    if (edge >= 5) lines.push(`${h.short}${josaOf(h.short, '이', '가')} 홈 이점과 최근 득점 흐름 덕에 약간 우세해 보이는 경기예요.`);
+    else if (edge <= -5) lines.push(`${a.short}${josaOf(a.short, '이', '가')} 최근 득점 흐름이 좋아 원정에서도 약간 우세해 보여요.`);
     else lines.push('양 팀 최근 전력이 비슷해 막판까지 접전 흐름이 예상돼요.');
     const tot = (homeRec.avgTotal + awayRec.avgTotal) / 2;
     const isNba = m.leagueId === 'nba';
@@ -4095,10 +4104,12 @@ function buildRealPreview(m) {
       : rec.diff < 0
         ? `평균 ${fmt1(rec.avgFor)}점을 넣고 ${fmt1(rec.avgAgainst)}점을 내줘 득실이 뒤졌어요`
         : `평균 ${fmt1(rec.avgFor)}점씩 주고받았어요`;
-    lines.push(`${who.short}은(는) 최근 ${rec.n}경기 ${rec.wins}승 ${rec.losses}패 · ${dpart}.`);
+    const whoEun = josaOf(who.short, '은', '는');
+    const otherEun = josaOf(other.short, '은', '는');
+    lines.push(`${who.short}${whoEun} 최근 ${rec.n}경기 ${rec.wins}승 ${rec.losses}패 · ${dpart}.`);
     const d = restDaysOf(rec.lastTs, kickTs);
-    if (d != null) lines.push(d <= 1 ? `${who.short}은(는) 어제 경기에 이어 연전이에요.` : d === 2 ? `${who.short}은(는) 하루 휴식 후 경기예요.` : `${who.short}은(는) ${d - 1}일 휴식 후 경기예요.`);
-    lines.push(`${other.short}은(는) 최근 경기 기록이 아직 없어 우세 여부는 판단하지 않아요.`);
+    if (d != null) lines.push(d <= 1 ? `${who.short}${whoEun} 어제 경기에 이어 연전이에요.` : d === 2 ? `${who.short}${whoEun} 하루 휴식 후 경기예요.` : `${who.short}${whoEun} ${d - 1}일 휴식 후 경기예요.`);
+    lines.push(`${other.short}${otherEun} 최근 경기 기록이 아직 없어 우세 여부는 판단하지 않아요.`);
   } else {
     lines.push(`${h.short} vs ${a.short} · ${league}${m.round ? ` ${m.round}` : ''} ${fmtTime(m.kickoff)} 경기예요.`);
     lines.push('최근 경기 기록이 아직 모이지 않아 이번 카드는 중립 안내만 드려요.');
@@ -4111,7 +4122,7 @@ function firstsTendencyLine(tend, h, a) {
     { t: a, s: tend.away },
   ].filter((x) => x.s.games > 0);
   if (!sides.length) return '';
-  const parts = sides.map((x) => `${x.t.short}은 최근 ${x.s.games}경기에서 첫 득점 ${x.s.firstScore}번 · 첫 3점 ${x.s.first3pt}번 · 첫 자유투 ${x.s.firstFt}번`);
+  const parts = sides.map((x) => `${x.t.short}${josaOf(x.t.short, '은', '는')} 최근 ${x.s.games}경기에서 첫 득점 ${x.s.firstScore}번 · 첫 3점 ${x.s.first3pt}번 · 첫 자유투 ${x.s.firstFt}번`);
   return `초반 흐름은 ${parts.join(' / ')} 기록됐어요.`;
 }
 function realPreviewCardHtml(m) {
