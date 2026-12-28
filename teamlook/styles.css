@@ -3424,3 +3424,11 @@ html[data-theme="dark"] .rank-empty, html[data-theme="dark"] .v3-topick-empty { 
 html[data-theme="dark"] .rank-empty-ico { background: #1D2C45; color: #9DC0F5; }
 html[data-theme="dark"] .rank-btn.mine { color: #C7D8F5; border-color: #2E4263; }
 html[data-theme="dark"] .sc-head-act { background: #1A2537; border-color: #2C3A52; color: #A9C6F5; }
+
+/* ============================================================================
+   v3.2.2 — 일정 탭 예정 경기 전용 (분석 · 승부 예상 중심) · 상태 필터 제거
+   ============================================================================ */
+.sched-uponly-note { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 5px; font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); font-weight: 600; color: var(--sub); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.sched-uponly-note .ico { flex: 0 0 auto; color: var(--navy); }
+html[data-theme="dark"] .sched-uponly-note .ico { color: #9DC0F5; }
+.subhero-stats .sh-up { font-weight: 800; color: rgba(255, 255, 255, 0.92); }

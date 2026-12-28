@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.1';
+const APP_VERSION = '3.2.2';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -873,10 +873,10 @@ function defaultState() {
       feedSound: false,
       schedDate: 'today',
       // v3.2.1 — 날짜 필터 자동 모드(오늘 0경기면 어제 등 실데이터 날짜 자동 표시 · 사용자가 날짜를 누르면 false)
+      // v3.2.2 — 일정 탭은 예정 경기(upcoming) 전용 · 상태 필터 없음
       schedDateAuto: true,
       schedSport: 'all',
       schedLeague: 'all',
-      schedStatus: 'all',
       newsSport: 'all',
       newsTab: 'all',
       standingsLeague: 'kleague1',
@@ -989,12 +989,13 @@ function loadState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (err) { /* ignore */ }
     }
     merged.v3.seedReset = SEED_RESET_VERSION;
-    // v2.7.0 — 일정은 항상 '오늘 · 전체 상태'로 열리고, 순위표는 항상 1위부터 열린다
-    //   (지난번에 고른 날짜·상태 필터, 정렬 기준이 저장돼 다음 실행에서 빈 목록·중간 순위로 보이던 문제)
+    // v2.7.0 — 일정은 항상 '오늘'로 열리고, 순위표는 항상 1위부터 열린다
+    //   (지난번에 고른 날짜·정렬 기준이 저장돼 다음 실행에서 빈 목록·중간 순위로 보이던 문제)
     // v3.2.1 — 날짜는 자동 모드로 시작: 오늘 경기가 0건이고 다른 날짜 실데이터가 있으면 그 날짜를 자동 표시
+    // v3.2.2 — 예정 경기 전용: 예전 상태 필터 저장값은 버린다
     merged.ui.schedDate = 'today';
     merged.ui.schedDateAuto = true;
-    merged.ui.schedStatus = 'all';
+    delete merged.ui.schedStatus;
     merged.standingsSort = {};
     // v3.1.4 — 저장된 테마가 'light'일 때만 라이트 유지, 값이 없거나 알 수 없으면 다크
     merged.theme = merged.theme === 'light' ? 'light' : 'dark';
@@ -2882,13 +2883,19 @@ function renderHome() {
 // 8. 일정 / 순위표
 // -----------------------------------------------------------------------------
 // v2.6.0 — 선택한 날짜(어제·오늘·내일·전체)에 맞춘 헤더 라벨·요약 계산
+// v3.2.2 — 일정 탭은 '앞으로 있을 예정 경기(upcoming)'만 보여 준다 (분석 · 승부 예상 중심 메뉴)
+//   · 홈 탭은 지금처럼 진행 중·예정·종료 전체 스코어를 유지하고, 일정 탭만 예정 경기 전용으로 분리한다.
+function schedUpcomingList() {
+  return MATCHES.filter((m) => effectiveStatus(m) === 'upcoming' && dayDiffOf(m.kickoff) >= 0);
+}
 // v3.2.1 — 일정 날짜 자동 선택: 오늘 경기가 0건이고 다른 날짜에 실데이터가 있으면 가장 가까운 날짜를 표시
+// v3.2.2 — 예정 경기 기준: 오늘 예정 → 내일 예정 → 전체(예정) 순으로 자동 선택
 function schedAutoValue() {
-  const cnt = (d) => MATCHES.filter((m) => dayDiffOf(m.kickoff) === d).length;
+  const up = schedUpcomingList();
+  const cnt = (d) => up.filter((m) => dayDiffOf(m.kickoff) === d).length;
   if (cnt(0) > 0) return 'today';
-  if (cnt(-1) > 0) return 'yesterday';
   if (cnt(1) > 0) return 'tomorrow';
-  if (MATCHES.length) return 'all';
+  if (up.length) return 'all';
   return 'today';
 }
 function syncAutoSchedDate() {
@@ -2907,84 +2914,56 @@ function schedDateLabel(dateKey) {
     d.setDate(d.getDate() + offset);
     return fmtDate(d.toISOString());
   };
-  if (dateKey === 'yesterday') return { kicker: '어제의 경기', date: day(-1) };
   if (dateKey === 'tomorrow') return { kicker: '내일의 경기', date: day(1) };
-  if (dateKey === 'all') return { kicker: '전체 일정', date: '어제~내일' };
+  if (dateKey === 'all') return { kicker: '다가오는 경기', date: '예정 경기 전체' };
   return { kicker: '오늘의 경기', date: day(0) };
 }
 function schedBaseList(u) {
-  return MATCHES.filter((m) => {
+  return schedUpcomingList().filter((m) => {
     if (u.schedSport !== 'all' && m.sport !== u.schedSport) return false;
     if (u.schedLeague && u.schedLeague !== 'all' && m.leagueId !== u.schedLeague) return false;
     if (u.schedDate !== 'all') {
       const diff = dayDiffOf(m.kickoff);
-      const want = u.schedDate === 'yesterday' ? -1 : u.schedDate === 'today' ? 0 : 1;
+      const want = u.schedDate === 'tomorrow' ? 1 : 0;
       if (diff !== want) return false;
     }
     return true;
   });
-}
-function schedStatusAvail(u) {
-  const base = schedBaseList(u);
-  const out = { all: base.length, live: 0, upcoming: 0, finished: 0 };
-  for (const m of base) out[effectiveStatus(m)] += 1;
-  return out;
 }
 
 function renderSchedule() {
   const u = state.ui;
   syncAutoSchedDate();
   const dateItems = [
-    { value: 'yesterday', label: '어제' },
     { value: 'today', label: '오늘' },
     { value: 'tomorrow', label: '내일' },
     { value: 'all', label: '전체' },
   ];
-  const statusItems = [
-    { value: 'all', label: '전체' },
-    { value: 'live', label: 'LIVE' },
-    { value: 'upcoming', label: '예정' },
-    { value: 'finished', label: '종료' },
-  ];
-  const base = schedBaseList(u);
-  const list = base
-    .filter((m) => u.schedStatus === 'all' || effectiveStatus(m) === u.schedStatus)
-    .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
-  const avail = { all: base.length, live: 0, upcoming: 0, finished: 0 };
-  for (const m of base) avail[effectiveStatus(m)] += 1;
+  const list = schedBaseList(u).sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
   const dl = schedDateLabel(u.schedDate);
   // v2.8.2 — 지금 목록에 실제로 보이는 리그 수 (필터와 무관한 전체 14개를 보여 주던 혼동 제거)
   const leagueShown = new Set(list.map((m) => m.leagueId)).size;
-  const filtersDirty = u.schedDateAuto === false || u.schedSport !== 'all' || (u.schedLeague || 'all') !== 'all' || u.schedStatus !== 'all';
-  // v2.7.0 — 못 누르는 상태 필터는 왜 못 누르는지 필터 아래에 바로 문장으로 알려준다
-  const blockedStatuses = statusItems.filter((s) => s.value !== 'all' && s.value !== u.schedStatus && avail[s.value] === 0).map((s) => s.label);
-  const blockedNote = blockedStatuses.length
-    ? `<p class="sched-filter-note" data-testid="sched-disabled-note">${ico('info', 13)}<span>지금 날짜·종목에는 ${blockedStatuses.map((x) => `'${x}'`).join(' · ')} 경기가 없어 고를 수 없어요</span></p>`
-    : '';
+  const filtersDirty = u.schedDateAuto === false || u.schedSport !== 'all' || (u.schedLeague || 'all') !== 'all';
+  const emptyMsg = schedUpcomingList().length
+    ? '선택한 날짜·종목에 예정된 경기가 없습니다'
+    : '예정된 경기가 없습니다';
   return `
     <section class="subhero" data-testid="sched-hero" data-sched-date="${esc(u.schedDate)}">
-      <div class="subhero-top"><span class="subhero-kicker">경기 일정</span><span class="subhero-date" data-testid="sched-date-label">${esc(dl.date)}</span></div>
+      <div class="subhero-top"><span class="subhero-kicker">예정 경기 · 분석 &amp; 승부 예상</span><span class="subhero-date" data-testid="sched-date-label">${esc(dl.date)}</span></div>
       <h2 class="subhero-title" data-testid="sched-kicker">${esc(dl.kicker)}</h2>
-      <div class="subhero-stats" data-testid="sched-summary"><span class="sh-live"><i class="dot"></i>LIVE <b data-testid="sched-sum-live">${avail.live}</b></span><span>예정 <b data-testid="sched-sum-up">${avail.upcoming}</b></span><span>종료 <b data-testid="sched-sum-end">${avail.finished}</b></span></div>
+      <div class="subhero-stats" data-testid="sched-summary"><span class="sh-up">예정 <b data-testid="sched-sum-up">${list.length}</b>경기</span></div>
     </section>
     <div class="sched-head">
       <div class="seg-row">${dateItems.map((d) => `<button class="seg ${u.schedDate === d.value ? 'active' : ''}" type="button" data-act="sched-date" data-value="${d.value}" aria-pressed="${u.schedDate === d.value}" data-testid="sched-date-${d.value}">${d.label}</button>`).join('')}</div>
       <div class="sched-filter-line"><span class="sched-filter-label">종목</span>${chipRow('sched-sport', sportChipItems(true), u.schedSport, '', 'sched-sport')}</div>
       <div class="sched-filter-line"><span class="sched-filter-label">리그</span>${chipRow('sched-league', schedLeagueItems(u.schedSport), u.schedLeague || 'all', 'league-chips sched-league-chips', 'sched-league')}</div>
       <div class="sched-filter-row">
-        <span class="sched-filter-label">상태</span>
-        <div class="status-filter" data-testid="sched-status-filter">${statusItems
-          .map((s) => {
-            const impossible = s.value !== u.schedStatus && avail[s.value] === 0;
-            return `<button class="schip ${u.schedStatus === s.value ? 'active' : ''}" type="button" data-act="sched-status" data-value="${s.value}" aria-pressed="${u.schedStatus === s.value}" ${impossible ? 'disabled aria-disabled="true" title="이 날짜·조건에는 해당 경기가 없어요"' : ''} data-testid="sched-status-${s.value}">${s.label}</button>`;
-          })
-          .join('')}</div>
+        <span class="sched-uponly-note" data-testid="sched-uponly-note">${ico('info', 13)}<span>앞으로 열릴 예정 경기만 보여요</span></span>
         <a class="standings-link" href="#/standings" data-testid="standings-link">${ico('rank', 15)} 순위표</a>
       </div>
-      ${blockedNote}
       <div class="sched-count-row"><div class="sched-count" data-testid="sched-count">경기 <b>${list.length}</b>개 · <b data-testid="sched-league-count">${leagueShown}</b>개 리그</div><button class="filter-reset ${filtersDirty ? 'is-dirty' : ''}" type="button" data-act="sched-reset" data-testid="sched-reset" ${filtersDirty ? '' : 'disabled'}>${ico('reset', 13)} 필터 초기화</button></div>
     </div>
-    <div class="card-list sched-list" data-testid="sched-list">${list.length ? list.map(matchCard).join('') : `<div class="empty-card" data-testid="sched-empty">${LIVE_MATCHES.loaded ? '선택한 날짜·종목에 예정된 경기가 없습니다' : '조건에 맞는 경기가 없어요. 필터를 바꿔 보세요.'}</div>`}</div>
+    <div class="card-list sched-list" data-testid="sched-list">${list.length ? list.map(matchCard).join('') : `<div class="empty-card" data-testid="sched-empty">${LIVE_MATCHES.loaded ? emptyMsg : '조건에 맞는 경기가 없어요. 필터를 바꿔 보세요.'}</div>`}</div>
   `;
 }
 
@@ -8317,18 +8296,27 @@ const ACTIONS = {
     state.ui.schedLeague = 'all';
     state.ui.schedDate = 'today';
     state.ui.schedDateAuto = true;
-    state.ui.schedStatus = 'all';
     saveState();
     navigateTo('#/schedule');
   },
   'home-live-all': () => {
-    state.ui.schedSport = 'all';
-    state.ui.schedLeague = 'all';
-    state.ui.schedDate = 'all';
-    state.ui.schedDateAuto = false;
-    state.ui.schedStatus = 'live';
-    saveState();
-    navigateTo('#/schedule');
+    // v3.2.2 — 일정 탭은 예정 경기 전용(LIVE·종료 제외)이므로 'LIVE 전체'는 홈 피드의 진행 중 섹션으로 바로 이동한다
+    const goLive = () => {
+      const target = document.querySelector('#view [data-testid^="feed-sport-live-"]');
+      if (!target) {
+        toast('지금은 진행 중인 경기가 없어요');
+        return;
+      }
+      const top = target.getBoundingClientRect().top - viewEl.getBoundingClientRect().top + viewEl.scrollTop - 8;
+      viewEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r = ui.route || parseRoute();
+    if (r.name !== 'home') {
+      navigateTo('#/home');
+      setTimeout(goLive, 200);
+    } else {
+      goLive();
+    }
   },
   'open-koreans': () => openSheet('koreans'),
   'kr-open': (el) => {
@@ -8407,17 +8395,10 @@ const ACTIONS = {
     }
     toast(open ? '시연 제어를 열었어요' : '시연 제어를 접었어요');
   },
+  // v3.2.2 — 일정 탭은 예정 경기 전용: 날짜(오늘/내일/전체)·종목·리그 필터만 둔다
   'sched-date': (el) => {
     state.ui.schedDate = el.dataset.value;
     state.ui.schedDateAuto = false;
-    // v2.7.0 — 날짜를 바꿨을 때 지금 상태 필터(종료·LIVE·예정)에 맞는 경기가 없으면 '전체'로 되돌린다
-    //   (예: 종료 필터를 켜 둔 채 '오늘'을 누르면 오늘은 종료 경기가 없어 빈 목록으로 보이던 문제)
-    const avail = schedStatusAvail(state.ui);
-    if (state.ui.schedStatus !== 'all' && avail[state.ui.schedStatus] === 0) {
-      const prevLabel = { live: 'LIVE', upcoming: '예정', finished: '종료' }[state.ui.schedStatus] || state.ui.schedStatus;
-      state.ui.schedStatus = 'all';
-      toast(`선택한 날짜에는 ${prevLabel} 경기가 없어 상태 필터를 전체로 바꿨어요`);
-    }
     saveState();
     render();
   },
@@ -8425,11 +8406,6 @@ const ACTIONS = {
     state.ui.schedSport = el.dataset.value;
     const cur = LEAGUES_META.find((l) => l.id === state.ui.schedLeague);
     if (state.ui.schedLeague && state.ui.schedLeague !== 'all' && (!cur || (state.ui.schedSport !== 'all' && cur.sport !== state.ui.schedSport))) state.ui.schedLeague = 'all';
-    // 바꾼 조건에서 현재 상태 필터에 맞는 경기가 없으면 상태 필터를 전체로 되돌린다
-    if (state.ui.schedStatus !== 'all' && schedStatusAvail(state.ui)[state.ui.schedStatus] === 0) {
-      state.ui.schedStatus = 'all';
-      toast('조건에 맞는 경기가 없어 상태 필터를 전체로 바꿨어요');
-    }
     saveState();
     render();
   },
@@ -8439,26 +8415,6 @@ const ACTIONS = {
       const lg = LEAGUES_META.find((l) => l.id === state.ui.schedLeague);
       if (lg) state.ui.schedSport = lg.sport;
     }
-    if (state.ui.schedStatus !== 'all' && schedStatusAvail(state.ui)[state.ui.schedStatus] === 0) {
-      state.ui.schedStatus = 'all';
-      toast('조건에 맞는 경기가 없어 상태 필터를 전체로 바꿨어요');
-    }
-    saveState();
-    render();
-  },
-  'sched-status': (el) => {
-    const value = el.dataset.value;
-    if (value === 'live' && state.ui.schedDate !== 'today' && state.ui.schedDate !== 'all') {
-      state.ui.schedDate = 'today';
-      state.ui.schedDateAuto = false;
-    }
-    const testUi = { ...state.ui, schedStatus: value };
-    const avail = schedStatusAvail(testUi);
-    if (avail[value] === 0) {
-      toast('이 조건에는 해당 상태의 경기가 없어요');
-      return;
-    }
-    state.ui.schedStatus = value;
     saveState();
     render();
   },
@@ -8467,7 +8423,6 @@ const ACTIONS = {
     state.ui.schedDate = 'today';
     state.ui.schedSport = 'all';
     state.ui.schedLeague = 'all';
-    state.ui.schedStatus = 'all';
     syncAutoSchedDate();
     saveState();
     render();
@@ -8804,7 +8759,6 @@ const ACTIONS = {
         state.ui.schedLeague = lg.id;
         state.ui.schedDate = 'all';
         state.ui.schedDateAuto = false;
-        state.ui.schedStatus = 'all';
         saveState();
         toast(`${lg.name} 일정을 열었어요`);
       }
