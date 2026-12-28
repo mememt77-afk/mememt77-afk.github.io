@@ -3179,3 +3179,8 @@ html[data-theme="dark"] .row-btn.danger svg:first-child,
 html[data-theme="dark"] .mini-btn.danger,
 html[data-theme="dark"] .btn.ghost-danger { color: #FF8E8E; }
 html[data-theme="dark"] .podium-rank { color: #0E1420; }
+
+/* 6) 승/패/무 표시·적중 배지 — 다크에서는 밝은 글자로 (배경 틴트는 어둡게 바뀌므로) */
+html[data-theme="dark"] { --win: #4ADE80; --lose: #FF8E8E; --draw: #AAB4C3; }
+html[data-theme="dark"] .btn.danger { background: #B93434; border-color: #B93434; color: #fff; }
+html[data-theme="dark"] .mh-live-pill { background: #D43535; }
