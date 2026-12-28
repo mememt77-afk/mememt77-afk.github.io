@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.1.6';
+const APP_VERSION = '3.1.7';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -876,6 +876,48 @@ function applyAppearance() {
   document.documentElement.style.setProperty('--fs', String(FONT_SCALE[size] || 1));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
+}
+// v3.1.7 — 안드로이드 크롬/웹뷰(3버튼 내비바 + 주소창 접힘/펼침)에서 100dvh 가 실제 보이는 영역보다 크게 잡혀
+//   하단 탭 바(.tabbar) · 경기방 입력창(.room-foot)이 화면 밖으로 밀리는 문제 근본 수정.
+//   실제 보이는 높이(visualViewport.height)를 --tl-vh 로 .app-shell 높이에 반영한다(탭 바 자체는 CSS position: fixed; bottom: 0).
+const VIEWPORT = { h: 0, raf: 0 };
+function visualHeightPx() {
+  const vv = window.visualViewport;
+  // 핀치 확대(scale > 1) 중에는 시각 영역이 줄어든 것처럼 보이므로 무시하고 레이아웃 높이를 쓴다
+  if (vv && vv.height > 0 && (!vv.scale || vv.scale < 1.05)) return vv.height;
+  return window.innerHeight || document.documentElement.clientHeight || 0;
+}
+function applyViewportHeight() {
+  VIEWPORT.raf = 0;
+  const h = Math.round(visualHeightPx());
+  if (!h) return;
+  document.documentElement.style.setProperty('--tl-vh', h + 'px');
+  if (h !== VIEWPORT.h) {
+    VIEWPORT.h = h;
+    document.documentElement.dataset.vh = String(h);
+  }
+}
+function scheduleViewportHeight() {
+  if (VIEWPORT.raf) return;
+  VIEWPORT.raf = requestAnimationFrame(applyViewportHeight);
+}
+function initViewportHeight() {
+  applyViewportHeight();
+  window.addEventListener('resize', scheduleViewportHeight, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(scheduleViewportHeight, 60);
+    setTimeout(scheduleViewportHeight, 320);
+  });
+  if (window.visualViewport) {
+    // 주소창 접힘/펼침 · 키보드 열림/닫힘에서 실제 보이는 높이가 바뀔 때마다 따라간다
+    window.visualViewport.addEventListener('resize', scheduleViewportHeight, { passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') scheduleViewportHeight();
+  });
+  // 브라우저가 높이를 뒤늦게 확정하는 경우까지 따라잡는다
+  setTimeout(scheduleViewportHeight, 150);
+  setTimeout(scheduleViewportHeight, 600);
 }
 function loadState() {
   try {
@@ -9146,6 +9188,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 initNavDepth();
+initViewportHeight();
 applyAppearance();
 render();
 loadLiveNews();
@@ -9168,6 +9211,11 @@ window.__teamlook = {
     return sim && sim.sync ? sim.sync.stats() : null;
   },
   version: APP_VERSION,
+  viewport: () => ({
+    tlVh: VIEWPORT.h,
+    innerHeight: window.innerHeight,
+    vvHeight: window.visualViewport ? Math.round(window.visualViewport.height) : null,
+  }),
   // v3.0.0 — 검증용: 팬 100 · 팬클럽 100 · AI 분석 캐시 호출 수 · 공유 카드 Canvas 결과 · 내 활동 통계
   v3Info: () => ({
     version: V3_VERSION,

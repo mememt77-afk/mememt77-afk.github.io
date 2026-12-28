@@ -3309,3 +3309,45 @@ html[data-theme="dark"] .mh-live-pill { background: #D43535; }
 .bs-head-row .bs-n { color: var(--muted); font-weight: 700; }
 .bs-pts { font-weight: 900; color: var(--ink); }
 html[data-theme="dark"] .bs-head { background: #1A2537; }
+
+/* ============================================================================
+   v3.1.7 — 하단 탭 바 화면 바닥 고정(position: fixed) · 안드로이드 3버튼 내비바 + 주소창 접힘/펼침 대응
+   · 기존: .tabbar 가 .app-shell 플렉스 맨 아래(flex: 0 0 auto) → 100dvh 가 실제 보이는 영역보다 크게
+     잡히면 탭 바 전체가 화면 밖으로 밀려 사라졌다(실기기 스샷 확인).
+   · 이제 .tabbar 는 position: fixed; bottom: 0 으로 항상 보이는 화면 바닥에 붙는다.
+   · .app-shell 높이는 실제 보이는 높이 --tl-vh(index.html 인라인 스크립트 + app.js visualViewport 동기화)
+     → 없으면 100dvh → 없으면 100vh 순서로 떨어진다.
+   · .view 하단 여백(탭 바 58px + 세이프 에어리어 + 28px)으로 마지막 카드·푸터가 탭 바 위에 완전히 보인다.
+   ============================================================================ */
+:root {
+  --tl-shell-w: min(520px, 100vw);
+  --tl-tabbar-h: 58px;
+  --tl-vh: 100vh;
+}
+@supports (height: 100dvh) { :root { --tl-vh: 100dvh; } }
+@media (min-width: 900px) { :root { --tl-shell-w: min(560px, 100vw); } }
+
+.app-shell { max-width: var(--tl-shell-w); height: var(--tl-vh); }
+
+.tabbar {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--tl-shell-w);
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* 숨김 규칙(.tabbar.hidden · match · search)은 display 로만 끄므로 fixed 규칙이 그대로 이긴다 */
+
+.view { padding-bottom: calc(var(--tl-tabbar-h) + env(safe-area-inset-bottom, 0px) + 28px); }
+body[data-view="match"] .view { padding-bottom: 0; }
+body[data-view="search"] .view { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+/* 토스트 · 시트는 .app-shell 높이(--tl-vh) 안에서 움직이므로 탭 바·내비바에 가리지 않는다 */
+.toast { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); max-width: calc(var(--tl-shell-w) - 48px); }
+
+/* 랭킹 '내 순위' 바는 탭 바 바로 위에 붙어 고정 (탭 바가 fixed 로 바뀌어도 가리지 않게) */
+.rank-mybar { bottom: calc(var(--tl-tabbar-h) + 1px + env(safe-area-inset-bottom, 0px) + 8px); }
