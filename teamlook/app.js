@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.3';
+const APP_VERSION = '3.2.4';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1906,7 +1906,7 @@ function sportChipItems(withAll = true) {
 
 const TABS = [
   { id: 'home', label: '홈', icon: 'home', href: '#/home' },
-  { id: 'schedule', label: '일정', icon: 'calendar', href: '#/schedule' },
+  { id: 'schedule', label: '일정·상세', icon: 'calendar', href: '#/schedule' },
   { id: 'news', label: '뉴스', icon: 'news', href: '#/news' },
   { id: 'my', label: 'MY', icon: 'user', href: '#/my' },
 ];
@@ -5472,7 +5472,7 @@ function renderAppbar(route) {
   } else {
     // v2.7.0 — 최상위 택(홈·일정·뉴스·MY)에는 상단 < 뒤로가기를 두지 않는다.
     //   하위 화면인 순위표와 뉴스 종목 상세에서만 표시한다.
-    const titles = { schedule: '일정', standings: '순위표', news: '뉴스 · 영상', my: 'MY' };
+    const titles = { schedule: '일정·상세', standings: '순위표', news: '뉴스 · 영상', my: 'MY' };
     const newsDetail = route.name === 'news' && state.ui.newsSport && state.ui.newsSport !== 'all';
     hasBack = route.name === 'standings' || newsDetail;
     html = `${hasBack ? backBtn : ''}<h1 class="appbar-title left">${esc(titles[route.name] || '')}</h1>${right}`;
