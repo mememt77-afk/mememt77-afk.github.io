@@ -1,7 +1,7 @@
 // TEAMLOOK SPORTS — 서비스 워커 (스코프 /teamlook/ 전용)
 // 다른 앱(GitHub Pages 루트 및 하위 앱들) 캐시와 섞이지 않도록
 // 자기 스코프 안의 GET 요청만 다룬다. 네트워크 우선 + 오프라인 폴백 캐시.
-const CACHE_VERSION = 'teamlook-app-v3.1.4';
+const CACHE_VERSION = 'teamlook-app-v3.1.5';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
 const LIVE_MATCHES_PATH = 'data/live_matches.json';
@@ -84,7 +84,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return; // v3.1.5 — Cloudflare Worker(teamlook-live-sync) 요청은 SW 캐시를 거치지 않고 네트워크 직행(앱에서 cache: 'no-store')
   if (!url.pathname.startsWith(SCOPE_PATH)) return; // 다른 앱 경로는 건드리지 않는다
 
   // 캐시 키에는 쿼리(?t=)를 넣지 않는다 — 같은 자산은 한 칸만 차지한다

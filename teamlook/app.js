@@ -11,7 +11,7 @@ import {
 } from './relay_engine.js';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
-import { LIVE_MATCHES_URL, parseLiveMatchesPayload, buildAppMatch, realTeamStyle } from './live_data.js';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, parseLiveMatchesPayload, buildAppMatch, realTeamStyle } from './live_data.js';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.1.4';
+const APP_VERSION = '3.1.5';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -72,7 +72,9 @@ const NEWS_CATS = [
 const SPORT_NAME_EXT = { football: '축구', basketball: '농구', volleyball: '배구', baseball: '야구', world: '해외' };
 // v3.1.0 — API-Sports 실데이터(./data/live_matches.json). 실패·오프라인·빈 결과면 기존 샘플 데이터로 안전 폴백.
 const LIVE_MATCHES = {
-  url: LIVE_MATCHES_URL,
+  url: LIVE_MATCHES_URL, // v3.1.5 — Cloudflare Worker 우선
+  fallbackUrl: LIVE_MATCHES_FALLBACK_URL, // v3.1.5 — Worker 실패 시에만 GitHub Pages 스냅샷
+  sourceUsed: '',
   loaded: false,
   error: false,
   state: 'idle',
@@ -505,10 +507,23 @@ async function loadLiveMatches(force = false) {
     const stamp = force ? Date.now() : Math.floor(Date.now() / LIVE_MATCHES.bucketMs);
     LIVE_MATCHES.fetches += 1;
     LIVE_MATCHES.lastFetchT = stamp;
-    const res = await fetch(`${LIVE_MATCHES.url}?t=${stamp}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`http ${res.status}`);
-    const data = await res.json();
-    if (!applyLiveMatches(data)) throw new Error('no real matches');
+    // v3.1.5 — Cloudflare Worker(teamlook-live-sync) 우선 · 실패(네트워크/HTTP/빈 결과) 시에만 GitHub Pages 스냅샷 폴백
+    const loadFrom = async (url) => {
+      const res = await fetch(`${url}?t=${stamp}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`http ${res.status}`);
+      const data = await res.json();
+      if (!applyLiveMatches(data)) throw new Error('no real matches');
+    };
+    let usedSource = 'worker';
+    try {
+      await loadFrom(LIVE_MATCHES.url);
+    } catch (primaryErr) {
+      if (!LIVE_MATCHES.fallbackUrl || LIVE_MATCHES.fallbackUrl === LIVE_MATCHES.url) throw primaryErr;
+      await loadFrom(LIVE_MATCHES.fallbackUrl);
+      usedSource = 'gh-pages';
+    }
+    LIVE_MATCHES.sourceUsed = usedSource;
+    shell.dataset.liveSource = usedSource;
     LIVE_MATCHES.error = false;
     rerenderAfterLiveData();
     return true;

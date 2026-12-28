@@ -1,6 +1,7 @@
-// TEAMLOOK SPORTS — v3.1.3 API-Sports 실데이터 어댑터
-// · GitHub Actions(teamlook-sync.yml)가 만든 ./data/live_matches.json 을 읽어
-//   앱의 경기 스키마(v3.0.9 MATCHES 와 동일한 모양)로 변환한다.
+// TEAMLOOK SPORTS — v3.1.5 API-Sports 실데이터 어댑터
+// · v3.1.5 — 기본 소스를 Cloudflare Worker(teamlook-live-sync · KV · Cron */20)로 바꾸고,
+//   로드 실패 시에만 GitHub Pages 의 ./data/live_matches.json 으로 자동 폴백한다.
+// · 앱의 경기 스키마(v3.0.9 MATCHES 와 동일한 모양)로 변환한다.
 // · v3.1.1 — 응답에 원래 들어 있는 팀 logo · 리그 logo · 국가 flag URL을 그대로 옮긴다(추가 호출 0).
 // · v3.1.2 — 팀 이름을 team_ko.js 한글 사전으로 변환한다(JSON 에 이미 한글명이 있으면 그대로,
 //   아직 영문이면 여기서 name_raw/name 을 사전에 걸어 표시용 한글명으로 바꾼다 · 추가 API 호출 0).
@@ -9,7 +10,10 @@
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
 import { teamKo } from './team_ko.js';
 
-export const LIVE_MATCHES_URL = './data/live_matches.json';
+// v3.1.5 — 기본: Cloudflare Worker(teamlook-live-sync · KV) / 폴백: GitHub Pages 스냅샷
+export const LIVE_MATCHES_WORKER_URL = 'https://teamlook-live-sync.mememt77.workers.dev/live_matches.json';
+export const LIVE_MATCHES_FALLBACK_URL = './data/live_matches.json';
+export const LIVE_MATCHES_URL = LIVE_MATCHES_WORKER_URL;
 export const LIVE_MATCHES_SCHEMA = 'teamlook-live-matches-v1';
 export const LIVE_MATCHES_SOURCE = 'api-sports';
 
