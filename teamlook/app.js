@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.1.3';
+const APP_VERSION = '3.1.4';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -732,7 +732,8 @@ function defaultState() {
     nickname: '게스트',
     favoriteTeamId: 'incheon',
     mySport: 'football',
-    theme: 'light',
+    // v3.1.4 — 기본 테마를 다크로 전환(저장값이 'light'일 때만 라이트 유지)
+    theme: 'dark',
     fontSize: 'normal',
     recentSearches: [],
     votes: {},
@@ -798,13 +799,18 @@ function defaultState() {
 }
 
 // v2.6.0 — 글자 크기(작게 0.92 · 보통 1 · 크게 1.12) · 테마(라이트/다크)를 html 데이터 속성으로 반영
+// v3.1.4 — 테마 기본값은 다크(저장값이 'light'일 때만 라이트)
 const FONT_SCALE = { small: 0.92, normal: 1, large: 1.12 };
+const THEME_COLOR = { dark: '#0E1420', light: '#FFFFFF' };
 function applyAppearance() {
-  const theme = state.theme === 'dark' ? 'dark' : 'light';
+  const theme = state.theme === 'light' ? 'light' : 'dark';
   const size = FONT_SCALE[state.fontSize] ? state.fontSize : 'normal';
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.fontsize = size;
+  document.documentElement.style.colorScheme = theme;
   document.documentElement.style.setProperty('--fs', String(FONT_SCALE[size] || 1));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
 }
 function loadState() {
   try {
@@ -836,6 +842,8 @@ function loadState() {
     merged.ui.schedDate = 'today';
     merged.ui.schedStatus = 'all';
     merged.standingsSort = {};
+    // v3.1.4 — 저장된 테마가 'light'일 때만 라이트 유지, 값이 없거나 알 수 없으면 다크
+    merged.theme = merged.theme === 'light' ? 'light' : 'dark';
     // v2.8.0 — 순위표: 예전 저장값 'nba'는 NBA 동부로, 모르는 표는 K리그1로 보정
     if (!STANDINGS_TAB_META[merged.ui.standingsLeague]) merged.ui.standingsLeague = merged.ui.standingsLeague === 'nba' ? 'nba_east' : 'kleague1';
     merged.ui.standingsMode = merged.ui.standingsMode === 'detail' ? 'detail' : 'basic';
@@ -3353,7 +3361,7 @@ function renderMy() {
   const initial = nick.trim().charAt(0) || '?';
   const myChatCount = Object.values(state.myChats).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
   const fs = FONT_SCALE[state.fontSize] ? state.fontSize : 'normal';
-  const theme = state.theme === 'dark' ? 'dark' : 'light';
+  const theme = state.theme === 'light' ? 'light' : 'dark';
   const notifSupported = typeof Notification !== 'undefined';
   const swRow = (key, title, desc, opt = {}) => {
     const on = opt.on != null ? !!opt.on : !!state.settings[key];
@@ -7163,6 +7171,7 @@ function doDeleteAccount() {
   ui.liveTab = {};
   ui.upTab = {};
   saveState();
+  applyAppearance();
   closeSheet({ nav: true });
   ui.listHash = '#/home';
   if (location.hash !== '#/home') location.hash = '#/home';
@@ -7177,6 +7186,7 @@ function doResetData() {
   ui.liveTab = {};
   ui.upTab = {};
   saveState();
+  applyAppearance();
   closeSheet();
   render();
   toast('앱 데이터를 처음 상태로 되돌렸어요');
@@ -7669,7 +7679,7 @@ const ACTIONS = {
     toast(v === 'small' ? '글자 크기를 작게 했어요' : v === 'large' ? '글자 크기를 크게 했어요' : '글자 크기를 보통으로 했어요');
   },
   'set-theme': (el) => {
-    state.theme = el.dataset.value === 'dark' ? 'dark' : 'light';
+    state.theme = el.dataset.value === 'light' ? 'light' : 'dark';
     saveState();
     applyAppearance();
     render();

@@ -3128,3 +3128,54 @@ html[data-theme="dark"] .feed-int-tag { color: #8AB0F0; }
 .period-strip[data-sport="baseball"] .ps-grid { grid-template-columns: minmax(72px, 1.25fr) repeat(9, minmax(19px, 0.55fr)); column-gap: 1px; }
 .room-head-v3 .period-strip[data-sport="baseball"] .ps-grid { grid-template-columns: minmax(76px, 1.3fr) repeat(9, minmax(19px, 0.55fr)); column-gap: 1px; }
 .room-head-v3 .period-strip[data-sport="baseball"] .ps-team { font-size: min(calc(10.5px * var(--fs, 1)), 11px); gap: 3px; }
+
+/* ============================================================================
+   v3.1.4 — 기본 테마 다크: 가독성 대비 보정 (다크에서만 적용 · 라이트 불변)
+   다크 테마의 --navy 가 밝은 하늘색(#8AB0F0)이라, 네이비 채움 위 흰 글자와
+   흰 채움 위 하늘색 글자가 2.2:1 로 낮아진다 → 다크에서는 채움과 반대 색으로 뒤집는다.
+   ============================================================================ */
+/* 1) 네이비(--navy) 채움 버튼·칩·배지 → 어두운 글자(#0E1420) */
+html[data-theme="dark"] .btn.navy,
+html[data-theme="dark"] .chip.active,
+html[data-theme="dark"] .schip.active,
+html[data-theme="dark"] .seg.active,
+html[data-theme="dark"] .ib-btn,
+html[data-theme="dark"] .fp-label,
+html[data-theme="dark"] .ai-badge,
+html[data-theme="dark"] .msg.me .bubble,
+html[data-theme="dark"] .send-btn,
+html[data-theme="dark"] .tag-mvp,
+html[data-theme="dark"] .hl-link-thumb,
+html[data-theme="dark"] .sim-panel-btn.open,
+html[data-theme="dark"] .ptr.is-ready,
+html[data-theme="dark"] .attend-day.done .attend-circle,
+html[data-theme="dark"] .attend-day.today.done .attend-circle,
+html[data-theme="dark"] .v3-topick-rank { color: #0E1420; }
+html[data-theme="dark"] .ptr.is-ready { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
+
+/* 2) 흰 채움 + 하늘색 글자 → 하늘색 채움 + 어두운 글자 */
+html[data-theme="dark"] .mh-bell,
+html[data-theme="dark"] .my-hero-btn,
+html[data-theme="dark"] .hero-btn.solid,
+html[data-theme="dark"] .avatar-edit-badge { background: #8AB0F0; color: #0E1420; }
+html[data-theme="dark"] .mh-bell.on { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); }
+html[data-theme="dark"] .news-chip.active .chip-count { background: #0E1420; color: #DCE7FA; }
+
+/* 3) 당겨서 새로고침 알약 — 흰 배경 → 다크 표면 */
+html[data-theme="dark"] .ptr { background: #16202F; color: #C7D8F5; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--line); }
+
+/* 4) 하드코딩된 밝은 표면 → 다크 표면 (경기방 분석 미리보기·포커스 선수·몸상태 배지·점유율 막대) */
+html[data-theme="dark"] .ai-preview { background: #16202F; }
+html[data-theme="dark"] .focus-player { background: #1A2537; }
+html[data-theme="dark"] .inj-tag.susp { background: #3A1F24; color: #FF9A9A; }
+html[data-theme="dark"] .pill-live { background: #3A1F24; color: #FF9A9A; }
+html[data-theme="dark"] .bar-half { background: #1F2C41; }
+html[data-theme="dark"] .bar-half.away .bar-fill { background: #6B7C95; }
+
+/* 5) 빨간 알림 배지 · 위험 버튼 글자 · 순위 메달 숫자 대비 */
+html[data-theme="dark"] .icon-btn .badge { color: #2A0B0B; }
+html[data-theme="dark"] .row-btn.danger span,
+html[data-theme="dark"] .row-btn.danger svg:first-child,
+html[data-theme="dark"] .mini-btn.danger,
+html[data-theme="dark"] .btn.ghost-danger { color: #FF8E8E; }
+html[data-theme="dark"] .podium-rank { color: #0E1420; }
