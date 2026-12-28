@@ -1,4 +1,6 @@
-// TEAMLOOK SPORTS — v3.1.5 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.1.6 API-Sports 실데이터 어댑터
+// · v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·MVP) 를 Cloudflare Worker KV `/detail/{matchId}` 에서
+//   가져오는 URL·파서(liveDetailUrl · parseMatchDetail) 를 추가한다.
 // · v3.1.5 — 기본 소스를 Cloudflare Worker(teamlook-live-sync · KV · Cron */20)로 바꾸고,
 //   로드 실패 시에만 GitHub Pages 의 ./data/live_matches.json 으로 자동 폴백한다.
 // · 앱의 경기 스키마(v3.0.9 MATCHES 와 동일한 모양)로 변환한다.
@@ -16,6 +18,25 @@ export const LIVE_MATCHES_FALLBACK_URL = './data/live_matches.json';
 export const LIVE_MATCHES_URL = LIVE_MATCHES_WORKER_URL;
 export const LIVE_MATCHES_SCHEMA = 'teamlook-live-matches-v1';
 export const LIVE_MATCHES_SOURCE = 'api-sports';
+
+// v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·MVP) — Worker KV `detail:{matchId}` 를 서빙하는 /detail/{id}
+export const LIVE_DETAIL_BASE_URL = LIVE_MATCHES_WORKER_URL.replace(/\/live_matches\.json$/, '');
+export const LIVE_DETAIL_SCHEMA = 'teamlook-match-detail-v1';
+
+export function liveDetailUrl(matchId) {
+  return `${LIVE_DETAIL_BASE_URL}/detail/${encodeURIComponent(String(matchId || ''))}`;
+}
+
+// Worker /detail/{id} 응답 검증 — 스키마·출처·match_id 일치·금지 용어 0건 확인 후 그대로 반환
+export function parseMatchDetail(data, matchId) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  if (data.schema !== LIVE_DETAIL_SCHEMA || data.source !== LIVE_MATCHES_SOURCE) return null;
+  if (matchId && data.match_id !== matchId) return null;
+  if (BANNED_RE.test(JSON.stringify(data))) return null;
+  if (!data.team_stats || typeof data.team_stats !== 'object' || !data.team_stats.home || !data.team_stats.away) return null;
+  if (!data.players || typeof data.players !== 'object' || !data.players.home || !data.players.away) return null;
+  return data;
+}
 
 const SPORTS = ['football', 'basketball', 'volleyball', 'baseball'];
 const STATUSES = ['live', 'upcoming', 'finished'];
