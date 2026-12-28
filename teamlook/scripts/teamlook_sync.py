@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""TEAMLOOK SPORTS v3.1.3 — API-Sports 실데이터 수집 스크립트
+"""TEAMLOOK SPORTS v3.1.6 — API-Sports 실데이터 수집 스크립트
+
+v3.1.6 — 농구 주요 리그(NBA·KBL·WKBL) live/finished 경기의 상세 기록(팀 스탯 · 선수 박스스코어 ·
+         최다 득점 MVP)을 GitHub Actions 러너에서만 추가 수집한다(경기당 2콜: statistics/teams ·
+         statistics/players). 잔여 호출 25회 미만이면 중단 · 회당 최대 3경기 · 이미 finished 로
+         캐시된 경기(Worker KV detail_index.json)는 재호출 0회. 결과는 live_matches.json 의
+         `details` 맵에 담아 POST /ingest 로 보내면 Worker 가 KV `detail:{matchId}` 로 나눠 저장한다.
+         Cloudflare Worker 는 API-Sports 를 직접 호출하지 않는다(공유 IP 정지 위험 차단).
+
+v3.1.3 — 팀 로고 여백 보정 매핑(scripts/logo_overrides.json)을 적용한다. 여백이 크거나 치우친 로고는
 
 v3.1.3 — 팀 로고 여백 보정 매핑(scripts/logo_overrides.json)을 적용한다. 여백이 크거나 치우친 로고는
          정중앙 정사각형 자산(assets/logos/*.png) 경로를 우선 저장한다(추가 API 호출 0).
@@ -836,6 +845,16 @@ URLS = {
     'baseball': 'https://v1.baseball.api-sports.io/games?date={date}&timezone=Asia%2FSeoul',
 }
 
+# ── v3.1.6 경기 상세 수집 설정 (농구 팀 스탯 + 선수 박스스코어 + 최다 득점 MVP) ───────────────
+DETAIL_SCHEMA = 'teamlook-match-detail-v1'
+DETAIL_BASE = 'https://v1.basketball.api-sports.io'
+DETAIL_LEAGUES = {'nba', 'kbl', 'wkbl'}   # 상세를 수집할 농구 주요 리그
+DETAIL_MIN_REMAINING = 25                  # 농구 잔여 호출이 이 값 미만이면 상세 수집 중단 (쿼터 보호)
+DETAIL_MAX_GAMES_PER_RUN = 3              # 회당 상세 수집 최대 경기 수 (경기당 2콜)
+DETAIL_LIVE_REFRESH_SEC = 10 * 60          # 진행 중 경기 상세 재수집 최소 간격
+WORKER_URL_DEFAULT = 'https://teamlook-live-sync.mememt77.workers.dev'
+WORKER_UA = 'teamlook-sync/3.1.6'
+
 
 def safe_text(m):
     blob = json.dumps(m, ensure_ascii=False)
@@ -953,6 +972,338 @@ def relocalize_existing(path):
     return 0
 
 
+# ── v3.1.6 경기 상세 (농구 팀 스탯 · 선수 박스스코어 · 최다 득점 MVP) ────────────────────────
+
+def worker_get_json(url, timeout=20):
+    """Cloudflare Worker 공개 GET (API-Sports 호출 아님 · 쿼터 소모 0). 실패 시 None."""
+    try:
+        req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': WORKER_UA})
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            return json.loads(res.read().decode('utf-8'))
+    except Exception as e:  # noqa: BLE001
+        log(f'[teamlook-sync] worker GET failed {url}: {type(e).__name__}: {str(e)[:80]}')
+        return None
+
+
+def fetch_detail_index(worker_url):
+    if not worker_url:
+        return {}
+    doc = worker_get_json(f'{worker_url.rstrip("/")}/detail_index.json')
+    ids = doc.get('ids') if isinstance(doc, dict) else None
+    return ids if isinstance(ids, dict) else {}
+
+
+def load_prev_payload(out_path, worker_url, cache_dir):
+    """직전 스냅샷 — Worker KV(최신) 우선, 실패 시 로컬 파일(GitHub 체크아웃)."""
+    if not cache_dir and worker_url:
+        doc = worker_get_json(f'{worker_url.rstrip("/")}/live_matches.json')
+        if isinstance(doc, dict) and doc.get('source') == SOURCE and isinstance(doc.get('matches'), list):
+            return doc
+    return load_previous(out_path)
+
+
+def iso_epoch(iso_str):
+    try:
+        return datetime.fromisoformat(str(iso_str)).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def pct_of(made, att):
+    return int(round(made * 100.0 / att)) if att else 0
+
+
+def minutes_to_sec(s):
+    t = str(s or '').strip()
+    if not t:
+        return 0
+    parts = t.split(':')
+    try:
+        if len(parts) == 2:
+            return max(0, int(parts[0]) * 60 + int(parts[1]))
+        return max(0, int(float(parts[0])) * 60)
+    except ValueError:
+        return 0
+
+
+def norm_detail_team_stats(t):
+    if not isinstance(t, dict):
+        return None
+    fg2 = t.get('field_goals') or {}
+    tp = t.get('threepoint_goals') or {}
+    ft = t.get('freethrows_goals') or {}
+    m2, a2 = to_int(fg2.get('total')) or 0, to_int(fg2.get('attempts')) or 0
+    m3, a3 = to_int(tp.get('total')) or 0, to_int(tp.get('attempts')) or 0
+    mf, af = to_int(ft.get('total')) or 0, to_int(ft.get('attempts')) or 0
+    # API-Sports 농구의 field_goals 는 3점을 뺀 2점 야투다 (2*FG2 + 3*3P + FT = 팀 득점으로 검증됨)
+    # → 화면의 '야투 %' 는 2점+3점 합산(FG)으로 계산한다.
+    return {
+        'fg': {'made': m2 + m3, 'att': a2 + a3, 'pct': pct_of(m2 + m3, a2 + a3)},
+        'fg2': {'made': m2, 'att': a2, 'pct': pct_of(m2, a2)},
+        'tp': {'made': m3, 'att': a3, 'pct': pct_of(m3, a3)},
+        'ft': {'made': mf, 'att': af, 'pct': pct_of(mf, af)},
+        'rebounds': to_int((t.get('rebounds') or {}).get('total')) or 0,
+        'assists': to_int(t.get('assists')) or 0,
+        'steals': to_int(t.get('steals')) or 0,
+        'blocks': to_int(t.get('blocks')) or 0,
+        'turnovers': to_int(t.get('turnovers')) or 0,
+    }
+
+
+def norm_detail_player(p):
+    fg2 = p.get('field_goals') or {}
+    tp = p.get('threepoint_goals') or {}
+    ft = p.get('freethrows_goals') or {}
+    mins = str(p.get('minutes') or '').strip()
+    pl = p.get('player') or {}
+    return {
+        'id': pl.get('id'),
+        'name': str(pl.get('name') or '').strip(),
+        'minutes': mins,
+        'min_sec': minutes_to_sec(mins),
+        'points': to_int(p.get('points')) or 0,
+        'fg2': {'made': to_int(fg2.get('total')) or 0, 'att': to_int(fg2.get('attempts')) or 0},
+        'tp': {'made': to_int(tp.get('total')) or 0, 'att': to_int(tp.get('attempts')) or 0},
+        'ft': {'made': to_int(ft.get('total')) or 0, 'att': to_int(ft.get('attempts')) or 0},
+        'rebounds': to_int((p.get('rebounds') or {}).get('total')) or 0,
+        'assists': to_int(p.get('assists')) or 0,
+    }
+
+
+def build_basketball_detail(match, team_rows, player_rows, now_iso):
+    """API-Sports 응답 2개(팀 통계·선수 통계) → 앱용 상세 1건 (실제 값만 · 계산 규칙 명시)."""
+    if not isinstance(team_rows, list) or not isinstance(player_rows, list) or not team_rows or not player_rows:
+        return None
+
+    def api_tid(app_tid):
+        s = str(app_tid or '')
+        return to_int(s.split('-t')[-1]) if '-t' in s else None
+
+    htid = api_tid((match.get('home') or {}).get('id'))
+    atid = api_tid((match.get('away') or {}).get('id'))
+    team_by = {}
+    for r in team_rows:
+        tid = to_int((r.get('team') or {}).get('id'))
+        if tid is not None:
+            team_by[tid] = norm_detail_team_stats(r)
+    hs, as_ = team_by.get(htid), team_by.get(atid)
+    if not hs or not as_:
+        return None
+
+    side_players = {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}}
+    tid_to_side = {htid: 'home', atid: 'away'}
+    for r in player_rows:
+        tid = to_int((r.get('team') or {}).get('id'))
+        side = tid_to_side.get(tid)
+        if not side:
+            continue
+        pl = norm_detail_player(r)
+        if not pl['name']:
+            continue
+        kind = 'starters' if str(r.get('type') or '').lower().startswith('start') else 'bench'
+        side_players[side][kind].append(pl)
+    for side in ('home', 'away'):
+        for kind in ('starters', 'bench'):
+            side_players[side][kind].sort(key=lambda x: (-x['min_sec'], x['name']))
+    all_home = side_players['home']['starters'] + side_players['home']['bench']
+    all_away = side_players['away']['starters'] + side_players['away']['bench']
+    if not all_home and not all_away:
+        return None
+
+    def top_pts(lst):
+        return max(lst, key=lambda p: (p['points'], p['rebounds'] + p['assists'], p['min_sec'])) if lst else None
+
+    def top_threes(lst):
+        return max(lst, key=lambda p: (p['tp']['made'], p['tp']['att'], p['points'], p['min_sec'])) if lst else None
+
+    def top_rebounds(lst):
+        return max(lst, key=lambda p: (p['rebounds'], p['points'], p['min_sec'])) if lst else None
+
+    def top_assists(lst):
+        return max(lst, key=lambda p: (p['assists'], p['points'], p['min_sec'])) if lst else None
+
+    def card(p, value, extra=None):
+        if not p:
+            return None
+        out = {'id': p['id'], 'name': p['name'], 'value': value}
+        if extra:
+            out.update(extra)
+        return out
+
+    ph, pa = top_pts(all_home), top_pts(all_away)
+    th, ta = top_threes(all_home), top_threes(all_away)
+    rh, ra = top_rebounds(all_home), top_rebounds(all_away)
+    ah, aa = top_assists(all_home), top_assists(all_away)
+    leaders = {
+        'points': {
+            'home': card(ph, ph['points'], {'rebounds': ph['rebounds'], 'assists': ph['assists'], 'threes': ph['tp']['made']}) if ph else None,
+            'away': card(pa, pa['points'], {'rebounds': pa['rebounds'], 'assists': pa['assists'], 'threes': pa['tp']['made']}) if pa else None,
+        },
+        'threes': {
+            'home': card(th, th['tp']['made'], {'att': th['tp']['att']}) if th else None,
+            'away': card(ta, ta['tp']['made'], {'att': ta['tp']['att']}) if ta else None,
+        },
+        'rebounds': {
+            'home': card(rh, rh['rebounds'], {'points': rh['points']}) if rh else None,
+            'away': card(ra, ra['rebounds'], {'points': ra['points']}) if ra else None,
+        },
+        'assists': {
+            'home': card(ah, ah['assists'], {'points': ah['points']}) if ah else None,
+            'away': card(aa, aa['assists'], {'points': aa['points']}) if aa else None,
+        },
+    }
+
+    # 최다 득점 MVP — 승리팀 선수 중 최다 득점 (무승부로 점수가 같을 때만 양팀 통틀어 최다 득점)
+    sc = match.get('score') or {}
+    h_sc, a_sc = to_int(sc.get('home')), to_int(sc.get('away'))
+    if h_sc is not None and a_sc is not None and h_sc > a_sc:
+        mvp_side, mvp_p = 'home', ph
+    elif h_sc is not None and a_sc is not None and a_sc > h_sc:
+        mvp_side, mvp_p = 'away', pa
+    elif ph and (not pa or (ph['points'], ph['rebounds'] + ph['assists']) >= (pa['points'], pa['rebounds'] + pa['assists'])):
+        mvp_side, mvp_p = 'home', ph
+    else:
+        mvp_side, mvp_p = 'away', pa
+    mvp = None
+    if mvp_p:
+        mvp = {
+            'team': mvp_side, 'id': mvp_p['id'], 'name': mvp_p['name'], 'points': mvp_p['points'],
+            'rebounds': mvp_p['rebounds'], 'assists': mvp_p['assists'], 'threes': mvp_p['tp']['made'],
+        }
+
+    detail = {
+        'schema': DETAIL_SCHEMA,
+        'source': SOURCE,
+        'match_id': match.get('id'),
+        'sport': 'basketball',
+        'status': match.get('status'),
+        'updated_at': now_iso,
+        'api_game_id': match.get('api_id'),
+        'score': {'home': h_sc, 'away': a_sc},
+        'home': {'api_team_id': htid, 'name': (match.get('home') or {}).get('name'), 'short': (match.get('home') or {}).get('short')},
+        'away': {'api_team_id': atid, 'name': (match.get('away') or {}).get('name'), 'short': (match.get('away') or {}).get('short')},
+        'team_stats': {'home': hs, 'away': as_},
+        'players': side_players,
+        'leaders': leaders,
+        'mvp': mvp,
+    }
+    if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
+        return None
+    return detail
+
+
+def fetch_detail_api(path, key, cache_dir, cache_name):
+    """API-Sports 농구 상세 1콜. 반환 (data, remaining, err)."""
+    if cache_dir:
+        p = os.path.join(cache_dir, cache_name)
+        if not os.path.exists(p):
+            return None, None, f'cache missing: {cache_name}'
+        with open(p, encoding='utf-8') as fh:
+            return json.load(fh), None, None
+    url = DETAIL_BASE + path
+    req = urllib.request.Request(url, headers={'x-apisports-key': key, 'Accept': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as res:
+            rem = res.headers.get('x-ratelimit-requests-remaining')
+            body = res.read().decode('utf-8')
+            return json.loads(body), (int(rem) if rem and str(rem).isdigit() else None), None
+    except urllib.error.HTTPError as e:
+        return None, None, f'http {e.code}'
+    except Exception as e:  # noqa: BLE001
+        return None, None, f'{type(e).__name__}: {e}'
+
+
+def api_error_field(d):
+    e = d.get('errors') if isinstance(d, dict) else None
+    if isinstance(e, dict):
+        return len(e) > 0
+    if isinstance(e, list):
+        return len(e) > 0
+    return bool(e)
+
+
+def collect_basketball_details(matches, remaining, key, cache_dir, index, now, now_iso):
+    """농구 주요 리그(NBA·KBL·WKBL) live/finished 경기의 팀·선수 상세를 수집한다.
+    · 잔여 호출이 DETAIL_MIN_REMAINING 미만이면 중단 · 회당 최대 DETAIL_MAX_GAMES_PER_RUN 경기
+    · 이미 finished 로 캐시된 경기 재호출 0회 · live 경기는 DETAIL_LIVE_REFRESH_SEC 간격으로만 갱신
+    """
+    meta = {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0, 'remaining_after': remaining}
+    details = {}
+    cands = [m for m in matches if m.get('sport') == 'basketball'
+             and m.get('league_id') in DETAIL_LEAGUES
+             and m.get('status') in ('live', 'finished')
+             and m.get('api_id') is not None]
+    live_c = sorted([m for m in cands if m['status'] == 'live'], key=lambda m: str(m.get('kickoff') or ''))
+    fin_c = sorted([m for m in cands if m['status'] == 'finished'], key=lambda m: str(m.get('kickoff') or ''), reverse=True)
+    cands = live_c + fin_c
+    now_ts = now.timestamp()
+    fetched = 0
+    errors_in_row = 0
+    for m in cands:
+        mid = m['id']
+        entry = index.get(mid) if isinstance(index, dict) else None
+        if isinstance(entry, dict):
+            st = entry.get('status')
+            if st == 'finished':
+                meta['skipped'].append({'id': mid, 'why': 'cached-finished'})
+                continue
+            if m['status'] == 'live' and st == 'live':
+                upd = iso_epoch(entry.get('updated_at'))
+                if upd is not None and (now_ts - upd) < DETAIL_LIVE_REFRESH_SEC:
+                    meta['skipped'].append({'id': mid, 'why': 'fresh-live'})
+                    continue
+        if fetched >= DETAIL_MAX_GAMES_PER_RUN:
+            break
+        if remaining is not None and remaining < DETAIL_MIN_REMAINING:
+            meta['errors'].append(f'quota guard: remaining {remaining} < {DETAIL_MIN_REMAINING}')
+            break
+        api_id = m['api_id']
+        teams, rem1, err1 = fetch_detail_api(f'/games/statistics/teams?id={api_id}', key, cache_dir, f'detail_{api_id}_teams.json')
+        if err1:
+            meta['errors'].append(f'{mid} teams: {err1}')
+            if 'http 429' in err1 or 'http 403' in err1:
+                break
+            errors_in_row += 1
+            if errors_in_row >= 3:
+                break
+            continue
+        meta['calls'] += 1
+        if rem1 is not None:
+            remaining = rem1
+        elif remaining is not None:
+            remaining -= 1
+        if api_error_field(teams) or not isinstance(teams.get('response'), list) or not teams.get('response'):
+            meta['errors'].append(f'{mid} teams: empty')
+            errors_in_row += 1
+            if errors_in_row >= 3:
+                break
+            continue
+        players, rem2, err2 = fetch_detail_api(f'/games/statistics/players?id={api_id}', key, cache_dir, f'detail_{api_id}_players.json')
+        if err2:
+            meta['errors'].append(f'{mid} players: {err2}')
+            if 'http 429' in err2 or 'http 403' in err2:
+                break
+            continue
+        meta['calls'] += 1
+        if rem2 is not None:
+            remaining = rem2
+        elif remaining is not None:
+            remaining -= 1
+        if api_error_field(players) or not isinstance(players.get('response'), list) or not players.get('response'):
+            meta['errors'].append(f'{mid} players: empty')
+            continue
+        detail = build_basketball_detail(m, teams.get('response') or [], players.get('response') or [], now_iso)
+        if not detail:
+            meta['errors'].append(f'{mid}: empty detail')
+            continue
+        details[mid] = detail
+        fetched += 1
+        errors_in_row = 0
+        meta['fetched'].append(mid)
+    meta['remaining_after'] = remaining
+    return details, meta
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache-dir', default='')
@@ -960,6 +1311,8 @@ def main():
     ap.add_argument('--date', default='')
     ap.add_argument('--force-write', action='store_true')
     ap.add_argument('--relocalize', action='store_true', help='기존 live_matches.json 을 팀 한글 사전으로 변환만 한다(API 호출 0)')
+    ap.add_argument('--worker-url', default=WORKER_URL_DEFAULT, help='Cloudflare Worker URL (detail_index·직전 스냅샷 조회 · API-Sports 호출 아님)')
+    ap.add_argument('--no-details', action='store_true', help='농구 상세(팀·선수 통계) 수집 건너뛰기')
     args = ap.parse_args()
 
     load_team_ko()
@@ -975,7 +1328,7 @@ def main():
         log('[teamlook-sync] API_SPORTS_KEY missing — 기존 JSON 유지')
         return 1
 
-    prev = load_previous(args.out)
+    prev = load_prev_payload(args.out, args.worker_url, args.cache_dir)
     prev_same_day = prev if (prev and prev.get('date_kst') == date_kst) else None
 
     all_matches = []
@@ -1034,29 +1387,48 @@ def main():
         log('[teamlook-sync] 수집 결과 0경기 — 기존 JSON 유지 (덮어쓰지 않음)')
         return 0 if prev else 1
 
+    now_iso = now.replace(microsecond=0).isoformat()
+
+    # v3.1.6 — 농구 주요 리그 상세(팀 스탯·선수 박스스코어·최다 득점 MVP) 수집.
+    #   GitHub Actions 러너에서만 API-Sports 를 호출한다(Cloudflare Worker 직접 호출 금지).
+    details = {}
+    detail_meta = {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0, 'remaining_after': None, 'index_size': 0}
+    if not args.no_details:
+        worker_url = '' if args.cache_dir else args.worker_url
+        index = fetch_detail_index(worker_url)
+        detail_meta['index_size'] = len(index) if isinstance(index, dict) else 0
+        bb_remaining = (quota.get('basketball') or {}).get('remaining')
+        details, detail_meta = collect_basketball_details(all_matches, bb_remaining, key, args.cache_dir, index, now, now_iso)
+        actual = detail_meta.get('remaining_after')
+        if actual is not None:
+            quota.setdefault('basketball', {})['remaining'] = actual
+            per_sport.setdefault('basketball', {})['remaining'] = actual
+        per_sport.setdefault('basketball', {})['detail_calls'] = detail_meta.get('calls', 0)
+        per_sport.setdefault('basketball', {})['detail_fetched'] = len(details)
+        quota.setdefault('basketball', {})['calls_this_run'] = (quota.get('basketball', {}).get('calls_this_run') or 0) + detail_meta.get('calls', 0)
+        log(f"[teamlook-sync] details: fetched={detail_meta['fetched']} calls={detail_meta['calls']} skipped={len(detail_meta['skipped'])} remaining_after={actual} errors={detail_meta['errors'][:3]}")
+
     payload = {
         'schema': SCHEMA,
         'source': SOURCE,
         'is_real': True,
         'date_kst': date_kst,
-        'updated_at': now.replace(microsecond=0).isoformat(),
+        'updated_at': now_iso,
         'counts': counts,
         'quota': quota,
         'sports': per_sport,
         'team_ko_version': TEAM_KO_VERSION,
+        'detail_meta': detail_meta,
         'matches': all_matches,
     }
-    if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k != 'matches'}, ensure_ascii=False)):
+    if details:
+        payload['details'] = details
+    if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k not in ('matches', 'details')}, ensure_ascii=False)):
         log('[teamlook-sync] 금지 용어 감지 — 저장 중단')
         return 1
     text = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
-    if prev and not args.force_write:
-        prev_body = {k: v for k, v in prev.items() if k != 'updated_at'}
-        new_body = {k: v for k, v in payload.items() if k != 'updated_at'}
-        if prev_body == new_body and os.path.exists(args.out):
-            # 데이터 동일 → updated_at만 갱신하지 않고 파일 그대로 둔다(불필요한 커밋 방지)
-            log('[teamlook-sync] 변경 없음 — live_matches.json 그대로')
-            return 0
+    # v3.1.6 — updated_at 은 '이번 수집 시각'이어야 한다(Worker 스마트 갱신 간격 판단 기준).
+    #   GitHub Actions 는 더 이상 커밋하지 않으므로 변경 없음 생략 없이 항상 새 updated_at 으로 저장한다.
     out_dir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(out_dir, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix='.live_matches_', suffix='.json', dir=out_dir)
