@@ -4133,10 +4133,10 @@ function realPreviewCardHtml(m) {
     <div class="ai-head"><span class="ai-badge">AI 경기 프리뷰</span><span class="sub" data-testid="ai-preview-basis">${esc(pv.balanceLabel)}</span></div>
     <div class="pv-balance" data-testid="ai-preview-balance" role="img" aria-label="${esc(h.short)} ${pv.homePct}% ${esc(a.short)} ${pv.awayPct}%">
       <div class="pv-bal-head">
-        <span class="pv-team home">${emblem(m.homeId, 20)}<b>${esc(h.short)}</b><em data-testid="ai-preview-home-pct">${pv.homePct}%</em></span>
-        <span class="pv-team away"><em data-testid="ai-preview-away-pct">${pv.awayPct}%</em><b>${esc(a.short)}</b>${emblem(m.awayId, 20)}</span>
+        <span class="pvbg-team home">${emblem(m.homeId, 20)}<b>${esc(h.short)}</b><em data-testid="ai-preview-home-pct">${pv.homePct}%</em></span>
+        <span class="pvbg-team away"><em data-testid="ai-preview-away-pct">${pv.awayPct}%</em><b>${esc(a.short)}</b>${emblem(m.awayId, 20)}</span>
       </div>
-      <div class="pv-bal-bar" aria-hidden="true"><span class="pv-bal-home" style="width:${pv.homePct}%"></span><span class="pv-bal-away" style="width:${pv.awayPct}%"></span></div>
+      <div class="pvbg-bar" aria-hidden="true"><span class="pvbg-home" style="width:${pv.homePct}%"></span><span class="pvbg-away" style="width:${pv.awayPct}%"></span></div>
     </div>
     <ul class="ai-lines pv-lines" data-testid="ai-preview-lines">
       ${pv.lines.map((ln, i) => `<li data-testid="ai-preview-line-${i}">${esc(ln)}</li>`).join('')}
@@ -4389,7 +4389,7 @@ function scoringLogRowHtml(m, r) {
   const ptsTxt = Number(r.c) === 3 ? '3점' : Number(r.c) === 1 ? '자유투' : '2점';
   return `<li class="sc-row${Number(r.c) === 3 ? ' is-three' : ''}" data-c="${Number(r.c) || 0}">
     <span class="sc-time">${esc(time)}</span>
-    <span class="sc-who">${emblem(teamId, 18)}<span class="sc-team">${esc(team.short)}</span><span class="sc-name">${esc(r.n || team.short)}</span></span>
+    <span class="sc-who"><span class="sc-team">${esc(team.short)}</span><span class="sc-name">${esc(r.n || team.short)}</span></span>
     <span class="sc-pts">${Number(r.c) === 3 ? '<b class="sc-badge">3점</b>' : `<b class="sc-pts-txt">${ptsTxt}</b>`}</span>
     <span class="sc-score">${esc(String(r.hs))} : ${esc(String(r.as))}</span>
   </li>`;
