@@ -3432,3 +3432,24 @@ html[data-theme="dark"] .sc-head-act { background: #1A2537; border-color: #2C3A5
 .sched-uponly-note .ico { flex: 0 0 auto; color: var(--navy); }
 html[data-theme="dark"] .sched-uponly-note .ico { color: #9DC0F5; }
 .subhero-stats .sh-up { font-weight: 800; color: rgba(255, 255, 255, 0.92); }
+
+/* ============================================================================
+   v3.2.3 — 홈 경유 경기 상세 `경기 정보` 탭 (경기장 · 날씨 · 부상자 · 예상 라인업)
+   ============================================================================ */
+.mi-card .card-head { align-items: center; margin-bottom: 10px; }
+.mi-card .card-head h2 { display: inline-flex; align-items: center; gap: 7px; }
+.mi-head-ico { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--navy-tint); color: var(--navy); flex: 0 0 auto; }
+.mi-value { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--ink); line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.mi-value strong { min-width: 0; font-weight: 800; }
+.mi-ico { display: inline-flex; align-items: center; color: var(--sub); flex: 0 0 auto; }
+.mi-empty { padding: 2px 0; font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mi-lineup-wrap { display: flex; flex-direction: column; gap: 14px; }
+.mi-lineup-team { min-width: 0; }
+.mi-lineup-head { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 8px; }
+.mi-lineup-head strong { min-width: 0; font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-lineup-head .sub { flex: 0 0 auto; margin-left: auto; }
+.mi-lineup-names { display: flex; flex-wrap: wrap; gap: 6px; }
+.mi-lineup-name { display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--ink); font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 700; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.mi-card-lineup .lineup-wrap { margin-top: 0; }
+html[data-theme="dark"] .mi-head-ico { background: #1D2C45; color: #9DC0F5; }
+html[data-theme="dark"] .mi-lineup-name { background: #1A2537; border-color: #2C3A52; }

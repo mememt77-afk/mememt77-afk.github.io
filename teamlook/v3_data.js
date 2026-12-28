@@ -1,9 +1,9 @@
 // TEAMLOOK SPORTS — 데이터 엔진 (AI 경기 분석 · 승부 예상 · 회원 랭킹)
 // 순수 데이터·계산만 담당한다 (DOM·localStorage 접근 없음).
-// v3.2.2 — 일정 탭 예정 경기 전용(앱 화면) · 데이터 엔진 변경 없음.
+// v3.2.3 — 홈 경유 경기 상세 `경기 정보` 탭(앱 화면) · 데이터 엔진 변경 없음.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.2.2';
+export const V3_VERSION = '3.2.3';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {

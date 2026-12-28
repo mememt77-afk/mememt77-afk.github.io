@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.2';
+const APP_VERSION = '3.2.3';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -708,6 +708,10 @@ const ICONS = {
   edit: '<path d="M4.5 19.5h4l10-10-4-4-10 10v4Z"/><path d="M13.2 6.8l4 4"/>',
   // v3.0.2 — 프로필 아이콘용 번개
   bolt: '<path d="M13 3 6.5 13h4.4L9.8 21 17 10.4h-4.5L13 3Z"/>',
+  // v3.2.3 — 홈 경기 정보 탭(날씨·부상자·예상 라인업) 아이콘
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  medkit: '<rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/>',
+  users: '<circle cx="9" cy="8.5" r="3"/><path d="M3 20c.6-3 2.8-4.5 6-4.5s5.4 1.5 6 4.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 15.2c2.4.2 4 1.5 4.5 4.3"/>',
 };
 function ico(name, size = 20, cls = '') {
   const p = ICONS[name] || ICONS.dot;
@@ -1870,7 +1874,7 @@ function matchCard(m) {
   const dayDiff = dayDiffOf(m.kickoff);
   const foot = st === 'upcoming' ? `${m.venue} · ${fmtKickoff(m.kickoff)}` : dayDiff !== 0 ? `${m.venue} · ${fmtDay(m.kickoff)}` : m.venue;
   return `<article class="mcard" data-status="${st}" data-match="${m.id}" data-testid="match-card">
-    <a class="mcard-main" href="#/match/${m.id}" data-testid="match-link-${m.id}">
+    <a class="mcard-main" href="${matchHref(m.id, 'schedule')}" data-testid="match-link-${m.id}">
       <div class="mcard-top"><span class="mcard-league">${leagueLabelHtml(m)}</span></div>
       <div class="mcard-row">
         <span class="m-emblem">${emblem(m.homeId, 26)}</span><span class="m-name ${winH ? 'win' : ''}">${esc(h.name)}</span><span class="m-score">${scores.home}</span>
@@ -2560,14 +2564,14 @@ function feedCardHtml(m) {
     if (st === 'finished') {
       const per = feedPeriodLine(m);
       const chatN = previewChatItems(m).length;
-      foot = `<div class="feed-fin feed-fin-right">${per ? `<span class="feed-fin-period" data-testid="feed-fin-period-${m.id}">${esc(per)}</span><span class="feed-fin-dot" aria-hidden="true">·</span>` : ''}<a class="feed-room" href="#/match/${m.id}" data-testid="feed-room-${m.id}">${chatN > 0 ? `응원방 ${chatN}` : '경기 결과'} ${ico('chevron', 14)}</a></div>`;
+      foot = `<div class="feed-fin feed-fin-right">${per ? `<span class="feed-fin-period" data-testid="feed-fin-period-${m.id}">${esc(per)}</span><span class="feed-fin-dot" aria-hidden="true">·</span>` : ''}<a class="feed-room" href="${matchHref(m.id, 'home')}" data-testid="feed-room-${m.id}">${chatN > 0 ? `응원방 ${chatN}` : '경기 결과'} ${ico('chevron', 14)}</a></div>`;
     } else {
-      foot = `<a class="feed-room feed-room-right" href="#/match/${m.id}" data-testid="feed-room-${m.id}">${st === 'live' ? '실시간 중계' : '경기 정보'} ${ico('chevron', 14)}</a>`;
+      foot = `<a class="feed-room feed-room-right" href="${matchHref(m.id, 'home')}" data-testid="feed-room-${m.id}">${st === 'live' ? '실시간 중계' : '경기 정보'} ${ico('chevron', 14)}</a>`;
     }
   } else if (st === 'finished') {
     const per = feedPeriodLine(m);
     const chatN = previewChatItems(m).length;
-    foot = `<div class="feed-fin">${per ? `<span class="feed-fin-period" data-testid="feed-fin-period-${m.id}">${esc(per)}</span><span class="feed-fin-dot" aria-hidden="true">·</span>` : ''}<a class="feed-room" href="#/match/${m.id}" data-testid="feed-room-${m.id}">응원방 ${chatN} ${ico('chevron', 14)}</a></div>`;
+    foot = `<div class="feed-fin">${per ? `<span class="feed-fin-period" data-testid="feed-fin-period-${m.id}">${esc(per)}</span><span class="feed-fin-dot" aria-hidden="true">·</span>` : ''}<a class="feed-room" href="${matchHref(m.id, 'home')}" data-testid="feed-room-${m.id}">응원방 ${chatN} ${ico('chevron', 14)}</a></div>`;
   } else {
     const vs = voteStats(m.id);
     const total = vs.home + vs.away || 1;
@@ -2578,12 +2582,12 @@ function feedCardHtml(m) {
         <span class="feed-vote-bar" aria-hidden="true"><i class="home" style="width:${hp}%"></i><i class="away" style="width:${ap}%"></i></span>
         <span class="feed-vote-txt" data-testid="feed-vote-txt-${m.id}"><b class="fv-home">${esc(h.short)} ${hp}%</b><span class="fv-mid"> · 응원 투표 · </span><b class="fv-away">${ap}%</b> <span class="fv-team">${esc(a.short)}</span></span>
       </button>
-      <a class="feed-room" href="#/match/${m.id}" data-testid="feed-room-${m.id}">${esc(roomTxt)} ${ico('chevron', 14)}</a>`;
+      <a class="feed-room" href="${matchHref(m.id, 'home')}" data-testid="feed-room-${m.id}">${esc(roomTxt)} ${ico('chevron', 14)}</a>`;
   }
   return `<article class="feed-card" data-real="${m.real ? '1' : '0'}" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-interest="${interest}" data-testid="feed-card-${m.id}">
     <div class="feed-top"><span class="feed-top-left">${bell}${interest ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : ''}
-    <a class="feed-main" href="#/match/${m.id}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
+    <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${feedNameClass(h.short)}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div><span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span></div>
       <div class="feed-team away"><div class="feed-team-txt"><strong class="${feedNameClass(a.short)}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
@@ -2697,7 +2701,7 @@ function feedVoteSheetHtml(matchId) {
     <div class="vote-bars" aria-hidden="${noVotes ? 'true' : 'false'}"><div class="vote-bar home" style="width:${noVotes ? 0 : hp}%"></div><div class="vote-bar away" style="width:${noVotes ? 0 : ap}%"></div></div>
     <p class="vote-meta" data-testid="feed-vote-meta">${st.mine ? `현재 <b>${total}</b>표 · <b>${esc(picked)}</b>에 투표했어요` : (m.real ? '아직 표가 없어요 · 첫 표를 남겨 보세요' : `현재 <b>${total}</b>표 · 투표하면 내 표가 더해져요 (데모 집계)`)}</p>
     <div class="sheet-actions">
-      <a class="btn navy" href="#/match/${m.id}" data-testid="feed-vote-room">경기방 가기</a>
+      <a class="btn navy" href="${matchHref(m.id, 'home')}" data-testid="feed-vote-room">경기방 가기</a>
       <button class="btn" type="button" data-act="close-sheet" data-testid="feed-vote-close">닫기</button>
     </div>`;
 }
@@ -4161,6 +4165,29 @@ function realPreviewCardHtml(m) {
   </section>`;
 }
 
+// v3.2.3 — 경기 상세 진입 출처 구분
+//   · home: 홈 탭(실시간 스코어 흐름)에서 들어온 경기 → 분석 탭이 '경기 정보'(경기장·날씨·부상자·예상 라인업)로 바뀐다
+//   · schedule: 일정 탭(분석·승부 예상 흐름)에서 들어온 예정 경기 → 기존 '분석'·'승부 예상' 탭 유지
+//   · 출처 표시가 없는 직접 주소는 예정 경기면 schedule, 진행 중·종료면 home 으로 기본값을 잡는다
+function matchFromQuery() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  const qi = raw.indexOf('?');
+  if (qi < 0) return '';
+  const v = new URLSearchParams(raw.slice(qi + 1)).get('from') || '';
+  return v === 'home' || v === 'schedule' ? v : '';
+}
+function matchToneOf(m) {
+  const from = matchFromQuery();
+  if (from) return from;
+  return m && effectiveStatus(m) === 'upcoming' ? 'schedule' : 'home';
+}
+function matchHref(id, from = '', tab = '') {
+  const q = [];
+  if (from) q.push(`from=${from}`);
+  if (tab) q.push(`tab=${tab}`);
+  return `#/match/${encodeURIComponent(id)}${q.length ? `?${q.join('&')}` : ''}`;
+}
+
 // v3.0.8 — 예정 경기방: 분석 / 승부 예상 / 라인업 / 응원톡 4탭
 function previewAnalysisPanelHtml(m) {
   const h = TEAMS[m.homeId];
@@ -4236,15 +4263,17 @@ function renderPreview(m) {
   const a = TEAMS[m.awayId];
   const on = bellSubbed(m.id);
   // v3.0.8 — 예정 경기방 4탭: 분석 / 승부 예상 / 라인업 / 응원톡
+  // v3.2.3 — 홈 경유(홈 피드에서 들어온 예정 경기)면 분석 탭이 '경기 정보'(경기장·날씨·부상자·예상 라인업)로 바뀐다 · 일정 경유는 기존 '분석' 유지
+  const homeTone = matchToneOf(m) === 'home';
   const tab = ['analysis', 'predict', 'lineup', 'chat'].includes(ui.upTab[m.id]) ? ui.upTab[m.id] : 'analysis';
   const tabs = [
-    { id: 'analysis', label: '분석' },
+    { id: 'analysis', label: homeTone ? '경기 정보' : '분석' },
     { id: 'predict', label: '승부 예상' },
     { id: 'lineup', label: '라인업' },
     { id: 'chat', label: '응원톡' },
   ];
   let panel = '';
-  if (tab === 'analysis') panel = previewAnalysisPanelHtml(m);
+  if (tab === 'analysis') panel = homeTone ? matchInfoPanelHtml(m) : previewAnalysisPanelHtml(m);
   else if (tab === 'predict') panel = predictPanelHtml(m, null);
   else if (tab === 'lineup') panel = previewLineupPanelHtml(m);
   else panel = previewChatPanelHtml(m);
@@ -4270,7 +4299,7 @@ function renderPreview(m) {
         .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="up-tab" data-tab="${t.id}" data-match="${m.id}" data-testid="up-tab-${t.id}">${t.label}</button>`)
         .join('')}
     </div>
-    <div class="room-panels room-panels-v3" data-tab="${tab}">${panel}</div>
+    <div class="room-panels room-panels-v3" data-tab="${tab}"${homeTone ? ' data-tone="home"' : ''}>${panel}</div>
     ${tab === 'chat' ? `<div class="room-foot" id="roomFoot" data-testid="preview-composer">${composerHtml(m.id)}</div>` : ''}
   `;
 }
@@ -5228,16 +5257,18 @@ function renderLiveRoom(m) {
   const sim = ensureSim(m);
   // v3.0.8 — 진행 중 경기방 3탭: 중계·응원 / 분석 / 라인업
   //   승부 예상 탭·등록 폼 제거(예정 경기 전용) — 딥링크나 이전 상태로 predict가 들어와도 자동으로 중계·응원으로 되돌린다
+  // v3.2.3 — 홈 경유(LIVE·종료)면 분석 탭이 '경기 정보'(경기장·날씨·부상자·예상 라인업)로 바뀐다
+  const homeTone = matchToneOf(m) === 'home';
   if (ui.liveTab[m.id] === 'predict') ui.liveTab[m.id] = 'chat';
   const tab = ['chat', 'analysis', 'lineup'].includes(ui.liveTab[m.id]) ? ui.liveTab[m.id] : 'chat';
   const tabs = [
     { id: 'chat', label: '중계·응원' },
-    { id: 'analysis', label: '분석' },
+    { id: 'analysis', label: homeTone ? '경기 정보' : '분석' },
     { id: 'lineup', label: '라인업' },
   ];
   let panel = '';
   if (tab === 'chat') panel = liveChatPanelHtml(m, sim);
-  else if (tab === 'analysis') panel = m.real ? realAnalysisPanelHtml(m, sim) : analysisPanelHtml(m, sim);
+  else if (tab === 'analysis') panel = homeTone ? matchInfoPanelHtml(m) + matchInfoLiveExtraHtml(m, sim) : (m.real ? realAnalysisPanelHtml(m, sim) : analysisPanelHtml(m, sim));
   else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${m.real && m.sport === 'basketball' ? boxScoreHtml(m) : `${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 시나리오 기준 라인업입니다.'}</p>`}</div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   // v3.1.0 — 실데이터 경기는 시연 제어 대신 자동 갱신 안내를 붙인다
@@ -5258,7 +5289,7 @@ function renderLiveRoom(m) {
         .map((t) => `<button class="rtab ${tab === t.id ? 'active' : ''}" type="button" role="tab" aria-selected="${tab === t.id}" data-act="live-tab" data-tab="${t.id}" data-testid="live-tab-${t.id}">${t.label}</button>`)
         .join('')}
     </div>
-    <div class="room-panels room-panels-v3" data-tab="${tab}">${panel}</div>
+    <div class="room-panels room-panels-v3" data-tab="${tab}"${homeTone ? ' data-tone="home"' : ''}>${panel}</div>
     <div class="room-foot" id="roomFoot">
       <div class="sim-controls-wrap" id="simControls"${demoOpen ? '' : ' hidden'}>
         ${liveControlsHtml(sim)}
@@ -5282,10 +5313,12 @@ function renderFinished(m) {
   const sim = simStore[m.id] || null;
   const finTabs = state.ui.finTab || {};
   // v3.0.8 — 종료 경기방 3탭: 결과·응원 / 분석 / 라인업 (승부 예상 탭 제거 — 신규 예상 마감)
+  // v3.2.3 — 홈 경유(LIVE·종료)면 분석 탭이 '경기 정보'(경기장·날씨·부상자·예상 라인업)로 바뀐다
+  const homeTone = matchToneOf(m) === 'home';
   const ft = ['summary', 'analysis', 'lineup'].includes(finTabs[m.id]) ? finTabs[m.id] : 'summary';
   const tabs = [
     { id: 'summary', label: '결과·응원' },
-    { id: 'analysis', label: '분석' },
+    { id: 'analysis', label: homeTone ? '경기 정보' : '분석' },
     { id: 'lineup', label: '라인업' },
   ];
   const tabBar = `<div class="room-tabs fin-tabs fin-tabs-3" role="tablist" aria-label="종료 경기 메뉴">${tabs
@@ -5305,7 +5338,7 @@ function renderFinished(m) {
 
   let body = '';
   if (ft === 'analysis') {
-    body = `<div class="room-panels room-panels-v3" data-tab="analysis">${m.real ? realAnalysisPanelHtml(m, null) : finishedAnalysisPanelHtml(m)}</div>`;
+    body = `<div class="room-panels room-panels-v3" data-tab="analysis"${homeTone ? ' data-tone="home"' : ''}>${homeTone ? matchInfoPanelHtml(m) : (m.real ? realAnalysisPanelHtml(m, null) : finishedAnalysisPanelHtml(m))}</div>`;
   } else if (ft === 'lineup') {
     body = `<div class="room-panels room-panels-v3" data-tab="lineup">
     <section class="card" data-testid="finished-lineup">
@@ -5512,6 +5545,8 @@ function render() {
     const rawHash = (location.hash || '').replace(/^#\/?/, '');
     const qi = rawHash.indexOf('?');
     const qtab = qi >= 0 ? new URLSearchParams(rawHash.slice(qi + 1)).get('tab') || '' : '';
+    // v3.2.3 — 진입 출처(from=home|schedule)는 탭이 바뀌어도 주소에 그대로 남긴다
+    const qfrom = qi >= 0 ? new URLSearchParams(rawHash.slice(qi + 1)).get('from') || '' : '';
     const UP_TABS = ['analysis', 'predict', 'lineup', 'chat'];
     const LIVE_TABS = ['chat', 'analysis', 'lineup'];
     const FIN_TABS = ['summary', 'analysis', 'lineup'];
@@ -5541,7 +5576,7 @@ function render() {
       if (!allowed.includes(qtab)) {
         // 허용되지 않는 탭 딥링크는 주소에서도 지운다 (예: 진행 중 ?tab=predict → #/match/<id>)
         try {
-          history.replaceState(history.state, '', `#/match/${encodeURIComponent(route.id)}`);
+          history.replaceState(history.state, '', `#/match/${encodeURIComponent(route.id)}${(qfrom === 'home' || qfrom === 'schedule') ? `?from=${qfrom}` : ''}`);
         } catch (err) {
           /* ignore */
         }
@@ -6939,6 +6974,119 @@ function realAnalysisPanelHtml(m, sim) {
     <div class="card-head"><h2>세부 경기 기록</h2><span class="sub">${sim ? '진행 중' : '경기 종료'}</span></div>
     <div class="stats-wrap" id="statsBody" data-testid="live-stats" data-sig="${esc(statsBodySig(m, sim))}">${statsBodyHtml(m, sim)}</div>
   </section>`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.2.3 — 홈 경유 경기 상세 `경기 정보` 탭
+//   · 경기장 · 날씨 · 부상자 · 예상 라인업만 깔끔하게 표시한다 (AI 프리뷰·예측 문구 없음)
+//   · 실데이터가 없거나 아직 발표 전인 항목은 지어내지 않고 그대로 안내한다
+// ─────────────────────────────────────────────────────────────────────────────
+function matchInfoVenueCardHtml(m) {
+  const venue = m && m.venue ? String(m.venue).trim() : '';
+  const sub = m && m.country && m.country !== '월드' ? String(m.country) : '';
+  return `<section class="card mi-card" data-testid="mi-card-venue">
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('flag', 15)}</span>경기장</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>
+    ${venue
+      ? `<p class="mi-value" data-testid="mi-venue-name"><span class="mi-ico">${ico('flag', 16)}</span><strong>${esc(venue)}</strong></p>`
+      : `<p class="mi-empty" data-testid="mi-venue-empty">경기장 정보 미제공</p>`}
+  </section>`;
+}
+
+function matchInfoWeatherCardHtml(m) {
+  // 실내 종목(농구·배구)은 실내 경기장으로 명시 · 실외 종목(축구·야구)은 실제 날씨 데이터가 있을 때만 표시
+  const indoor = m.sport === 'basketball' || m.sport === 'volleyball';
+  const sportTxt = SPORT_NAME[m.sport] || '';
+  if (indoor) {
+    return `<section class="card mi-card" data-testid="mi-card-weather">
+      <div class="card-head"><h2><span class="mi-head-ico">${ico('sun', 15)}</span>날씨</h2><span class="sub">${esc(sportTxt)} · 실내</span></div>
+      <p class="mi-value" data-testid="mi-weather-indoor"><span class="mi-ico">${ico('sun', 16)}</span><strong>실내 경기장</strong></p>
+    </section>`;
+  }
+  const w = m.weather && typeof m.weather === 'object' ? m.weather : null;
+  const wText = w
+    ? [w.text, w.temp != null ? `${fmtNum(w.temp)}°` : ''].filter(Boolean).join(' · ')
+    : (m.weatherText ? String(m.weatherText) : '');
+  return `<section class="card mi-card" data-testid="mi-card-weather">
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('sun', 15)}</span>날씨</h2><span class="sub">${esc(sportTxt)} · 실외</span></div>
+    ${wText
+      ? `<p class="mi-value" data-testid="mi-weather-value"><span class="mi-ico">${ico('sun', 16)}</span><strong>${esc(wText)}</strong></p>`
+      : `<p class="mi-empty" data-testid="mi-weather-empty">날씨 정보 미제공</p>`}
+  </section>`;
+}
+
+function matchInfoInjuriesCardHtml(m) {
+  const list = m.preview && Array.isArray(m.preview.injuries) ? m.preview.injuries.filter(Boolean) : [];
+  const inner = list.length
+    ? `<ul class="injury-list" data-testid="mi-injuries-list">${list
+        .map(([tid, name, status, reason]) => `<li class="injury-row">
+          <div class="inj-top"><span class="inj-tag ${injuryClass(status)}">${esc(status)}</span><strong>${esc(name)}</strong>${TEAMS[tid] ? `<span class="inj-team">${esc(TEAMS[tid].short)}</span>` : ''}</div>
+          ${reason ? `<p class="inj-reason">${esc(reason)}</p>` : ''}
+        </li>`)
+        .join('')}</ul>`
+    : `<p class="mi-empty" data-testid="mi-injuries-empty">등록된 부상자 정보 없음</p>`;
+  return `<section class="card mi-card" data-testid="mi-card-injuries">
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('medkit', 15)}</span>부상자</h2></div>
+    ${inner}
+  </section>`;
+}
+
+function matchInfoLineupTeamHtml(m, side, starters) {
+  const teamId = side === 'home' ? m.homeId : m.awayId;
+  const team = TEAMS[teamId] || { name: '' };
+  return `<div class="mi-lineup-team" data-side="${side}" data-testid="mi-lineup-${side}">
+    <div class="mi-lineup-head">${emblem(teamId, 20)}<strong>${esc(team.name || team.short || '')}</strong><span class="sub">선발 ${starters.length}명</span></div>
+    <div class="mi-lineup-names">${starters.map((p) => `<span class="mi-lineup-name">${esc(p.name || '')}</span>`).join('')}</div>
+  </div>`;
+}
+
+function matchInfoLineupCardHtml(m) {
+  const st = effectiveStatus(m);
+  const sub = st === 'upcoming' ? '예상 선발' : '경기 선발';
+  let inner = '';
+  if (m.real) {
+    const d = detailOf(m.id);
+    const ps = d && d.players ? d.players : null;
+    const hs = ps && ps.home && Array.isArray(ps.home.starters) ? ps.home.starters : [];
+    const as = ps && ps.away && Array.isArray(ps.away.starters) ? ps.away.starters : [];
+    if (hs.length || as.length) {
+      inner = `<div class="mi-lineup-wrap" data-testid="mi-lineup-list">${hs.length ? matchInfoLineupTeamHtml(m, 'home', hs) : ''}${as.length ? matchInfoLineupTeamHtml(m, 'away', as) : ''}</div>`;
+    } else if (st === 'upcoming') {
+      inner = `<p class="mi-empty" data-testid="mi-lineup-empty">예상 라인업 발표 전</p>`;
+    } else if (m.sport === 'basketball' && detailStateOf(m.id) === 'idle') {
+      inner = `<p class="mi-empty" data-testid="mi-lineup-loading">라인업 정보를 불러오는 중…</p>`;
+    } else {
+      inner = `<p class="mi-empty" data-testid="mi-lineup-empty">라인업 정보 미제공</p>`;
+    }
+  } else {
+    // 데모 데이터(실데이터 로드 실패 시에만): 준비된 라인업이 있으면 그대로 보여 준다
+    const h = TEAMS[m.homeId];
+    const a = TEAMS[m.awayId];
+    if ((ROSTERS[m.homeId] || []).length || (ROSTERS[m.awayId] || []).length) inner = `<div class="lineup-wrap" data-testid="mi-lineup-list">${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}</div>`;
+    else inner = `<p class="mi-empty" data-testid="mi-lineup-empty">예상 라인업 발표 전</p>`;
+  }
+  return `<section class="card mi-card mi-card-lineup" data-testid="mi-card-lineup">
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('users', 15)}</span>예상 라인업</h2><span class="sub">${esc(sub)}</span></div>
+    ${inner}
+  </section>`;
+}
+
+function matchInfoPanelHtml(m) {
+  // 예정 경기는 선발 명단 데이터가 없으므로 상세 요청을 하지 않는다 (종료·진행 중 농구만 캐시된 선발 기록 사용)
+  if (effectiveStatus(m) !== 'upcoming') requestMatchDetail(m);
+  return `${matchInfoVenueCardHtml(m)}${matchInfoWeatherCardHtml(m)}${matchInfoInjuriesCardHtml(m)}${matchInfoLineupCardHtml(m)}`;
+}
+
+// v3.2.3 — LIVE 경기의 실제 팀 통계·주요 기록이 있을 때만 경기 정보 아래에 덧붙인다 (없으면 아무것도 표시하지 않음)
+function matchInfoLiveExtraHtml(m, sim) {
+  const leaders = detailLeadersHtml(m);
+  const rows = realStatsRows(m);
+  const leadersCard = leaders
+    ? `<section class="card" data-testid="v3-analysis-leaders"><div class="card-head"><h2>주요 기록</h2><span class="sub">경기 기록</span></div>${leaders}</section>`
+    : '';
+  const statsCard = rows.length
+    ? `<section class="card v3-stats-card" data-testid="v3-analysis-stats"><div class="card-head"><h2>세부 경기 기록</h2><span class="sub">진행 중</span></div><div class="stats-wrap" id="statsBody" data-testid="live-stats">${statRowsHtml(rows)}</div></section>`
+    : '';
+  return `${leadersCard}${statsCard}`;
 }
 
 // ── 경기방 · 승부 예상 탭 ─────────────────────────────────────────────────────
