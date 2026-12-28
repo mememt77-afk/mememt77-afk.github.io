@@ -23,7 +23,7 @@ jobs:
       - name: Collect today's matches and live scores (API-Sports)
         env:
           API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
-        run: python3 teamlook/scripts/teamlook_sync.py
+        run: SPORTSAPIPRO_KEY="${{ secrets.SPORTSAPIPRO_KEY }}" python3 teamlook/scripts/teamlook_sync.py
 
       - name: Push live matches to Cloudflare Worker KV
         env:
