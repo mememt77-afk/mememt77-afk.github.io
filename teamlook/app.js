@@ -11,20 +11,20 @@ import {
 } from './relay_engine.js';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle } from './live_data.js';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle } from './live_data.js';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
   buildFans, fanByName, fanById, fanForUser, recentRecord, recentRecordText, buildClubs, buildPredictions, buildFanHistory,
   buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
-  marginOptionsOf, flowOptionsOf, marginTagOf, flowTagOf,
+  flowOptionsOf, flowTagOf,
 } from './v3_data.js';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.1.7';
+const APP_VERSION = '3.2.0';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -83,6 +83,8 @@ const LIVE_MATCHES = {
   dateKst: '',
   counts: null,
   matches: [],
+  // v3.2.0 — 농구 최근 경기 결과·쿼터 점수 캐시(스케줄) — 예정 경기 AI 경기 프리뷰 근거
+  sportpro: null,
   fetches: 0,
   lastFetchT: 0,
   bucketMs: 5 * 60 * 1000,
@@ -91,7 +93,34 @@ const LIVE_MATCHES = {
 const LEAGUE_LOGOS = {};
 // v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·최다 득점 MVP) — Worker KV `/detail/{matchId}` 를 경기방을 열 때 한 번만 가져온다.
 //   · finished 상세는 한 번 받으면 유지 · live 상세는 60초마다 갱신 · 404(상세 없음)는 20초 뒤 재시도
+// v3.2.0 — 상세에 firsts(첫 득점·첫 3점·첫 자유투) + scoringLog(득점 흐름) 가 함께 들어온다.
 const MATCH_DETAIL = { cache: {}, pending: {}, liveTtlMs: 60000, missingTtlMs: 20000 };
+// v3.2.0 — 캐시된 경기 상세 목록(Worker KV detail_index.json · 무료 · API 쿼터 0) — 예정 경기 AI 프리뷰가 최근 팀 기록을 찾을 때만 쓴다
+const DETAIL_INDEX = { ids: {}, at: 0, pending: null, ttlMs: 5 * 60 * 1000 };
+
+function ensureDetailIndex() {
+  if (DETAIL_INDEX.at && Date.now() - DETAIL_INDEX.at < DETAIL_INDEX.ttlMs) return Promise.resolve(DETAIL_INDEX.ids);
+  if (DETAIL_INDEX.pending) return DETAIL_INDEX.pending;
+  DETAIL_INDEX.pending = fetch(LIVE_DETAIL_INDEX_URL, { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const ids = data ? parseDetailIndex(data) : null;
+      if (ids) {
+        DETAIL_INDEX.ids = ids;
+        DETAIL_INDEX.at = Date.now();
+      }
+      const route = ui.route || parseRoute();
+      if (route.name === 'match') {
+        const top = viewEl.scrollTop;
+        render();
+        viewEl.scrollTop = top;
+      }
+      return DETAIL_INDEX.ids;
+    })
+    .catch(() => DETAIL_INDEX.ids)
+    .finally(() => { DETAIL_INDEX.pending = null; });
+  return DETAIL_INDEX.pending;
+}
 
 function detailOf(matchId) {
   const e = MATCH_DETAIL.cache[matchId];
@@ -124,8 +153,8 @@ function ensureMatchDetail(matchId) {
       const parsed = data ? parseMatchDetail(data, matchId) : null;
       MATCH_DETAIL.cache[matchId] = parsed ? { data: parsed, fetchedAt: Date.now() } : { data: null, fetchedAt: Date.now() };
       const route = ui.route || parseRoute();
-      if (route.name === 'match' && route.id === matchId) {
-        // 상세가 도착하면 현재 탭을 유지한 채 다시 그린다 (스크롤 위치 보존)
+      if (route.name === 'match') {
+        // 상세가 도착하면 현재 탭을 유지한 채 다시 그린다 (스크롤 위치 보존 · v3.2.0 예정 경기 AI 프리뷰의 최근 기록 참고 포함)
         const top = viewEl.scrollTop;
         render();
         viewEl.scrollTop = top;
@@ -531,6 +560,7 @@ function applyLiveMatches(payload) {
   LIVE_MATCHES.updatedLabel = fmtTime(parsed.updatedAt);
   LIVE_MATCHES.dateKst = parsed.dateKst;
   LIVE_MATCHES.matches = realMatches;
+  LIVE_MATCHES.sportpro = parsed.sportpro || null;
   const bySport = {};
   for (const sp of SPORTS) bySport[sp.id] = realMatches.filter((m) => m.sport === sp.id).length;
   LIVE_MATCHES.counts = { total: realMatches.length, bySport };
@@ -986,6 +1016,8 @@ const ui = {
   sheet: null,
   demoOpen: {},
   predictDraft: {},
+  // v3.2.0 — 경기방 '득점 흐름' 전체 펼침 상태(기본: 최근 6건)
+  scoringOpen: {},
   v3Report: null,
   lastShareCard: null,
   pendingMatchTab: null,
@@ -3685,7 +3717,7 @@ function renderSearchResults(q) {
       <div class="recent-list" data-testid="recent-list">${recents
         .map((r) => `<div class="recent-item"><button class="recent-term" type="button" data-act="search-fill" data-q="${esc(r)}" data-testid="recent-${esc(r)}">${esc(r)}</button><button class="recent-del" type="button" data-act="search-recent-del" data-q="${esc(r)}" aria-label="${esc(r)} 최근 검색어 삭제" data-testid="recent-del-${esc(r)}">${ico('close', 12)}</button></div>`)
         .join('')}</div>` : ''}
-      <div class="search-empty-head">추천 검색어</div>
+      <div class="search-empty-head">인기 검색어</div>
       <div class="chips search-suggest-chips">${SEARCH_SUGGESTIONS.map((s) => `<button class="chip" type="button" data-act="search-fill" data-q="${esc(s)}" data-testid="suggest-${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <div class="search-empty-head">인기 팀</div>
       <div class="sr-list">${quickTeams.map((id) => searchResultButton('team', id, emblem(id, 32), TEAMS[id].name, `${LEAGUE_NAME[TEAMS[id].leagueId] || ''} · ${SPORT_NAME[TEAMS[id].sport]}`)).join('')}</div>
@@ -3888,19 +3920,229 @@ function voteCardHtml(m) {
   </section>`;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.2.0 — 예정 경기방 `분석` 탭 · AI 경기 프리뷰 (단일 카드)
+//   · 이미 수집·캐시된 실제 데이터만 참고한다: live_matches.json 의 sportpro(최근 3일 경기 결과·쿼터 점수)
+//     + detail_index / detail:{matchId} (팀 스탯·firsts 첫 득점/첫 3점/첫 자유투 성향)
+//   · 예정 경기마다 개별 API 호출 0 · 근거가 없는 팀은 지어내지 않고 중립 안내만
+//   · 가벽게 풀어 주는 뉘앙스 요약 2~3줄(단정·금지어 0)
+// ─────────────────────────────────────────────────────────────────────────────
+function previewTeamNames(team) {
+  const out = new Set();
+  if (!team) return out;
+  for (const v of [team.name, team.short, team.nameRaw]) {
+    if (v) out.add(String(v).trim());
+  }
+  return out;
+}
+function sportproEventsForLeague(leagueId) {
+  const sp = LIVE_MATCHES.sportpro;
+  const out = [];
+  if (!sp || !sp.schedules || typeof sp.schedules !== 'object') return out;
+  const seen = new Set();
+  for (const d of Object.keys(sp.schedules)) {
+    const evs = (sp.schedules[d] && sp.schedules[d].events) || [];
+    for (const ev of evs) {
+      if (!ev || ev.lg !== leagueId || ev.st !== 'finished' || ev.hs == null || ev.as == null) continue;
+      if (seen.has(ev.id)) continue;
+      seen.add(ev.id);
+      out.push(ev);
+    }
+  }
+  out.sort((x, y) => (y.ts || 0) - (x.ts || 0));
+  return out;
+}
+function teamRecentGames(m, side) {
+  const team = TEAMS[side === 'home' ? m.homeId : m.awayId];
+  const names = previewTeamNames(team);
+  const namesLower = new Set([...names].map((s) => s.toLowerCase()));
+  const hit = (v) => !!v && namesLower.has(String(v).toLowerCase());
+  const games = [];
+  for (const ev of sportproEventsForLeague(m.leagueId)) {
+    let own = null;
+    let opp = null;
+    let qOwn = [];
+    let qOpp = [];
+    if (hit(ev.hk) || hit(ev.he)) {
+      own = ev.hs; opp = ev.as; qOwn = ev.ph || []; qOpp = ev.pa || [];
+    } else if (hit(ev.ak) || hit(ev.ae)) {
+      own = ev.as; opp = ev.hs; qOwn = ev.pa || []; qOpp = ev.ph || [];
+    }
+    if (own == null || opp == null) continue;
+    games.push({ ts: Number(ev.ts) || 0, own: Number(own), opp: Number(opp), win: own > opp, loss: own < opp, qOwn, qOpp });
+    if (games.length >= 5) break;
+  }
+  return games;
+}
+function aggregateRecent(games) {
+  if (!games || !games.length) return null;
+  const n = games.length;
+  const wins = games.filter((g) => g.win).length;
+  const losses = games.filter((g) => g.loss).length;
+  const avgFor = games.reduce((s, g) => s + g.own, 0) / n;
+  const avgAgainst = games.reduce((s, g) => s + g.opp, 0) / n;
+  const qFor = [0, 0, 0, 0];
+  let qn = 0;
+  for (const g of games) {
+    if (Array.isArray(g.qOwn) && g.qOwn.length >= 4 && g.qOwn.slice(0, 4).every((v) => typeof v === 'number')) {
+      qn += 1;
+      for (let i = 0; i < 4; i++) qFor[i] += Number(g.qOwn[i]) || 0;
+    }
+  }
+  return {
+    n, wins, losses, avgFor, avgAgainst, avgTotal: avgFor + avgAgainst, diff: avgFor - avgAgainst,
+    qFor: qn ? qFor.map((v) => v / qn) : null, lastTs: games[0].ts,
+  };
+}
+function teamFirstsTendency(m) {
+  const out = { home: { games: 0, firstScore: 0, first3pt: 0, firstFt: 0 }, away: { games: 0, firstScore: 0, first3pt: 0, firstFt: 0 } };
+  const idx = DETAIL_INDEX.ids || {};
+  for (const [id, e] of Object.entries(idx)) {
+    if (id === m.id || !e.firsts) continue;
+    const d = detailOf(id);
+    if (!d || !d.firsts) continue;
+    const f = d.firsts;
+    for (const side of ['home', 'away']) {
+      const team = TEAMS[side === 'home' ? m.homeId : m.awayId];
+      if (!team) continue;
+      const names = previewTeamNames(team);
+      const dName = d[side] && d[side].name;
+      const teamMatch = (dName && names.has(dName)) || (e[side] && names.has(e[side]));
+      if (!teamMatch) continue;
+      out[side].games += 1;
+      for (const k of ['firstScore', 'first3pt', 'firstFt']) {
+        const it = f[k];
+        if (it && it.side === side) out[side][k] += 1;
+      }
+    }
+  }
+  return out;
+}
+function ensurePreviewDetails(m) {
+  if (!m || !m.real || m.sport !== 'basketball') return;
+  ensureDetailIndex().then((ids) => {
+    const names = new Set([...previewTeamNames(TEAMS[m.homeId]), ...previewTeamNames(TEAMS[m.awayId])]);
+    let n = 0;
+    for (const [id, e] of Object.entries(ids || {})) {
+      if (id === m.id || e.status !== 'finished' || !e.firsts) continue;
+      if (!(names.has(e.home) || names.has(e.away))) continue;
+      if (n >= 4) break;
+      n += 1;
+      ensureMatchDetail(id);
+    }
+  });
+}
+function fmt1(n) {
+  const v = Number(n);
+  return Number.isFinite(v) ? v.toFixed(1) : '0.0';
+}
+function restDaysOf(ts, kickTs) {
+  if (!ts || !kickTs) return null;
+  const day = (t) => Math.floor((t + 9 * 3600) / 86400);
+  return Math.max(0, day(kickTs) - day(ts));
+}
+function buildRealPreview(m) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const homeRec = aggregateRecent(teamRecentGames(m, 'home'));
+  const awayRec = aggregateRecent(teamRecentGames(m, 'away'));
+  const tend = teamFirstsTendency(m);
+  const lines = [];
+  const league = m.leagueName || LEAGUE_NAME[m.leagueId] || '';
+  let homePct = 50;
+  let balanceLabel = '최근 기록 부족 · 중립 50 : 50';
+  const hasH = !!homeRec;
+  const hasA = !!awayRec;
+  const kickTs = new Date(m.kickoff).getTime() / 1000;
+  let foot = '최근 기록 없음 · 중립 50 : 50';
+  if (hasH && hasA) {
+    const rating = (rec) => 50 + ((rec.wins - rec.losses) / Math.max(1, rec.n)) * 22 + rec.diff * 1.6;
+    const hr = rating(homeRec);
+    const ar = rating(awayRec) - 2.2; // 홈 이점 약간
+    const total = hr + ar;
+    homePct = Math.max(30, Math.min(70, Math.round((hr / total) * 100)));
+    balanceLabel = `최근 ${homeRec.n + awayRec.n}경기 실제 기록 기반`;
+    foot = `최근 3일 공식 경기 기록 ${homeRec.n + awayRec.n}경기 기준 · 무료 요약`;
+    const edge = homePct - 50;
+    if (edge >= 5) lines.push(`${h.short}이(가) 홈 이점과 최근 득점 흐름 덕에 약간 우세해 보이는 경기예요.`);
+    else if (edge <= -5) lines.push(`${a.short}이(가) 최근 득점 흐름이 좋아 원정에서도 약간 우세해 보여요.`);
+    else lines.push('양 팀 최근 전력이 비슷해 막판까지 접전 흐름이 예상돼요.');
+    const tot = (homeRec.avgTotal + awayRec.avgTotal) / 2;
+    const isNba = m.leagueId === 'nba';
+    const highLine = isNba ? 222 : 165;
+    const lowLine = isNba ? 208 : 142;
+    if (tot >= highLine) lines.push('두 팀 모두 최근 경기에서 득점이 많은 편이라 활발한 공격 흐름이 예상돼요.');
+    else if (tot <= lowLine) lines.push('두 팀 모두 최근 수비가 단단해 낮은 점수 흐름이 예상돼요.');
+    else lines.push('양 팀 최근 득실점 폭이 비슷해 팽팽한 흐름이 예상돼요.');
+    const hd = restDaysOf(homeRec.lastTs, kickTs);
+    const ad = restDaysOf(awayRec.lastTs, kickTs);
+    const word = (d) => (d == null ? '' : d <= 1 ? '연전' : d === 2 ? '하루 휴식' : `${d - 1}일 휴식`);
+    if (hd != null && ad != null) {
+      if (hd === ad) lines.push(`체력 흐름은 두 팀 모두 ${word(hd)}이에요.`);
+      else lines.push(`체력 흐름은 ${h.short} ${word(hd)} · ${a.short} ${word(ad)}이에요.`);
+    }
+    const tendLine = firstsTendencyLine(tend, h, a);
+    if (tendLine) lines.push(tendLine);
+    else if (homeRec.qFor && awayRec.qFor) lines.push(`1쿼터 초반 흐름은 ${h.short} 평균 ${fmt1(homeRec.qFor[0])}점 · ${a.short} 평균 ${fmt1(awayRec.qFor[0])}점이에요.`);
+  } else if (hasH || hasA) {
+    const rec = hasH ? homeRec : awayRec;
+    const who = hasH ? h : a;
+    const other = hasH ? a : h;
+    balanceLabel = '한쪽 최근 기록만 확인돼 중립 50 : 50';
+    foot = `최근 3일 공식 경기 기록 ${rec.n}경기 기준 · 무료 요약`;
+    const dpart = rec.diff > 0
+      ? `평균 ${fmt1(rec.avgFor)}점을 넣고 ${fmt1(rec.avgAgainst)}점을 내줘 득실이 앞섰어요`
+      : rec.diff < 0
+        ? `평균 ${fmt1(rec.avgFor)}점을 넣고 ${fmt1(rec.avgAgainst)}점을 내줘 득실이 뒤졌어요`
+        : `평균 ${fmt1(rec.avgFor)}점씩 주고받았어요`;
+    lines.push(`${who.short}은(는) 최근 ${rec.n}경기 ${rec.wins}승 ${rec.losses}패 · ${dpart}.`);
+    const d = restDaysOf(rec.lastTs, kickTs);
+    if (d != null) lines.push(d <= 1 ? `${who.short}은(는) 어제 경기에 이어 연전이에요.` : d === 2 ? `${who.short}은(는) 하루 휴식 후 경기예요.` : `${who.short}은(는) ${d - 1}일 휴식 후 경기예요.`);
+    lines.push(`${other.short}은(는) 최근 경기 기록이 아직 없어 우세 여부는 판단하지 않아요.`);
+  } else {
+    lines.push(`${h.short} vs ${a.short} · ${league}${m.round ? ` ${m.round}` : ''} ${fmtTime(m.kickoff)} 경기예요.`);
+    lines.push('최근 경기 기록이 아직 모이지 않아 이번 카드는 중립 안내만 드려요.');
+  }
+  return { lines: lines.slice(0, 3), homePct, awayPct: 100 - homePct, balanceLabel, foot };
+}
+function firstsTendencyLine(tend, h, a) {
+  const sides = [
+    { t: h, s: tend.home },
+    { t: a, s: tend.away },
+  ].filter((x) => x.s.games > 0);
+  if (!sides.length) return '';
+  const parts = sides.map((x) => `${x.t.short}은 최근 ${x.s.games}경기에서 첫 득점 ${x.s.firstScore}번 · 첫 3점 ${x.s.first3pt}번 · 첫 자유투 ${x.s.firstFt}번`);
+  return `초반 흐름은 ${parts.join(' / ')} 기록됐어요.`;
+}
+function realPreviewCardHtml(m) {
+  const h = TEAMS[m.homeId];
+  const a = TEAMS[m.awayId];
+  const pv = buildRealPreview(m);
+  return `<section class="card ai-preview agency-preview" data-testid="ai-preview-card" data-home-pct="${pv.homePct}" data-away-pct="${pv.awayPct}">
+    <div class="ai-head"><span class="ai-badge">AI 경기 프리뷰</span><span class="sub" data-testid="ai-preview-basis">${esc(pv.balanceLabel)}</span></div>
+    <div class="pv-balance" data-testid="ai-preview-balance" role="img" aria-label="${esc(h.short)} ${pv.homePct}% ${esc(a.short)} ${pv.awayPct}%">
+      <div class="pv-bal-head">
+        <span class="pv-team home">${emblem(m.homeId, 20)}<b>${esc(h.short)}</b><em data-testid="ai-preview-home-pct">${pv.homePct}%</em></span>
+        <span class="pv-team away"><em data-testid="ai-preview-away-pct">${pv.awayPct}%</em><b>${esc(a.short)}</b>${emblem(m.awayId, 20)}</span>
+      </div>
+      <div class="pv-bal-bar" aria-hidden="true"><span class="pv-bal-home" style="width:${pv.homePct}%"></span><span class="pv-bal-away" style="width:${pv.awayPct}%"></span></div>
+    </div>
+    <ul class="ai-lines pv-lines" data-testid="ai-preview-lines">
+      ${pv.lines.map((ln, i) => `<li data-testid="ai-preview-line-${i}">${esc(ln)}</li>`).join('')}
+    </ul>
+    <p class="pv-foot" data-testid="ai-preview-foot">${esc(pv.foot)}</p>
+  </section>`;
+}
+
 // v3.0.8 — 예정 경기방: 분석 / 승부 예상 / 라인업 / 응원톡 4탭
 function previewAnalysisPanelHtml(m) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
   const pv = m.preview;
-  // v3.1.0 — 실데이터 예정 경기: 지어낸 최근 5경기·맞대결·부상 대신 API-Sports 사실 정보만
+  // v3.2.0 — 실데이터 예정 경기: 두 소스에서 이미 쌓인 실제 기록만 엮어 단일 'AI 경기 프리뷰' 카드로 요약
   if (m.real) {
-    const lines = Array.isArray(pv && pv.ai) ? pv.ai : [];
-    return `<section class="card ai-preview" data-testid="preview-ai">
-      <div class="ai-head"><span class="ai-badge">경기 정보</span><span class="sub">${esc(m.round || '')}</span></div>
-      <ul class="ai-lines">${lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-      <p class="lineup-note" data-testid="preview-real-note">최근 5경기·맞대결·부상 명단은 제공되지 않아 표시하지 않아요.</p>
-    </section>`;
+    if (m.sport === 'basketball') ensurePreviewDetails(m);
+    return realPreviewCardHtml(m);
   }
   return `${analysisAiCardHtml(m, null)}
     ${analysisCompareCardHtml(m, null)}
@@ -4090,6 +4332,71 @@ function realDetailNoteHtml(m, testid) {
   const st = detailStateOf(m.id);
   if (st === 'idle') return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}-loading">경기 기록을 불러오는 중…</div>`;
   return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
+}
+
+// v3.2.0 — 경기 첫 기록(첫 득점 · 첫 3점 · 첫 자유투) — 실제 incidents 기록이 있을 때만 표시(없으면 카드 숨김)
+function firstsRowHtml(m, kind, label, entry) {
+  if (!entry) return '';
+  const teamId = entry.side === 'home' ? m.homeId : m.awayId;
+  const team = TEAMS[teamId] || { short: entry.teamShort || entry.teamName || '', name: entry.teamName || '' };
+  const cls = kind === 'first3pt' ? ' three' : kind === 'firstFt' ? ' ft' : '';
+  const pts = entry.points === 3 ? '3점' : entry.points === 1 ? '자유투' : '2점';
+  const timeTxt = `${entry.period || 'Q'} ${entry.remaining || ''} 남음`;
+  const playerHtml = entry.player ? `<span class="firsts-player">${esc(entry.player)} · ${pts}</span>` : `<span class="firsts-player">${pts}</span>`;
+  return `<li class="firsts-row${cls}" data-kind="${esc(kind)}" data-side="${esc(entry.side || '')}" data-testid="firsts-${esc(kind)}">
+    <span class="firsts-emblem">${emblem(teamId, 26)}</span>
+    <span class="firsts-body">
+      <span class="firsts-lbl">${esc(label)}</span>
+      <strong class="firsts-team">${esc(team.name || team.short)}</strong>
+      ${playerHtml}
+    </span>
+    <span class="firsts-meta"><b class="firsts-time">${esc(timeTxt)}</b><em class="firsts-score">${esc(entry.score || '')}</em></span>
+  </li>`;
+}
+function detailFirstsCardHtml(m) {
+  if (!m || !m.real || m.sport !== 'basketball') return '';
+  const d = detailOf(m.id);
+  const f = d && d.firsts;
+  if (!f || !f.firstScore) return '';
+  const rows = [
+    firstsRowHtml(m, 'firstScore', '첫 득점', f.firstScore),
+    firstsRowHtml(m, 'first3pt', '첫 3점', f.first3pt),
+    firstsRowHtml(m, 'firstFt', '첫 자유투', f.firstFt),
+  ].join('');
+  if (!rows) return '';
+  return `<section class="card firsts-card" data-testid="detail-firsts">
+    <div class="card-head"><h2>경기 첫 기록</h2><span class="sub">첫 득점 · 첫 3점 · 첫 자유투</span></div>
+    <ul class="firsts-list">${rows}</ul>
+  </section>`;
+}
+// v3.2.0 — 득점 흐름(득점 타임라인) — 기본 최근 6건 + '전체 N건 보기' 토글
+function scoringLogRowHtml(m, r) {
+  const teamId = Number(r.h) ? m.homeId : m.awayId;
+  const team = TEAMS[teamId] || { short: '' };
+  const rem = Math.max(0, Number(r.r) || 0);
+  const time = `${r.p || 'Q'} ${Math.floor(rem / 60)}:${pad2(rem % 60)}`;
+  const ptsTxt = Number(r.c) === 3 ? '3점' : Number(r.c) === 1 ? '자유투' : '2점';
+  return `<li class="sc-row${Number(r.c) === 3 ? ' is-three' : ''}" data-c="${Number(r.c) || 0}">
+    <span class="sc-time">${esc(time)}</span>
+    <span class="sc-who">${emblem(teamId, 18)}<span class="sc-team">${esc(team.short)}</span><span class="sc-name">${esc(r.n || team.short)}</span></span>
+    <span class="sc-pts">${Number(r.c) === 3 ? '<b class="sc-badge">3점</b>' : `<b class="sc-pts-txt">${ptsTxt}</b>`}</span>
+    <span class="sc-score">${esc(String(r.hs))} : ${esc(String(r.as))}</span>
+  </li>`;
+}
+function detailScoringLogHtml(m) {
+  if (!m || !m.real || m.sport !== 'basketball') return '';
+  const d = detailOf(m.id);
+  const log = d && Array.isArray(d.scoringLog) ? d.scoringLog : null;
+  if (!log || !log.length) return '';
+  const open = !!(ui.scoringOpen && ui.scoringOpen[m.id]);
+  const total = log.length;
+  const list = log.slice().reverse(); // 최신순
+  const shown = open ? list : list.slice(0, 6);
+  return `<section class="card scoring-card" data-testid="detail-scoring-log" data-open="${open ? '1' : '0'}" data-total="${total}">
+    <div class="card-head"><h2>득점 흐름</h2><span class="sub" data-testid="scoring-count">최신순 · ${total}건</span></div>
+    <ul class="sc-list" data-testid="scoring-list">${shown.map((r) => scoringLogRowHtml(m, r)).join('')}</ul>
+    ${total > 6 ? `<button class="sc-toggle" type="button" data-act="toggle-scoring" data-match="${esc(m.id)}" aria-expanded="${open ? 'true' : 'false'}" data-testid="scoring-toggle">${open ? '접기' : `전체 ${total}건 보기`}</button>` : ''}
+  </section>`;
 }
 
 // 주요 기록 — 최다 득점(양팀 TOP · MVP 표시) · 3점슛 · 리바운드 · 어시스트 최다 (실제 수치만)
@@ -4986,6 +5293,8 @@ function renderFinished(m) {
       <div class="card-head"><h2>내 예상 결과</h2><span class="v3-pill">종료 후 자동 채점</span></div>
       ${myGradedCardHtml(m, mine, resultScore, graded)}
     </section>` : ''}
+    ${detailFirstsCardHtml(m)}
+    ${detailScoringLogHtml(m)}
     <section class="card" data-testid="finished-key">
       <div class="card-head"><h2>주요 기록</h2><span class="sub">${m.real ? '경기 기록' : '득점자 · MVP'}</span></div>
       ${m.real
@@ -6377,6 +6686,8 @@ function liveChatPanelHtml(m, sim) {
     <ul class="tl-list" id="timelineList" data-testid="live-timeline">${timelineHtml(m)}</ul>
   </section>`;
   return `
+  ${detailFirstsCardHtml(m)}
+  ${detailScoringLogHtml(m)}
   ${timelineCard}
   <section class="card v3-livechat-card" data-testid="v3-livechat">
     <div class="card-head"><h2>${ico('chat', 15)} 실시간 응원톡 · <span data-testid="v3-room-viewers">${viewers}명 접속</span></h2><span class="sub">응원톡 <b id="chatCount" data-testid="v3-chat-count">${chatN}</b></span></div>
@@ -6484,7 +6795,7 @@ function analysisCompareCardHtml(m, sim) {
   return `<section class="card v3-cmp-card" data-testid="v3-compare-card" data-metrics="${a.metrics.length}">
     <div class="card-head"><h2>전력 &amp; 최근 흐름 비교</h2><span class="cmp-legend"><i class="cmp-dot home"></i>${esc(h.short)} <i class="cmp-dot away"></i>${esc(aw.short)}</span></div>
     ${rows}
-    <p class="v3-disclaimer" data-testid="v3-analysis-disclaimer">데이터 기반 관전 분석 · 데모 데이터 · 도박/배당 정보 없음</p>
+    <p class="v3-disclaimer" data-testid="v3-analysis-disclaimer">데이터 기반 관전 분석 · 데모 데이터 · 도박 관련 정보 없음</p>
   </section>`;
 }
 function analysisPanelHtml(m, sim) {
@@ -6531,7 +6842,7 @@ function realAnalysisPanelHtml(m, sim) {
   return `<section class="card v3-ai-card" data-testid="v3-analysis-card" data-cached="1" data-key="real:${esc(m.id)}">
     <div class="v3-ai-head"><h2>경기 정보</h2></div>
     <ul class="v3-ai-lines" data-testid="v3-analysis-lines">${lines.map((ln, i) => `<li data-testid="v3-analysis-line-${i}"><b>${esc(ln.label)}:</b> ${esc(ln.text)}</li>`).join('')}</ul>
-    <p class="v3-disclaimer" data-testid="v3-analysis-disclaimer">도박/배당 정보 없음</p>
+    <p class="v3-disclaimer" data-testid="v3-analysis-disclaimer">도박 관련 정보 없음</p>
   </section>
   ${leaders ? `<section class="card" data-testid="v3-analysis-leaders">
     <div class="card-head"><h2>주요 기록</h2><span class="sub">경기 기록</span></div>
@@ -6560,27 +6871,22 @@ function predictDraftOf(m) {
   let d = ui.predictDraft[m.id];
   if (!d) {
     const mine = myPredictionOf(m.id);
-    if (mine) d = { pick: mine.pick, h: mine.h, a: mine.a, reason: mine.reason || '', margin: mine.margin || null, flow: mine.flow || null };
+    // v3.2.0 — 승리 폭(핸디캡 성격) UI 제거 · 기존 저장값은 읽기만 하고 쓰지 않는다(로컬 데이터 호환)
+    if (mine) d = { pick: mine.pick, h: mine.h, a: mine.a, reason: mine.reason || '', flow: mine.flow || null };
     else {
       const sc = defaultScoreOf(m.sport);
-      d = { pick: 'home', h: sc.h, a: sc.a, reason: '', margin: null, flow: null };
+      d = { pick: 'home', h: sc.h, a: sc.a, reason: '', flow: null };
     }
     ui.predictDraft[m.id] = d;
   }
   if (m.sport !== 'football' && d.pick === 'draw') d.pick = 'home';
-  // v3.0.9 — 승리 폭·총 득점 흐름: 종목에 없는 값은 비우고, 무승부 예상이면 승리 폭 없음
-  if (!['close', 'wide'].includes(d.margin)) d.margin = null;
+  // v3.2.0 — 총 득점 흐름만 유지 (승리 폭 없음)
   if (!['low', 'high'].includes(d.flow)) d.flow = null;
-  if (d.pick === 'draw') d.margin = null;
   return d;
 }
-// v3.0.9 — 승리 폭 · 총 득점 흐름 태그 (선택한 값만 표시 · inner: 카드 span / 시트 em)
+// v3.2.0 — 총 득점 흐름 태그 (선택한 값만 표시 · inner: 카드 span / 시트 em)
 function predictExtraTagsHtml(sport, src, testPrefix, inner = 'span') {
   const list = [];
-  if (src && src.margin) {
-    const t = marginTagOf(sport, src.margin);
-    if (t) list.push(`<${inner} class="v3-atag margin" data-testid="${testPrefix}-margin">${esc(t)}</${inner}>`);
-  }
   if (src && src.flow) {
     const t = flowTagOf(sport, src.flow);
     if (t) list.push(`<${inner} class="v3-atag flow" data-testid="${testPrefix}-flow">${esc(t)}</${inner}>`);
@@ -6591,8 +6897,6 @@ function predictFormHtml(m, draft, mine) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
   const hasDraw = m.sport === 'football';
-  const isDraw = draft.pick === 'draw';
-  const marginOpts = marginOptionsOf(m.sport);
   const flowOpts = flowOptionsOf(m.sport);
   const submitLabel = mine ? '예상 수정' : '예상 등록';
   return `<section class="card v3-my-pred" data-testid="v3-predict-form">
@@ -6619,14 +6923,8 @@ function predictFormHtml(m, draft, mine) {
           </span>
         </div>
       </div>
-      <!-- v3.0.9 — 승리 폭 · 총 득점 흐름 (선택 칩 · 무승부 예상이면 승리 폭 비활성) -->
+      <!-- v3.2.0 — 총 득점 흐름만 (승리 폭 칩 제거) -->
       <div class="v3-extra-grid">
-        <div class="v3-extra-group" data-testid="v3-margin-group" data-disabled="${isDraw ? '1' : '0'}">
-          <div class="v3-extra-head"><span class="v3-extra-lbl">승리 폭</span><span class="v3-extra-opt" data-testid="v3-margin-hint">${isDraw ? '무승부 예상' : '선택'}</span></div>
-          <div class="v3-extra-chips" role="group" aria-label="승리 폭 선택">
-            ${marginOpts.map((o) => { const on = !isDraw && draft.margin === o.value; return `<button class="v3-xchip ${on ? 'active' : ''}" type="button" data-act="v3-margin" data-val="${esc(o.value)}" aria-pressed="${on}" data-testid="v3-margin-${esc(o.value)}"${isDraw ? ' disabled aria-disabled="true"' : ''}>${esc(o.label)}</button>`; }).join('')}
-          </div>
-        </div>
         <div class="v3-extra-group" data-testid="v3-flow-group" data-disabled="0">
           <div class="v3-extra-head"><span class="v3-extra-lbl">총 득점 흐름</span><span class="v3-extra-opt" data-testid="v3-flow-hint">선택</span></div>
           <div class="v3-extra-chips" role="group" aria-label="총 득점 흐름 선택">
@@ -6710,9 +7008,8 @@ function topFanPicksHtml(m, picks) {
       const fan = fanById(v3Fans(), p.fanId);
       if (!fan) return '';
       const isFan = (state.v3.fanOf || []).includes(fan.id);
-      const mTag = marginTagOf(m.sport, p.margin);
       const fTag = flowTagOf(m.sport, p.flow);
-      return `<article class="v3-pred-card topick" data-fan="${esc(fan.id)}" data-rank="${p.rank}" data-pick="${esc(p.pick)}" data-margin="${esc(p.margin || '')}" data-flow="${esc(p.flow || '')}" data-testid="v3-topick-${esc(fan.id)}">
+      return `<article class="v3-pred-card topick" data-fan="${esc(fan.id)}" data-rank="${p.rank}" data-pick="${esc(p.pick)}" data-flow="${esc(p.flow || '')}" data-testid="v3-topick-${esc(fan.id)}">
         <div class="v3-pred-top">
           <span class="v3-topick-rank" data-testid="v3-topick-rank-${esc(fan.id)}" aria-label="랭킹 ${p.rank}위">${p.rank}</span>
           <a class="v3-avatar-sm topick-ava" href="#/fan/${esc(fan.id)}" style="background:${esc(fan.color)}" aria-label="${esc(fan.name)} 예상 프로필" data-testid="v3-topick-ava-${esc(fan.id)}">${esc(fan.initial)}</a>
@@ -6726,7 +7023,6 @@ function topFanPicksHtml(m, picks) {
         <div class="v3-pred-pick">
           <span class="v3-pick-pill ${esc(p.pick)}" data-testid="v3-topick-pick-${esc(fan.id)}">${esc(pickLabel(p.pick, h.short, a.short))} (${p.h}:${p.a})</span>
           <span class="v3-atags v3-topick-tags" data-testid="v3-topick-tags-${esc(fan.id)}">
-            <span class="v3-atag margin" data-testid="v3-topick-margin-${esc(fan.id)}">${esc(mTag)}</span>
             <span class="v3-atag flow" data-testid="v3-topick-flow-${esc(fan.id)}">${esc(fTag)}</span>
           </span>
         </div>
@@ -6736,7 +7032,7 @@ function topFanPicksHtml(m, picks) {
     .join('');
   return `<section class="v3-topicks" data-testid="v3-top-picks" data-count="${picks.length}">
       <div class="v3-list-head">
-        <h2>랭킹 TOP 회원 픽</h2>
+        <h2>랭킹 TOP 회원 예상</h2>
         <a class="v3-rank-link" href="#/ranking" data-testid="v3-top-picks-rank-link">팬 랭킹 · TOP 100 ${ico('chevron', 12)}</a>
       </div>
       <div class="v3-pred-cards v3-topick-cards" data-testid="v3-top-pick-cards">${cards}</div>
@@ -6825,10 +7121,9 @@ function handlePredictSubmit(form) {
   const a = Math.max(0, Math.min(max, Math.round(Number(d.a) || 0)));
   const had = !!myPredictionOf(matchId);
   const now = Date.now();
-  // v3.0.9 — 승리 폭 · 총 득점 흐름 (선택 값만 저장 · 무승부 예상이면 승리 폭 없음)
-  const margin = pick === 'draw' ? null : ['close', 'wide'].includes(d.margin) ? d.margin : null;
+  // v3.2.0 — 총 득점 흐름만 저장 (승리 폭 제거)
   const flow = ['low', 'high'].includes(d.flow) ? d.flow : null;
-  state.v3.predicts[matchId] = { pick, h, a, reason: reasonRaw, margin, flow, at: had ? state.v3.predicts[matchId].at : now, updatedAt: now };
+  state.v3.predicts[matchId] = { pick, h, a, reason: reasonRaw, flow, at: had ? state.v3.predicts[matchId].at : now, updatedAt: now };
   saveState();
   // v3.0.2 — 예상을 새로 올리면 새 팬이 내 팬클럽에 가입 (끈 항목이면 생성 안 됨)
   if (!had) simulateNewFan();
@@ -6880,7 +7175,7 @@ function buildShareCardCanvas({ headline, topLine, bottomLine }) {
   g.fillText(bottomLine, 44, 326);
   g.fillStyle = 'rgba(255,255,255,0.45)';
   g.font = '500 15px Pretendard, "Noto Sans KR", sans-serif';
-  g.fillText('TEAMLOOK SPORTS · 무료 승부 예상 · 도박/배당 정보 없음', 44, 386);
+  g.fillText('TEAMLOOK SPORTS · 무료 승부 예상 · 도박 관련 정보 없음', 44, 386);
   const dataUrl = cv.toDataURL('image/png');
   return { dataUrl, text: headline, width: W, height: H };
 }
@@ -6891,7 +7186,7 @@ function predictSharePayload(m, draft) {
   const pickSuffix = pick === 'draw' ? '무승부 예상' : `${pick === 'home' ? h.short : a.short} 승 예상`;
   return {
     headline: `${h.short} ${draft.h} : ${draft.a} ${a.short} · ${pickSuffix}`,
-    topLine: `${state.nickname}의 픽 · ${m.leagueName}`,
+    topLine: `${state.nickname}의 예상 · ${m.leagueName}`,
     bottomLine: '종료 후 자동 채점 · 무료 승부 예상',
     filename: `teamlook-predict-${m.id}.png`,
     title: '이미지 공유',
@@ -6912,7 +7207,7 @@ function fanSharePayload(fan) {
   const hist = buildFanHistory(fan, historyMatches());
   const first = hist[0] || null;
   let headline = `${fan.name}의 예상`;
-  let topLine = `${fan.name}의 픽 · ${fan.title}`;
+  let topLine = `${fan.name}의 예상 · ${fan.title}`;
   if (first) {
     const m = MATCH_MAP[first.matchId];
     if (m) {
@@ -6920,7 +7215,7 @@ function fanSharePayload(fan) {
       const a = TEAMS[m.awayId];
       const pickSuffix = first.pick === 'draw' ? '무승부 예상' : `${first.pick === 'home' ? h.short : a.short} 승 예상`;
       headline = `${h.short} ${first.h} : ${first.a} ${a.short} · ${pickSuffix}`;
-      topLine = `${fan.name}의 픽 · ${first.leagueName}`;
+      topLine = `${fan.name}의 예상 · ${first.leagueName}`;
     }
   }
   return {
@@ -8363,7 +8658,6 @@ function refreshPredictDraftUI() {
   const m = curMatch();
   if (!m) return;
   const d = predictDraftOf(m);
-  if (d.pick === 'draw') d.margin = null;
   document.querySelectorAll('.v3-pick-btn').forEach((b) => {
     const on = b.dataset.pick === d.pick;
     b.classList.toggle('active', on);
@@ -8373,24 +8667,12 @@ function refreshPredictDraftUI() {
   const aEl = document.querySelector('[data-testid="v3-score-away"]');
   if (hEl) hEl.textContent = String(d.h);
   if (aEl) aEl.textContent = String(d.a);
-  // v3.0.9 — 승리 폭 · 총 득점 흐름 칩 상태 (무승부 예상이면 승리 폭 비활성)
-  const isDraw = d.pick === 'draw';
-  document.querySelectorAll('.v3-xchip[data-act="v3-margin"]').forEach((b) => {
-    const on = !isDraw && b.dataset.val === d.margin;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', String(on));
-    b.disabled = isDraw;
-    b.setAttribute('aria-disabled', String(isDraw));
-  });
+  // v3.2.0 — 총 득점 흐름 칩 상태만 반영 (승리 폭 제거)
   document.querySelectorAll('.v3-xchip[data-act="v3-flow"]').forEach((b) => {
     const on = b.dataset.val === d.flow;
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', String(on));
   });
-  const mg = document.querySelector('[data-testid="v3-margin-group"]');
-  if (mg) mg.dataset.disabled = isDraw ? '1' : '0';
-  const mh = document.querySelector('[data-testid="v3-margin-hint"]');
-  if (mh) mh.textContent = isDraw ? '무승부 예상' : '선택';
 }
 
 Object.assign(ACTIONS, {
@@ -8411,17 +8693,7 @@ Object.assign(ACTIONS, {
     else if (pick === 'away' && d.a <= d.h) d.a = Math.min(max, d.h + 1);
     refreshPredictDraftUI();
   },
-  // v3.0.9 — 승리 폭 · 총 득점 흐름 선택 칩 (다시 누르면 선택 해제 = 저장 안 함)
-  'v3-margin': (el) => {
-    const m = curMatch();
-    if (!m || m.status !== 'upcoming') return;
-    const d = predictDraftOf(m);
-    if (d.pick === 'draw') return;
-    const val = el.dataset.val;
-    if (!['close', 'wide'].includes(val)) return;
-    d.margin = d.margin === val ? null : val;
-    refreshPredictDraftUI();
-  },
+  // v3.2.0 — 총 득점 흐름 선택 칩 (다시 누르면 선택 해제 = 저장 안 함)
   'v3-flow': (el) => {
     const m = curMatch();
     if (!m || m.status !== 'upcoming') return;
@@ -8430,6 +8702,14 @@ Object.assign(ACTIONS, {
     if (!['low', 'high'].includes(val)) return;
     d.flow = d.flow === val ? null : val;
     refreshPredictDraftUI();
+  },
+  // v3.2.0 — 득점 흐름 전체 펼침/접기 토글
+  'toggle-scoring': (el) => {
+    const id = el.dataset.match || (curMatch() && curMatch().id);
+    if (!id) return;
+    ui.scoringOpen = ui.scoringOpen || {};
+    ui.scoringOpen[id] = !ui.scoringOpen[id];
+    rerenderKeepScroll();
   },
   'v3-score': (el) => {
     const m = curMatch();

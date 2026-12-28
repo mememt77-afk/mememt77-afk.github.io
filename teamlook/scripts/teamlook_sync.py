@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""TEAMLOOK SPORTS v3.1.6 — API-Sports 실데이터 수집 스크립트
+"""TEAMLOOK SPORTS v3.2.0 — 두 데이터(API-Sports + SportsAPI Pro) 실데이터 수집 스크립트
+
+v3.2.0 — 농구 주요 리그(NBA·KBL·WKBL)의 첫 득점 · 첫 3점 · 첫 자유투 + 득점 타임라인(incidents)을
+         GitHub Actions 러너에서만 추가 수집해 기존 경기 상세(detail:{matchId})의 firsts · scoringLog 로
+         병합한다. 스케줄은 날짜별 캐시(오늘 3시간 · 어제 1회) · 이미 firsts 가 있는 종료 경기는 재호출 0회 ·
+         회당 신규 incidents 최대 4경기 · 잔여 호출 부족/HTTP 429/403 이면 안전 중단.
 
 v3.1.6 — 농구 주요 리그(NBA·KBL·WKBL) live/finished 경기의 상세 기록(팀 스탯 · 선수 박스스코어 ·
          최다 득점 MVP)을 GitHub Actions 러너에서만 추가 수집한다(경기당 2콜: statistics/teams ·
@@ -853,7 +858,23 @@ DETAIL_MIN_REMAINING = 25                  # 농구 잔여 호출이 이 값 미
 DETAIL_MAX_GAMES_PER_RUN = 3              # 회당 상세 수집 최대 경기 수 (경기당 2콜)
 DETAIL_LIVE_REFRESH_SEC = 10 * 60          # 진행 중 경기 상세 재수집 최소 간격
 WORKER_URL_DEFAULT = 'https://teamlook-live-sync.mememt77.workers.dev'
-WORKER_UA = 'teamlook-sync/3.1.6'
+WORKER_UA = 'teamlook-sync/3.2.0'
+
+# ── v3.2.0 농구 득점 기록(첫 득점·첫 3점·첫 자유투 + 득점 타임라인) ────────────────────────────
+#   GitHub Actions 러너에서만 호출 · Free 100회/일 보호:
+#   · 스케줄은 날짜별 캐시(오늘 3시간 간격 · 어제 1회) → KV live_matches.json 의 sportpro 에 실어 나른다
+#   · 이미 firsts 가 저장된 종료 경기는 재호출 0회 · 회당 신규 incidents 최대 4경기
+#   · 잔여 호출 부족/HTTP 429/403 이면 안전 중단(기존 데이터 유지)
+FIRSTS_SCHEMA = 'teamlook-firsts-v1'
+SPORTPRO_SCHEMA = 'teamlook-sportpro-cache-v1'
+SP_BASE = 'https://v2.basketball.sportsapipro.com'
+SP_LEAGUES = {'nba', 'kbl', 'wkbl'}
+SP_MIN_REMAINING = 20
+SP_MAX_INCIDENTS_PER_RUN = 4
+SP_SCHEDULE_REFRESH_SEC = 3 * 60 * 60
+SP_LIVE_INCIDENTS_REFRESH_SEC = 10 * 60
+SP_MAX_LOG = 120
+SP_CLASS_POINTS = {'onePoint': 1, 'twoPoints': 2, 'threePoints': 3}
 
 
 def safe_text(m):
@@ -1304,6 +1325,398 @@ def collect_basketball_details(matches, remaining, key, cache_dir, index, now, n
     return details, meta
 
 
+# ── v3.2.0 농구 득점 기록 수집 (SportsAPI Pro · GitHub Actions 러너 전용) ───────────────────
+
+def sp_tokens(name):
+    s = unicodedata.normalize('NFKD', str(name or ''))
+    s = ''.join(ch for ch in s if not unicodedata.combining(ch)).lower()
+    s = re.sub(r'[^a-z0-9가-힣]+', ' ', s)
+    stop = {'w', 'women', 'fc', 'club', 'the', 'and', 'of', 'team'}
+    return {t for t in s.split() if t and t not in stop}
+
+
+def sp_name_match(sp_name, api_team):
+    """SportsAPI Pro 팀 영문명 ↔ API-Sports 팀(한글명 · 영문 원문) 매칭."""
+    a = sp_tokens(sp_name)
+    raw = (api_team or {}).get('name_raw') or (api_team or {}).get('name') or ''
+    b = sp_tokens(raw)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    inter = len(a & b)
+    if inter == 0:
+        return False
+    if inter == len(a) or inter == len(b):
+        return True
+    return inter / float(len(a | b)) >= 0.6
+
+
+_SP_KO_CACHE = {}
+_SP_KO_TOKENS = None
+
+
+def sp_team_ko(name):
+    """SportsAPI Pro 팀 영문명 → team_ko.json 한글 정식명 (정확 일치 → 토큰 부분일치 순)."""
+    global _SP_KO_TOKENS
+    if name in _SP_KO_CACHE:
+        return _SP_KO_CACHE[name]
+    exact = team_ko_lookup(name)
+    out = exact[0] if exact else ''
+    if not out and TEAM_KO:
+        if _SP_KO_TOKENS is None:
+            _SP_KO_TOKENS = [(k, sp_tokens(k)) for k in TEAM_KO.keys()]
+        a = sp_tokens(name)
+        best = None
+        best_score = 0.0
+        for k, toks in _SP_KO_TOKENS:
+            if not toks or not a:
+                continue
+            inter = len(a & toks)
+            if inter == 0:
+                continue
+            sub = inter == len(toks) or inter == len(a)
+            jac = inter / float(len(a | toks))
+            if sub or jac >= 0.6:
+                score = (2 if sub else 0) + jac + min(len(toks), len(a)) * 0.01
+                if score > best_score:
+                    best_score = score
+                    best = k
+        if best:
+            out = TEAM_KO[best][0]
+    _SP_KO_CACHE[name] = out
+    return out
+
+
+def sp_period_labels(markers):
+    """period 마커(시간순) → 구간 라벨. 예: Q1·Q2·Q3·FT → [Q1, Q2, Q3, Q4]."""
+    labels = []
+    for _t, txt in markers:
+        t = (txt or '').upper().strip()
+        if re.match(r'^Q[1-4]$', t):
+            labels.append(t)
+        elif 'OT' in t:
+            labels.append('OT')
+        elif t == 'FT' or t == '':
+            prev = labels[-1] if labels else ''
+            if prev.startswith('Q') and prev[1:].isdigit() and int(prev[1:]) < 4:
+                labels.append('Q%d' % (int(prev[1:]) + 1))
+            elif prev == 'OT':
+                labels.append('OT')
+            else:
+                labels.append('Q4')
+        else:
+            labels.append(t[:4])
+    return labels
+
+
+def sp_build_firsts(match, incidents, now_iso):
+    """incidents(최신순 배열) → firsts(첫 득점 · 첫 3점 · 첫 자유투) + scoringLog(시간순 압축)."""
+    if not isinstance(incidents, list) or not incidents:
+        return None, None
+    chrono = list(reversed(incidents))
+    if any((chrono[i].get('timeSeconds') or 0) > (chrono[i + 1].get('timeSeconds') or 0) for i in range(len(chrono) - 1)):
+        chrono = sorted(chrono, key=lambda x: (x.get('timeSeconds') or 0))
+    markers = []
+    for it in chrono:
+        if it.get('incidentType') == 'period':
+            markers.append((it.get('timeSeconds') or 0, str(it.get('text') or '')))
+    markers.sort(key=lambda m: m[0])
+    labels = sp_period_labels(markers)
+    marker_rows = [(markers[i][0], labels[i] if i < len(labels) else 'Q') for i in range(len(markers))]
+
+    def label_of(tsec):
+        for mt, lab in marker_rows:
+            if mt >= tsec:
+                return lab
+        return marker_rows[-1][1] if marker_rows else 'Q4'
+
+    def entry(g):
+        tsec = to_int(g.get('timeSeconds')) or 0
+        rem = g.get('reversedPeriodTimeSeconds')
+        if rem is None:
+            rem = g.get('reversedPeriodTime')
+        rem = max(0, to_int(rem) or 0)
+        is_home = bool(g.get('isHome'))
+        side = 'home' if is_home else 'away'
+        pl = g.get('player') or {}
+        player = re.sub(r'\s+', ' ', str(pl.get('name') or pl.get('shortName') or '')).strip()
+        cls = str(g.get('incidentClass') or '')
+        hs = to_int(g.get('homeScore')) or 0
+        as_ = to_int(g.get('awayScore')) or 0
+        team = match.get(side) or {}
+        return {
+            'side': side,
+            'isHome': is_home,
+            'teamName': team.get('name') or '',
+            'teamShort': team.get('short') or '',
+            'player': player,
+            'class': cls,
+            'points': SP_CLASS_POINTS.get(cls, 0),
+            'period': label_of(tsec),
+            'remainingSec': rem,
+            'remaining': '%d:%02d' % (rem // 60, rem % 60),
+            'homeScore': hs,
+            'awayScore': as_,
+            'score': '%d:%d' % (hs, as_),
+        }
+
+    goals = [it for it in chrono if it.get('incidentType') == 'goal' and it.get('incidentClass') in SP_CLASS_POINTS]
+    if not goals:
+        return None, None
+    entries = [entry(g) for g in goals]
+    log_src = entries[-SP_MAX_LOG:] if len(entries) > SP_MAX_LOG else entries
+    scoring_log = [
+        {
+            'p': e['period'],
+            'r': e['remainingSec'],
+            'h': 1 if e['isHome'] else 0,
+            'hs': e['homeScore'],
+            'as': e['awayScore'],
+            'n': e['player'],
+            'c': e['points'],
+        }
+        for e in log_src
+    ]
+    firsts = {
+        'schema': FIRSTS_SCHEMA,
+        'updated_at': now_iso,
+        'incident_count': len(entries),
+        'scoring_log_count': len(scoring_log),
+        'firstScore': entries[0],
+        'first3pt': next((e for e in entries if e['points'] == 3), None),
+        'firstFt': next((e for e in entries if e['class'] == 'onePoint'), None),
+    }
+    return firsts, scoring_log
+
+
+def sp_api_get(path, key, cache_dir, cache_name):
+    """SportsAPI Pro 1콜. 반환 (data, remaining, err)."""
+    if cache_dir:
+        p = os.path.join(cache_dir, cache_name)
+        if not os.path.exists(p):
+            return None, None, f'cache missing: {cache_name}'
+        with open(p, encoding='utf-8') as fh:
+            return json.load(fh), None, None
+    url = SP_BASE + path
+    req = urllib.request.Request(url, headers={'x-api-key': key, 'Accept': 'application/json', 'User-Agent': WORKER_UA})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            rem = res.headers.get('x-ratelimit-remaining')
+            body = res.read().decode('utf-8')
+            return json.loads(body), (int(rem) if rem and str(rem).isdigit() else None), None
+    except urllib.error.HTTPError as e:
+        return None, None, f'http {e.code}'
+    except Exception as e:  # noqa: BLE001
+        return None, None, f'{type(e).__name__}: {e}'
+
+
+def sp_league_of(e):
+    t = e.get('tournament') or {}
+    ut = t.get('uniqueTournament') or {}
+    for s in (str(t.get('slug') or '').strip().lower(), str(ut.get('slug') or '').strip().lower()):
+        if s in SP_LEAGUES:
+            return s
+    return ''
+
+
+def sp_compress_event(e):
+    slug = sp_league_of(e)
+    if not slug:
+        return None
+    st = e.get('status') or {}
+    hs = e.get('homeScore') or {}
+    as_ = e.get('awayScore') or {}
+    hname = str((e.get('homeTeam') or {}).get('name') or '').strip()
+    aname = str((e.get('awayTeam') or {}).get('name') or '').strip()
+    if not hname or not aname:
+        return None
+
+    def qs(sc):
+        arr = []
+        for i in range(1, 5):
+            v = to_int(sc.get(f'period{i}'))
+            arr.append(v if v is not None else None)
+        ot = to_int(sc.get('overtime'))
+        if ot is not None:
+            arr.append(ot)
+        return arr
+
+    return {
+        'id': to_int(e.get('id')),
+        'ts': to_int(e.get('startTimestamp')),
+        'st': str(st.get('type') or ''),
+        'lg': slug,
+        'hk': sp_team_ko(hname) or hname,
+        'ak': sp_team_ko(aname) or aname,
+        'he': hname,
+        'ae': aname,
+        'hs': to_int(hs.get('current')),
+        'as': to_int(as_.get('current')),
+        'ph': qs(hs),
+        'pa': qs(as_),
+    }
+
+
+def sp_fetch_schedules(cache, date_kst, key, cache_dir, remaining, now):
+    """오늘·어제·그제 스케줄 캐시 유지(오늘만 3시간 간격 갱신 · 지난 날짜는 날짜가 바뀔 때 1회)."""
+    schedules = {}
+    old = (cache or {}).get('schedules') if isinstance(cache, dict) else {}
+    if isinstance(old, dict):
+        for d, ent in old.items():
+            if isinstance(ent, dict) and isinstance(ent.get('events'), list):
+                schedules[d] = ent
+    base_d = datetime.strptime(date_kst, '%Y-%m-%d')
+    dates = [(base_d - timedelta(days=n)).strftime('%Y-%m-%d') for n in range(0, 3)]  # 오늘 · 어제 · 그제(최근 경기·휴식일 계산용)
+    meta = {'calls': 0, 'fetched': [], 'errors': []}
+    now_ts = now.timestamp()
+    for idx, d in enumerate(dates):
+        ent = schedules.get(d)
+        need = not (isinstance(ent, dict) and isinstance(ent.get('events'), list))
+        if not need and idx == 0:
+            fa = iso_epoch(ent.get('fetched_at'))
+            need = fa is None or (now_ts - fa) >= SP_SCHEDULE_REFRESH_SEC
+        if not need:
+            continue
+        if remaining is not None and remaining <= SP_MIN_REMAINING:
+            meta['errors'].append(f'schedule {d}: quota guard remaining {remaining} <= {SP_MIN_REMAINING}')
+            break
+        doc, rem, err = sp_api_get(f'/api/schedule/{d}', key, cache_dir, f'sp_schedule_{d}.json')
+        if err:
+            meta['errors'].append(f'schedule {d}: {err}')
+            if 'http 429' in err or 'http 403' in err or 'http 401' in err:
+                break
+            continue
+        meta['calls'] += 1
+        if rem is not None:
+            remaining = rem
+        elif remaining is not None:
+            remaining -= 1
+        raw_events = doc.get('events') if isinstance(doc, dict) else None
+        if not isinstance(raw_events, list):
+            meta['errors'].append(f'schedule {d}: empty')
+            continue
+        events = [ce for ce in (sp_compress_event(e) for e in raw_events) if ce]
+        events.sort(key=lambda x: (x.get('ts') or 0, x.get('id') or 0))
+        schedules[d] = {
+            'fetched_at': now.replace(microsecond=0).isoformat(),
+            'total_pages': doc.get('totalPages'),
+            'events': events,
+        }
+        meta['fetched'].append(d)
+    schedules = {d: schedules[d] for d in dates if d in schedules}
+    return schedules, remaining, meta
+
+
+def collect_basketball_firsts(matches, details, prev_payload, worker_url, key, cache_dir, date_kst, now, now_iso):
+    """농구 주요 리그(NBA·KBL·WKBL)의 첫 득점·첫 3점·첫 자유투 + 득점 타임라인을 detail 에 병합한다."""
+    meta = {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0, 'matched': 0, 'unmatched': [],
+            'remaining_after': None, 'schedules': {}, 'schedule_meta': {}}
+    cache = (prev_payload or {}).get('sportpro') if isinstance(prev_payload, dict) else None
+    remaining = to_int((cache or {}).get('remaining')) if isinstance(cache, dict) else None
+    schedules, remaining, smeta = sp_fetch_schedules(cache, date_kst, key, cache_dir, remaining, now)
+    meta['schedules'] = schedules
+    meta['schedule_meta'] = smeta
+    meta['calls'] += smeta.get('calls', 0)
+    all_events = []
+    seen = set()
+    for d in schedules:
+        for ev in schedules[d].get('events') or []:
+            if ev.get('id') not in seen:
+                seen.add(ev.get('id'))
+                all_events.append(ev)
+
+    cands = [m for m in matches if m.get('sport') == 'basketball' and m.get('league_id') in DETAIL_LEAGUES
+             and m.get('status') in ('live', 'finished') and m.get('api_id') is not None]
+    live_c = sorted([m for m in cands if m['status'] == 'live'], key=lambda m: str(m.get('kickoff') or ''), reverse=True)
+    fin_c = sorted([m for m in cands if m['status'] == 'finished'], key=lambda m: str(m.get('kickoff') or ''), reverse=True)
+    cands = live_c + fin_c
+    now_ts = now.timestamp()
+    fetched = 0
+    errors_in_row = 0
+    detail_cache = {}
+    for m in cands:
+        mid = m['id']
+        lg = str(m.get('league_id') or '')
+        ko_ts = iso_epoch(m.get('kickoff'))
+        ev = None
+        for e in all_events:
+            if e.get('lg') != lg:
+                continue
+            ets = e.get('ts')
+            if ko_ts is not None and ets and abs(ets - ko_ts) > 36 * 3600:
+                continue
+            if sp_name_match(e.get('he'), m.get('home')) and sp_name_match(e.get('ae'), m.get('away')):
+                ev = e
+                break
+        if not ev:
+            meta['unmatched'].append(mid)
+            continue
+        meta['matched'] += 1
+        if ev.get('st') in ('postponed', 'cancelled', 'canceled', 'abandoned', 'interrupted'):
+            meta['skipped'].append({'id': mid, 'why': ev.get('st')})
+            continue
+        detail = details.get(mid)
+        if detail is None and worker_url and not cache_dir:
+            if mid not in detail_cache:
+                detail_cache[mid] = worker_get_json(f'{worker_url.rstrip("/")}/detail/{mid}')
+            d = detail_cache[mid]
+            if isinstance(d, dict) and d.get('schema') == DETAIL_SCHEMA and d.get('match_id') == mid:
+                detail = d
+        if detail is None:
+            meta['skipped'].append({'id': mid, 'why': 'no-base-detail'})
+            continue
+        cur_firsts = detail.get('firsts') if isinstance(detail.get('firsts'), dict) else None
+        if cur_firsts and cur_firsts.get('firstScore'):
+            if ev.get('st') == 'finished' and detail.get('status') == 'finished':
+                meta['skipped'].append({'id': mid, 'why': 'cached-firsts'})
+                continue
+            fu = iso_epoch(cur_firsts.get('updated_at'))
+            if fu is not None and (now_ts - fu) < SP_LIVE_INCIDENTS_REFRESH_SEC:
+                meta['skipped'].append({'id': mid, 'why': 'fresh-firsts'})
+                continue
+        if fetched >= SP_MAX_INCIDENTS_PER_RUN:
+            break
+        if remaining is not None and remaining <= SP_MIN_REMAINING:
+            meta['errors'].append(f'quota guard: remaining {remaining} <= {SP_MIN_REMAINING}')
+            break
+        doc, rem, err = sp_api_get(f'/api/match/{ev["id"]}/incidents', key, cache_dir, f'sp_inc_{ev["id"]}.json')
+        if err:
+            meta['errors'].append(f'{mid} incidents: {err}')
+            if 'http 429' in err or 'http 403' in err or 'http 401' in err:
+                break
+            errors_in_row += 1
+            if errors_in_row >= 3:
+                break
+            continue
+        meta['calls'] += 1
+        if rem is not None:
+            remaining = rem
+        elif remaining is not None:
+            remaining -= 1
+        incs = ((doc or {}).get('data') or {}).get('incidents') if isinstance(doc, dict) else None
+        firsts, log_rows = sp_build_firsts(m, incs, now_iso)
+        if not firsts:
+            meta['errors'].append(f'{mid}: no incidents')
+            errors_in_row += 1
+            if errors_in_row >= 3:
+                break
+            continue
+        if BANNED_RE.search(json.dumps({'firsts': firsts, 'scoringLog': log_rows}, ensure_ascii=False)):
+            meta['errors'].append(f'{mid}: banned term — skip')
+            continue
+        merged = dict(detail)
+        merged['firsts'] = firsts
+        merged['scoringLog'] = log_rows
+        merged['updated_at'] = now_iso
+        details[mid] = merged
+        fetched += 1
+        errors_in_row = 0
+        meta['fetched'].append(mid)
+    meta['remaining_after'] = remaining
+    return details, meta
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache-dir', default='')
@@ -1313,6 +1726,7 @@ def main():
     ap.add_argument('--relocalize', action='store_true', help='기존 live_matches.json 을 팀 한글 사전으로 변환만 한다(API 호출 0)')
     ap.add_argument('--worker-url', default=WORKER_URL_DEFAULT, help='Cloudflare Worker URL (detail_index·직전 스냅샷 조회 · API-Sports 호출 아님)')
     ap.add_argument('--no-details', action='store_true', help='농구 상세(팀·선수 통계) 수집 건너뛰기')
+    ap.add_argument('--no-firsts', action='store_true', help='농구 득점 기록(첫 득점·첫 3점·첫 자유투) 수집 건너뛰기')
     args = ap.parse_args()
 
     load_team_ko()
@@ -1408,6 +1822,18 @@ def main():
         quota.setdefault('basketball', {})['calls_this_run'] = (quota.get('basketball', {}).get('calls_this_run') or 0) + detail_meta.get('calls', 0)
         log(f"[teamlook-sync] details: fetched={detail_meta['fetched']} calls={detail_meta['calls']} skipped={len(detail_meta['skipped'])} remaining_after={actual} errors={detail_meta['errors'][:3]}")
 
+    # v3.2.0 — 농구 득점 기록(첫 득점·첫 3점·첫 자유투 + 득점 타임라인). GitHub Actions 러너 전용.
+    firsts_meta = None
+    sp_key = os.environ.get('SPORTSAPIPRO_KEY', '')
+    if not args.no_details and not args.no_firsts:
+        if not sp_key:
+            log('[teamlook-sync] SPORTSAPIPRO_KEY missing — 득점 기록 수집 건너뜀(기존 데이터 유지)')
+        else:
+            worker_url = '' if args.cache_dir else args.worker_url
+            details, firsts_meta = collect_basketball_firsts(all_matches, details, prev, worker_url, sp_key, args.cache_dir, date_kst, now, now_iso)
+            log(f"[teamlook-sync] firsts: matched={firsts_meta['matched']} fetched={firsts_meta['fetched']} calls={firsts_meta['calls']} "
+                f"remaining_after={firsts_meta['remaining_after']} skipped={len(firsts_meta['skipped'])} unmatched={len(firsts_meta['unmatched'])} errors={firsts_meta['errors'][:3]}")
+
     payload = {
         'schema': SCHEMA,
         'source': SOURCE,
@@ -1423,6 +1849,23 @@ def main():
     }
     if details:
         payload['details'] = details
+    if firsts_meta is not None:
+        payload['sportpro'] = {
+            'schema': SPORTPRO_SCHEMA,
+            'updated_at': now_iso,
+            'remaining': firsts_meta.get('remaining_after'),
+            'schedules': firsts_meta.get('schedules') or {},
+            'meta': {
+                'fetched': firsts_meta.get('fetched') or [],
+                'matched': firsts_meta.get('matched') or 0,
+                'unmatched': firsts_meta.get('unmatched') or [],
+                'calls': firsts_meta.get('calls') or 0,
+                'errors': (firsts_meta.get('errors') or [])[:5],
+                'skipped': (firsts_meta.get('skipped') or [])[:16],
+                'schedule_fetched': (firsts_meta.get('schedule_meta') or {}).get('fetched') or [],
+                'schedule_calls': (firsts_meta.get('schedule_meta') or {}).get('calls') or 0,
+            },
+        }
     if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k not in ('matches', 'details')}, ensure_ascii=False)):
         log('[teamlook-sync] 금지 용어 감지 — 저장 중단')
         return 1

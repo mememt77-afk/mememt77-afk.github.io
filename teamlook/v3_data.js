@@ -3,7 +3,7 @@
 // 모든 값은 경기 ID·회원 이름 해시 시드(mulberry32)로 결정적으로 만들어진다.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.1.7';
+export const V3_VERSION = '3.2.0';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {
@@ -564,7 +564,7 @@ export function buildTopFanPicks(m, fans = [], limit = 5) {
       pick,
       h: sc.h,
       a: sc.a,
-      margin: marginOfScore(m.sport, pick, sc.h, sc.a),
+      // v3.2.0 — 승리 폭(핸디캡 성격) 제거: 총 득점 흐름만 남긴다
       flow: flowOfScore(m.sport, sc.h, sc.a),
       reason: predictionReason(m.sport, pick, hShort, aShort, rng),
     };

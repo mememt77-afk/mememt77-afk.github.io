@@ -22,9 +22,31 @@ export const LIVE_MATCHES_SOURCE = 'api-sports';
 // v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·MVP) — Worker KV `detail:{matchId}` 를 서빙하는 /detail/{id}
 export const LIVE_DETAIL_BASE_URL = LIVE_MATCHES_WORKER_URL.replace(/\/live_matches\.json$/, '');
 export const LIVE_DETAIL_SCHEMA = 'teamlook-match-detail-v1';
+// v3.2.0 — 캐시된 경기 상세 목록(팀명 매칭·firsts 보유 여부) — 예정 경기 AI 경기 프리뷰의 최근 기록 참고용
+export const LIVE_DETAIL_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/detail_index.json`;
 
 export function liveDetailUrl(matchId) {
   return `${LIVE_DETAIL_BASE_URL}/detail/${encodeURIComponent(String(matchId || ''))}`;
+}
+
+// v3.2.0 — /detail_index.json 파서: {schema, ids:{matchId:{updated_at,status,date_kst,home,away,firsts}}}
+export function parseDetailIndex(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const ids = data.ids;
+  if (!ids || typeof ids !== 'object' || Array.isArray(ids)) return null;
+  const out = {};
+  for (const [id, e] of Object.entries(ids)) {
+    if (!e || typeof e !== 'object') continue;
+    out[id] = {
+      updated_at: str(e.updated_at),
+      status: str(e.status),
+      date_kst: str(e.date_kst),
+      home: str(e.home),
+      away: str(e.away),
+      firsts: Number(e.firsts) ? 1 : 0,
+    };
+  }
+  return out;
 }
 
 // Worker /detail/{id} 응답 검증 — 스키마·출처·match_id 일치·금지 용어 0건 확인 후 그대로 반환
@@ -93,6 +115,8 @@ export function parseLiveMatchesPayload(data) {
     schema: str(data.schema),
     counts: data.counts || null,
     matches,
+    // v3.2.0 — 농구 최근 경기 결과·쿼터 점수 캐시(스케줄) — 예정 경기 AI 경기 프리뷰 계산에만 쓴다
+    sportpro: data.sportpro && typeof data.sportpro === 'object' && !Array.isArray(data.sportpro) ? data.sportpro : null,
   };
 }
 

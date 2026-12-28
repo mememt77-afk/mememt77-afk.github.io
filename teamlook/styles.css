@@ -3351,3 +3351,54 @@ body[data-view="search"] .view { padding-bottom: calc(16px + env(safe-area-inset
 
 /* 랭킹 '내 순위' 바는 탭 바 바로 위에 붙어 고정 (탭 바가 fixed 로 바뀌어도 가리지 않게) */
 .rank-mybar { bottom: calc(var(--tl-tabbar-h) + 1px + env(safe-area-inset-bottom, 0px) + 8px); }
+
+/* ============================================================================
+   v3.2.0 — 경기 첫 기록(첫 득점·첫 3점·첫 자유투) · 득점 흐름 · AI 경기 프리뷰 단일 카드
+   ============================================================================ */
+.firsts-list { display: flex; flex-direction: column; }
+.firsts-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.firsts-row:first-child { padding-top: 0; }
+.firsts-row:last-child { border-bottom: none; padding-bottom: 0; }
+.firsts-emblem { display: grid; place-items: center; width: 28px; height: 28px; }
+.firsts-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.firsts-lbl { font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; color: var(--navy); letter-spacing: 0.02em; }
+.firsts-row.three .firsts-lbl { color: #B26A00; }
+.firsts-row.ft .firsts-lbl { color: var(--sub); }
+.firsts-team { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.firsts-player { font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 600; color: var(--sub); line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.firsts-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.firsts-time { font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.firsts-score { font-style: normal; font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+.sc-list { display: flex; flex-direction: column; }
+.sc-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; align-items: center; column-gap: 6px; padding: 8px 0; border-bottom: 1px dashed var(--line); min-width: 0; }
+.sc-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sc-time { font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-who { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.sc-team { flex: 0 0 auto; font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; color: var(--sub); white-space: nowrap; }
+.sc-name { min-width: 0; font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-pts { display: inline-flex; justify-content: flex-end; min-width: 30px; }
+.sc-pts-txt { font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 700; color: var(--sub); white-space: nowrap; }
+.sc-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; background: #FFF4E5; border: 1px solid #F1D9B5; color: #9A5B00; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; white-space: nowrap; }
+.sc-row.is-three .sc-time, .sc-row.is-three .sc-score { color: #B26A00; }
+.sc-score { font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-toggle { display: block; width: 100%; margin-top: 10px; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: var(--navy); font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; text-align: center; }
+
+.agency-preview { border-left: 3px solid var(--navy); border-radius: 4px 14px 14px 4px; }
+.pv-balance { margin-top: 12px; }
+.pv-bal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.pv-team { display: inline-flex; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; }
+.pv-team b { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-team em { font-style: normal; flex: 0 0 auto; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+.pv-team.away { justify-content: flex-end; }
+.pv-bal-bar { display: flex; height: 10px; margin-top: 7px; border-radius: 999px; overflow: hidden; background: var(--soft); }
+.pv-bal-home { display: block; height: 100%; background: var(--navy); }
+.pv-bal-away { display: block; height: 100%; background: #C3CFE0; }
+.pv-lines { margin-top: 12px; }
+.pv-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 600; color: var(--muted); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+
+html[data-theme="dark"] .firsts-row.three .firsts-lbl { color: #FFC46B; }
+html[data-theme="dark"] .sc-toggle { background: #1A2537; border-color: #2C3A52; color: #A9C6F5; }
+html[data-theme="dark"] .sc-badge { background: #3A2A12; border-color: #5A4118; color: #FFC46B; }
+html[data-theme="dark"] .sc-row.is-three .sc-time, html[data-theme="dark"] .sc-row.is-three .sc-score { color: #FFC46B; }
+html[data-theme="dark"] .pv-bal-away { background: #3B4E6E; }
