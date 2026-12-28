@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""TEAMLOOK SPORTS v3.1.1 — API-Sports 실데이터 수집 스크립트
+"""TEAMLOOK SPORTS v3.1.2 — API-Sports 실데이터 수집 스크립트
+
+v3.1.2 — 팀 이름을 team_ko.json 한글 사전으로 변환해 저장한다(name=정식 한글명 · short=짧은 표기,
+         영문 원문은 name_raw 에 보관, 사전에 없는 마이너 팀은 영문 원문 유지 — 추가 API 호출 0).
+         `--relocalize` 로 기존 live_matches.json 을 API 호출 없이 바로 한글 변환·재생성할 수 있다.
 
 v3.1.1 — 응답에 원래 들어 있는 팀 logo · 리그 logo · 국가 flag URL을 추가 저장한다(추가 API 호출 0).
 
@@ -18,11 +22,14 @@ GitHub Actions(teamlook-sync.yml)에서 하루 12회 실행되어 오늘(KST) 4�
 사용법:
   python3 teamlook/scripts/teamlook_sync.py
   python3 teamlook/scripts/teamlook_sync.py --cache-dir work/apiprobe   # 저장된 응답으로 오프라인 생성(QA용)
+  python3 teamlook/scripts/teamlook_sync.py --relocalize                 # 기존 JSON을 사전으로 한글 변환(API 호출 0)
 """
 import argparse
+import html
 import json
 import os
 import re
+import unicodedata
 import sys
 import tempfile
 import time
@@ -68,6 +75,45 @@ COUNTRY_KO = {
 def country_ko(name):
     nm = str(name or '').strip()
     return COUNTRY_KO.get(nm, nm)
+
+
+# ── v3.1.2 팀 한글명 사전 (scripts/team_ko.json · build_team_ko.py 가 생성) ──────────────
+TEAM_KO = {}
+TEAM_KO_VERSION = ''
+
+
+def norm_team_key(s):
+    s = html.unescape(str(s or ''))
+    s = unicodedata.normalize('NFKD', s)
+    s = ''.join(ch for ch in s if not unicodedata.combining(ch))
+    return re.sub(r'\s+', ' ', s).strip().lower()
+
+
+def load_team_ko():
+    global TEAM_KO, TEAM_KO_VERSION
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'team_ko.json')
+    try:
+        with open(p, encoding='utf-8') as fh:
+            d = json.load(fh)
+        TEAM_KO = {norm_team_key(k): (str(v[0]), str(v[1] if len(v) > 1 and v[1] else v[0])) for k, v in (d.get('teams') or {}).items()}
+        TEAM_KO_VERSION = str(d.get('version') or '')
+        log(f'[teamlook-sync] team_ko.json loaded: {len(TEAM_KO)} teams (v{TEAM_KO_VERSION})')
+    except Exception as e:  # noqa: BLE001
+        TEAM_KO = {}
+        TEAM_KO_VERSION = ''
+        log(f'[teamlook-sync] team_ko.json load failed: {e}')
+
+
+def has_hangul_str(s):
+    return any('\uac00' <= ch <= '\ud7a3' for ch in str(s or ''))
+
+
+def team_ko_lookup(raw_name):
+    """영문 원문 → (정식 한글명, 짧은 표기). 사전에 없거나 이미 한글이면 None."""
+    if has_hangul_str(raw_name):
+        return None
+    v = TEAM_KO.get(norm_team_key(raw_name))
+    return v
 
 # 금지 용어 — 저장 전 자체 검사 (Google Play 심사 안전: 배당·토토·핸디·언오버·프로토·기준점)
 BANNED_RE = re.compile(r'프로토|토토|배트맨|베트맨|배당|핸디|언오버|기준점|유료픽|리딩방|쪽지|귓말')
@@ -209,15 +255,24 @@ def clean_logo_url(u):
 
 def team_obj(sport, t):
     tid = f"api-{SPORT_CODE[sport]}-t{t.get('id')}"
-    name = re.sub(r'\s+', ' ', str(t.get('name') or '').strip())
-    short = team_short(name)
-    return {
+    raw_name = re.sub(r'\s+', ' ', str(t.get('name') or '').strip())
+    raw_short = team_short(raw_name)
+    ko = team_ko_lookup(raw_name)
+    if ko:
+        name, short = ko
+    else:
+        name, short = raw_name, raw_short
+    obj = {
         'id': tid,
         'name': name,
         'short': short or name,
         'badge': team_badge(short or name),
         'logo': clean_logo_url(t.get('logo')),
+        'name_raw': raw_name,
     }
+    if ko and raw_short and raw_short != raw_name:
+        obj['short_raw'] = raw_short
+    return obj
 
 
 # ── 공통 ──────────────────────────────────────────────────────────────────────
@@ -790,13 +845,58 @@ def load_previous(path):
     return None
 
 
+def relocalize_existing(path):
+    """기존 live_matches.json 의 home/away 팀명을 team_ko.json 사전으로 한글 변환한다(API 호출 0)."""
+    with open(path, encoding='utf-8') as fh:
+        payload = json.load(fh)
+    total = converted = changed = 0
+    remain = []
+    for m in payload.get('matches') or []:
+        for side in ('home', 'away'):
+            t = m.get(side) or {}
+            total += 1
+            raw = str(t.get('name_raw') or t.get('name') or '').strip()
+            ko = team_ko_lookup(raw)
+            if ko:
+                converted += 1
+                want = {'name': ko[0], 'short': ko[1], 'badge': team_badge(ko[1] or ko[0]), 'name_raw': raw}
+                for k, v in want.items():
+                    if t.get(k) != v:
+                        t[k] = v
+                        changed += 1
+            else:
+                if not t.get('name_raw') and raw:
+                    t['name_raw'] = raw
+                    changed += 1
+                remain.append(raw)
+    payload['team_ko_version'] = TEAM_KO_VERSION
+    out_dir = os.path.dirname(os.path.abspath(path))
+    fd, tmp = tempfile.mkstemp(prefix='.live_matches_', suffix='.json', dir=out_dir)
+    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
+    os.replace(tmp, path)
+    try:
+        os.chmod(path, 0o644)
+    except OSError:
+        pass
+    log(f'[teamlook-sync] relocalize {path} · teams={total} koreanized={converted} ({round(converted * 100 / max(total, 1), 1)}%) · fields_changed={changed} · remain_raw={len(remain)}')
+    if remain:
+        log('[teamlook-sync] remain raw: ' + ', '.join(sorted(set(remain))[:40]))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache-dir', default='')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--date', default='')
     ap.add_argument('--force-write', action='store_true')
+    ap.add_argument('--relocalize', action='store_true', help='기존 live_matches.json 을 팀 한글 사전으로 변환만 한다(API 호출 0)')
     args = ap.parse_args()
+
+    load_team_ko()
+    if args.relocalize:
+        return relocalize_existing(args.out)
 
     now = datetime.now(KST)
     date_kst = args.date or now.strftime('%Y-%m-%d')
@@ -873,6 +973,7 @@ def main():
         'counts': counts,
         'quota': quota,
         'sports': per_sport,
+        'team_ko_version': TEAM_KO_VERSION,
         'matches': all_matches,
     }
     if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k != 'matches'}, ensure_ascii=False)):

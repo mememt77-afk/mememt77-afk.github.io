@@ -1,9 +1,12 @@
-// TEAMLOOK SPORTS — v3.1.1 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.1.2 API-Sports 실데이터 어댑터
 // · GitHub Actions(teamlook-sync.yml)가 만든 ./data/live_matches.json 을 읽어
 //   앱의 경기 스키마(v3.0.9 MATCHES 와 동일한 모양)로 변환한다.
 // · v3.1.1 — 응답에 원래 들어 있는 팀 logo · 리그 logo · 국가 flag URL을 그대로 옮긴다(추가 호출 0).
+// · v3.1.2 — 팀 이름을 team_ko.js 한글 사전으로 변환한다(JSON 에 이미 한글명이 있으면 그대로,
+//   아직 영문이면 여기서 name_raw/name 을 사전에 걸어 표시용 한글명으로 바꾼다 · 추가 API 호출 0).
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
+import { teamKo } from './team_ko.js';
 
 export const LIVE_MATCHES_URL = './data/live_matches.json';
 export const LIVE_MATCHES_SCHEMA = 'teamlook-live-matches-v1';
@@ -80,28 +83,53 @@ function fmtKickoffKst(isoStr) {
   return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')} (${wd}) ${hhmm(isoStr)}`;
 }
 
+// v3.1.2 — 영문 팀명을 한글 사전으로 변환한다. 이미 한글이거나 사전에 없으면 원문 유지.
+function koTeam(sport, t) {
+  const rawName = str(t.name_raw) || str(t.name);
+  const rawShort = str(t.short_raw) || str(t.short) || rawName;
+  const ko = teamKo(rawName) || teamKo(str(t.name));
+  const hasKo = /[\uac00-\ud7a3]/.test(str(t.name));
+  if (!ko) {
+    return {
+      name: str(t.name),
+      short: str(t.short) || str(t.name),
+      badge: str(t.badge),
+      nameRaw: rawName,
+    };
+  }
+  const short = ko.short || ko.name;
+  const badge = hasKo && str(t.badge) ? str(t.badge) : Array.from(short.replace(/\s+/g, '')).slice(0, 2).join('');
+  return { name: hasKo ? str(t.name) : ko.name, short: hasKo ? (str(t.short) || short) : short, badge, nameRaw: rawName, shortRaw: rawShort };
+}
+
 // 실데이터 레코드 1건 → { match, teams:[...], league:{id,name,sport} }
 export function buildAppMatch(r, updatedAt) {
   const sport = r.sport;
   const leagueId = str(r.league_id) || `api-${sport}-l0`;
   const leagueLogo = str(r.league_logo);
   const league = { id: leagueId, name: str(r.league) || str(r.league_raw) || '리그', sport, logo: leagueLogo };
+  const homeKo = koTeam(sport, r.home || {});
+  const awayKo = koTeam(sport, r.away || {});
   const teams = [
     {
       id: r.home.id,
-      name: str(r.home.name),
-      short: str(r.home.short) || str(r.home.name),
-      badge: str(r.home.badge),
+      name: homeKo.name,
+      short: homeKo.short || homeKo.name,
+      badge: homeKo.badge || str(r.home.badge),
       logo: str(r.home.logo),
+      nameRaw: homeKo.nameRaw,
+      shortRaw: homeKo.shortRaw || '',
       sport,
       leagueId,
     },
     {
       id: r.away.id,
-      name: str(r.away.name),
-      short: str(r.away.short) || str(r.away.name),
-      badge: str(r.away.badge),
+      name: awayKo.name,
+      short: awayKo.short || awayKo.name,
+      badge: awayKo.badge || str(r.away.badge),
       logo: str(r.away.logo),
+      nameRaw: awayKo.nameRaw,
+      shortRaw: awayKo.shortRaw || '',
       sport,
       leagueId,
     },
