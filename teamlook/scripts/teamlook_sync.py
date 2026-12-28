@@ -1,0 +1,866 @@
+#!/usr/bin/env python3
+"""TEAMLOOK SPORTS v3.1.0 — API-Sports 실데이터 수집 스크립트
+
+GitHub Actions(teamlook-sync.yml)에서 하루 12회 실행되어 오늘(KST) 4종목 경기와
+진행 중 라이브 스코어를 teamlook/data/live_matches.json 으로 저장한다.
+
+  · 종목당 1콜(오늘 날짜 전체 조회) — 실행당 총 4콜, 하루 48콜 이하
+    (API-Sports Free 플랜 기준 종목별 일 100회 한도 → 여유 50% 이상)
+  · 빈 결과·호출 실패·한도 초과 시 기존 유효 JSON을 덮어쓰지 않는다.
+  · 순수 정보 데이터만 저장한다(배당·핸디·언오버·기준점 등 금지 용어 0건 자체 검사).
+
+환경변수:
+  API_SPORTS_KEY   API-Sports 키 (절대 출력·파일·로그에 남기지 않는다)
+
+사용법:
+  python3 teamlook/scripts/teamlook_sync.py
+  python3 teamlook/scripts/teamlook_sync.py --cache-dir work/apiprobe   # 저장된 응답으로 오프라인 생성(QA용)
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))
+SCHEMA = 'teamlook-live-matches-v1'
+SOURCE = 'api-sports'
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../teamlook
+DEFAULT_OUT = os.path.join(BASE_DIR, 'data', 'live_matches.json')
+
+SPORTS = ['football', 'basketball', 'volleyball', 'baseball']
+SPORT_CODE = {'football': 'fbl', 'basketball': 'bkb', 'volleyball': 'vbl', 'baseball': 'bsb'}
+
+# 국가/지역 표시 이름 (영문 원문은 country_raw 로 보관)
+COUNTRY_KO = {
+    'USA': '미국', 'United States': '미국', 'South Korea': '대한민국', 'United-Kingdom': '영국',
+    'Puerto-Rico': '푸에르토리코', 'Dominican-Republic': '도미니카 공화국', 'Venezuela': '베네수엘라',
+    'Mexico': '멕시코', 'Colombia': '콜롬비아', 'Australia': '호주', 'England': '잉글랜드',
+    'Scotland': '스코틀랜드', 'Belgium': '벨기에', 'Italy': '이탈리아', 'Spain': '스페인',
+    'Germany': '독일', 'France': '프랑스', 'Portugal': '포르투갈', 'Netherlands': '네덜란드',
+    'Turkey': '튀르키예', 'Greece': '그리스', 'Russia': '러시아', 'Poland': '폴란드',
+    'Finland': '핀란드', 'China': '중국', 'Croatia': '크로아티아', 'Serbia': '세르비아',
+    'Bosnia-and-Herzegovina': '보스니아 헤르체고비나', 'Czech-Republic': '체코', 'Slovakia': '슬로바키아',
+    'Sweden': '스웨덴', 'Denmark': '덴마크', 'Austria': '오스트리아', 'Argentina': '아르헨티나',
+    'Brazil': '브라질', 'Chile': '칠레', 'Cyprus': '키프로스', 'Latvia': '라트비아',
+    'Lithuania': '리투아니아', 'Estonia': '에스토니아', 'Israel': '이스라엘', 'Iran': '이란',
+    'Lebanon': '레바논', 'Kosovo': '코소보', 'Montenegro': '몬테네그로', 'Europe': '유럽',
+    'World': '월드', 'Saudi-Arabia': '사우디아라비아', 'Saudi Arabia': '사우디아라비아',
+    'Egypt': '이집트', 'Morocco': '모로코', 'Indonesia': '인도네시아', 'Japan': '일본',
+    'Thailand': '태국', 'Qatar': '카타르', 'Ghana': '가나', 'Jamaica': '자메이카',
+    'Senegal': '세네갈', 'Sudan': '수단', 'Syria': '시리아', 'Uganda': '우간다',
+    'Rwanda': '르완다', 'Libya': '리비아', 'Mali': '말리', 'Benin': '베냉', 'Cameroon': '카메룬',
+    'Congo': '콩고', "Ivory-Coast": '코트디부아르', 'Ethiopia': '에티오피아', 'Gambia': '감비아',
+    'Bahrain': '바레인', 'Hong-Kong': '홍콩', 'Albania': '알바니아', 'Antigua-And-Barbuda': '앤티가 바부다',
+    'Trinidad-And-Tobago': '트리니다드 토바고', 'Northern-Ireland': '북아일랜드',
+}
+
+
+def country_ko(name):
+    nm = str(name or '').strip()
+    return COUNTRY_KO.get(nm, nm)
+
+# 금지 용어 — 저장 전 자체 검사 (Google Play 심사 안전: 배당·토토·핸디·언오버·프로토·기준점)
+BANNED_RE = re.compile(r'프로토|토토|배트맨|베트맨|배당|핸디|언오버|기준점|유료픽|리딩방|쪽지|귓말')
+
+# ── 리그 메타: (API 리그 id) → (앱 리그 id 또는 None, 표시 이름, 주요 리그 여부) ─────────
+LEAGUES = {
+    'football': {
+        39: ('epl', 'EPL', True),
+        140: ('laliga', '라리가', True),
+        78: ('bundesliga', '분데스리가', True),
+        135: ('seriea', '세리에A', True),
+        61: ('ligue1', '리그1', True),
+        292: ('kleague1', 'K리그1', True),
+        293: ('kleague2', 'K리그2', True),
+        2: (None, 'UEFA 챔피언스리그', True),
+        3: (None, 'UEFA 유로파리그', True),
+        88: (None, '네덜란드 에레디비시', True),
+        94: (None, '포르투갈 프리메이라', True),
+        144: (None, '벨기에 주필러', True),
+        203: (None, '튀르키예 쉬페르', True),
+        71: (None, '브라질 세리에 A', True),
+        253: (None, 'MLS', True),
+        262: (None, '멕시코 리가 MX', True),
+        98: (None, '일본 J1리그', True),
+        307: (None, '사우디 프로리그', True),
+        17: (None, 'AFC 챔피언스리그', True),
+        188: (None, '호주 A-리그', True),
+        136: (None, '이탈리아 세리에 B', False),
+        274: (None, '인도네시아 리가 1', False),
+        233: (None, '이집트 프리미어', False),
+        200: (None, '모로코 보톨라 프로', False),
+        190: (None, '호주 A-리그 여자', False),
+        298: (None, '태국 FA컵', False),
+        1048: (None, '앤티가 프리미어', False),
+        322: (None, '자메이카 프리미어', False),
+        1252: (None, '홍콩 U22 리그', False),
+        591: (None, '트리니다드 리그', False),
+        570: (None, '가나 프리미어리그', False),
+        415: (None, '베냉 내셔널', False),
+        731: (None, '스코틀랜드 로우랜드', False),
+        308: (None, '사우디 1부 리그', False),
+        1196: (None, '가나 1부 리그', False),
+        425: (None, '시리아 프리미어', False),
+        403: (None, '세네갈 리그 1', False),
+        677: (None, '카타르 QSL컵', False),
+    },
+    'basketball': {
+        12: ('nba', 'NBA', True),
+        91: ('kbl', 'KBL', True),
+        92: ('wkbl', 'WKBL', True),
+        117: (None, '스페인 ACB', True),
+        52: (None, '이탈리아 레가 A', True),
+        40: (None, '독일 BBL', True),
+        2: (None, '프랑스 LNB', True),
+        31: (None, '중국 CBA', True),
+        104: (None, '튀르키예 BSL', True),
+        45: (None, '그리스 바스켓 리그', True),
+        198: (None, 'ABA 리그', True),
+        60: (None, '리투아니아 LKL', False),
+        20: (None, 'NBA G리그', False),
+        116: (None, '미국 NCAA', False),
+        8: (None, '프랑스 프로 B', False),
+        42: (None, '독일 프로 A', False),
+        95: (None, '스페인 FEB', False),
+    },
+    'volleyball': {
+        97: (None, '이탈리아 수페르레가', True),
+        113: (None, '폴란드 플러스리가', True),
+        89: (None, '이탈리아 여자 A1', True),
+        66: (None, '독일 분데스리가', True),
+        67: (None, '독일 여자 리그', False),
+        88: (None, '이탈리아 세리에 A2', False),
+        90: (None, '이탈리아 여자 A2', False),
+        133: (None, '러시아 여자 리그', False),
+        173: (None, '튀르키예 1부 리그', False),
+        57: (None, '핀란드 메스타루스리가', False),
+    },
+    'baseball': {
+        6: (None, '호주 야구리그', True),
+        11: (None, '도미니카 리그', True),
+        22: (None, '멕시코 퍼시픽 리그', True),
+        25: (None, '푸에르토리코 리그', True),
+        31: (None, '베네수엘라 리그', True),
+        49: (None, '콜롬비아 프로야구', False),
+    },
+}
+
+# 종목별 선택 상한 (홈 피드 성능·가독성)
+CAP = {'live': 8, 'upcoming': 10, 'finished': 5}
+
+OK_FINISHED = {'FT', 'AET', 'PEN', 'AOT', 'AW'}
+EXCLUDED = {'PST', 'CANC', 'ABD', 'AWD', 'WO', 'POST', 'INTR'}
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+# ── 팀 이름 정리 ──────────────────────────────────────────────────────────────
+def has_hangul(s):
+    return any('\uac00' <= ch <= '\ud7a3' for ch in s)
+
+
+def team_short(name):
+    name = re.sub(r'\s+', ' ', str(name or '').strip())
+    if not name:
+        return ''
+    if has_hangul(name):
+        return name if len(name) <= 6 else name[:6]
+    toks = [t for t in name.split(' ') if t]
+    if len(toks) == 1:
+        best = toks[0]
+    else:
+        # 가장 긴 단어를 줄임말로 (La Horquetta Rangers → Horquetta, Gigantes de Carolina → Gigantes)
+        best = max(toks, key=lambda t: (len(t), -toks.index(t)))
+    # 'Uralochka-NTMK' · 'Carnbee/Mt.' 처럼 붙은 이름은 앞부분만 쓴다
+    if len(best) > 10 and re.search(r'[-/]', best):
+        best = re.split(r'[-/]', best)[0]
+    return best[:10]
+
+
+def team_badge(short):
+    s = str(short or '')
+    if not s:
+        return '?'
+    if has_hangul(s):
+        return s[:2]
+    letters = re.sub(r'[^A-Za-z0-9]', '', s).upper()
+    return (letters or '?')[:3]
+
+
+def team_obj(sport, t):
+    tid = f"api-{SPORT_CODE[sport]}-t{t.get('id')}"
+    name = re.sub(r'\s+', ' ', str(t.get('name') or '').strip())
+    short = team_short(name)
+    return {'id': tid, 'name': name, 'short': short or name, 'badge': team_badge(short or name)}
+
+
+# ── 공통 ──────────────────────────────────────────────────────────────────────
+def league_info(sport, api_league):
+    lid = api_league.get('id')
+    meta = LEAGUES.get(sport, {}).get(lid)
+    if meta:
+        app_id, ko, major = meta
+    else:
+        app_id, ko, major = None, str(api_league.get('name') or ''), False
+    league_id = app_id or f"api-{SPORT_CODE[sport]}-l{lid}"
+    return league_id, ko, major
+
+
+def to_int(v):
+    try:
+        if v is None or v == '':
+            return None
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def norm_round(raw):
+    s = str(raw or '').strip()
+    if not s:
+        return ''
+    if s == 'Regular Season':
+        return ''
+    m = re.match(r'Regular Season - (\d+)', s)
+    if m:
+        return f"{m.group(1)}라운드"
+    if s == 'Round of 16':
+        return '16강'
+    if s in ('Quarter-finals', 'Quarterfinals'):
+        return '8강'
+    if s in ('Semi-finals', 'Semifinals'):
+        return '4강'
+    if s == 'Final':
+        return '결승'
+    m = re.match(r'Group Stage - (\d+)', s)
+    if m:
+        return f'조별리그 {m.group(1)}차전'
+    return s
+
+
+# ── 종목별 정규화 ─────────────────────────────────────────────────────────────
+def norm_football(x, date_kst):
+    fx = x.get('fixture') or {}
+    lg = x.get('league') or {}
+    teams = x.get('teams') or {}
+    st = fx.get('status') or {}
+    short = st.get('short') or ''
+    if short in EXCLUDED:
+        return None
+    if short in OK_FINISHED:
+        status = 'finished'
+    elif short in ('NS', 'TBD'):
+        status = 'upcoming'
+    else:
+        status = 'live'
+    goals = x.get('goals') or {}
+    sc = x.get('score') or {}
+    home = team_obj('football', teams.get('home') or {})
+    away = team_obj('football', teams.get('away') or {})
+    if not home['name'] or not away['name']:
+        return None
+    league_id, league_ko, major = league_info('football', lg)
+    elapsed = to_int(st.get('elapsed'))
+    score = None
+    if status != 'upcoming':
+        h, a = to_int(goals.get('home')), to_int(goals.get('away'))
+        if h is None or a is None:
+            ft = sc.get('fulltime') or {}
+            h, a = to_int(ft.get('home')), to_int(ft.get('away'))
+        if h is None or a is None:
+            return None
+        score = {'home': h, 'away': a}
+
+    clock = ''
+    clock_sec = 0
+    if status == 'live':
+        if elapsed is not None:
+            clock = f"{elapsed}'"
+            clock_sec = elapsed * 60
+        elif short == 'HT':
+            clock = '전반 종료'
+            clock_sec = 45 * 60
+        elif short in ('ET', 'BT', 'P'):
+            clock = '연장'
+            clock_sec = 90 * 60
+        else:
+            clock = 'LIVE'
+            clock_sec = 0
+
+    # 구간 점수 — 전반/후반 (halftime·fulltime 스코어에서 계산)
+    periods = None
+    ht = sc.get('halftime') or {}
+    ft = sc.get('fulltime') or {}
+    ht_h, ht_a = to_int(ht.get('home')), to_int(ht.get('away'))
+    if status == 'finished' and score and ht_h is not None and ht_a is not None and short in ('FT',):
+        periods = {'labels': ['전반', '후반'], 'home': [ht_h, score['home'] - ht_h], 'away': [ht_a, score['away'] - ht_a], 'cur': -1}
+    elif status == 'live' and score and ht_h is not None and ht_a is not None and short not in ('1H', 'HT'):
+        periods = {'labels': ['전반', '후반'], 'home': [ht_h, score['home'] - ht_h], 'away': [ht_a, score['away'] - ht_a], 'cur': 1}
+    elif status == 'finished' and score and short == 'FT':
+        periods = {'labels': ['전반', '후반'], 'home': [None, score['home']], 'away': [None, score['away']], 'cur': -1}
+
+    venue = ((fx.get('venue') or {}).get('name') or '').strip()
+    return {
+        'id': f"api-fbl-{fx.get('id')}",
+        'sport': 'football',
+        'api_id': fx.get('id'),
+        'league_id': league_id,
+        'league': league_ko,
+        'league_raw': lg.get('name') or '',
+        'country': country_ko(lg.get('country')),
+        'country_raw': lg.get('country') or '',
+        'round': norm_round(lg.get('round')),
+        'venue': venue,
+        'status': status,
+        'status_short': short,
+        'status_long': st.get('long') or '',
+        'kickoff': fx.get('date') or '',
+        'home': home,
+        'away': away,
+        'score': score,
+        'elapsed': elapsed,
+        'clock': clock,
+        'clock_sec': clock_sec,
+        'periods': periods,
+        'major': major,
+    }
+
+
+def norm_basketball(x, date_kst):
+    st = x.get('status') or {}
+    short = st.get('short') or ''
+    if short in EXCLUDED:
+        return None
+    if short in OK_FINISHED:
+        status = 'finished'
+    elif short == 'NS':
+        status = 'upcoming'
+    elif short == 'INTR':
+        status = 'live'
+    else:
+        status = 'live'
+    lg = x.get('league') or {}
+    teams = x.get('teams') or {}
+    home = team_obj('basketball', teams.get('home') or {})
+    away = team_obj('basketball', teams.get('away') or {})
+    if not home['name'] or not away['name']:
+        return None
+    league_id, league_ko, major = league_info('basketball', lg)
+    sc = x.get('scores') or {}
+    hs = sc.get('home') or {}
+    as_ = sc.get('away') or {}
+    score = None
+    if status != 'upcoming':
+        h, a = to_int(hs.get('total')), to_int(as_.get('total'))
+        if h is None or a is None:
+            return None
+        score = {'home': h, 'away': a}
+
+    # 쿼터 점수
+    qh = [to_int(hs.get(f'quarter_{i}')) for i in range(1, 5)]
+    qa = [to_int(as_.get(f'quarter_{i}')) for i in range(1, 5)]
+    oth, ota = to_int(hs.get('over_time')), to_int(as_.get('over_time'))
+
+    qnow = None
+    if short and short[0] == 'Q' and short[1:].isdigit():
+        qnow = int(short[1:])
+    elif short in ('OT', 'BT'):
+        qnow = 5
+    elif short == 'HT':
+        qnow = 2
+
+    clock = ''
+    clock_sec = 0
+    if status == 'live':
+        if qnow and qnow <= 4:
+            timer = st.get('timer')
+            tsec = None
+            if timer is not None:
+                parts = str(timer).split(':')
+                try:
+                    if len(parts) == 2:
+                        tsec = int(parts[0]) * 60 + int(parts[1])
+                    else:
+                        tsec = int(float(parts[0])) * 60
+                except ValueError:
+                    tsec = None
+            remain = tsec if tsec is not None and 0 <= tsec <= 720 else 0
+            clock_sec = (qnow - 1) * 720 + (720 - remain)
+            timer_txt = ''
+            if tsec is not None:
+                timer_txt = f" {tsec // 60:02d}:{tsec % 60:02d}"
+            clock = f"{qnow}Q{timer_txt}"
+        else:
+            clock = '연장' if qnow == 5 else 'LIVE'
+            clock_sec = 48 * 60
+    elif status == 'finished' and short in ('AOT',):
+        clock = '연장 종료'
+
+    periods = None
+    if score:
+        labels = ['1Q', '2Q', '3Q', '4Q']
+        hh, aa = [], []
+        cur = -1
+        if status == 'finished':
+            for i in range(4):
+                hh.append(qh[i] if qh[i] is not None else 0)
+                aa.append(qa[i] if qa[i] is not None else 0)
+            if oth is not None or ota is not None:
+                labels.append('OT')
+                hh.append(oth or 0)
+                aa.append(ota or 0)
+        else:
+            curq = qnow or 1
+            done = 0
+            for i in range(1, 5):
+                if i < curq:
+                    hh.append(qh[i - 1] if qh[i - 1] is not None else 0)
+                    aa.append(qa[i - 1] if qa[i - 1] is not None else 0)
+                    done += 1
+                elif i == curq:
+                    ph = sum((qh[k] or 0) for k in range(i - 1))
+                    pa = sum((qa[k] or 0) for k in range(i - 1))
+                    hh.append(max(0, score['home'] - ph))
+                    aa.append(max(0, score['away'] - pa))
+                    cur = i - 1
+                else:
+                    hh.append(None)
+                    aa.append(None)
+            if curq >= 5:
+                labels.append('OT')
+                ph = sum((qh[k] or 0) for k in range(4))
+                pa = sum((qa[k] or 0) for k in range(4))
+                hh.append(max(0, score['home'] - ph))
+                aa.append(max(0, score['away'] - pa))
+                cur = 4
+        if any(v is not None for v in hh):
+            periods = {'labels': labels, 'home': hh, 'away': aa, 'cur': cur}
+
+    return {
+        'id': f"api-bkb-{x.get('id')}",
+        'sport': 'basketball',
+        'api_id': x.get('id'),
+        'league_id': league_id,
+        'league': league_ko,
+        'league_raw': lg.get('name') or '',
+        'country': country_ko((x.get('country') or {}).get('name')),
+        'country_raw': (x.get('country') or {}).get('name') or '',
+        'round': '',
+        'venue': (x.get('venue') or '').strip() if isinstance(x.get('venue'), str) else '',
+        'status': status,
+        'status_short': short,
+        'status_long': st.get('long') or '',
+        'kickoff': x.get('date') or '',
+        'home': home,
+        'away': away,
+        'score': score,
+        'elapsed': None,
+        'clock': clock,
+        'clock_sec': clock_sec,
+        'periods': periods,
+        'major': major,
+    }
+
+
+def norm_volleyball(x, date_kst):
+    st = x.get('status') or {}
+    short = st.get('short') or ''
+    if short in EXCLUDED:
+        return None
+    if short in OK_FINISHED:
+        status = 'finished'
+    elif short == 'NS':
+        status = 'upcoming'
+    elif short == 'INTR':
+        status = 'live'
+    else:
+        status = 'live'
+    lg = x.get('league') or {}
+    teams = x.get('teams') or {}
+    home = team_obj('volleyball', teams.get('home') or {})
+    away = team_obj('volleyball', teams.get('away') or {})
+    if not home['name'] or not away['name']:
+        return None
+    league_id, league_ko, major = league_info('volleyball', lg)
+    sc = x.get('scores') or {}
+    score = None
+    if status != 'upcoming':
+        h, a = to_int(sc.get('home')), to_int(sc.get('away'))
+        if h is None or a is None:
+            return None
+        score = {'home': h, 'away': a}
+    per = x.get('periods') or {}
+    keys = ['first', 'second', 'third', 'fourth', 'fifth']
+    ph = [to_int((per.get(k) or {}).get('home')) for k in keys]
+    pa = [to_int((per.get(k) or {}).get('away')) for k in keys]
+
+    clock = ''
+    set_no = 0
+    cur_h = cur_a = None
+    if status != 'upcoming':
+        set_no = (score['home'] + score['away'] + 1) if status == 'live' else None
+        if status == 'live' and set_no and set_no <= 5:
+            cur_h, cur_a = ph[set_no - 1], pa[set_no - 1]
+            if cur_h is None or cur_a is None:
+                cur_h, cur_a = 0, 0
+            clock = f"{set_no}세트 {cur_h}:{cur_a}"
+        elif status == 'live':
+            set_no = 5
+            cur_h, cur_a = 0, 0
+            clock = '5세트'
+    periods = None
+    if score:
+        labels = ['1S', '2S', '3S', '4S', '5S']
+        hh, aa = [], []
+        cur = -1
+        last = 0
+        for i in range(5):
+            if ph[i] is not None and pa[i] is not None:
+                if status == 'live' and set_no and i + 1 == set_no:
+                    break  # 진행 중인 세트는 cur 칸에서 한 번만 표시
+                hh.append(ph[i]); aa.append(pa[i]); last = i + 1
+            else:
+                break
+        if status == 'live' and set_no and set_no <= 5:
+            while len(hh) < set_no - 1:
+                hh.append(None); aa.append(None)
+            hh.append(cur_h); aa.append(cur_a)
+            cur = set_no - 1
+            while len(hh) < 5:
+                hh.append(None); aa.append(None)
+        else:
+            while len(hh) < 5:
+                hh.append(None); aa.append(None)
+        if any(v is not None for v in hh):
+            periods = {'labels': labels, 'home': hh, 'away': aa, 'cur': cur}
+    return {
+        'id': f"api-vbl-{x.get('id')}",
+        'sport': 'volleyball',
+        'api_id': x.get('id'),
+        'league_id': league_id,
+        'league': league_ko,
+        'league_raw': lg.get('name') or '',
+        'country': country_ko((x.get('country') or {}).get('name')),
+        'country_raw': (x.get('country') or {}).get('name') or '',
+        'round': '',
+        'venue': '',
+        'status': status,
+        'status_short': short,
+        'status_long': st.get('long') or '',
+        'kickoff': x.get('date') or '',
+        'home': home,
+        'away': away,
+        'score': score,
+        'elapsed': None,
+        'clock': clock,
+        'clock_sec': 0,
+        'clock_anchor_set': {'setNo': set_no or 1, 'home': cur_h or 0, 'away': cur_a or 0} if status == 'live' else None,
+        'periods': periods,
+        'major': major,
+    }
+
+
+def norm_baseball(x, date_kst):
+    st = x.get('status') or {}
+    short = st.get('short') or ''
+    if short in EXCLUDED:
+        return None
+    if short in OK_FINISHED:
+        status = 'finished'
+    elif short == 'NS':
+        status = 'upcoming'
+    elif short == 'INTR':
+        status = 'live'
+    else:
+        status = 'live'
+    lg = x.get('league') or {}
+    teams = x.get('teams') or {}
+    home = team_obj('baseball', teams.get('home') or {})
+    away = team_obj('baseball', teams.get('away') or {})
+    if not home['name'] or not away['name']:
+        return None
+    league_id, league_ko, major = league_info('baseball', lg)
+    sc = x.get('scores') or {}
+    hs = sc.get('home') or {}
+    as_ = sc.get('away') or {}
+    score = None
+    if status != 'upcoming':
+        h, a = to_int(hs.get('total')), to_int(as_.get('total'))
+        if h is None or a is None:
+            return None
+        score = {'home': h, 'away': a}
+
+    inning_now = None
+    m = re.match(r'IN(\d+)', short)
+    if m:
+        inning_now = int(m.group(1))
+    clock = ''
+    if status == 'live':
+        if short == 'INTR':
+            clock = '일시 중단'
+        elif inning_now:
+            clock = f"{inning_now}회"
+        else:
+            clock = 'LIVE'
+
+    periods = None
+    stats = None
+    if score:
+        h_inn = (hs.get('innings') or {})
+        a_inn = (as_.get('innings') or {})
+        max_inn = 9
+        for k in list(h_inn.keys()) + list(a_inn.keys()):
+            if str(k).isdigit():
+                max_inn = max(max_inn, int(k))
+        if inning_now:
+            max_inn = max(max_inn, inning_now)
+        labels = [str(i) for i in range(1, max_inn + 1)]
+        hh, aa = [], []
+        for i in range(1, max_inn + 1):
+            vh = to_int(h_inn.get(str(i)))
+            va = to_int(a_inn.get(str(i)))
+            if status == 'live' and inning_now and i == inning_now:
+                # 현재 이닝: API가 비워 두면 지금까지의 합에서 이전 이닝 합을 뺀 값
+                ph = sum((to_int(h_inn.get(str(k))) or 0) for k in range(1, i))
+                pa = sum((to_int(a_inn.get(str(k))) or 0) for k in range(1, i))
+                hh.append(max(0, score['home'] - ph))
+                aa.append(max(0, score['away'] - pa))
+            elif status == 'finished' and i < max_inn and vh is None and va is None:
+                hh.append(0); aa.append(0)
+            else:
+                hh.append(vh); aa.append(va)
+        cur = (inning_now - 1) if (status == 'live' and inning_now) else -1
+        hits_h, hits_a = to_int(hs.get('hits')), to_int(as_.get('hits'))
+        err_h, err_a = to_int(hs.get('errors')), to_int(as_.get('errors'))
+        rhe = None
+        if hits_h is not None and hits_a is not None:
+            rhe = {'home': [score['home'], hits_h, err_h or 0], 'away': [score['away'], hits_a, err_a or 0]}
+            stats = [
+                {'name': '안타', 'home': hits_h, 'away': hits_a},
+                {'name': '실책', 'home': err_h or 0, 'away': err_a or 0},
+            ]
+        periods = {'labels': labels, 'home': hh, 'away': aa, 'cur': cur, 'rhe': rhe}
+
+    return {
+        'id': f"api-bsb-{x.get('id')}",
+        'sport': 'baseball',
+        'api_id': x.get('id'),
+        'league_id': league_id,
+        'league': league_ko,
+        'league_raw': lg.get('name') or '',
+        'country': country_ko((x.get('country') or {}).get('name')),
+        'country_raw': (x.get('country') or {}).get('name') or '',
+        'round': '',
+        'venue': (x.get('venue') or '').strip() if isinstance(x.get('venue'), str) else '',
+        'status': status,
+        'status_short': short,
+        'status_long': st.get('long') or '',
+        'kickoff': x.get('date') or '',
+        'home': home,
+        'away': away,
+        'score': score,
+        'elapsed': None,
+        'clock': clock,
+        'clock_sec': 0,
+        'clock_anchor_inning': clock if status == 'live' else None,
+        'periods': periods,
+        'stats': stats,
+        'major': major,
+    }
+
+
+NORM = {'football': norm_football, 'basketball': norm_basketball, 'volleyball': norm_volleyball, 'baseball': norm_baseball}
+
+URLS = {
+    'football': 'https://v3.football.api-sports.io/fixtures?date={date}&timezone=Asia%2FSeoul',
+    'basketball': 'https://v1.basketball.api-sports.io/games?date={date}&timezone=Asia%2FSeoul',
+    'volleyball': 'https://v1.volleyball.api-sports.io/games?date={date}&timezone=Asia%2FSeoul',
+    'baseball': 'https://v1.baseball.api-sports.io/games?date={date}&timezone=Asia%2FSeoul',
+}
+
+
+def safe_text(m):
+    blob = json.dumps(m, ensure_ascii=False)
+    return BANNED_RE.search(blob) is None
+
+
+def select_matches(items):
+    live = [m for m in items if m['status'] == 'live']
+    up = [m for m in items if m['status'] == 'upcoming']
+    fin = [m for m in items if m['status'] == 'finished']
+    live.sort(key=lambda m: (0 if m['major'] else 1, m['kickoff']))
+    up.sort(key=lambda m: (0 if m['major'] else 1, m['kickoff']))
+    fin.sort(key=lambda m: (0 if m['major'] else 1, m['kickoff']), reverse=False)
+    fin.sort(key=lambda m: (0 if m['major'] else 1,))
+    fin_major = [m for m in fin if m['major']]
+    fin_other = [m for m in fin if not m['major']]
+    fin_major.sort(key=lambda m: m['kickoff'], reverse=True)
+    fin_other.sort(key=lambda m: m['kickoff'], reverse=True)
+    picked = live[:CAP['live']] + up[:CAP['upcoming']] + fin_major[:CAP['finished']]
+    if len(picked) < CAP['live'] + CAP['upcoming'] + CAP['finished']:
+        picked += fin_other[:CAP['finished'] - min(len(fin_major), CAP['finished'])]
+    return picked[: CAP['live'] + CAP['upcoming'] + CAP['finished']]
+
+
+def fetch_sport(sport, date_kst, key, cache_dir):
+    if cache_dir:
+        p = os.path.join(cache_dir, f'{sport}.json')
+        if not os.path.exists(p):
+            return None, None, f'cache missing: {p}'
+        with open(p, encoding='utf-8') as fh:
+            data = json.load(fh)
+        rem = None
+        hp = os.path.join(cache_dir, f'{sport}.hdr')
+        if os.path.exists(hp):
+            with open(hp, encoding='utf-8', errors='ignore') as fh:
+                mm = re.search(r'x-ratelimit-requests-remaining:\s*(\d+)', fh.read(), re.I)
+                if mm:
+                    rem = int(mm.group(1))
+        return data, rem, None
+
+    url = URLS[sport].format(date=date_kst)
+    req = urllib.request.Request(url, headers={'x-apisports-key': key, 'Accept': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as res:
+            rem = res.headers.get('x-ratelimit-requests-remaining')
+            body = res.read().decode('utf-8')
+            data = json.loads(body)
+            return data, (int(rem) if rem and str(rem).isdigit() else None), None
+    except urllib.error.HTTPError as e:
+        return None, None, f'http {e.code}'
+    except Exception as e:  # noqa: BLE001
+        return None, None, f'{type(e).__name__}: {e}'
+
+
+def load_previous(path):
+    try:
+        with open(path, encoding='utf-8') as fh:
+            d = json.load(fh)
+        if isinstance(d, dict) and d.get('source') == SOURCE and isinstance(d.get('matches'), list):
+            return d
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--cache-dir', default='')
+    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--date', default='')
+    ap.add_argument('--force-write', action='store_true')
+    args = ap.parse_args()
+
+    now = datetime.now(KST)
+    date_kst = args.date or now.strftime('%Y-%m-%d')
+    key = os.environ.get('API_SPORTS_KEY', '')
+    if not args.cache_dir and not key:
+        log('[teamlook-sync] API_SPORTS_KEY missing — 기존 JSON 유지')
+        return 1
+
+    prev = load_previous(args.out)
+    prev_same_day = prev if (prev and prev.get('date_kst') == date_kst) else None
+
+    all_matches = []
+    per_sport = {}
+    quota = {}
+    calls_ok = 0
+    for sport in SPORTS:
+        data, rem, err = fetch_sport(sport, date_kst, key, args.cache_dir)
+        info = {'ok': False, 'selected': 0, 'results': 0, 'remaining': rem, 'error': err or ''}
+        matches = []
+        if data is not None and isinstance(data.get('response'), list):
+            errors = data.get('errors')
+            if errors and (isinstance(errors, dict) and len(errors) > 0 or isinstance(errors, list) and len(errors) > 0):
+                info['error'] = json.dumps(errors, ensure_ascii=False)[:200]
+            else:
+                calls_ok += 1
+                norm = NORM[sport]
+                raw = data.get('response') or []
+                info['results'] = len(raw)
+                for x in raw:
+                    try:
+                        m = norm(x, date_kst)
+                    except Exception as e:  # noqa: BLE001
+                        log(f'[teamlook-sync] {sport} normalize error: {e}')
+                        m = None
+                    if not m or not m.get('kickoff'):
+                        continue
+                    if not safe_text(m):
+                        continue
+                    if m['status'] == 'upcoming':
+                        # 시각 미정(00:00) 등 이미 3시간 이상 지난 '예정' 경기는 버린다
+                        try:
+                            ko = datetime.fromisoformat(m['kickoff'])
+                            if (now - ko).total_seconds() > 3 * 3600:
+                                continue
+                        except ValueError:
+                            pass
+                    matches.append(m)
+                picked = select_matches(matches)
+                info['ok'] = True
+                info['selected'] = len(picked)
+                all_matches.extend(picked)
+        if not info['ok'] and prev_same_day:
+            # 실패한 종목은오늘 자 기존 유효 데이터 유지
+            kept = [m for m in prev_same_day.get('matches', []) if m.get('sport') == sport]
+            all_matches.extend(kept)
+            info['kept_previous'] = len(kept)
+        per_sport[sport] = info
+        quota[sport] = {'remaining': rem, 'limit': 100, 'calls_this_run': 0 if args.cache_dir else 1}
+        log(f"[teamlook-sync] {sport}: ok={info['ok']} results={info['results']} selected={info['selected']} remaining={rem} err={info['error'] or '-'}")
+
+    counts = {s: sum(1 for m in all_matches if m['sport'] == s) for s in SPORTS}
+    counts['total'] = len(all_matches)
+
+    if not all_matches:
+        log('[teamlook-sync] 수집 결과 0경기 — 기존 JSON 유지 (덮어쓰지 않음)')
+        return 0 if prev else 1
+
+    payload = {
+        'schema': SCHEMA,
+        'source': SOURCE,
+        'is_real': True,
+        'date_kst': date_kst,
+        'updated_at': now.replace(microsecond=0).isoformat(),
+        'counts': counts,
+        'quota': quota,
+        'sports': per_sport,
+        'matches': all_matches,
+    }
+    if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k != 'matches'}, ensure_ascii=False)):
+        log('[teamlook-sync] 금지 용어 감지 — 저장 중단')
+        return 1
+    text = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+    if prev and not args.force_write:
+        prev_body = {k: v for k, v in prev.items() if k != 'updated_at'}
+        new_body = {k: v for k, v in payload.items() if k != 'updated_at'}
+        if prev_body == new_body and os.path.exists(args.out):
+            # 데이터 동일 → updated_at만 갱신하지 않고 파일 그대로 둔다(불필요한 커밋 방지)
+            log('[teamlook-sync] 변경 없음 — live_matches.json 그대로')
+            return 0
+    out_dir = os.path.dirname(os.path.abspath(args.out))
+    os.makedirs(out_dir, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.live_matches_', suffix='.json', dir=out_dir)
+    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+        fh.write(text)
+    os.replace(tmp, args.out)
+    try:
+        os.chmod(args.out, 0o644)
+    except OSError:
+        pass
+    log(f"[teamlook-sync] saved {args.out} · total={counts['total']} ({', '.join(f'{s}={counts[s]}' for s in SPORTS)}) · updated_at={payload['updated_at']}")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

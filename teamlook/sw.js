@@ -1,8 +1,10 @@
 // TEAMLOOK SPORTS — 서비스 워커 (스코프 /teamlook/ 전용)
 // 다른 앱(GitHub Pages 루트 및 하위 앱들) 캐시와 섞이지 않도록
 // 자기 스코프 안의 GET 요청만 다룬다. 네트워크 우선 + 오프라인 폴백 캐시.
-const CACHE_VERSION = 'teamlook-app-v3.0.9';
+const CACHE_VERSION = 'teamlook-app-v3.1.0';
 const LIVE_NEWS_PATH = 'data/live_news.json';
+// v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
+const LIVE_MATCHES_PATH = 'data/live_matches.json';
 const PRECACHE = [
   './',
   './index.html',
@@ -13,8 +15,10 @@ const PRECACHE = [
   './tracker.js',
   './sync_queue.js',
   './v3_data.js',
+  './live_data.js',
   './manifest.webmanifest',
   './data/live_news.json',
+  './data/live_matches.json',
   './assets/stadium-bg.jpg',
   './assets/news-fallback-football.jpg',
   './assets/news-fallback-basketball.jpg',
@@ -102,7 +106,7 @@ self.addEventListener('fetch', (event) => {
 
   // 실시간 뉴스 JSON: ?t= 쿼리가 붙어도 항상 네트워크에서 최신을 받고,
   // 오프라인일 때만 캐시된 마지막 스냅샷(쿼리 무시)으로 폴백한다.
-  if (url.pathname === SCOPE_PATH + LIVE_NEWS_PATH) {
+  if (url.pathname === SCOPE_PATH + LIVE_NEWS_PATH || url.pathname === SCOPE_PATH + LIVE_MATCHES_PATH) {
     event.respondWith(
       freshFetch(req)
         .then((res) => {
