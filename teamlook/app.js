@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.1.2';
+const APP_VERSION = '3.1.3';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -714,7 +714,8 @@ function emblem(teamId, size = 40) {
   const uid = `em${++emblemSeq}`;
   const vbH = t.sport === 'football' ? 52 : 48;
   // v3.1.1 — API-Sports 팀 로고(team.logo) 우선 → 정적 실사 로고(TEAM_LOGOS) → 로드 실패 시 벡터 크레스트 폴백
-  const apiLogo = t.logo && /^https:\/\//.test(t.logo) ? t.logo : '';
+  // v3.1.3 — API-Sports CDN(https) 또는 여백 보정 로컬 자산(assets/logos/*.png)을 실사 로고로 취급한다
+  const apiLogo = t.logo && (/^https:\/\//.test(t.logo) || /^assets\/logos\/[A-Za-z0-9_]+\.png$/.test(t.logo)) ? t.logo : '';
   const staticLogo = !apiLogo && USE_REAL_LOGOS && TEAM_LOGOS[teamId] ? TEAM_LOGOS[teamId] : '';
   const logoUrl = apiLogo || staticLogo;
   const crest = `<svg class="emblem${logoUrl ? ' emblem-fb' : ''}" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;

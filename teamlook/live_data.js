@@ -1,9 +1,10 @@
-// TEAMLOOK SPORTS — v3.1.2 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.1.3 API-Sports 실데이터 어댑터
 // · GitHub Actions(teamlook-sync.yml)가 만든 ./data/live_matches.json 을 읽어
 //   앱의 경기 스키마(v3.0.9 MATCHES 와 동일한 모양)로 변환한다.
 // · v3.1.1 — 응답에 원래 들어 있는 팀 logo · 리그 logo · 국가 flag URL을 그대로 옮긴다(추가 호출 0).
 // · v3.1.2 — 팀 이름을 team_ko.js 한글 사전으로 변환한다(JSON 에 이미 한글명이 있으면 그대로,
 //   아직 영문이면 여기서 name_raw/name 을 사전에 걸어 표시용 한글명으로 바꾼다 · 추가 API 호출 0).
+// · v3.1.3 — 팀 로고는 API-Sports CDN(https) 또는 여백 보정 자산(assets/logos/*.png) 경로를 그대로 옮긴다.
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
 import { teamKo } from './team_ko.js';
@@ -102,6 +103,14 @@ function koTeam(sport, t) {
   return { name: hasKo ? str(t.name) : ko.name, short: hasKo ? (str(t.short) || short) : short, badge, nameRaw: rawName, shortRaw: rawShort };
 }
 
+// v3.1.3 — 팀 로고 URL: API-Sports CDN(https) 또는 여백 보정 로컬 자산(assets/logos/*.png)만 통과
+function logoUrlOf(t) {
+  const s = str(t && t.logo);
+  if (!s) return '';
+  if (/^https:\/\//.test(s) || /^assets\/logos\/[A-Za-z0-9_]+\.png$/.test(s)) return s;
+  return '';
+}
+
 // 실데이터 레코드 1건 → { match, teams:[...], league:{id,name,sport} }
 export function buildAppMatch(r, updatedAt) {
   const sport = r.sport;
@@ -116,7 +125,7 @@ export function buildAppMatch(r, updatedAt) {
       name: homeKo.name,
       short: homeKo.short || homeKo.name,
       badge: homeKo.badge || str(r.home.badge),
-      logo: str(r.home.logo),
+      logo: logoUrlOf(r.home),
       nameRaw: homeKo.nameRaw,
       shortRaw: homeKo.shortRaw || '',
       sport,
@@ -127,7 +136,7 @@ export function buildAppMatch(r, updatedAt) {
       name: awayKo.name,
       short: awayKo.short || awayKo.name,
       badge: awayKo.badge || str(r.away.badge),
-      logo: str(r.away.logo),
+      logo: logoUrlOf(r.away),
       nameRaw: awayKo.nameRaw,
       shortRaw: awayKo.shortRaw || '',
       sport,

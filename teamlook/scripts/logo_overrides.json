@@ -1,0 +1,595 @@
+{
+ "schema": "teamlook-logo-overrides-v1",
+ "version": "3.1.3",
+ "generated_at": "2026-12-28T10:48:29+09:00",
+ "note": "API-Sports 팀 로고 중 투명 여백이 크거나 치우친 로고를 정중앙 정사각형 PNG(assets/logos/)로 보정한 매핑. teamlook_sync.py 가 팀 logo URL 대신 이 자산 경로를 저장한다(추가 API 호출 0).",
+ "rules": {
+  "alpha_threshold": 16,
+  "min_component_px": 8,
+  "crop_if_fill_below": 0.92,
+  "crop_if_center_offset_above": 0.02,
+  "square_margin_ratio": 0.06
+ },
+ "scanned": 118,
+ "cropped_count": 17,
+ "unchanged_count": 95,
+ "placeholders": [
+  {
+   "key": "fbl_20433",
+   "team": "와린 참랍",
+   "url": "https://media.api-sports.io/football/teams/20433.png"
+  },
+  {
+   "key": "fbl_22389",
+   "team": "롬끌라오 유나이티드",
+   "url": "https://media.api-sports.io/football/teams/22389.png"
+  },
+  {
+   "key": "vbl_1088",
+   "team": "옴스크",
+   "url": "https://media.api-sports.io/volley/teams/1088.png"
+  },
+  {
+   "key": "vbl_1645",
+   "team": "미텔도이칠란트",
+   "url": "https://media.api-sports.io/volley/teams/1645.png"
+  },
+  {
+   "key": "vbl_514",
+   "team": "SWD 파워볼리 뒤렌",
+   "url": "https://media.api-sports.io/volley/teams/514.png"
+  },
+  {
+   "key": "vbl_555",
+   "team": "카를스루에",
+   "url": "https://media.api-sports.io/volley/teams/555.png"
+  }
+ ],
+ "map": {
+  "https://media.api-sports.io/basketball/teams/1139.png": {
+   "asset": "assets/logos/bkb_1139.png",
+   "key": "bkb_1139",
+   "sport": "basketball",
+   "team_api_id": 1139,
+   "team": "바스켓 히로나",
+   "action": "trim_center",
+   "source_size": [
+    126,
+    150
+   ],
+   "crop_box": [
+    0,
+    0,
+    126,
+    139
+   ],
+   "square": [
+    148,
+    148
+   ],
+   "fill_before": 0.927,
+   "fill_after": 0.939,
+   "offset_before": [
+    0.0,
+    -0.037
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/basketball/teams/2329.png": {
+   "asset": "assets/logos/bkb_2329.png",
+   "key": "bkb_2329",
+   "sport": "basketball",
+   "team_api_id": 2329,
+   "team": "바르셀로나",
+   "action": "crest_crop",
+   "source_size": [
+    124,
+    150
+   ],
+   "crop_box": [
+    15,
+    0,
+    108,
+    94
+   ],
+   "square": [
+    100,
+    100
+   ],
+   "fill_before": 1.0,
+   "fill_after": 0.94,
+   "offset_before": [
+    0.0,
+    0.0
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ],
+   "note": "FC 바르셀로나 농구 — 엠블럼(크레스트)만 크롭, 아래 분리된 BARCA 워드마크 제외"
+  },
+  "https://media.api-sports.io/basketball/teams/2347.png": {
+   "asset": "assets/logos/bkb_2347.png",
+   "key": "bkb_2347",
+   "sport": "basketball",
+   "team_api_id": 2347,
+   "team": "부천 하나은행",
+   "action": "trim_center",
+   "source_size": [
+    194,
+    150
+   ],
+   "crop_box": [
+    10,
+    8,
+    183,
+    138
+   ],
+   "square": [
+    184,
+    184
+   ],
+   "fill_before": 0.892,
+   "fill_after": 0.94,
+   "offset_before": [
+    -0.003,
+    -0.013
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/basketball/teams/423.png": {
+   "asset": "assets/logos/bkb_423.png",
+   "key": "bkb_423",
+   "sport": "basketball",
+   "team_api_id": 423,
+   "team": "베이징 로열 파이터스",
+   "action": "trim_center",
+   "source_size": [
+    173,
+    150
+   ],
+   "crop_box": [
+    3,
+    7,
+    173,
+    150
+   ],
+   "square": [
+    181,
+    181
+   ],
+   "fill_before": 0.983,
+   "fill_after": 0.939,
+   "offset_before": [
+    0.009,
+    0.023
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/basketball/teams/425.png": {
+   "asset": "assets/logos/bkb_425.png",
+   "key": "bkb_425",
+   "sport": "basketball",
+   "team_api_id": 425,
+   "team": "광둥 서던 타이거스",
+   "action": "trim_center",
+   "source_size": [
+    202,
+    150
+   ],
+   "crop_box": [
+    0,
+    12,
+    202,
+    146
+   ],
+   "square": [
+    215,
+    215
+   ],
+   "fill_before": 1.0,
+   "fill_after": 0.94,
+   "offset_before": [
+    0.0,
+    0.027
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/basketball/teams/434.png": {
+   "asset": "assets/logos/bkb_434.png",
+   "key": "bkb_434",
+   "sport": "basketball",
+   "team_api_id": 434,
+   "team": "산시 중위",
+   "action": "trim_center",
+   "source_size": [
+    154,
+    150
+   ],
+   "crop_box": [
+    26,
+    13,
+    129,
+    133
+   ],
+   "square": [
+    128,
+    128
+   ],
+   "fill_before": 0.779,
+   "fill_after": 0.938,
+   "offset_before": [
+    0.003,
+    -0.013
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/baseball/teams/1012.png": {
+   "asset": "assets/logos/bsb_1012.png",
+   "key": "bsb_1012",
+   "sport": "baseball",
+   "team_api_id": 1012,
+   "team": "나야리트",
+   "action": "trim_center",
+   "source_size": [
+    149,
+    150
+   ],
+   "crop_box": [
+    7,
+    14,
+    141,
+    136
+   ],
+   "square": [
+    143,
+    143
+   ],
+   "fill_before": 0.893,
+   "fill_after": 0.937,
+   "offset_before": [
+    -0.003,
+    0.0
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/baseball/teams/300.png": {
+   "asset": "assets/logos/bsb_300.png",
+   "key": "bsb_300",
+   "sport": "baseball",
+   "team_api_id": 300,
+   "team": "알고도네로스",
+   "action": "trim_center",
+   "source_size": [
+    242,
+    150
+   ],
+   "crop_box": [
+    32,
+    10,
+    211,
+    141
+   ],
+   "square": [
+    190,
+    190
+   ],
+   "fill_before": 0.74,
+   "fill_after": 0.942,
+   "offset_before": [
+    0.002,
+    0.003
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/baseball/teams/360.png": {
+   "asset": "assets/logos/bsb_360.png",
+   "key": "bsb_360",
+   "sport": "baseball",
+   "team_api_id": 360,
+   "team": "카라카스",
+   "action": "trim_center",
+   "source_size": [
+    84,
+    150
+   ],
+   "crop_box": [
+    3,
+    37,
+    81,
+    114
+   ],
+   "square": [
+    83,
+    83
+   ],
+   "fill_before": 0.52,
+   "fill_after": 0.94,
+   "offset_before": [
+    0.0,
+    0.003
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/football/teams/10507.png": {
+   "asset": "assets/logos/fbl_10507.png",
+   "key": "fbl_10507",
+   "sport": "football",
+   "team_api_id": 10507,
+   "team": "알잔달",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    35,
+    6,
+    123,
+    143
+   ],
+   "square": [
+    146,
+    146
+   ],
+   "fill_before": 0.913,
+   "fill_after": 0.938,
+   "offset_before": [
+    0.027,
+    -0.003
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/football/teams/22793.png": {
+   "asset": "assets/logos/fbl_22793.png",
+   "key": "fbl_22793",
+   "sport": "football",
+   "team_api_id": 22793,
+   "team": "가든 스타스",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    2,
+    9,
+    150,
+    134
+   ],
+   "square": [
+    157,
+    157
+   ],
+   "fill_before": 0.987,
+   "fill_after": 0.943,
+   "offset_before": [
+    0.007,
+    -0.023
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/football/teams/2438.png": {
+   "asset": "assets/logos/fbl_2438.png",
+   "key": "fbl_2438",
+   "sport": "football",
+   "team_api_id": 2438,
+   "team": "아레마 FC",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    18,
+    7,
+    134,
+    139
+   ],
+   "square": [
+    140,
+    140
+   ],
+   "fill_before": 0.88,
+   "fill_after": 0.943,
+   "offset_before": [
+    0.007,
+    -0.013
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/football/teams/25276.png": {
+   "asset": "assets/logos/fbl_25276.png",
+   "key": "fbl_25276",
+   "sport": "football",
+   "team_api_id": 25276,
+   "team": "피닉스 FC",
+   "action": "trim_center",
+   "source_size": [
+    115,
+    150
+   ],
+   "crop_box": [
+    0,
+    17,
+    115,
+    133
+   ],
+   "square": [
+    123,
+    123
+   ],
+   "fill_before": 0.773,
+   "fill_after": 0.943,
+   "offset_before": [
+    0.0,
+    0.0
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/football/teams/26357.png": {
+   "asset": "assets/logos/fbl_26357.png",
+   "key": "fbl_26357",
+   "sport": "football",
+   "team_api_id": 26357,
+   "team": "알울라",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    25,
+    12,
+    125,
+    138
+   ],
+   "square": [
+    134,
+    134
+   ],
+   "fill_before": 0.84,
+   "fill_after": 0.94,
+   "offset_before": [
+    0.0,
+    0.0
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/volley/teams/1056.png": {
+   "asset": "assets/logos/vbl_1056.png",
+   "key": "vbl_1056",
+   "sport": "volleyball",
+   "team_api_id": 1056,
+   "team": "오딘초보",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    13,
+    25,
+    134,
+    132
+   ],
+   "square": [
+    129,
+    129
+   ],
+   "fill_before": 0.807,
+   "fill_after": 0.938,
+   "offset_before": [
+    -0.01,
+    0.023
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/volley/teams/1058.png": {
+   "asset": "assets/logos/vbl_1058.png",
+   "key": "vbl_1058",
+   "sport": "volleyball",
+   "team_api_id": 1058,
+   "team": "툴리차",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    3,
+    19,
+    147,
+    104
+   ],
+   "square": [
+    153,
+    153
+   ],
+   "fill_before": 0.96,
+   "fill_after": 0.941,
+   "offset_before": [
+    0.0,
+    -0.09
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  },
+  "https://media.api-sports.io/volley/teams/3715.png": {
+   "asset": "assets/logos/vbl_3715.png",
+   "key": "vbl_3715",
+   "sport": "volleyball",
+   "team_api_id": 3715,
+   "team": "루트비히스부르크",
+   "action": "trim_center",
+   "source_size": [
+    150,
+    150
+   ],
+   "crop_box": [
+    21,
+    22,
+    126,
+    129
+   ],
+   "square": [
+    114,
+    114
+   ],
+   "fill_before": 0.713,
+   "fill_after": 0.939,
+   "offset_before": [
+    -0.01,
+    0.003
+   ],
+   "offset_after": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

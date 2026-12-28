@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""TEAMLOOK SPORTS v3.1.2 — API-Sports 실데이터 수집 스크립트
+"""TEAMLOOK SPORTS v3.1.3 — API-Sports 실데이터 수집 스크립트
+
+v3.1.3 — 팀 로고 여백 보정 매핑(scripts/logo_overrides.json)을 적용한다. 여백이 크거나 치우친 로고는
+         정중앙 정사각형 자산(assets/logos/*.png) 경로를 우선 저장한다(추가 API 호출 0).
 
 v3.1.2 — 팀 이름을 team_ko.json 한글 사전으로 변환해 저장한다(name=정식 한글명 · short=짧은 표기,
          영문 원문은 name_raw 에 보관, 사전에 없는 마이너 팀은 영문 원문 유지 — 추가 API 호출 0).
@@ -46,6 +49,11 @@ DEFAULT_OUT = os.path.join(BASE_DIR, 'data', 'live_matches.json')
 
 SPORTS = ['football', 'basketball', 'volleyball', 'baseball']
 SPORT_CODE = {'football': 'fbl', 'basketball': 'bkb', 'volleyball': 'vbl', 'baseball': 'bsb'}
+
+# v3.1.3 — 로고 여백 보정 자산 매핑 (scripts/logo_overrides.json · logo_trim.py 가 생성)
+LOGO_OVERRIDES_PATH = os.path.join(BASE_DIR, 'scripts', 'logo_overrides.json')
+LOGO_OVERRIDES_BY_URL = {}
+LOGO_OVERRIDES_BY_TEAM = {}
 
 # 국가/지역 표시 이름 (영문 원문은 country_raw 로 보관)
 COUNTRY_KO = {
@@ -253,6 +261,54 @@ def clean_logo_url(u):
     return ''
 
 
+def load_logo_overrides():
+    """v3.1.3 — 로고 여백 보정 매핑(URL → 자산 경로, sport_id → 자산 경로)을 읽는다."""
+    global LOGO_OVERRIDES_BY_URL, LOGO_OVERRIDES_BY_TEAM
+    LOGO_OVERRIDES_BY_URL = {}
+    LOGO_OVERRIDES_BY_TEAM = {}
+    try:
+        with open(LOGO_OVERRIDES_PATH, encoding='utf-8') as fh:
+            doc = json.load(fh)
+    except Exception as exc:  # noqa: BLE001
+        log(f'[teamlook-sync] logo_overrides.json unavailable ({exc}) — 원본 logo URL 사용')
+        return 0
+    table = doc.get('map') if isinstance(doc, dict) else None
+    if not isinstance(table, dict):
+        return 0
+    for url, entry in table.items():
+        if not isinstance(entry, dict):
+            continue
+        asset = str(entry.get('asset') or '').strip()
+        if not asset.startswith('assets/logos/'):
+            continue
+        key = str(entry.get('key') or '').strip()
+        if key:
+            LOGO_OVERRIDES_BY_TEAM[key] = asset
+        if url:
+            LOGO_OVERRIDES_BY_URL[url] = asset
+    return len(LOGO_OVERRIDES_BY_URL)
+
+
+def logo_override_asset(sport, api_team_id, url):
+    """여백 보정 자산이 있으면 그 경로(assets/logos/*.png)를 우선 돌려준다."""
+    if url and url in LOGO_OVERRIDES_BY_URL:
+        return LOGO_OVERRIDES_BY_URL[url]
+    tid = str(api_team_id if api_team_id is not None else '').strip()
+    if tid:
+        key = f"{SPORT_CODE.get(sport, sport)}_{tid}"
+        if key in LOGO_OVERRIDES_BY_TEAM:
+            return LOGO_OVERRIDES_BY_TEAM[key]
+    return ''
+
+
+def team_logo(sport, team):
+    """v3.1.3 — 보정 자산 경로 우선, 없으면 API-Sports 원본 CDN URL."""
+    raw = clean_logo_url(team.get('logo'))
+    if not raw:
+        return ''
+    return logo_override_asset(sport, team.get('id'), raw) or raw
+
+
 def team_obj(sport, t):
     tid = f"api-{SPORT_CODE[sport]}-t{t.get('id')}"
     raw_name = re.sub(r'\s+', ' ', str(t.get('name') or '').strip())
@@ -267,7 +323,7 @@ def team_obj(sport, t):
         'name': name,
         'short': short or name,
         'badge': team_badge(short or name),
-        'logo': clean_logo_url(t.get('logo')),
+        'logo': team_logo(sport, t),
         'name_raw': raw_name,
     }
     if ko and raw_short and raw_short != raw_name:
@@ -850,8 +906,10 @@ def relocalize_existing(path):
     with open(path, encoding='utf-8') as fh:
         payload = json.load(fh)
     total = converted = changed = 0
+    logos = 0
     remain = []
     for m in payload.get('matches') or []:
+        sport = m.get('sport') or ''
         for side in ('home', 'away'):
             t = m.get(side) or {}
             total += 1
@@ -869,6 +927,16 @@ def relocalize_existing(path):
                     t['name_raw'] = raw
                     changed += 1
                 remain.append(raw)
+            # v3.1.3 — API-Sports CDN 로고 URL 을 여백 보정 자산 경로로 바꾼다(이미 자산이면 그대로)
+            cur_logo = str(t.get('logo') or '')
+            if not cur_logo.startswith('assets/logos/'):
+                tid = str(t.get('id') or '')
+                api_id = tid.split('-t')[-1] if '-t' in tid else ''
+                asset = logo_override_asset(sport, api_id, cur_logo)
+                if asset and cur_logo != asset:
+                    t['logo'] = asset
+                    changed += 1
+                    logos += 1
     payload['team_ko_version'] = TEAM_KO_VERSION
     out_dir = os.path.dirname(os.path.abspath(path))
     fd, tmp = tempfile.mkstemp(prefix='.live_matches_', suffix='.json', dir=out_dir)
@@ -879,7 +947,7 @@ def relocalize_existing(path):
         os.chmod(path, 0o644)
     except OSError:
         pass
-    log(f'[teamlook-sync] relocalize {path} · teams={total} koreanized={converted} ({round(converted * 100 / max(total, 1), 1)}%) · fields_changed={changed} · remain_raw={len(remain)}')
+    log(f'[teamlook-sync] relocalize {path} · teams={total} koreanized={converted} ({round(converted * 100 / max(total, 1), 1)}%) · logo_assets={logos} · fields_changed={changed} · remain_raw={len(remain)}')
     if remain:
         log('[teamlook-sync] remain raw: ' + ', '.join(sorted(set(remain))[:40]))
     return 0
@@ -895,6 +963,8 @@ def main():
     args = ap.parse_args()
 
     load_team_ko()
+    logo_n = load_logo_overrides()
+    log(f'[teamlook-sync] logo overrides loaded: {logo_n} (scripts/logo_overrides.json)')
     if args.relocalize:
         return relocalize_existing(args.out)
 
