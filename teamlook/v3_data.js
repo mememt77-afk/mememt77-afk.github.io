@@ -1,9 +1,9 @@
-// TEAMLOOK SPORTS — v3.0.0 데이터 엔진 (팬 100 · 팬클럽 TOP 100 · AI 경기 분석 · 승부 예상 데모 데이터)
+// TEAMLOOK SPORTS — 데이터 엔진 (AI 경기 분석 · 승부 예상 · 회원 랭킹)
 // 순수 데이터·계산만 담당한다 (DOM·localStorage 접근 없음).
-// 모든 값은 경기 ID·회원 이름 해시 시드(mulberry32)로 결정적으로 만들어진다.
+// v3.2.1 — 회원 랭킹 테스트(시드) 회원 0명: buildFans()는 빈 목록을 돌려준다.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.2.0';
+export const V3_VERSION = '3.2.1';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {
@@ -94,41 +94,11 @@ export function chipLeague(leagueId) {
 const CHIP_LABEL = { kleague1: 'K리그1', epl: 'EPL', kbl: 'KBL', nba: 'NBA', kbo: 'KBO', vleague: 'V리그', other: '스포츠' };
 
 // -----------------------------------------------------------------------------
-// 3. 팬 100명 (디자인 시안의 대표 팬 + 경기방 응원톡에 실제 등장하는 회원 93명)
+// 3. 회원 목록 (v3.2.1 — 테스트/시드 회원 100명 제거 · 기본 0명)
+//    · 가짜·시드 회원(닉네임·적중률·연승·픽 내역)을 모두 초기화한다.
+//    · 실제 회원 데이터는 실회원(Supabase) 연동 시 채워진다.
+//    · 이 기기에서 승부 예상을 남긴 본인 기록은 app.js 의 로컬 회원 항목으로 랭킹에 집계된다.
 // -----------------------------------------------------------------------------
-const PALETTE = ['#1B3B6F', '#C8102E', '#0B7A4B', '#B7791F', '#5B4B8A', '#1E5AA8', '#C99500', '#B23A48', '#2E7BB5', '#8A1E2D'];
-const TOP_FANS = [
-  { name: '인천직관러', fans: 1284, hitRate: 74, streak: 4, games: 42, recent10: ['w', 'w', 'w', 'w', 'l', 'w', 'w', 'l', 'w', 'l'], leagueId: 'kleague1', teamId: 'incheon', title: 'K리그1 전문 팬' },
-  { name: '전술분석김', fans: 1042, hitRate: 68, streak: 2, games: 55, recent10: ['w', 'w', 'w', 'w', 'l', 'w', 'w', 'l', 'w', 'l'], leagueId: 'kleague1', teamId: 'fcseoul', title: 'K리그1 · 전술 분석' },
-  { name: '잠실야구왕', fans: 918, hitRate: 71, streak: 3, games: 48, recent10: ['w', 'w', 'l', 'w', 'w', 'w', 'l', 'w', 'l', 'w'], leagueId: 'kbo', teamId: 'lg', title: 'KBO 전문 팬' },
-  { name: '농구천재', fans: 812, hitRate: 66, streak: 3, games: 36, recent10: ['w', 'w', 'w', 'l', 'w', 'l', 'w', 'w', 'l', 'w'], leagueId: 'kbl', teamId: 'seoul-sk', title: 'KBL 전문 팬' },
-  { name: '유럽축덕', fans: 756, hitRate: 69, streak: 1, games: 44, recent10: ['w', 'w', 'l', 'w', 'l', 'w', 'w', 'l', 'w', 'w'], leagueId: 'epl', teamId: 'arsenal', title: 'EPL 전문 팬' },
-  { name: '배구여신', fans: 690, hitRate: 70, streak: 4, games: 30, recent10: ['w', 'w', 'w', 'w', 'l', 'w', 'w', 'w', 'l', 'w'], leagueId: 'vleague_w', teamId: 'heungkuk', title: 'V리그 전문 팬' },
-  { name: 'NBA행성', fans: 640, hitRate: 67, streak: 2, games: 38, recent10: ['w', 'l', 'w', 'w', 'l', 'w', 'w', 'l', 'w', 'w'], leagueId: 'nba', teamId: 'nba-lal', title: 'NBA 전문 팬' },
-];
-// 응원톡 회원이 93명보다 적게 잡힐 때 100명을 채우는 보충 이름
-const FAN_PAD = ['원정대장', '퇴근후직관', '주말스포츠', '골대앞청춘', '전술노트', '응원봉장인', '직관러버', '하프타임커피', '막판역전', '승부사기질', '벤치워머', '스코어보드', '라인업덕후', '경기장간식', '응원가장인', '체육관앞줄', '홈코트직관', '원정버스', '새벽축구', '주말야구', '불금배구', '마지막타석', '연장전의밤', '그라운드의시'];
-
-function makeRecent10(rng, hitRate, allowDraw) {
-  const out = [];
-  let wins = 0;
-  for (let i = 0; i < 10; i++) {
-    const r = rng();
-    if (r < hitRate / 100) {
-      out.push('w');
-      wins += 1;
-    } else if (allowDraw && rng() < 0.18) {
-      out.push('d');
-    } else {
-      out.push('l');
-    }
-  }
-  // 최소 3승·3패 보정 (적중률 구간에 맞게)
-  if (wins < 3) { for (let i = 0; i < 10 && wins < 3; i++) if (out[i] !== 'w') { out[i] = 'w'; wins += 1; } }
-  if (wins > 8) { let ex = wins - 8; for (let i = 0; i < 10 && ex > 0; i++) if (out[i] === 'w') { out[i] = 'l'; ex -= 1; } }
-  return out;
-}
-
 export function recentRecord(fan) {
   const arr = (fan && fan.recent10) || [];
   const w = arr.filter((x) => x === 'w').length;
@@ -142,88 +112,8 @@ export function recentRecordText(fan) {
 }
 
 export function buildFans(matches = []) {
-  const seen = new Map();
-  for (const m of matches) {
-    const add = (name, side) => {
-      if (!name || seen.has(name)) return;
-      seen.set(name, { matchId: m.id, sport: m.sport, leagueId: m.leagueId, side: side || null, homeId: m.homeId, awayId: m.awayId });
-    };
-    if (m.live && Array.isArray(m.live.fans)) m.live.fans.forEach((f) => add(f.user, f.side));
-    const chat = (m.preview && m.preview.chat) || (m.result && m.result.chat) || [];
-    chat.forEach((c) => add(c[0], c[1]));
-  }
-  const fans = [];
-  TOP_FANS.forEach((t, i) => {
-    fans.push({
-      id: `fan-${String(i + 1).padStart(3, '0')}`,
-      name: t.name,
-      initial: t.name.charAt(0),
-      color: t.color || PALETTE[i % PALETTE.length],
-      fans: t.fans,
-      hitRate: t.hitRate,
-      games: t.games,
-      wins: Math.round((t.games * t.hitRate) / 100),
-      streak: t.streak,
-      recent10: t.recent10.slice(),
-      leagueId: t.leagueId,
-      chip: chipLeague(t.leagueId),
-      teamId: t.teamId,
-      title: t.title,
-      top: true,
-    });
-  });
-  for (const [name, ctx] of seen.entries()) {
-    if (fans.length >= 100) break;
-    if (fans.some((f) => f.name === name)) continue;
-    const rng = mulberry32(v3Hash('fan|' + name));
-    const fansN = 40 + Math.floor(rng() * 560);
-    const hitRate = 46 + Math.floor(rng() * 26);
-    const games = 18 + Math.floor(rng() * 40);
-    const streak = Math.floor(rng() * 7);
-    const recent10 = makeRecent10(rng, hitRate, ctx.sport === 'football');
-    const teamId = ctx.side === 'away' ? ctx.awayId : ctx.homeId;
-    const team = TEAMS[teamId];
-    const chip = chipLeague(ctx.leagueId);
-    fans.push({
-      id: `fan-${String(fans.length + 1).padStart(3, '0')}`,
-      name,
-      initial: name.charAt(0),
-      color: PALETTE[v3Hash(name) % PALETTE.length],
-      fans: fansN,
-      hitRate,
-      games,
-      wins: Math.round((games * hitRate) / 100),
-      streak,
-      recent10,
-      leagueId: ctx.leagueId,
-      chip,
-      teamId,
-      title: `${CHIP_LABEL[chip] || '종목'} · ${team ? team.short : '스포츠'} 팬`,
-    });
-  }
-  for (const name of FAN_PAD) {
-    if (fans.length >= 100) break;
-    if (fans.some((f) => f.name === name)) continue;
-    const rng = mulberry32(v3Hash('fan|' + name));
-    const hitRate = 48 + Math.floor(rng() * 22);
-    fans.push({
-      id: `fan-${String(fans.length + 1).padStart(3, '0')}`,
-      name,
-      initial: name.charAt(0),
-      color: PALETTE[v3Hash(name) % PALETTE.length],
-      fans: 35 + Math.floor(rng() * 300),
-      hitRate,
-      games: 16 + Math.floor(rng() * 30),
-      wins: 0,
-      streak: Math.floor(rng() * 5),
-      recent10: makeRecent10(rng, hitRate, false),
-      leagueId: 'kleague1',
-      chip: 'kleague1',
-      teamId: 'incheon',
-      title: 'K리그1 팬',
-    });
-  }
-  return fans.slice(0, 100).map((f) => ({ ...f, wins: f.wins || Math.round((f.games * f.hitRate) / 100) }));
+  // v3.2.1 — 시드/샘플 회원 0명. 실제 회원은 실회원(Supabase) 연동 전까지 이 기기 기록만 집계.
+  return [];
 }
 
 export function fanByName(fans, name) {
@@ -232,28 +122,9 @@ export function fanByName(fans, name) {
 export function fanById(fans, id) {
   return fans.find((f) => f.id === id) || null;
 }
-// 응원톡 작성자 이름 → 팬 프로필 (100명 안에 없으면 이름 해시로 고정 프로필 생성)
+// 응원톡 작성자 이름으로 가짜 프로필(적중률·연승·팬 수)을 만들지 않는다 — 실제 회원만 조회
 export function fanForUser(fans, name) {
-  const found = fanByName(fans, name);
-  if (found) return found;
-  const rng = mulberry32(v3Hash('user|' + name));
-  const hitRate = 46 + Math.floor(rng() * 24);
-  return {
-    id: `u-${v3Hash(name).toString(36)}`,
-    name,
-    initial: String(name || '?').charAt(0),
-    color: PALETTE[v3Hash(name) % PALETTE.length],
-    fans: 25 + Math.floor(rng() * 200),
-    hitRate,
-    games: 15 + Math.floor(rng() * 30),
-    wins: 0,
-    streak: Math.floor(rng() * 5),
-    recent10: makeRecent10(rng, hitRate, false),
-    leagueId: 'kleague1',
-    chip: 'kleague1',
-    teamId: '',
-    title: '스포츠 팬',
-  };
+  return fanByName(fans, name);
 }
 
 // -----------------------------------------------------------------------------
@@ -350,24 +221,14 @@ export function predictionReason(sport, pick, homeShort, awayShort, rng) {
   return arr[Math.floor(rng() * arr.length)];
 }
 
-export function buildPredictions(m, fans) {
+export function buildPredictions(m, fans = []) {
+  const pool = Array.isArray(fans) ? fans.slice() : [];
+  // v3.2.1 — 회원이 0명이면 지어낸 회원 예상도 0건
+  if (!pool.length) return [];
   const rng = mulberry32(v3Hash('pred|' + m.id));
   const hShort = (TEAMS[m.homeId] && TEAMS[m.homeId].short) || m.homeId || '홈';
   const aShort = (TEAMS[m.awayId] && TEAMS[m.awayId].short) || m.awayId || '원정';
-  const pool = fans.slice();
   const out = [];
-  const take = (wantName) => {
-    const i = pool.findIndex((f) => f.name === wantName);
-    return i >= 0 ? pool.splice(i, 1)[0] : null;
-  };
-  if (m.homeId === 'incheon' || m.awayId === 'incheon') {
-    const f = take('인천직관러');
-    if (f) out.push(f);
-  }
-  if (m.homeId === 'fcseoul' || m.awayId === 'fcseoul') {
-    const f = take('전술분석김');
-    if (f) out.push(f);
-  }
   while (out.length < 10 && pool.length) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
   const hasDraw = m.sport === 'football';
   return out.map((fan, i) => {

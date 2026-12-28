@@ -3402,3 +3402,25 @@ html[data-theme="dark"] .sc-toggle { background: #1A2537; border-color: #2C3A52;
 html[data-theme="dark"] .sc-badge { background: #3A2A12; border-color: #5A4118; color: #FFC46B; }
 html[data-theme="dark"] .sc-row.is-three .sc-time, html[data-theme="dark"] .sc-row.is-three .sc-score { color: #FFC46B; }
 html[data-theme="dark"] .pvbg-away { background: #3B4E6E; }
+
+/* ============================================================================
+   v3.2.1 — 회원 랭킹 빈 상태 · TOP 회원 픽 빈 상태 · 득점 흐름 접기/펴기
+   ============================================================================ */
+.rank-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 14px 16px 8px; padding: 26px 18px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); text-align: center; min-width: 0; }
+.rank-empty-ico { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-tint); color: var(--navy); margin-bottom: 4px; }
+.rank-empty h2 { font-size: calc(15px * var(--fs, 1)); font-weight: 800; color: var(--ink); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.rank-empty p { font-size: min(calc(12.5px * var(--fs, 1)), 13.5px); font-weight: 600; color: var(--sub); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.rank-empty-btn { margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 0 18px; border: none; border-radius: 12px; text-decoration: none; font-size: calc(13px * var(--fs, 1)); font-weight: 800; }
+.rank-row.mine { border-color: #B9C8DE; }
+.rank-btn.mine { display: inline-flex; align-items: center; justify-content: center; background: var(--navy-tint); border-color: #B9C8DE; color: var(--navy); cursor: default; }
+.v3-topick-empty { padding: 20px 14px; text-align: center; }
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 0; border: none; background: transparent; color: inherit; text-align: left; min-width: 0; }
+.sc-head-title { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+.sc-title { font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--ink); }
+.sc-count { font-style: normal; font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); font-weight: 600; color: var(--sub); }
+.sc-head-act { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--soft); color: var(--navy); font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; white-space: nowrap; }
+.sc-list { margin-top: 12px; }
+html[data-theme="dark"] .rank-empty, html[data-theme="dark"] .v3-topick-empty { background: #16202F; border-color: #263147; }
+html[data-theme="dark"] .rank-empty-ico { background: #1D2C45; color: #9DC0F5; }
+html[data-theme="dark"] .rank-btn.mine { color: #C7D8F5; border-color: #2E4263; }
+html[data-theme="dark"] .sc-head-act { background: #1A2537; border-color: #2C3A52; color: #A9C6F5; }
