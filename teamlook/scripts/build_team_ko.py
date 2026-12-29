@@ -699,6 +699,20 @@ TEAMS = [
     ('Sichuan W', '쓰촨', '쓰촨'),
     ('Liaoning W', '랴오닝', '랴오닝'),
     ('Shanghai W', '상하이', '상하이'),
+    # ── v3.2.5 — 오늘(12-29) 09:10 동기화 추가 등장 팀 ─────────────────────────
+    # 농구 · NCAA 남자
+    ('Kentucky', '켄터키', '켄터키'),
+    ('Gardner Webb', '가드너 웹', '가드너 웹'),
+    ('Ole Miss', '올레 미스', '올레 미스'),
+    ('Jackson State', '잭슨 주립', '잭슨 주립'),
+    # 농구 · NCAA 여자
+    ('Miami Hurricanes W', '마이애미 허리케인스', '마이애미'),
+    ('Bethune-Cookman W', '베튠쿡먼', '베튠쿡먼'),
+    ('Auburn W', '오번', '오번'),
+    ('South Alabama W', '사우스앨라배마', '사우스앨라배마'),
+    # 농구 · 아르헨티나 리가 A
+    ('Racing de Chivilcoy', '라싱 데 치빌코이', '치빌코이'),
+    ('Argentino', '아르헨티노', '아르헨티노'),
 ]
 # fmt: on
 
