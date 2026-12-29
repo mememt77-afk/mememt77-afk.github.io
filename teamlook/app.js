@@ -11,7 +11,7 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.4';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.5';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -24,7 +24,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.3.4';
+// v3.3.5 — 뒤로가기 스크롤 상단 이동 버그 완전 수정(복원 판정 재작성 · 떠나는 화면 위치만 저장 · sessionStorage 보존 · 레이아웃 시프트 고정)
+const APP_VERSION = '3.3.5';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1257,6 +1258,12 @@ const ui = {
   carouselStartTimer: null,
   scrollRestored: false,
   scrollReady: false,
+  // v3.3.5 — 뒤로가기 스크롤 복원 상태 (popstate/hashchange 순서와 무관하게 동작)
+  pushHash: '', // 링크 클릭·navigateTo 로 새 화면에 들어가는 중인 해시(복원 대상 아님 → 맨 위)
+  restoreHash: '', // 뒤로가기(popstate)·goBack fallback 으로 돌아갈 해시(저장 위치 복원)
+  lastNavKind: '', // 마지막 화면 전환 종류('push' | 'restore' | 'other')
+  sheetPopClosed: false, // popstate 로 바텀시트만 닫힌 경우(화면 전환 아님)
+  scrollPin: null, // 복원한 스크롤 위치 고정 상태
 };
 
 // -----------------------------------------------------------------------------
@@ -7008,16 +7015,16 @@ function render() {
   //   (MY 알림 설정 체크할 때마다 viewEl.scrollTop = 0 으로 맨 위로 튀던 버그 수정 · 라우트가 실제로 바뀔 때만 맨 위로)
   const prevHash = lastHash;
   const sameRoute = !!(prevRoute && prevRoute.name === route.name && String(prevRoute.id || '') === String(route.id || '') && String(prevHash || '') === String(h || ''));
-  // v3.3.0 — 경기 상세로 들어가며 이탈한 화면의 스크롤 위치를 저장해 두고, 뒤로가기(popstate)로 돌아오면 정확히 복원한다
-  if (prevRoute && prevHash && prevHash !== h && (viewEl.scrollTop > 0 || SCROLL_POS[prevHash] === undefined)) {
-    // 해시 이동 직후 브라우저가 스크롤 컨테이너를 0 으로 되돌린 뒤 render 가 불릴 수 있어,
-    // 이미 저장해 둔 값(>0)은 0 으로 덮어쓰지 않는다 (저장은 스크롤 이벤트의 saveViewScroll 이 계속 갱신)
-    SCROLL_POS[prevHash] = Math.round(viewEl.scrollTop);
-    try { saveViewScroll(); } catch (err) { /* ignore */ }
+  // v3.3.5 — 떠나는 화면(prevHash)의 스크롤 위치만 저장하고, 새 화면(h)의 저장값은 절대 건드리지 않는다.
+  //   (v3.3.0 은 saveViewScroll() 로 location.hash(이미 바뀐 새 화면) 자리에 이전 화면의 scrollTop 을 덮어써
+  //    뒤로가기 때 목록 위치가 경기 화면의 스크롤 값(대개 0~수백 px = 맨 위)으로 바뀌었다)
+  if (prevRoute && prevHash && prevHash !== h) {
+    const leaveTop = Math.round(viewEl.scrollTop);
+    if (leaveTop > 0 || SCROLL_POS[prevHash] === undefined) {
+      SCROLL_POS[prevHash] = leaveTop;
+      persistScrollPos();
+    }
   }
-  const backRestore = !sameRoute && !!ui.restoreHash && ui.restoreHash === h;
-  const keepTop = sameRoute ? viewEl.scrollTop : backRestore ? Math.max(0, Math.round(SCROLL_POS[h] || 0)) : 0;
-  if (backRestore) ui.restoreHash = '';
   if (ui.route && ['home', 'schedule', 'standings', 'news', 'my', 'search'].includes(ui.route.name) && h !== lastHash) {
     ui.listHash = lastHash || '#/home';
   }
@@ -7073,6 +7080,26 @@ function render() {
     }
     ui.pendingMatchTab = null;
   }
+  // v3.3.5 — 뒤로가기 스크롤 복원 판정 (popstate/hashchange 도착 순서와 무관하게 동작)
+  //   · ui.restoreHash === h : 브라우저/안드로이드 뒤로가기(popstate)·goBack fallback 으로 돌아온 경우 → 저장 위치 복원
+  //   · ui.pushHash === h    : 링크 클릭·navigateTo 로 새 화면에 들어온 경우 → 맨 위(0)
+  //   · 둘 다 없음(해시 이벤트 순서가 뒤바뀐 경우) : 경기 상세·검색·순위표 등 하위 화면에서 목록으로 돌아오면 저장 위치 복원
+  const LIST_ROUTES = ['home', 'schedule', 'standings', 'news', 'my', 'search'];
+  const SUB_ROUTES = ['match', 'search', 'standings', 'missing'];
+  let keepTop = sameRoute ? viewEl.scrollTop : 0;
+  if (!sameRoute) {
+    cancelScrollPin();
+    const pushHere = !!ui.pushHash && ui.pushHash === h;
+    const restoreHere = !!ui.restoreHash && ui.restoreHash === h;
+    const orderFallback = !pushHere && !restoreHere && !!prevRoute && prevRoute.name !== route.name && SUB_ROUTES.includes(prevRoute.name) && LIST_ROUTES.includes(route.name);
+    ui.lastNavKind = pushHere ? 'push' : 'other';
+    if (restoreHere || (orderFallback && SCROLL_POS[h] !== undefined)) {
+      keepTop = Math.max(0, Math.round(SCROLL_POS[h] || 0));
+      ui.lastNavKind = 'restore';
+    }
+  }
+  ui.pushHash = '';
+  ui.restoreHash = '';
   ui.route = route;
   lastHash = h;
   stopLiveLoop();
@@ -7085,13 +7112,9 @@ function render() {
   renderTabbar(route);
   viewEl.scrollTop = keepTop > 0 ? keepTop : 0;
   afterRender(route);
-  if (keepTop > 0) {
-    // 레이아웃 반영 뒤에도 여러 프레임 유지 — 뒤로가기 복원 위치가 리렌더·이미지 로딩으로 0 으로 튀지 않게
-    viewEl.scrollTop = keepTop;
-    requestAnimationFrame(() => {
-      if (viewEl.scrollTop !== keepTop) viewEl.scrollTop = keepTop;
-      requestAnimationFrame(() => { if (viewEl.scrollTop !== keepTop) viewEl.scrollTop = keepTop; });
-    });
+  if (!sameRoute && keepTop > 0) {
+    // v3.3.5 — 레이아웃 반영·이미지 로딩으로 높이가 바뀌어도 사용자가 직접 터치·휠·키를 누르기 전까지만 복원 위치 고정
+    pinScrollRestore(h, keepTop);
   }
   if (route.name === 'my') kickPushSubCheck();
   shell.dataset.ready = '1';
@@ -7177,27 +7200,93 @@ function setupCarousel() {
 }
 
 // v2.6.0 — 보던 위치(스크롤) 저장·복원: 새로고침해도 같은 화면·같은 위치로 돌아온다
+// v3.3.5 — 라우트별 위치를 sessionStorage 에 함께 보존(새로고침·PWA 복원 뒤에도 뒤로가기 위치 유지)
 const SCROLL_KEY = 'teamlook.scroll.v1';
+const SCROLL_POS_KEY = 'teamlook.scrollpos.v1';
 const SCROLL_POS = {}; // v3.3.0 — 라우트별 마지막 스크롤 위치(뒤로가기 복원용)
+try {
+  const rawPos = sessionStorage.getItem(SCROLL_POS_KEY);
+  if (rawPos) {
+    const saved = JSON.parse(rawPos);
+    if (saved && typeof saved === 'object') {
+      Object.keys(saved).forEach((k) => {
+        const n = Number(saved[k]);
+        if (Number.isFinite(n) && n >= 0) SCROLL_POS[k] = Math.round(n);
+      });
+    }
+  }
+} catch (err) {
+  /* ignore */
+}
 let scrollRaf = 0;
-function saveViewScroll() {
+function persistScrollPos() {
   try {
-    SCROLL_POS[location.hash || '#/home'] = Math.round(viewEl.scrollTop);
-    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ hash: location.hash || '#/home', top: Math.round(viewEl.scrollTop) }));
+    sessionStorage.setItem(SCROLL_POS_KEY, JSON.stringify(SCROLL_POS));
+  } catch (err) {
+    /* ignore */
+  }
+}
+function saveViewScroll() {
+  if (ui.scrollPin) return; // v3.3.5 — 복원 위치 고정 중에는 레이아웃이 잠깐 줄며 생긴 중간값을 저장하지 않는다
+  try {
+    const h = location.hash || '#/home';
+    const top = Math.round(viewEl.scrollTop);
+    SCROLL_POS[h] = top;
+    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ hash: h, top }));
+    persistScrollPos();
   } catch (err) {
     /* sessionStorage 를 못 쓰는 환경은 위치 복원 생략 */
   }
 }
+// v3.3.5 — 복원한 스크롤 위치를 짧은 동안 고정한다: render 직후 레이아웃 반영·이미지 로딩으로 높이가 바뀌어도
+//   사용자가 직접 터치·휠·키를 누르기 전까지만(최대 1초) 목표 위치를 유지한다.
+function cancelScrollPin() {
+  const p = ui.scrollPin;
+  if (!p) return;
+  ui.scrollPin = null;
+  if (p.raf) cancelAnimationFrame(p.raf);
+  (p.timers || []).forEach((t) => clearTimeout(t));
+}
+function pinScrollRestore(hash, top) {
+  cancelScrollPin();
+  const target = Math.max(0, Math.round(Number(top) || 0));
+  if (!(target > 0)) return;
+  const p = { hash, top: target, raf: 0, timers: [] };
+  ui.scrollPin = p;
+  const apply = () => {
+    if (ui.scrollPin !== p) return;
+    if ((location.hash || '#/home') !== p.hash) {
+      cancelScrollPin();
+      return;
+    }
+    if (Math.abs(viewEl.scrollTop - p.top) > 0.5) viewEl.scrollTop = p.top;
+  };
+  apply();
+  p.raf = requestAnimationFrame(() => {
+    apply();
+    p.raf = requestAnimationFrame(apply);
+  });
+  [50, 150, 300, 600, 1000].forEach((ms, i, arr) => {
+    p.timers.push(
+      setTimeout(() => {
+        if (ui.scrollPin !== p) return;
+        apply();
+        if (i === arr.length - 1) cancelScrollPin();
+      }, ms)
+    );
+  });
+}
+// 사용자가 직접 화면을 만지면(터치·휠·키) 복원 고정을 즉시 풀어 정상 스크롤을 방해하지 않는다
+['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) => {
+  window.addEventListener(ev, () => cancelScrollPin(), { capture: true, passive: true });
+});
 function restoreViewScroll() {
   try {
     const raw = sessionStorage.getItem(SCROLL_KEY);
     if (!raw) return;
     const v = JSON.parse(raw);
-    if (v && v.hash === (location.hash || '#/home') && Number(v.top) > 0) {
-      requestAnimationFrame(() => {
-        viewEl.scrollTop = Number(v.top);
-      });
-    }
+    const h = location.hash || '#/home';
+    if (v && v.hash === h && Number(v.top) > 0) pinScrollRestore(h, Number(v.top));
   } catch (err) {
     /* ignore */
   }
@@ -7507,6 +7596,8 @@ function closeSheet(opts = {}) {
   sheetEl.innerHTML = '';
   document.body.classList.remove('sheet-open');
   document.documentElement.classList.remove('sheet-open');
+  // v3.3.5 — popstate 로 바텀시트만 닫힌 경우(화면 전환 아님)를 popstate 핸들러가 구분할 수 있게 표시
+  if (fromPop && had) ui.sheetPopClosed = true;
   if (had && !fromPop && !sheetCloseGuard) {
     const st = history.state;
     if (st && st.tlSheet) {
@@ -9616,11 +9707,15 @@ function saveNickname() {
 }
 
 function navigateTo(hash) {
-  if (location.hash === hash) {
+  const target = hash || '#/home';
+  if ((location.hash || '#/home') === target) {
     render();
   } else {
-    ui.suppressRestore = true;
-    location.hash = hash;
+    // v3.3.5 — 새 화면으로 '이동'(push) — 뒤로가기 복원 대상이 아니다(맨 위 0)
+    ui.pushHash = target;
+    ui.restoreHash = '';
+    cancelScrollPin();
+    location.hash = target;
   }
 }
 
@@ -9655,9 +9750,20 @@ function trackNavDepth() {
 }
 function goBack(fallback) {
   if (ui.navDepth > 0) {
+    ui.pushHash = '';
+    ui.restoreHash = '';
     history.back();
   } else {
-    navigateTo(fallback || '#/home');
+    // v3.3.5 — 직접 진입(깊이 0) fallback 도 저장된 위치가 있으면 복원한다
+    const fb = fallback || '#/home';
+    if ((location.hash || '#/home') === fb) {
+      render();
+      return;
+    }
+    ui.restoreHash = fb;
+    ui.pushHash = '';
+    cancelScrollPin();
+    location.hash = fb;
   }
 }
 
@@ -10848,13 +10954,39 @@ document.addEventListener('click', (e) => {
   const anchor = e.target.closest('a[href]');
   const actEl = e.target.closest('[data-act]');
   if (anchor && !actEl) {
-    ui.suppressRestore = true; // 링크 클릭 = 새 화면으로 이동(뒤로가기 아님) → 스크롤 복원 생략
-    bumpAction(`link:${anchor.getAttribute('href')}`);
-    if (anchor.getAttribute('href') === '#/home' && location.hash === '#/home') {
-      e.preventDefault();
-      render();
-      toast('홈');
+    const rawHref = anchor.getAttribute('href') || '';
+    const curHash = location.hash || '#/home';
+    // v3.3.5 — 링크 클릭은 '새 화면으로 이동(push)' — 해시가 실제로 바뀌는 경우에만 push 플래그를 세운다
+    let nextHash = '';
+    try {
+      const u = new URL(anchor.href, location.href);
+      if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search) nextHash = u.hash || '#/home';
+    } catch (err) {
+      /* 외부 링크·특수 href 는 해시 이동이 아니다 */
     }
+    if (nextHash && nextHash === curHash) {
+      // 현재 화면과 같은 주소의 링크(하단 탭 다시 누르기·홈 로고): 새 화면 이동이 아니므로 push 플래그를 세우지 않는다
+      //   v3.3.0 은 여기서 '링크 클릭' 플래그를 세워 두어 다음 뒤로가기 복원을 삼켰고, 탭을 다시 누르면 맨 위로 가던 동작도 사라졌다
+      bumpAction(`link:${rawHref}`);
+      if (anchor.closest('#tabbar') || rawHref === '#/home') {
+        e.preventDefault();
+        ui.pushHash = '';
+        ui.restoreHash = '';
+        cancelScrollPin();
+        viewEl.scrollTop = 0;
+        if (rawHref === '#/home') {
+          render();
+          toast('홈');
+        }
+      }
+      return;
+    }
+    if (nextHash) {
+      ui.pushHash = nextHash;
+      ui.restoreHash = '';
+      cancelScrollPin();
+    }
+    bumpAction(`link:${rawHref}`);
     return;
   }
   if (!actEl) return;
@@ -10974,14 +11106,23 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// v3.3.0 — 브라우저/안드로이드 뒤로가기(popstate)로 돌아온 화면은 저장해 둔 스크롤 위치를 복원한다
+// v3.3.5 — 브라우저/안드로이드 뒤로가기(popstate)로 돌아온 화면은 저장해 둔 스크롤 위치를 복원한다
+//   popstate 가 hashchange 보다 먼저 오든 늦게 오든(브라우저마다 다름) 동작하도록 둘을 분리했다.
 window.addEventListener('popstate', () => {
-  // v3.3.0 — 크롬은 링크 클릭·프로그램 해시 이동에도 popstate 를 쏜다 → 그 경우는 '새 화면'이므로 복원하지 않는다
-  if (ui.suppressRestore) {
-    ui.suppressRestore = false;
+  if (ui.sheetPopClosed) {
+    ui.sheetPopClosed = false; // 바텀시트만 닫힌 popstate(화면 전환 아님)
     return;
   }
-  ui.restoreHash = location.hash || '#/home';
+  const h = location.hash || '#/home';
+  // 크롬은 링크 클릭·프로그램 해시 이동(push)에도 popstate 를 쏜다 → push 플래그가 있는 이동은 복원하지 않는다
+  if (ui.pushHash && ui.pushHash === h) return;
+  if (ui.restoreHash && ui.restoreHash === h) return; // goBack fallback 으로 이미 복원 예약됨
+  if (ui.route && h === lastHash) {
+    // hashchange 가 먼저 화면을 바꾼 경우: 방금 전환이 새 화면 push 가 아니면 저장 위치를 다시 고정한다
+    if (ui.lastNavKind !== 'push' && SCROLL_POS[h] !== undefined) pinScrollRestore(h, SCROLL_POS[h]);
+    return;
+  }
+  ui.restoreHash = h; // 뒤로가기·앞으로가기 → 다음 render 에서 저장 위치 복원
 });
 window.addEventListener('hashchange', () => {
   if (ui.sheet) closeSheet({ fromPop: true });
@@ -11547,6 +11688,12 @@ document.addEventListener('visibilitychange', () => {
   });
 });
 
+try {
+  // v3.3.5 — 스크롤 복원은 앱(#view 컨테이너)이 직접 관리한다 (브라우저 기본 복원과 겹치지 않게)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+} catch (err) {
+  /* ignore */
+}
 initNavDepth();
 initViewportHeight();
 applyAppearance();
