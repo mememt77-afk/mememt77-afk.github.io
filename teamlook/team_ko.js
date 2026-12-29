@@ -775,6 +775,18 @@ export const TEAM_KO = {
   "zulte waregem": ["SV 줄테 바레험", "줄테"],
 };
 
+// v3.3.4 — 리그 조건 분기 (같은 영문 팀명이 리그마다 다른 팀일 때 · leagueId 우선)
+export const LEAGUE_TEAM_KO = {
+  "api-vbl-l151": {
+    "kal jumbos": ["인천 대한항공 점보스", "대한항공"],
+    "kb stars": ["의정부 KB손해보험 스타즈", "KB손해보험"],
+  },
+  "api-vbl-l152": {
+    "gs caltex w": ["서울 GS칼텍스", "GS칼텍스"],
+    "hungkuk w": ["인천 흥국생명", "흥국생명"],
+  },
+};
+
 // v3.2.5 — 대소문자·악센트·구두점·클럽 약칭(FC·SC 등)·여자/유스 표식(W·U19 등) 변형까지 잡는다.
 const CLUB_NOISE = new Set(['fc', 'sc', 'cf', 'afc', 'ac', 'cd', 'ca', 'bk', 'bc', 'if', 'sk', 'sv', 'ss', 'cs', 'as', 'us', 'uc', 'rc', 'rcd', 'fk', 'nk', 'hnk', 'gnk', 'ik', 'kv', 'krc', 'rsc', 'kaa', 'sd', 'ec', 'se', 'aa']);
 const MARKER_NOISE = new Set(['w', 'women', 'ladies', 'u16', 'u17', 'u18', 'u19', 'u20', 'u21', 'u23', 'b', 'ii', 'reserves']);
@@ -815,11 +827,12 @@ function lookupTeamExact(raw) {
   return null;
 }
 
-// 영문 원문 → { name, short } | null
-export function teamKo(rawName) {
+// 영문 원문 → { name, short } | null (v3.3.4 — leagueId 가 있으면 리그 조건 분기가 먼저다)
+export function teamKo(rawName, leagueId) {
   const k = normTeamKey(rawName);
+  const ov = leagueId && LEAGUE_TEAM_KO[leagueId] ? LEAGUE_TEAM_KO[leagueId][k] : null;
   if (!k || /[\uac00-\ud7a3]/.test(k)) return null; // 이미 한글이면 그대로 둔다
-  let v = lookupTeamExact(rawName);
+  let v = ov || lookupTeamExact(rawName);
   if (!v) {
     const toks = looseTeamKey(rawName).split(' ').filter(Boolean);
     const trimmed = toks.filter((t, i) => !(CLUB_NOISE.has(t) && (i === 0 || i === toks.length - 1)) && !(MARKER_NOISE.has(t) && i === toks.length - 1));

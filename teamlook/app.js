@@ -11,7 +11,7 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.3';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.4';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.3.3';
+const APP_VERSION = '3.3.4';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -152,7 +152,8 @@ function detailStateOf(matchId) {
 }
 
 function ensureMatchDetail(matchId) {
-  if (!matchId || !String(matchId).startsWith('api-bkb-')) return; // 상세 API(팀·선수 통계)는 농구만 제공
+  // v3.3.4 — 농구(api-bkb-) + 배구(api-vbl- · KOVO 공식 선수·팀 기록) 상세를 받는다
+  if (!matchId || !(String(matchId).startsWith('api-bkb-') || String(matchId).startsWith('api-vbl-'))) return;
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
   if (e) {
@@ -184,7 +185,7 @@ function ensureMatchDetail(matchId) {
 }
 
 function requestMatchDetail(m) {
-  if (m && m.real && m.sport === 'basketball') ensureMatchDetail(m.id);
+  if (m && m.real && (m.sport === 'basketball' || m.sport === 'volleyball')) ensureMatchDetail(m.id);
 }
 let MATCH_MAP = Object.fromEntries(MATCHES.map((m) => [m.id, m]));
 const TEAM_MATCHES = {};
@@ -5805,6 +5806,22 @@ function detailTeamStatsRows(d) {
   if (!d || !d.team_stats || !d.team_stats.home || !d.team_stats.away) return [];
   const hs = d.team_stats.home;
   const as = d.team_stats.away;
+  // v3.3.4 — 배구(KOVO 공식): 공격 · 블로킹 · 서브 · 디그 · 세트 · 리시브 · 범실
+  if (d.sport === 'volleyball' || (hs.attack && as.attack)) {
+    const atkH = hs.attack || { made: 0, att: 0, pct: 0 };
+    const atkA = as.attack || { made: 0, att: 0, pct: 0 };
+    const num = (v) => Number(v) || 0;
+    return [
+      { name: '공격 성공률', home: num(atkH.pct), away: num(atkA.pct), unit: '%', homeLabel: `${num(atkH.pct)}% (${num(atkH.made)}/${num(atkH.att)})`, awayLabel: `${num(atkA.pct)}% (${num(atkA.made)}/${num(atkA.att)})` },
+      { name: '득점', home: num(hs.points), away: num(as.points) },
+      { name: '블로킹', home: num(hs.block), away: num(as.block) },
+      { name: '서브 성공', home: num(hs.serve), away: num(as.serve) },
+      { name: '디그', home: num(hs.dig), away: num(as.dig) },
+      { name: '세트', home: num(hs.set), away: num(as.set) },
+      { name: '리시브', home: num(hs.receive), away: num(as.receive) },
+      { name: '범실', home: num(hs.errors), away: num(as.errors), neutral: true },
+    ];
+  }
   const pair = (o) => (o && typeof o === 'object' ? o : { made: 0, att: 0, pct: 0 });
   const rows = [];
   if (hs.fg && as.fg) {
@@ -5826,8 +5843,8 @@ function detailTeamStatsRows(d) {
 
 // 상세가 없거나 아직 빌러오는 중일 때의 한 줄 안내
 function realDetailNoteHtml(m, testid) {
-  // v3.1.6 — 상세(팀·선수 통계)는 농구만 제공 → 다른 종목은 바로 안내한다
-  if (!m || m.sport !== 'basketball') return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
+  // v3.3.4 — 상세(팀·선수 기록)는 농구 + 배구(KOVO 공식) 제공 → 축구·야구는 바로 안내한다
+  if (!m || (m.sport !== 'basketball' && m.sport !== 'volleyball')) return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
   const st = detailStateOf(m.id);
   if (st === 'idle') return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}-loading">경기 기록을 불러오는 중…</div>`;
   return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
@@ -5870,10 +5887,44 @@ function detailFirstsCardHtml(m) {
 }
 // v3.2.9 — 오빠 지시('빼버려 데이터만 먹지')로 '득점 흐름' UI 섹션 제거 — scoringLog 는 detail data 로만 보관하고 화면에 그리지 않는다.
 
+// v3.3.4 — 배구 주요 기록(KOVO 공식): 최다 득점 · 공격 성공 · 블로킹 · 서브 · 디그
+function detailLeadersVolleyHtml(m, d) {
+  const L = d.leaders || {};
+  const sides = [
+    { side: 'home', teamId: m.homeId, team: TEAMS[m.homeId] },
+    { side: 'away', teamId: m.awayId, team: TEAMS[m.awayId] },
+  ];
+  const rowHtml = (cat, unit, s, p, subFn) => {
+    if (!p) return '';
+    return `<div class="key-row leader-row" data-side="${s.side}" data-cat="${cat}">
+      <span class="key-emblem">${emblem(s.teamId, 28)}</span>
+      <div class="key-body"><strong>${esc(p.name)}</strong><span>${esc(subFn(p))} · ${esc(s.team.short)}</span></div>
+      <span class="leader-val" data-testid="leader-${cat}-${s.side}">${esc(String(p.value))}${esc(unit)}</span>
+    </div>`;
+  };
+  const blockHtml = (cat, label, unit, subFn) => {
+    if (!L[cat]) return '';
+    const rows = sides.map((s) => rowHtml(cat, unit, s, L[cat][s.side], subFn)).join('');
+    if (!rows) return '';
+    return `<div class="leader-block" data-cat="${cat}">
+      <div class="leader-cat"><span>${esc(label)}</span></div>
+      ${rows}
+    </div>`;
+  };
+  return `<div class="key-list leader-list" data-testid="detail-leaders" data-sport="volleyball">
+    ${blockHtml('points', '최다 득점', '점', (p) => `공격 ${p.attack != null ? p.attack : 0} · 블로킹 ${p.block != null ? p.block : 0} · 서브 ${p.serve != null ? p.serve : 0}`)}
+    ${blockHtml('attack', '공격 성공', '개', (p) => `${p.att != null ? p.att : 0}개 시도 · 성공률 ${p.pct != null ? p.pct : 0}%`)}
+    ${blockHtml('block', '블로킹', '개', (p) => `득점 ${p.points != null ? p.points : 0}`)}
+    ${blockHtml('serve', '서브 성공', '개', (p) => `득점 ${p.points != null ? p.points : 0}`)}
+    ${blockHtml('dig', '디그', '개', (p) => `리시브 ${p.receive != null ? p.receive : 0}`)}
+  </div>`;
+}
+
 // 주요 기록 — 최다 득점(양팀 TOP · MVP 표시) · 3점슛 · 리바운드 · 어시스트 최다 (실제 수치만)
 function detailLeadersHtml(m) {
   const d = detailOf(m.id);
   if (!d || !d.leaders) return '';
+  if (d.sport === 'volleyball') return detailLeadersVolleyHtml(m, d);
   const L = d.leaders;
   const mvp = d.mvp || null;
   const sides = [
@@ -5932,6 +5983,55 @@ function boxScoreTableHtml(list, label, testid) {
 function boxScoreHtml(m) {
   const d = detailOf(m.id);
   if (!d || !d.players) return realDetailNoteHtml(m, 'lineup-no-detail');
+  if (d.sport === 'volleyball') return volleyBoxScoreHtml(m, d);
+  const parts = ['home', 'away']
+    .map((side) => {
+      const teamId = side === 'home' ? m.homeId : m.awayId;
+      const team = TEAMS[teamId];
+      const ps = d.players[side] || { starters: [], bench: [] };
+      const starters = Array.isArray(ps.starters) ? ps.starters : [];
+      const bench = Array.isArray(ps.bench) ? ps.bench : [];
+      if (!starters.length && !bench.length) return '';
+      // v3.3.4 — 선발 명단이 공식 응답에 없는 리그(WKBL)는 선발/벤치를 나누지 않고 '출전 선수'로 표시한다
+      const noStarters = !starters.length;
+      const formation = noStarters ? `출전 ${bench.length}명` : `선발 ${starters.length}명 · 벤치 ${bench.length}명`;
+      return `<div class="bs-team" data-side="${side}">
+        <div class="lineup-head bs-head">${emblem(teamId, 20)}<strong>${esc(team.name)}</strong><span class="lineup-formation">${formation}</span></div>
+        ${boxScoreTableHtml(starters, '선발', `box-${side}-starters`)}
+        ${boxScoreTableHtml(bench, noStarters ? '출전 선수' : '벤치', `box-${side}-bench`)}
+      </div>`;
+    })
+    .join('');
+  if (!parts) return realDetailNoteHtml(m, 'lineup-no-detail');
+  return `<div class="bs-wrap" data-testid="box-score" data-total-players="${['home', 'away'].reduce((n, s) => n + ((d.players[s] && d.players[s].starters ? d.players[s].starters.length : 0) + (d.players[s] && d.players[s].bench ? d.players[s].bench.length : 0)), 0)}">${parts}</div>`;
+}
+
+// v3.3.4 — 배구 선수 박스스코어(KOVO 공식): 선수 · 포지션 · 득점 · 공격 · 블로킹 · 서브 · 디그 · 세트 · 리시브
+function volleyTableHtml(list, label, testid) {
+  if (!Array.isArray(list) || !list.length) return '';
+  const rows = list
+    .map((p) => {
+      const atk = p.attack || { made: 0, att: 0 };
+      return `<div class="bs-row vb-row" data-player="${esc(p.name)}">
+        <span class="bs-name">${esc(p.name)}${p.position ? ` <em class="vb-pos">${esc(p.position)}</em>` : ''}</span>
+        <span class="bs-n bs-pts">${Number(p.points) || 0}</span>
+        <span class="bs-n">${Number(atk.made) || 0}/${Number(atk.att) || 0}</span>
+        <span class="bs-n">${Number(p.block) || 0}</span>
+        <span class="bs-n">${Number(p.serve) || 0}</span>
+        <span class="bs-n">${Number(p.dig) || 0}</span>
+        <span class="bs-n">${Number(p.set) || 0}</span>
+        <span class="bs-n">${Number(p.receive) || 0}</span>
+      </div>`;
+    })
+    .join('');
+  return `<div class="bs-section" data-group="${esc(label)}" data-testid="${esc(testid)}">
+    <div class="bs-sub">${esc(label)} <em>${list.length}명</em></div>
+    <div class="bs-head-row vb-head"><span class="bs-name">선수</span><span class="bs-n bs-pts">득점</span><span class="bs-n">공격</span><span class="bs-n">블로킹</span><span class="bs-n">서브</span><span class="bs-n">디그</span><span class="bs-n">세트</span><span class="bs-n">리시브</span></div>
+    ${rows}
+  </div>`;
+}
+
+function volleyBoxScoreHtml(m, d) {
   const parts = ['home', 'away']
     .map((side) => {
       const teamId = side === 'home' ? m.homeId : m.awayId;
@@ -5942,17 +6042,18 @@ function boxScoreHtml(m) {
       if (!starters.length && !bench.length) return '';
       return `<div class="bs-team" data-side="${side}">
         <div class="lineup-head bs-head">${emblem(teamId, 20)}<strong>${esc(team.name)}</strong><span class="lineup-formation">선발 ${starters.length}명 · 벤치 ${bench.length}명</span></div>
-        ${boxScoreTableHtml(starters, '선발', `box-${side}-starters`)}
-        ${boxScoreTableHtml(bench, '벤치', `box-${side}-bench`)}
+        ${volleyTableHtml(starters, '선발', `vbox-${side}-starters`)}
+        ${volleyTableHtml(bench, '벤치', `vbox-${side}-bench`)}
       </div>`;
     })
     .join('');
   if (!parts) return realDetailNoteHtml(m, 'lineup-no-detail');
-  return `<div class="bs-wrap" data-testid="box-score" data-total-players="${['home', 'away'].reduce((n, s) => n + ((d.players[s] && d.players[s].starters ? d.players[s].starters.length : 0) + (d.players[s] && d.players[s].bench ? d.players[s].bench.length : 0)), 0)}">${parts}</div>`;
+  const total = ['home', 'away'].reduce((n, s) => n + ((d.players[s] && d.players[s].starters ? d.players[s].starters.length : 0) + (d.players[s] && d.players[s].bench ? d.players[s].bench.length : 0)), 0);
+  return `<div class="bs-wrap vb-wrap" data-testid="box-score" data-total-players="${total}">${parts}</div>`;
 }
 
 function realStatsRows(m) {
-  if (m && m.real && m.sport === 'basketball') {
+  if (m && m.real && (m.sport === 'basketball' || m.sport === 'volleyball')) {
     const d = detailOf(m.id);
     if (d) return detailTeamStatsRows(d);
   }
@@ -6671,7 +6772,7 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = liveChatPanelHtml(m, sim);
   else if (tab === 'analysis') panel = homeTone ? matchInfoPanelHtml(m) + matchInfoLiveExtraHtml(m, sim) : (m.real ? realAnalysisPanelHtml(m, sim) : analysisPanelHtml(m, sim));
-  else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${m.real && m.sport === 'basketball' ? boxScoreHtml(m) : `${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 시나리오 기준 라인업입니다.'}</p>`}</div>`;
+  else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : `${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 시나리오 기준 라인업입니다.'}</p>`}</div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   // v3.1.0 — 실데이터 경기는 시연 제어 대신 자동 갱신 안내를 붙인다
   const demoToggle = m.real
@@ -6744,7 +6845,7 @@ function renderFinished(m) {
     body = `<div class="room-panels room-panels-v3" data-tab="lineup">
     <section class="card" data-testid="finished-lineup">
       <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
-      <div class="lineup-wrap" id="lineupBody">${m.real && m.sport === 'basketball' ? boxScoreHtml(m) : `${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 기준 라인업입니다.'}</p>`}</div>
+      <div class="lineup-wrap" id="lineupBody">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : `${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 기준 라인업입니다.'}</p>`}</div>
     </section></div>`;
   } else {
     body = `<div class="room-panels room-panels-v3" data-tab="summary">

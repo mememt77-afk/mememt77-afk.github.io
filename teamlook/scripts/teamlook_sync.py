@@ -114,6 +114,7 @@ def country_ko(name):
 # ── v3.1.2 팀 한글명 사전 (scripts/team_ko.json · build_team_ko.py 가 생성) ──────────────
 TEAM_KO = {}
 TEAM_KO_VERSION = ''
+TEAM_KO_LEAGUE = {}   # v3.3.4 — 리그 조건 분기(league_id → {정규화 원문: (정식명, 짧은표기)}) · 예: 배구 남자부 'KB Stars' = 의정부 KB손해보험 스타즈
 
 
 def norm_team_key(s):
@@ -146,12 +147,16 @@ def compact_team_key(s):
 
 
 def load_team_ko():
-    global TEAM_KO, TEAM_KO_VERSION, TEAM_KO_LOOSE, TEAM_KO_COMPACT
+    global TEAM_KO, TEAM_KO_VERSION, TEAM_KO_LOOSE, TEAM_KO_COMPACT, TEAM_KO_LEAGUE
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'team_ko.json')
     try:
         with open(p, encoding='utf-8') as fh:
             d = json.load(fh)
         TEAM_KO = {norm_team_key(k): (str(v[0]), str(v[1] if len(v) > 1 and v[1] else v[0])) for k, v in (d.get('teams') or {}).items()}
+        TEAM_KO_LEAGUE = {}
+        for lid, kv in (d.get('league_overrides') or {}).items():
+            if isinstance(kv, dict):
+                TEAM_KO_LEAGUE[str(lid)] = {norm_team_key(k): (str(v[0]), str(v[1] if len(v) > 1 and v[1] else v[0])) for k, v in kv.items()}
         TEAM_KO_LOOSE = {}
         TEAM_KO_COMPACT = {}
         for k2 in TEAM_KO:
@@ -167,6 +172,7 @@ def load_team_ko():
         TEAM_KO = {}
         TEAM_KO_LOOSE = {}
         TEAM_KO_COMPACT = {}
+        TEAM_KO_LEAGUE = {}
         TEAM_KO_VERSION = ''
         log(f'[teamlook-sync] team_ko.json load failed: {e}')
 
@@ -192,10 +198,31 @@ def _team_ko_exact(raw):
     return None
 
 
-def team_ko_lookup(raw_name):
+def team_ko_league(raw_name, league_id):
+    """v3.3.4 — 리그 조건 분기 사전(league_overrides) 우선 조회. 없으면 None."""
+    if not league_id:
+        return None
+    kv = TEAM_KO_LEAGUE.get(str(league_id))
+    if not kv:
+        return None
+    v = kv.get(norm_team_key(raw_name))
+    if v:
+        return v
+    lk = loose_team_key(raw_name)
+    for k in kv:
+        if loose_team_key(k) == lk and lk:
+            return kv[k]
+    return None
+
+
+def team_ko_lookup(raw_name, league_id=None):
     """영문 원문 → (정식 한글명, 짧은 표기). 사전에 없거나 이미 한글이면 None."""
     if has_hangul_str(raw_name):
         return None
+    if league_id:
+        ov = team_ko_league(raw_name, league_id)
+        if ov:
+            return ov
     v = _team_ko_exact(raw_name)
     if v:
         return v
@@ -214,6 +241,31 @@ def team_ko_lookup(raw_name):
         if len(hits) == 1:
             v = TEAM_KO[TEAM_KO_LOOSE[hits[0]]]
     return v
+
+def apply_team_ko_to_match(m):
+    """v3.3.4 — 저장된 경기의 팀 한글명을 현재 사전(리그 조건 분기 포함)으로 다시 적용한다(API 호출 0).
+    예: 배구 남자부 'KB Stars'(api-vbl-l151) → 의정부 KB손해보험 스타즈 (WKBL 'KB Stars' → 청주 KB 스타즈는 그대로)."""
+    if not isinstance(m, dict):
+        return False
+    lid = str(m.get('league_id') or '')
+    changed = False
+    for side in ('home', 'away'):
+        t = m.get(side)
+        if not isinstance(t, dict):
+            continue
+        raw = str(t.get('name_raw') or '').strip()
+        if not raw:
+            continue
+        ko = team_ko_lookup(raw, lid)
+        if not ko:
+            continue
+        if t.get('name') != ko[0] or t.get('short') != ko[1]:
+            t['name'] = ko[0]
+            t['short'] = ko[1]
+            t['badge'] = team_badge(ko[1] or ko[0])
+            changed = True
+    return changed
+
 
 # 금지 용어 — 저장 전 자체 검사 (Google Play 심사 안전: 배당·토토·핸디·언오버·프로토·기준점)
 BANNED_RE = re.compile(r'프로토|토토|배트맨|베트맨|배당|핸디|언오버|기준점|유료픽|리딩방|쪽지|귓말')
@@ -418,11 +470,11 @@ def team_logo(sport, team):
     return logo_override_asset(sport, team.get('id'), raw) or raw
 
 
-def team_obj(sport, t):
+def team_obj(sport, t, league_id=None):
     tid = f"api-{SPORT_CODE[sport]}-t{t.get('id')}"
     raw_name = re.sub(r'\s+', ' ', str(t.get('name') or '').strip())
     raw_short = team_short(raw_name)
-    ko = team_ko_lookup(raw_name)
+    ko = team_ko_lookup(raw_name, league_id)
     if ko:
         name, short = ko
     else:
@@ -617,11 +669,11 @@ def norm_basketball(x, date_kst):
         status = 'live'
     lg = x.get('league') or {}
     teams = x.get('teams') or {}
-    home = team_obj('basketball', teams.get('home') or {})
-    away = team_obj('basketball', teams.get('away') or {})
+    league_id, league_ko, major = league_info('basketball', lg)
+    home = team_obj('basketball', teams.get('home') or {}, league_id)
+    away = team_obj('basketball', teams.get('away') or {}, league_id)
     if not home['name'] or not away['name']:
         return None
-    league_id, league_ko, major = league_info('basketball', lg)
     sc = x.get('scores') or {}
     hs = sc.get('home') or {}
     as_ = sc.get('away') or {}
@@ -778,11 +830,11 @@ def norm_volleyball(x, date_kst):
         status = 'live'
     lg = x.get('league') or {}
     teams = x.get('teams') or {}
-    home = team_obj('volleyball', teams.get('home') or {})
-    away = team_obj('volleyball', teams.get('away') or {})
+    league_id, league_ko, major = league_info('volleyball', lg)
+    home = team_obj('volleyball', teams.get('home') or {}, league_id)
+    away = team_obj('volleyball', teams.get('away') or {}, league_id)
     if not home['name'] or not away['name']:
         return None
-    league_id, league_ko, major = league_info('volleyball', lg)
     sc = x.get('scores') or {}
     score = None
     if status != 'upcoming':
@@ -3469,6 +3521,924 @@ def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
     return merged, meta
 
 
+# ════════════════════════════════════════════════════════════════════════════
+#  v3.3.4 — 0원 공식 공개 API 상세 기록 수집 (KBL · NBA ESPN · WKBL · KOVO V리그)
+#    · API-Sports / SportsAPI Pro 호출 0회 · 실제 공식 응답에 있는 값만 반영(가짜 값 0건)
+#    · KBL : api.kbl.or.kr /match/{gmkey} · /player-stat · /team-record · /text-cast?quarterList=Q1..Q4
+#            → 선수 박스스코어 · 팀 스탯 · 선발(startFlag) · firsts(첫 득점·첫 3점·첫 자유투 — 문자중계 득점 코드 201/207/205/203)
+#    · NBA : site.api.espn.com summary(박스스코어 · 팀 스탯 · plays 의 scoringPlay → firsts)
+#    · WKBL: www.wkbl.or.kr/game/ajax/ajax_game_result_2.asp (선수 박스스코어 · 팀 합계 — 선발 표시 없음 · firsts 없음)
+#    · KOVO: user-api.kovo.co.kr/stat/game-schedule/{gnum} (선수 기록 · 팀 스탯 · 세트 스코어 · 1세트 선발 ynS1)
+# ════════════════════════════════════════════════════════════════════════════
+ESPN_NBA_SCOREBOARD_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={dates}'
+ESPN_NBA_SUMMARY_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event}'
+WKBL_PC_BASE = 'https://www.wkbl.or.kr'
+KOVO_API_BASE = 'https://user-api.kovo.co.kr'
+KOVO_HEADERS = {'Accept': 'application/json', 'Accept-Language': 'ko', 'X-Service-Name': 'user'}
+KBL_CAST_SCORING = {'201': 2, '207': 2, '205': 3, '203': 1}   # KBL 공식 문자중계 코드: 2점슛·덩크·3점슛·자유투 성공
+OFFICIAL_LIVE_COOLDOWN_SEC = 480                              # 진행 중 경기 상세는 8분 간격으로만 다시 받는다
+
+
+def _official_firsts(entries, now_iso):
+    """농구 득점 순서(시간순) → firsts(첫 득점·첫 3점·첫 자유투) + scoringLog(압축)."""
+    if not entries:
+        return None, None
+    log_src = entries[-SP_MAX_LOG:] if len(entries) > SP_MAX_LOG else entries
+    scoring_log = [
+        {'p': e['period'], 'r': e['remainingSec'], 'h': 1 if e['isHome'] else 0,
+         'hs': e['homeScore'], 'as': e['awayScore'], 'n': e['player'], 'c': e['points']}
+        for e in log_src
+    ]
+    firsts = {
+        'schema': FIRSTS_SCHEMA,
+        'updated_at': now_iso,
+        'incident_count': len(entries),
+        'scoring_log_count': len(scoring_log),
+        'firstScore': entries[0],
+        'first3pt': next((e for e in entries if e['points'] == 3), None),
+        'firstFt': next((e for e in entries if e['points'] == 1), None),
+    }
+    return firsts, scoring_log
+
+
+def _official_secs_from_clock(txt):
+    """'10:42' → 642 / '40.5' → 41 (남은 시간 초)."""
+    t = str(txt or '').strip()
+    if not t:
+        return 0
+    if ':' in t:
+        return minutes_to_sec(t)
+    try:
+        return max(0, int(round(float(t))))
+    except ValueError:
+        return 0
+
+
+def _kbl_period_label(q):
+    q = str(q or '').upper()
+    if q in ('Q1', 'Q2', 'Q3', 'Q4'):
+        return q
+    m = re.match(r'^(?:EQ|X|OT)(\d*)$', q)
+    if m:
+        n = to_int(m.group(1)) or 1
+        return '연장' if n <= 1 else f'연장{n}'
+    return q or 'Q'
+
+
+# ── KBL (api.kbl.or.kr · 0원) ───────────────────────────────────────────────
+def _kbl_match_gmkey(m, games):
+    for og in games or []:
+        if _supp_team_hit(m.get('home') or {}, og.get('home_code'), KBL_TEAM_META) and _supp_team_hit(m.get('away') or {}, og.get('away_code'), KBL_TEAM_META):
+            return og
+    return None
+
+
+def _kbl_fetch_detail_bundle(gmkey, meta, kmeta):
+    """KBL 공식 상세 응답 — /match/{gmkey} · /player-stat · /team-record · 문자중계(Q1~Q4+연장)."""
+    base = f'https://api.kbl.or.kr/match/{urllib.parse.quote(str(gmkey), safe="")}'
+
+    def get(url):
+        meta['requests'] += 1
+        doc, err = public_get_json(url, headers=KBL_PUBLIC_HEADERS)
+        if err:
+            kmeta['errors'].append(f'{urllib.parse.unquote(url.split("/match/")[-1])[:40]}: {str(err)[:70]}')
+        return doc
+
+    info = get(base)
+    if not isinstance(info, dict):
+        return None
+    trec = info.get('teamrecords') or {}
+    heq = (trec.get('home') or {}).get('scoreeq') if isinstance(trec.get('home'), dict) else None
+    ot_n = len(heq) if isinstance(heq, list) else 0
+    qs = ['Q1', 'Q2', 'Q3', 'Q4'] + [f'EQ{i}' for i in range(1, ot_n + 1)]
+    cast = []
+    for q in qs:
+        doc = get(f'{base}/text-cast?quarterList={q}')
+        if isinstance(doc, list):
+            cast.extend(doc)
+    pstat = get(f'{base}/player-stat')
+    trecord = get(f'{base}/team-record')
+    return {'info': info, 'player_stat': pstat, 'team_record': trecord, 'cast': cast}
+
+
+def _kbl_official_detail(match, info, player_stat, team_record, cast_events, now_iso):
+    """KBL 공식 API 응답 → detail 1건(KBL 값만) · 필수 값이 없으면 None."""
+    game = (info or {}).get('game') or {}
+    tcode_h, tcode_a = str(game.get('tcodeH') or ''), str(game.get('tcodeA') or '')
+    if not tcode_h or not tcode_a or not isinstance(player_stat, list) or not isinstance(team_record, list):
+        return None
+    rec_by = {}
+    for r in team_record:
+        if isinstance(r, dict) and r.get('tcode') and isinstance(r.get('records'), dict):
+            rec_by[str(r['tcode'])] = r['records']
+    if tcode_h not in rec_by or tcode_a not in rec_by:
+        return None
+
+    def team_stats(r):
+        fgt, fgtA = to_int(r.get('fgt')), to_int(r.get('fgtA'))
+        fg2, fg2A = to_int(r.get('fg')), to_int(r.get('fgA'))
+        tp, tpA = to_int(r.get('threep')), to_int(r.get('threepA'))
+        ft, ftA = to_int(r.get('ft')), to_int(r.get('ftA'))
+        if None in (fgt, fgtA, fg2, fg2A, tp, tpA, ft, ftA):
+            return None
+        return {
+            'fg': {'made': fgt, 'att': fgtA, 'pct': pct_of(fgt, fgtA)},
+            'fg2': {'made': fg2, 'att': fg2A, 'pct': pct_of(fg2, fg2A)},
+            'tp': {'made': tp, 'att': tpA, 'pct': pct_of(tp, tpA)},
+            'ft': {'made': ft, 'att': ftA, 'pct': pct_of(ft, ftA)},
+            'rebounds': to_int(r.get('rb')) or 0, 'assists': to_int(r.get('ast')) or 0,
+            'steals': to_int(r.get('stl')) or 0, 'blocks': to_int(r.get('bs')) or 0, 'turnovers': to_int(r.get('to')) or 0,
+        }
+
+    hs_t, as_t = team_stats(rec_by[tcode_h]), team_stats(rec_by[tcode_a])
+    if not hs_t or not as_t:
+        return None
+
+    sides = {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}}
+    for p in player_stat:
+        if not isinstance(p, dict):
+            continue
+        pl = p.get('player') or {}
+        r = p.get('records') or {}
+        tc = str(pl.get('tcode') or '')
+        side = 'home' if tc == tcode_h else ('away' if tc == tcode_a else None)
+        if not side:
+            continue
+        name = re.sub(r'\s+', ' ', str(pl.get('pname') or '')).strip()
+        if not name:
+            continue
+        mins = to_int(r.get('playMin')) or 0
+        secs = to_int(r.get('playSec')) or 0
+        min_sec = mins * 60 + secs
+        row = {
+            'id': str(pl.get('pcode') or ''),
+            'name': name,
+            'minutes': f'{mins}:{secs:02d}' if min_sec else '',
+            'min_sec': min_sec,
+            'points': to_int(r.get('score')) or 0,
+            'fg2': {'made': to_int(r.get('fg')) or 0, 'att': to_int(r.get('fgA')) or 0},
+            'tp': {'made': to_int(r.get('threep')) or 0, 'att': to_int(r.get('threepA')) or 0},
+            'ft': {'made': to_int(r.get('ft')) or 0, 'att': to_int(r.get('ftA')) or 0},
+            'rebounds': to_int(r.get('rb')) or 0, 'assists': to_int(r.get('ast')) or 0,
+            'steals': to_int(r.get('stl')) or 0, 'blocks': to_int(r.get('bs')) or 0, 'turnovers': to_int(r.get('to')) or 0,
+        }
+        # KBL 공식 startFlag=1 선발 5명
+        kind = 'starters' if to_int(p.get('startFlag')) == 1 else 'bench'
+        sides[side][kind].append(row)
+    for side in ('home', 'away'):
+        for kind in ('starters', 'bench'):
+            sides[side][kind].sort(key=lambda x: (-x['min_sec'], x['name']))
+    if not any(sides[s][k] for s in ('home', 'away') for k in ('starters', 'bench')):
+        return None
+
+    detail = assemble_basketball_detail(match, hs_t, as_t, sides, now_iso)
+    if not detail:
+        return None
+    detail['detail_source'] = 'kbl-official'
+    detail['date_kst'] = str(match.get('kickoff') or '')[:10]
+
+    # ── 문자중계에서 실제 득점 순서만 뽑아 firsts · scoringLog ──
+    evs = [e for e in (cast_events or []) if isinstance(e, dict) and str(e.get('a') or '') in KBL_CAST_SCORING]
+    evs.sort(key=lambda x: (to_int(x.get('n')) or 0))
+    h_sc = to_int((match.get('score') or {}).get('home'))
+    a_sc = to_int((match.get('score') or {}).get('away'))
+    entries = []
+    hs_run = as_run = 0
+    for e in evs:
+        tc = str(e.get('t') or '')
+        side = 'home' if tc == tcode_h else ('away' if tc == tcode_a else None)
+        if not side:
+            continue
+        pts = KBL_CAST_SCORING[str(e.get('a'))]
+        if side == 'home':
+            hs_run += pts
+        else:
+            as_run += pts
+        rem = (to_int(e.get('m')) or 0) * 60 + (to_int(e.get('s')) or 0)
+        team = match.get(side) or {}
+        entries.append({
+            'side': side, 'isHome': side == 'home',
+            'teamName': team.get('name') or '', 'teamShort': team.get('short') or '',
+            'player': re.sub(r'\s+', ' ', str(e.get('p') or '')).strip(),
+            'class': 'threePoints' if pts == 3 else ('onePoint' if pts == 1 else 'twoPoints'),
+            'points': pts, 'period': _kbl_period_label(e.get('q')), 'remainingSec': rem,
+            'remaining': '%d:%02d' % (rem // 60, rem % 60),
+            'homeScore': hs_run, 'awayScore': as_run, 'score': '%d:%d' % (hs_run, as_run),
+        })
+    # 문자중계 합계가 공식 최종 스코어와 정확히 같을 때만 반영(불일치 → firsts 없음)
+    if entries and h_sc is not None and a_sc is not None and hs_run == h_sc and as_run == a_sc:
+        firsts, scoring_log = _official_firsts(entries, now_iso)
+        if firsts:
+            detail['firsts'] = firsts
+            detail['scoringLog'] = scoring_log or []
+    if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
+        return None
+    return detail
+
+
+# ── NBA (ESPN 공개 summary JSON · 0원) ─────────────────────────────────────
+def _espn_find_event(m, events):
+    """우리 경기(홈·원정 영문 원문)와 ESPN 스코어보드 이벤트를 팀명으로 맞춘다."""
+    def names_of(t):
+        return [x for x in [t.get('name_raw'), t.get('name')] if x]
+
+    def hit(ours, espn_names):
+        for ours_raw in ours:
+            k = _ko_key(ours_raw)
+            if not k:
+                continue
+            for en in espn_names:
+                ek = _ko_key(en)
+                if not ek:
+                    continue
+                if k == ek or k.endswith(' ' + ek) or ek.endswith(' ' + k):
+                    return True
+        return False
+
+    ours_h = names_of(m.get('home') or {})
+    ours_a = names_of(m.get('away') or {})
+    if not ours_h or not ours_a:
+        return None
+    for ev in events or []:
+        comps = ((ev.get('competitions') or [{}])[0]).get('competitors') or []
+        side_names = {}
+        for c in comps:
+            t = c.get('team') or {}
+            if c.get('homeAway') in ('home', 'away'):
+                side_names[c['homeAway']] = [x for x in [t.get('displayName'), t.get('shortDisplayName'), t.get('name'), t.get('abbreviation'), t.get('location')] if x]
+        if hit(ours_h, side_names.get('home') or []) and hit(ours_a, side_names.get('away') or []):
+            return ev
+    return None
+
+
+def _espn_made_att(v):
+    m = re.match(r'^\s*(\d+)\s*-\s*(\d+)\s*$', str(v or ''))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def _espn_nba_official_detail(match, doc, now_iso):
+    """ESPN NBA summary → detail 1건 (박스스코어 · 팀 스탯 · plays 의 firsts)."""
+    if not isinstance(doc, dict):
+        return None
+    bs = doc.get('boxscore') or {}
+    teams = bs.get('teams') or []
+    players_blocks = bs.get('players') or []
+    if not isinstance(teams, list) or len(teams) < 2 or not isinstance(players_blocks, list):
+        return None
+    side_of_tid = {}
+    for t in teams:
+        if not isinstance(t, dict):
+            continue
+        tid = str(((t.get('team') or {}).get('id')) or '')
+        side = t.get('homeAway')
+        if tid and side in ('home', 'away'):
+            side_of_tid[tid] = side
+    if set(side_of_tid.values()) != {'home', 'away'}:
+        return None
+
+    def team_stats(t):
+        st = {}
+        for s in t.get('statistics') or []:
+            if isinstance(s, dict) and s.get('name'):
+                st[str(s['name'])] = s.get('displayValue')
+        fg = _espn_made_att(st.get('fieldGoalsMade-fieldGoalsAttempted'))
+        tp = _espn_made_att(st.get('threePointFieldGoalsMade-threePointFieldGoalsAttempted'))
+        ft = _espn_made_att(st.get('freeThrowsMade-freeThrowsAttempted'))
+        if not fg or not tp or not ft:
+            return None
+        fg2m, fg2a = fg[0] - tp[0], fg[1] - tp[1]
+        to = to_int(st.get('turnovers'))
+        if to is None:
+            to = to_int(st.get('totalTurnovers')) or 0
+        return {
+            'fg': {'made': fg[0], 'att': fg[1], 'pct': pct_of(fg[0], fg[1])},
+            'fg2': {'made': fg2m, 'att': fg2a, 'pct': pct_of(fg2m, fg2a)},
+            'tp': {'made': tp[0], 'att': tp[1], 'pct': pct_of(tp[0], tp[1])},
+            'ft': {'made': ft[0], 'att': ft[1], 'pct': pct_of(ft[0], ft[1])},
+            'rebounds': to_int(st.get('totalRebounds')) or 0,
+            'assists': to_int(st.get('assists')) or 0,
+            'steals': to_int(st.get('steals')) or 0,
+            'blocks': to_int(st.get('blocks')) or 0,
+            'turnovers': to or 0,
+        }
+
+    stats_by_side = {}
+    for t in teams:
+        if not isinstance(t, dict):
+            continue
+        tid = str(((t.get('team') or {}).get('id')) or '')
+        side = side_of_tid.get(tid)
+        if side:
+            stats_by_side[side] = team_stats(t)
+    if not stats_by_side.get('home') or not stats_by_side.get('away'):
+        return None
+
+    sides = {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}}
+    player_names = {}
+    for blk in players_blocks:
+        if not isinstance(blk, dict):
+            continue
+        tid = str(((blk.get('team') or {}).get('id')) or '')
+        side = side_of_tid.get(tid)
+        if not side:
+            continue
+        for st in blk.get('statistics') or []:
+            if not isinstance(st, dict):
+                continue
+            keys = [str(k) for k in (st.get('keys') or [])]
+            if 'points' not in keys:
+                continue
+            for a in st.get('athletes') or []:
+                if not isinstance(a, dict):
+                    continue
+                ath = a.get('athlete') or {}
+                name = re.sub(r'\s+', ' ', str(ath.get('displayName') or '')).strip()
+                if not name:
+                    continue
+                player_names[str(ath.get('id') or '')] = name
+                if a.get('didNotPlay'):
+                    continue
+                vals = a.get('stats') if isinstance(a.get('stats'), list) else []
+
+                def gv(key):
+                    return vals[keys.index(key)] if key in keys and keys.index(key) < len(vals) else ''
+
+                mins_txt = str(gv('minutes') or '').strip()
+                min_sec = _official_secs_from_clock(mins_txt) if mins_txt else 0
+                fg_v = _espn_made_att(gv('fieldGoalsMade-fieldGoalsAttempted')) or (0, 0)
+                tp_v = _espn_made_att(gv('threePointFieldGoalsMade-threePointFieldGoalsAttempted')) or (0, 0)
+                ft_v = _espn_made_att(gv('freeThrowsMade-freeThrowsAttempted')) or (0, 0)
+                row = {
+                    'id': str(ath.get('id') or ''),
+                    'name': name,
+                    'minutes': (f'{min_sec // 60}:{min_sec % 60:02d}' if min_sec else ''),
+                    'min_sec': min_sec,
+                    'points': to_int(gv('points')) or 0,
+                    'fg2': {'made': fg_v[0] - tp_v[0], 'att': fg_v[1] - tp_v[1]},
+                    'tp': {'made': tp_v[0], 'att': tp_v[1]},
+                    'ft': {'made': ft_v[0], 'att': ft_v[1]},
+                    'rebounds': to_int(gv('rebounds')) or 0,
+                    'assists': to_int(gv('assists')) or 0,
+                }
+                kind = 'starters' if a.get('starter') else 'bench'
+                sides[side][kind].append(row)
+    for side in ('home', 'away'):
+        for kind in ('starters', 'bench'):
+            sides[side][kind].sort(key=lambda x: (-x['min_sec'], x['name']))
+    if not any(sides[s][k] for s in ('home', 'away') for k in ('starters', 'bench')):
+        return None
+
+    detail = assemble_basketball_detail(match, stats_by_side['home'], stats_by_side['away'], sides, now_iso)
+    if not detail:
+        return None
+    detail['detail_source'] = 'espn-nba'
+    detail['date_kst'] = str(match.get('kickoff') or '')[:10]
+
+    # ── plays 의 실제 득점(scoringPlay) → firsts · scoringLog ──
+    plays = doc.get('plays') if isinstance(doc.get('plays'), list) else []
+    entries = []
+    for p in plays:
+        if not isinstance(p, dict) or not p.get('scoringPlay'):
+            continue
+        pts = to_int(p.get('scoreValue')) or 0
+        if pts <= 0:
+            continue
+        side = side_of_tid.get(str((p.get('team') or {}).get('id') or ''))
+        if not side:
+            continue
+        per = to_int((p.get('period') or {}).get('number')) or 1
+        if per <= 4:
+            label = f'Q{per}'
+        else:
+            label = '연장' if per == 5 else f'연장{per - 4}'
+        rem = _official_secs_from_clock((p.get('clock') or {}).get('displayValue'))
+        pl_name = ''
+        for part in p.get('participants') or []:
+            aid = str(((part or {}).get('athlete') or {}).get('id') or '')
+            if aid and aid in player_names:
+                pl_name = player_names[aid]
+                break
+        team = match.get(side) or {}
+        hs_after = to_int(p.get('homeScore'))
+        as_after = to_int(p.get('awayScore'))
+        if hs_after is None or as_after is None:
+            continue
+        entries.append({
+            'side': side, 'isHome': side == 'home',
+            'teamName': team.get('name') or '', 'teamShort': team.get('short') or '',
+            'player': pl_name,
+            'class': 'threePoints' if pts == 3 else ('onePoint' if pts == 1 else 'twoPoints'),
+            'points': pts, 'period': label, 'remainingSec': rem,
+            'remaining': '%d:%02d' % (rem // 60, rem % 60),
+            'homeScore': hs_after, 'awayScore': as_after, 'score': '%d:%d' % (hs_after, as_after),
+        })
+    h_sc = to_int((match.get('score') or {}).get('home'))
+    a_sc = to_int((match.get('score') or {}).get('away'))
+    if entries and h_sc is not None and a_sc is not None and entries[-1]['homeScore'] == h_sc and entries[-1]['awayScore'] == a_sc:
+        firsts, scoring_log = _official_firsts(entries, now_iso)
+        if firsts:
+            detail['firsts'] = firsts
+            detail['scoringLog'] = scoring_log or []
+    if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
+        return None
+    return detail
+
+
+# ── WKBL (www.wkbl.or.kr · 0원) ─────────────────────────────────────────────
+def _wkbl_schedule_rows(date_kst):
+    """WKBL 모바일 일정 페이지 → 그 날짜 경기의 결과 링크 파라미터·팀 코드. 반환 (rows, err, requests)."""
+    ym = str(date_kst or '')[:7].replace('-', '')
+    txt, err = public_get_text(f"{WKBL_MOBILE_SCHEDULE_URL}?{urllib.parse.urlencode({'sch_ym': ym})}", headers=WKBL_PUBLIC_HEADERS)
+    if err or not txt:
+        return [], err or 'empty', 1
+    ds = str(date_kst or '')
+    mmdd = f'{ds[5:7]}.{ds[8:10]}' if len(ds) >= 10 else ''
+    rows = []
+    for href, body in re.findall(r'<li>\s*<a href="([^"]*)"[^>]*class="link_detail">(.*?)</a>\s*</li>', txt, re.S):
+        dm = re.search(r'<span class="date">\s*([0-9]{1,2}\.[0-9]{1,2})\s*</span>', body)
+        if not dm or dm.group(1) != mmdd:
+            continue
+        codes = []
+        for blk in re.findall(r'<div class="wrap_team">(.*?)</div>', body, re.S):
+            cm = re.search(r'teamlogo_(\d+)\.png', blk)
+            if cm:
+                codes.append(cm.group(1))
+        if len(codes) != 2 or codes[0] not in WKBL_TEAM_META or codes[1] not in WKBL_TEAM_META:
+            continue
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(str(href))).query)
+        rows.append({
+            'home_code': codes[0], 'away_code': codes[1],
+            'season_gu': (q.get('season_gu') or [''])[0], 'game_type': (q.get('game_type') or [''])[0],
+            'game_no': (q.get('game_no') or [''])[0], 'ym': (q.get('ym') or [ym])[0],
+        })
+    return rows, None, 1
+
+
+def _strip_tags(s):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', str(s or '')))).strip()
+
+
+def _wkbl_parse_boxscore(txt):
+    """ajax_game_result_2.asp 응답(양 팀 선수 박스스코어 표 2개) → [{label, players[], total{}}]."""
+    blocks = re.split(r'<h4[^>]*class="tit_area[^>]*>', str(txt or ''))[1:]
+    out = []
+    for blk in blocks:
+        m = re.search(r'data-kr="([^"]+)"', blk)
+        label = html.unescape(m.group(1)).strip() if m else _strip_tags(blk.split('</h4>')[0])
+        body = blk.split('</h4>', 1)[1] if '</h4>' in blk else blk
+        tbody = re.search(r'<tbody[^>]*>(.*?)</tbody>', body, re.S)
+        tfoot = re.search(r'<tfoot[^>]*>(.*?)</tfoot>', body, re.S)
+
+        def rows_of(seg):
+            res = []
+            for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', seg or '', re.S):
+                cells = [_strip_tags(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)]
+                if cells:
+                    res.append(cells)
+            return res
+
+        players = []
+        for cells in rows_of(tbody.group(1) if tbody else ''):
+            if len(cells) < 15:
+                continue
+            name = cells[0]
+            if not name or name == '팀합계':
+                continue
+            p2 = _espn_made_att(cells[3]) or (0, 0)
+            p3 = _espn_made_att(cells[4]) or (0, 0)
+            pf = _espn_made_att(cells[5]) or (0, 0)
+            min_sec = minutes_to_sec(cells[2]) if ':' in cells[2] else 0
+            players.append({
+                'name': name, 'position': cells[1],
+                'minutes': cells[2] if min_sec else '', 'min_sec': min_sec,
+                'fg2': {'made': p2[0], 'att': p2[1]}, 'tp': {'made': p3[0], 'att': p3[1]}, 'ft': {'made': pf[0], 'att': pf[1]},
+                'rebounds': to_int(cells[8]) or 0, 'assists': to_int(cells[9]) or 0,
+                'fouls': to_int(cells[10]) or 0, 'steals': to_int(cells[11]) or 0,
+                'turnovers': to_int(cells[12]) or 0, 'blocks': to_int(cells[13]) or 0,
+                'points': to_int(cells[14]) or 0,
+            })
+        total = None
+        for cells in rows_of(tfoot.group(1) if tfoot else ''):
+            if len(cells) >= 14:
+                p2 = _espn_made_att(cells[2]) or (0, 0)
+                p3 = _espn_made_att(cells[3]) or (0, 0)
+                pf = _espn_made_att(cells[4]) or (0, 0)
+                total = {
+                    'fg2': {'made': p2[0], 'att': p2[1]}, 'tp': {'made': p3[0], 'att': p3[1]}, 'ft': {'made': pf[0], 'att': pf[1]},
+                    'rebounds': to_int(cells[7]) or 0, 'assists': to_int(cells[8]) or 0,
+                    'fouls': to_int(cells[9]) or 0, 'steals': to_int(cells[10]) or 0,
+                    'turnovers': to_int(cells[11]) or 0, 'blocks': to_int(cells[12]) or 0,
+                    'points': to_int(cells[13]) or 0,
+                }
+                break
+        out.append({'label': label, 'players': players, 'total': total})
+    return out
+
+
+def _wkbl_fetch_boxscore(row, meta, wmeta):
+    if not (row.get('season_gu') and row.get('game_type') and row.get('game_no')):
+        return None
+    url = f'{WKBL_PC_BASE}/game/ajax/ajax_game_result_2.asp'
+    meta['requests'] += 1
+    txt, err = public_get_text(
+        url,
+        headers={'Accept': 'text/html,*/*;q=0.8', 'Referer': f'{WKBL_PC_BASE}/game/result.asp', 'X-Requested-With': 'XMLHttpRequest'},
+        data={'season_gu': row['season_gu'], 'game_type': row['game_type'], 'game_no': row['game_no'], 'ym': row.get('ym') or '', 'h_player': '', 'a_player': ''},
+    )
+    if err or not txt:
+        wmeta['errors'].append(f'game {row.get("game_no")}: {str(err or "empty")[:70]}')
+        return None
+    return _wkbl_parse_boxscore(txt)
+
+
+def _wkbl_official_detail(match, box, now_iso):
+    """WKBL 공식 선수 박스스코어·팀 합계 → detail 1건. (선발 표시·firsts 는 공식 응답에 없어 넣지 않는다)"""
+    if not isinstance(box, list) or len(box) < 2:
+        return None
+    home = match.get('home') or {}
+    away = match.get('away') or {}
+
+    def side_of(label):
+        lbl = _ko_key(label)
+        for side, team in (('home', home), ('away', away)):
+            for n in (team.get('name'), team.get('short')):
+                k = _ko_key(n)
+                if lbl and k and (lbl in k or k in lbl):
+                    return side
+        return None
+
+    by_side = {}
+    for i, b in enumerate(box[:2]):
+        side = side_of(b.get('label') or '') or ('home' if i == 0 else 'away')
+        by_side[side] = b
+    if 'home' not in by_side or 'away' not in by_side:
+        return None
+
+    def team_stats(b):
+        t = b.get('total') or {}
+        fg2, tp, ft = t.get('fg2') or {}, t.get('tp') or {}, t.get('ft') or {}
+        if not (fg2 and tp and ft):
+            return None
+        fgm, fga = (fg2.get('made') or 0) + (tp.get('made') or 0), (fg2.get('att') or 0) + (tp.get('att') or 0)
+        return {
+            'fg': {'made': fgm, 'att': fga, 'pct': pct_of(fgm, fga)},
+            'fg2': {'made': fg2.get('made') or 0, 'att': fg2.get('att') or 0, 'pct': pct_of(fg2.get('made') or 0, fg2.get('att') or 0)},
+            'tp': {'made': tp.get('made') or 0, 'att': tp.get('att') or 0, 'pct': pct_of(tp.get('made') or 0, tp.get('att') or 0)},
+            'ft': {'made': ft.get('made') or 0, 'att': ft.get('att') or 0, 'pct': pct_of(ft.get('made') or 0, ft.get('att') or 0)},
+            'rebounds': t.get('rebounds') or 0, 'assists': t.get('assists') or 0,
+            'steals': t.get('steals') or 0, 'blocks': t.get('blocks') or 0, 'turnovers': t.get('turnovers') or 0,
+        }
+
+    hs_t, as_t = team_stats(by_side['home']), team_stats(by_side['away'])
+    if not hs_t or not as_t:
+        return None
+    sides = {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}}
+    for side in ('home', 'away'):
+        for i, p in enumerate(by_side[side].get('players') or []):
+            row = {
+                'id': f'{side}-{i}', 'name': p['name'], 'minutes': p['minutes'], 'min_sec': p['min_sec'],
+                'points': p['points'], 'fg2': p['fg2'], 'tp': p['tp'], 'ft': p['ft'],
+                'rebounds': p['rebounds'], 'assists': p['assists'],
+                'steals': p['steals'], 'blocks': p['blocks'], 'turnovers': p['turnovers'],
+            }
+            sides[side]['bench'].append(row)
+        sides[side]['bench'].sort(key=lambda x: (-x['min_sec'], x['name']))
+    if not any(sides[s]['bench'] for s in ('home', 'away')):
+        return None
+    detail = assemble_basketball_detail(match, hs_t, as_t, sides, now_iso)
+    if not detail:
+        return None
+    detail['detail_source'] = 'wkbl-official'
+    detail['date_kst'] = str(match.get('kickoff') or '')[:10]
+    detail['starters_available'] = False
+    if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
+        return None
+    return detail
+
+
+# ── KOVO V리그 (user-api.kovo.co.kr · 0원) ─────────────────────────────────
+def _kovo_current_schedule(meta, kmeta):
+    """2026-27 V리그(gcode=001 · 정규리그 201) 일정 → {gnum: game} · seasonCode. 실패 시 ({}, '')."""
+    doc, err = public_get_json(f'{KOVO_API_BASE}/stat/season-list?gcode=001', headers=KOVO_HEADERS)
+    meta['requests'] += 1
+    if err or not isinstance(doc, dict) or not isinstance(doc.get('payload'), list) or not doc['payload']:
+        kmeta['errors'].append(f'season-list: {str(err or "empty")[:70]}')
+        return {}, ''
+    season = None
+    for s in doc['payload']:
+        if isinstance(s, dict) and any(isinstance(l, dict) and str(l.get('leagueCode')) == '201' for l in (s.get('leagues') or [])):
+            season = s
+    if not season:
+        return {}, ''
+    sc = str(season.get('seasonCode') or '')
+    q = urllib.parse.urlencode({'gcode': '001', 'seasonCode': sc, 'leagueCode': '201', 'size': 500})
+    doc2, err2 = public_get_json(f'{KOVO_API_BASE}/stat/game-schedule?{q}', headers=KOVO_HEADERS)
+    meta['requests'] += 1
+    if err2 or not isinstance(doc2, dict):
+        kmeta['errors'].append(f'game-schedule: {str(err2 or "empty")[:70]}')
+        return {}, sc
+    content = ((doc2.get('payload') or {}).get('content') or [])
+    games = {}
+    for g in content:
+        if isinstance(g, dict) and g.get('gnum') is not None:
+            games[str(g.get('gdate') or '') + '|' + str(g.get('gnum'))] = g
+    kmeta['events'] = len(games)
+    return games, sc
+
+
+def _kovo_match_game(m, games, date_kst):
+    gender = '1' if str(m.get('league_id') or '') == 'api-vbl-l151' else '2'
+    for key, g in (games or {}).items():
+        if not str(key).startswith(str(date_kst) + '|'):
+            continue
+        if str(g.get('gender') or '') != gender:
+            continue
+        if (_supp_team_hit(m.get('home') or {}, str(g.get('hcode') or ''), KOVO_TEAM_META, KOVO_TEAM_ALIASES)
+                and _supp_team_hit(m.get('away') or {}, str(g.get('acode') or ''), KOVO_TEAM_META, KOVO_TEAM_ALIASES)):
+            return g
+    return None
+
+
+def _kovo_fetch_game(gnum, season_code, meta, kmeta):
+    q = urllib.parse.urlencode({'gcode': '001', 'seasonCode': season_code, 'lang': 'ko'})
+    doc, err = public_get_json(f'{KOVO_API_BASE}/stat/game-schedule/{urllib.parse.quote(str(gnum))}?{q}', headers=KOVO_HEADERS)
+    meta['requests'] += 1
+    if err or not isinstance(doc, dict) or not isinstance(doc.get('payload'), dict):
+        kmeta['errors'].append(f'game {gnum}: {str(err or "empty")[:70]}')
+        return None
+    return doc['payload']
+
+
+def _kovo_official_detail(match, payload, now_iso):
+    """KOVO 공식 경기 기록 → 배구 상세 1건 (선수 기록 · 팀 스탯 · 1세트 선발 ynS1 == '-1')."""
+    if not isinstance(payload, dict):
+        return None
+    game = payload.get('game') or {}
+    players = payload.get('player') or []
+    teams = payload.get('team') or []
+    if not isinstance(players, list) or not players or not isinstance(teams, list) or not teams:
+        return None
+    hcode, acode = str(game.get('hcode') or ''), str(game.get('acode') or '')
+    by_code = {str(t.get('tcode')): t for t in teams if isinstance(t, dict)}
+    if hcode not in by_code or acode not in by_code:
+        return None
+
+    def gi(d, k):
+        v = d.get(k)
+        if isinstance(v, bool):
+            return 0
+        if isinstance(v, (int, float)):
+            return int(v)
+        return to_int(v) or 0
+
+    def team_stats(t):
+        att, made = gi(t, 'att'), gi(t, 'ats')
+        return {
+            'points': gi(t, 'point'),
+            'attack': {'made': made, 'att': att, 'pct': pct_of(made, att)},
+            'block': gi(t, 'bs'), 'serve': gi(t, 'ss'), 'dig': gi(t, 'ds'),
+            'set': gi(t, 'sets'), 'receive': gi(t, 'rs'), 'errors': gi(t, 'err'),
+        }
+
+    sides = {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}}
+    for p in players:
+        if not isinstance(p, dict):
+            continue
+        tc = str(p.get('tcode') or '')
+        side = 'home' if tc == hcode else ('away' if tc == acode else None)
+        if not side:
+            continue
+        name = re.sub(r'\s+', ' ', str(p.get('pname') or '')).strip()
+        if not name:
+            continue
+        att, made = gi(p, 'att'), gi(p, 'ats')
+        row = {
+            'id': str(p.get('pcode') or ''), 'name': name, 'position': str(p.get('position') or ''),
+            'points': gi(p, 'point'),
+            'attack': {'made': made, 'att': att, 'pct': pct_of(made, att)},
+            'block': gi(p, 'bs'), 'serve': gi(p, 'ss'), 'dig': gi(p, 'ds'),
+            'set': gi(p, 'sets'), 'receive': gi(p, 'rs'), 'errors': gi(p, 'err'),
+        }
+        # KOVO ynS1 == '-1' = 1세트 선발(리베로 포함) · 그 외는 교체/벤치
+        kind = 'starters' if str(p.get('ynS1') or '') == '-1' else 'bench'
+        sides[side][kind].append(row)
+    for side in ('home', 'away'):
+        for kind in ('starters', 'bench'):
+            sides[side][kind].sort(key=lambda x: (-x['points'], x['name']))
+    if not any(sides[s][k] for s in ('home', 'away') for k in ('starters', 'bench')):
+        return None
+
+    def best(lst, fn):
+        return max(lst, key=fn) if lst else None
+
+    def lead(fn, extra=None):
+        out = {}
+        for side in ('home', 'away'):
+            lst = sides[side]['starters'] + sides[side]['bench']
+            p = best(lst, fn)
+            if not p:
+                out[side] = None
+                continue
+            c = {'id': p['id'], 'name': p['name'], 'value': fn(p)}
+            if extra:
+                c.update(extra(p))
+            out[side] = c
+        return out
+
+    leaders = {
+        'points': lead(lambda p: (p['points'], p['attack']['made'], p['block'], p['serve']),
+                       lambda p: {'attack': p['attack']['made'], 'att': p['attack']['att'], 'block': p['block'], 'serve': p['serve']}),
+        'attack': lead(lambda p: (p['attack']['made'], p['attack']['att']), lambda p: {'att': p['attack']['att'], 'pct': p['attack']['pct']}),
+        'block': lead(lambda p: (p['block'], p['points']), lambda p: {'points': p['points']}),
+        'serve': lead(lambda p: (p['serve'], p['points']), lambda p: {'points': p['points']}),
+        'dig': lead(lambda p: (p['dig'], p['receive']), lambda p: {'receive': p['receive']}),
+    }
+    sc = match.get('score') or {}
+    detail = {
+        'schema': DETAIL_SCHEMA,
+        'source': SOURCE,
+        'match_id': match.get('id'),
+        'sport': 'volleyball',
+        'status': match.get('status'),
+        'updated_at': now_iso,
+        'api_game_id': match.get('api_id'),
+        'date_kst': str(match.get('kickoff') or '')[:10],
+        'detail_source': 'kovo-official',
+        'score': {'home': to_int(sc.get('home')), 'away': to_int(sc.get('away'))},
+        'home': {'name': (match.get('home') or {}).get('name'), 'short': (match.get('home') or {}).get('short')},
+        'away': {'name': (match.get('away') or {}).get('name'), 'short': (match.get('away') or {}).get('short')},
+        'team_stats': {'home': team_stats(by_code[hcode]), 'away': team_stats(by_code[acode])},
+        'players': sides,
+        'leaders': leaders,
+        'mvp': None,
+        'sets': {
+            'labels': ['1세트', '2세트', '3세트', '4세트', '5세트'],
+            'home': [gi(game, f'hs{i}point') for i in range(1, 6)],
+            'away': [gi(game, f'as{i}point') for i in range(1, 6)],
+        },
+    }
+    if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
+        return None
+    return detail
+
+
+# ── 공통 수집기 ────────────────────────────────────────────────────────────
+def _official_want(mid, m, existing, index, now_ts):
+    """이번 실행에서 공식 API 상세를 새로 만들지 판단(이미 상세가 있으면 재호출 0회)."""
+    if mid in (existing or {}):
+        return False
+    if str(m.get('status')) not in ('live', 'finished'):
+        return False
+    e = (index or {}).get(mid)
+    if isinstance(e, dict):
+        if str(m.get('status')) == 'finished' and str(e.get('status')) == 'finished':
+            return False
+        try:
+            upd = datetime.fromisoformat(str(e.get('updated_at'))).timestamp()
+        except (TypeError, ValueError):
+            upd = None
+        if upd is not None and (now_ts - upd) < OFFICIAL_LIVE_COOLDOWN_SEC:
+            return False
+    return True
+
+
+def collect_official_details(matches, existing_details, index, date_kst, now, now_iso):
+    """v3.3.4 — 0원 공식 공개 API 상세 수집(KBL · NBA ESPN · WKBL · KOVO V리그).
+    · existing_details(API-Sports/SportsAPI Pro 가 먼저 만든 상세)의 id 는 건드리지 않는다.
+    · index(detail_index.json): 종료 경기의 상세가 이미 있으면 재호출 0회 · 진행 중은 8분 쿨다운.
+    반환 (details, meta) · API-Sports / SportsAPI Pro 호출 0회."""
+    meta = {'sources': {'kbl': {}, 'espn_nba': {}, 'wkbl': {}, 'kovo': {}}, 'fetched': [], 'skipped': [], 'errors': [], 'requests': 0, 'api_calls': 0}
+    out = {}
+    if not matches or not date_kst:
+        return out, meta
+    idx = index if isinstance(index, dict) else {}
+    now_ts = now.timestamp()
+
+    # ── KBL ──
+    kmeta = {'events': 0, 'matched': 0, 'fetched': [], 'skipped': [], 'errors': []}
+    meta['sources']['kbl'] = kmeta
+    cand = [m for m in matches if m.get('sport') == 'basketball' and str(m.get('league_id') or '') == 'kbl'
+            and _official_want(m.get('id'), m, existing_details, idx, now_ts) and m.get('id') not in out]
+    if cand:
+        try:
+            games, err, reqs = _kbl_public_games(date_kst)
+        except Exception as e:  # noqa: BLE001
+            games, err, reqs = [], f'{type(e).__name__}: {e}', 1
+        meta['requests'] += reqs
+        kmeta['events'] = len(games or [])
+        if err:
+            kmeta['errors'].append(str(err)[:100])
+        for m in cand:
+            og = _kbl_match_gmkey(m, games)
+            if not og or not og.get('gmkey'):
+                kmeta['skipped'].append(m.get('id'))
+                continue
+            kmeta['matched'] += 1
+            bundle = _kbl_fetch_detail_bundle(og['gmkey'], meta, kmeta)
+            if not bundle:
+                continue
+            det = _kbl_official_detail(m, bundle.get('info'), bundle.get('player_stat'), bundle.get('team_record'), bundle.get('cast'), now_iso)
+            if det:
+                out[m['id']] = det
+                kmeta['fetched'].append(m['id'])
+                meta['fetched'].append(m['id'])
+
+    # ── NBA (ESPN) ──
+    emeta = {'events': 0, 'matched': 0, 'fetched': [], 'skipped': [], 'errors': []}
+    meta['sources']['espn_nba'] = emeta
+    cand = [m for m in matches if m.get('sport') == 'basketball' and str(m.get('league_id') or '') == 'nba'
+            and _official_want(m.get('id'), m, existing_details, idx, now_ts) and m.get('id') not in out]
+    if cand:
+        sb_events = []
+        for off in (-1, 0):
+            d = shift_date_kst(date_kst, off).replace('-', '')
+            doc, err = public_get_json(ESPN_NBA_SCOREBOARD_URL.format(dates=d))
+            meta['requests'] += 1
+            if err or not isinstance(doc, dict):
+                emeta['errors'].append(f'scoreboard {d}: {str(err or "empty")[:60]}')
+                continue
+            for ev in doc.get('events') or []:
+                if isinstance(ev, dict) and ev.get('id'):
+                    sb_events.append(ev)
+        emeta['events'] = len(sb_events)
+        for m in cand:
+            ev = _espn_find_event(m, sb_events)
+            if not ev:
+                emeta['skipped'].append(m.get('id'))
+                continue
+            emeta['matched'] += 1
+            doc, err = public_get_json(ESPN_NBA_SUMMARY_URL.format(event=urllib.parse.quote(str(ev.get('id')))))
+            meta['requests'] += 1
+            if err or not isinstance(doc, dict):
+                emeta['errors'].append(f'{m.get("id")}: {str(err or "empty")[:60]}')
+                continue
+            det = _espn_nba_official_detail(m, doc, now_iso)
+            if det:
+                out[m['id']] = det
+                emeta['fetched'].append(m['id'])
+                meta['fetched'].append(m['id'])
+            else:
+                emeta['errors'].append(f'{m.get("id")}: parse failed')
+
+    # ── WKBL ──
+    wmeta = {'events': 0, 'matched': 0, 'fetched': [], 'skipped': [], 'errors': []}
+    meta['sources']['wkbl'] = wmeta
+    cand = [m for m in matches if m.get('sport') == 'basketball' and str(m.get('league_id') or '') == 'wkbl'
+            and _official_want(m.get('id'), m, existing_details, idx, now_ts) and m.get('id') not in out]
+    if cand:
+        try:
+            rows, err, reqs = _wkbl_schedule_rows(date_kst)
+        except Exception as e:  # noqa: BLE001
+            rows, err, reqs = [], f'{type(e).__name__}: {e}', 1
+        meta['requests'] += reqs
+        wmeta['events'] = len(rows or [])
+        if err:
+            wmeta['errors'].append(str(err)[:100])
+        for m in cand:
+            row = None
+            for r in rows or []:
+                if (_supp_team_hit(m.get('home') or {}, r['home_code'], WKBL_TEAM_META, WKBL_SCHEDULE_ALIASES)
+                        and _supp_team_hit(m.get('away') or {}, r['away_code'], WKBL_TEAM_META, WKBL_SCHEDULE_ALIASES)):
+                    row = r
+                    break
+            if not row:
+                wmeta['skipped'].append(m.get('id'))
+                continue
+            wmeta['matched'] += 1
+            box = _wkbl_fetch_boxscore(row, meta, wmeta)
+            det = _wkbl_official_detail(m, box, now_iso) if box else None
+            if det:
+                out[m['id']] = det
+                wmeta['fetched'].append(m['id'])
+                meta['fetched'].append(m['id'])
+
+    # ── KOVO V리그 (남·여) ──
+    vmeta = {'events': 0, 'matched': 0, 'fetched': [], 'skipped': [], 'errors': []}
+    meta['sources']['kovo'] = vmeta
+    cand = [m for m in matches if m.get('sport') == 'volleyball' and str(m.get('league_id') or '') in ('api-vbl-l151', 'api-vbl-l152')
+            and _official_want(m.get('id'), m, existing_details, idx, now_ts) and m.get('id') not in out]
+    if cand:
+        games, season = _kovo_current_schedule(meta, vmeta)
+        vmeta['season'] = season
+        for m in cand:
+            g = _kovo_match_game(m, games, date_kst)
+            if not g:
+                vmeta['skipped'].append(m.get('id'))
+                continue
+            vmeta['matched'] += 1
+            payload = _kovo_fetch_game(g.get('gnum'), season, meta, vmeta)
+            det = _kovo_official_detail(m, payload, now_iso) if payload else None
+            if det:
+                out[m['id']] = det
+                vmeta['fetched'].append(m['id'])
+                meta['fetched'].append(m['id'])
+
+    for name in ('kbl', 'espn_nba', 'wkbl', 'kovo'):
+        for e in meta['sources'][name].get('errors') or []:
+            meta['errors'].append(f'{name}: {e}')
+    return out, meta
+
+
 def update_agency_info_if_possible():
     """v3.3.2 — 에이전시 v2 스냅샷이 있으면 공개 JSON(agency_info.json)을 자동 재생성한다(실패 시 기존 파일 보존)."""
     base = BASE_DIR
@@ -3727,6 +4697,12 @@ def run_free_update(args, now):
         matches = new_all
         per_sport.setdefault(sport, {})['supplement'] = smeta
         log(f"[teamlook-sync] {sport}: espn supplement why={why} events={smeta['events']} updated={smeta['updated']} added={smeta['added']} requests={smeta['requests']} errors={smeta['errors'][:2]}")
+    _reloc = 0
+    for _m in matches:
+        if apply_team_ko_to_match(_m):
+            _reloc += 1
+    if _reloc:
+        log(f'[teamlook-sync] free-update team_ko re-applied(league override 포함): {_reloc} matches')
     finished_now = newly_finished_transitions(prev, matches)
     ft = finish_trigger_tables(finished_now)
     trigger = None
@@ -3748,6 +4724,19 @@ def run_free_update(args, now):
     payload.update({'schema': SCHEMA, 'source': SOURCE, 'is_real': True, 'date_kst': date_kst, 'updated_at': now_iso,
                     'counts': counts, 'sports': per_sport, 'team_ko_version': TEAM_KO_VERSION,
                     'standings': standings_block, 'matches': matches, 'matches_future': future_matches})
+    # v3.3.4 — 0원 공식 공개 API 상세(KBL · NBA ESPN · WKBL · KOVO) — --free-update 에서도 채운다(API-Sports 호출 0회)
+    try:
+        _idx = fetch_detail_index(args.worker_url)
+        off_details, off_meta = collect_official_details(matches, {}, _idx, date_kst, now, now_iso)
+        if off_details:
+            payload['details'] = off_details
+        payload['detail_meta'] = {'official': off_meta}
+        log(f"[teamlook-sync] free-update official details: fetched={len(off_meta['fetched'])} requests={off_meta['requests']} "
+            f"kbl={len(off_meta['sources']['kbl']['fetched'])} nba_espn={len(off_meta['sources']['espn_nba']['fetched'])} "
+            f"wkbl={len(off_meta['sources']['wkbl']['fetched'])} kovo={len(off_meta['sources']['kovo']['fetched'])} "
+            f"errors={off_meta['errors'][:3]}")
+    except Exception as e:  # noqa: BLE001
+        log(f'[teamlook-sync] free-update official details failed: {type(e).__name__}: {e}')
     if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k not in ('matches', 'matches_future', 'details')}, ensure_ascii=False)):
         log('[teamlook-sync] 금지 용어 감지 — 저장 중단')
         return 1
@@ -3919,6 +4908,10 @@ def main():
     counts = {s: sum(1 for m in all_matches if m['sport'] == s) for s in SPORTS}
     counts['total'] = len(all_matches)
     counts['future'] = len(future_matches)
+    # v3.3.4 — 리그 조건 분기(team_ko league_overrides) 포함 재적용: 배구 남자부 'KB Stars' → 의정부 KB손해보험 스타즈
+    _reloc = sum(1 for _m in all_matches if apply_team_ko_to_match(_m))
+    if _reloc:
+        log(f'[teamlook-sync] team_ko re-applied(league override 포함): {_reloc} matches')
 
     if not all_matches:
         log('[teamlook-sync] 수집 결과 0경기 — 기존 JSON 유지 (덮어쓰지 않음)')
@@ -3960,6 +4953,23 @@ def main():
         per_sport.setdefault('basketball', {})['detail_fetched'] = len(details)
         quota.setdefault('basketball', {})['calls_this_run'] = (quota.get('basketball', {}).get('calls_this_run') or 0) + detail_meta.get('calls', 0)
         log(f"[teamlook-sync] details: fetched={detail_meta['fetched']} calls={detail_meta['calls']} skipped={len(detail_meta['skipped'])} remaining_after={actual} errors={detail_meta['errors'][:3]}")
+
+    # v3.3.4 — 0원 공식 공개 API 상세 기록(KBL · NBA ESPN · WKBL · KOVO V리그) — API-Sports / SportsAPI Pro 호출 0회
+    #   · 위에서 이미 상세를 채운 경기(existing=details)는 건드리지 않는다 · 종료 상세가 이미 있으면 재호출 0회
+    if not args.cache_dir:
+        try:
+            _idx = fetch_detail_index('' if args.cache_dir else args.worker_url)
+            off_details, off_meta = collect_official_details(all_matches, details, _idx, date_kst, now, now_iso)
+            if off_details:
+                details.update(off_details)
+            detail_meta['official'] = off_meta
+            log(f"[teamlook-sync] official details: fetched={len(off_meta['fetched'])} requests={off_meta['requests']} "
+                f"kbl={len(off_meta['sources']['kbl']['fetched'])} nba_espn={len(off_meta['sources']['espn_nba']['fetched'])} "
+                f"wkbl={len(off_meta['sources']['wkbl']['fetched'])} kovo={len(off_meta['sources']['kovo']['fetched'])} "
+                f"errors={off_meta['errors'][:3]}")
+        except Exception as e:  # noqa: BLE001
+            detail_meta['official'] = {'errors': [f'{type(e).__name__}: {e}'[:200]]}
+            log(f'[teamlook-sync] official details failed: {type(e).__name__}: {e}')
 
     # v3.3.2 — (8) 리그 공식 순위표 15개 표(0원 공개 데이터 · 경기 종료 트리거) + (14) SportsAPI Pro 축구 V2 프리뷰
     finished_now = newly_finished_transitions(prev, all_matches)

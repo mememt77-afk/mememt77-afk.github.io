@@ -16,7 +16,7 @@
 // · v3.1.3 — 팀 로고는 API-Sports CDN(https) 또는 여백 보정 자산(assets/logos/*.png) 경로를 그대로 옮긴다.
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
-import { teamKo } from './team_ko.js?v=3.3.3';
+import { teamKo } from './team_ko.js?v=3.3.4';
 
 // v3.1.5 — 기본: Cloudflare Worker(teamlook-live-sync · KV) / 폴백: GitHub Pages 스냅샷
 export const LIVE_MATCHES_WORKER_URL = 'https://teamlook-live-sync.mememt77.workers.dev/live_matches.json';
@@ -125,6 +125,48 @@ const COUNTRY_KO = {
   Malaysia: '말레이시아', Singapore: '싱가포르', Philippines: '필리핀', Vietnam: '베트남',
   Uzbekistan: '우즈베키스탄', Iraq: '이라크', Jordan: '요르단', Kuwait: '쿠웨이트', Oman: '오만', UAE: '아랍에미리트',
 };
+
+// v3.3.4 — 경기장 영문명 → 한글 (현재 라이브·아카이브에 자주 보이는 국내·주요 경기장 · 사전에 없으면 영문 원문 유지)
+const VENUE_KO = {
+  'Wonju Gymnasium': '원주종합체육관',
+  'Anyang Gymnasium': '안양 정관장 아레나',
+  'Bucheon Gymnasium': '부천체육관',
+  'Toyota Center': '토요타 센터',
+  'Rocket Arena': '로켓 아레나',
+  'Kaseya Center': '카세야 센터',
+  'Madison Square Garden': '매디슨 스퀘어 가든',
+  'Amway Center': '앰웨이 센터',
+  'Golden 1 Center': '골든 1 센터',
+  'Little Caesars Arena': '리틀 시저스 아레나',
+  'Frost Bank Center': '프로스트 뱅크 센터',
+  'Ball Arena': '볼 아레나',
+  'Chase Center': '체이스 센터',
+  'Intuit Dome': '인튜이트 돔',
+  'Crypto.com Arena': '크립토닷컴 아레나',
+  'Scotiabank Arena': '스코샤뱅크 아레나',
+  'TD Garden': 'TD 가든',
+  'Mortgage Matchup Center': '모기지 매치업 센터',
+  'Old Trafford': '올드 트래퍼드',
+  'Selhurst Park': '셀허스트 파크',
+  'Afterpay Arena': '애프터페이 아레나',
+  'Qudos Bank Arena': '쿠도스 뱅크 아레나',
+  'State Basketball Centre': '스테이트 바스켓볼 센터',
+  'Suzhou Sports Centre': '쑤저우 스포츠 센터',
+  'Shenzhen Dayun Arena': '선전 다윈 아레나',
+  'Tap Seac Multisport Pavilion': '탑식 다목적 체육관',
+};
+
+export function koVenue(raw) {
+  const s = str(raw).trim();
+  if (!s) return '';
+  if (/[\uac00-\ud7a3]/.test(s)) return s;
+  if (VENUE_KO[s]) return VENUE_KO[s];
+  const k = s.toLowerCase().replace(/\s+/g, ' ');
+  for (const key of Object.keys(VENUE_KO)) {
+    if (key.toLowerCase().replace(/\s+/g, ' ') === k) return VENUE_KO[key];
+  }
+  return s;
+}
 
 const LEAGUE_KO_BY_ID = {
   'api-fbl-l667': '클럽 친선경기',
@@ -294,10 +336,11 @@ function fmtKickoffKst(isoStr) {
 }
 
 // v3.1.2 — 영문 팀명을 한글 사전으로 변환한다. 이미 한글이거나 사전에 없으면 원문 유지.
-function koTeam(sport, t) {
+function koTeam(sport, t, leagueId) {
   const rawName = str(t.name_raw) || str(t.name);
   const rawShort = str(t.short_raw) || str(t.short) || rawName;
-  const ko = teamKo(rawName) || teamKo(str(t.name));
+  // v3.3.4 — 리그 조건 분기(leagueId): 배구 남자부 'KB Stars' = 의정부 KB손해보험 스타즈
+  const ko = teamKo(rawName, leagueId) || teamKo(str(t.name), leagueId);
   const hasKo = /[\uac00-\ud7a3]/.test(str(t.name));
   if (!ko) {
     return {
@@ -330,8 +373,8 @@ export function buildAppMatch(r, updatedAt) {
   const leagueName = koLeagueName(sport, leagueId, r.league || r.league_raw, r.league_raw || r.league, country);
   const roundName = koRoundName(r.round);
   const league = { id: leagueId, name: leagueName, sport, logo: leagueLogo };
-  const homeKo = koTeam(sport, r.home || {});
-  const awayKo = koTeam(sport, r.away || {});
+  const homeKo = koTeam(sport, r.home || {}, leagueId);
+  const awayKo = koTeam(sport, r.away || {}, leagueId);
   const teams = [
     {
       id: r.home.id,
@@ -369,7 +412,7 @@ export function buildAppMatch(r, updatedAt) {
     country,
     countryFlag: str(r.country_flag),
     round: roundName,
-    venue: str(r.venue),
+    venue: koVenue(str(r.venue)),
     status: r.status,
     kickoff: r.kickoff,
     homeId: r.home.id,

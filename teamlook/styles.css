@@ -3306,6 +3306,10 @@ html[data-theme="dark"] .mh-live-pill { background: #D43535; }
 .bs-sub { display: flex; align-items: center; gap: 5px; padding: 7px 10px 5px; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 800; color: var(--navy); letter-spacing: 0.01em; }
 .bs-sub em { font-style: normal; font-weight: 700; color: var(--sub); font-size: min(calc(10.5px * var(--fs, 1)), 11px); }
 .bs-head-row, .bs-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px 26px 34px 24px 24px; align-items: center; column-gap: 3px; padding: 6px 8px; min-width: 0; }
+/* v3.3.4 — 배구 선수 박스스코어(KOVO 공식): 선수 · 득점 · 공격 · 블로킹 · 서브 · 디그 · 세트 · 리시브 */
+.vb-head, .vb-row { grid-template-columns: minmax(0, 1.3fr) 24px 36px 26px 22px 22px 22px 28px; column-gap: 2px; }
+.vb-pos { font-style: normal; font-weight: 600; font-size: 10px; color: var(--muted); }
+.vb-head .bs-n, .vb-row .bs-n { font-size: min(calc(11px * var(--fs, 1)), 11px); }
 .bs-head-row { padding-bottom: 4px; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); }
 .bs-row { border-bottom: 1px solid var(--line); }
 .bs-row:last-child { border-bottom: none; }

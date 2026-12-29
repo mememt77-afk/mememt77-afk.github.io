@@ -1,6 +1,6 @@
 {
 "version": "2026-12-29",
-"note": "API-Sports 영문 팀명 → 한글 표기 사전 (key=정규화 영문 원문, value=[정식 한글명, 짧은 표기])",
+"note": "API-Sports 영문 팀명 → 한글 표기 사전 (key=정규화 영문 원문, value=[정식 한글명, 짧은 표기]) · league_overrides=리그 id 우선 분기",
 "count": 769,
 "teams": {
 "1. fc heidenheim": [
@@ -3079,5 +3079,27 @@
 "SV 줄테 바레험",
 "줄테"
 ]
+},
+"league_overrides": {
+"api-vbl-l151": {
+"kal jumbos": [
+"인천 대한항공 점보스",
+"대한항공"
+],
+"kb stars": [
+"의정부 KB손해보험 스타즈",
+"KB손해보험"
+]
+},
+"api-vbl-l152": {
+"gs caltex w": [
+"서울 GS칼텍스",
+"GS칼텍스"
+],
+"hungkuk w": [
+"인천 흥국생명",
+"흥국생명"
+]
+}
 }
 }

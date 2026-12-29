@@ -875,6 +875,17 @@ TEAMS = [
 ]
 # fmt: on
 
+# ── v3.3.4 — 리그 조건 분기 (같은 영문 팀명이 종목·리그마다 다른 팀일 때) ──────────
+#   'KB Stars' = 배구 남자부(V리그 남자부 · api-vbl-l151) 의정부 KB손해보험 스타즈
+#              ↔ 농구 여자부(WKBL) 청주 KB 스타즈 — 리그 id 가 있으면 이 표가 기본 사전보다 우선한다.
+#   (league_id, API-Sports 영문 원문, 정식 한글명, 짧은 표기)
+LEAGUE_OVERRIDES = [
+    ('api-vbl-l151', 'KB Stars', '의정부 KB손해보험 스타즈', 'KB손해보험'),
+    ('api-vbl-l151', 'KAL Jumbos', '인천 대한항공 점보스', '대한항공'),
+    ('api-vbl-l152', 'GS Caltex W', '서울 GS칼텍스', 'GS칼텍스'),
+    ('api-vbl-l152', 'Hungkuk W', '인천 흥국생명', '흥국생명'),
+]
+
 
 def norm_key(s):
     s = html.unescape(str(s or ''))
@@ -893,11 +904,19 @@ def main():
         if k in teams and teams[k] != [name, short]:
             raise SystemExit(f'duplicate key with different value: {raw!r} -> {teams[k]} vs {[name, short]}')
         teams[k] = [name, short]
+    # v3.3.4 — 리그 조건 분기 사전 (league_id → {정규화 영문 원문: [정식 한글명, 짧은 표기]})
+    overrides = {}
+    for league_id, raw, name, short in LEAGUE_OVERRIDES:
+        k = norm_key(raw)
+        if not k or not league_id:
+            continue
+        overrides.setdefault(league_id, {})[k] = [name, short]
     payload = {
         'version': VERSION,
-        'note': 'API-Sports 영문 팀명 → 한글 표기 사전 (key=정규화 영문 원문, value=[정식 한글명, 짧은 표기])',
+        'note': 'API-Sports 영문 팀명 → 한글 표기 사전 (key=정규화 영문 원문, value=[정식 한글명, 짧은 표기]) · league_overrides=리그 id 우선 분기',
         'count': len(teams),
         'teams': dict(sorted(teams.items())),
+        'league_overrides': {lid: dict(sorted(v.items())) for lid, v in sorted(overrides.items())},
     }
     with open(OUT_JSON, 'w', encoding='utf-8') as fh:
         json.dump(payload, fh, ensure_ascii=False, indent=0)
@@ -914,6 +933,17 @@ def main():
     ]
     for k, (name, short) in sorted(teams.items()):
         lines.append(f"  {json.dumps(k, ensure_ascii=False)}: [{json.dumps(name, ensure_ascii=False)}, {json.dumps(short, ensure_ascii=False)}],")
+    lines += [
+        '};',
+        '',
+        '// v3.3.4 — 리그 조건 분기 (같은 영문 팀명이 리그마다 다른 팀일 때 · leagueId 우선)',
+        'export const LEAGUE_TEAM_KO = {',
+    ]
+    for lid, kv in sorted(overrides.items()):
+        lines.append(f"  {json.dumps(lid, ensure_ascii=False)}: {{")
+        for k, (name, short) in sorted(kv.items()):
+            lines.append(f"    {json.dumps(k, ensure_ascii=False)}: [{json.dumps(name, ensure_ascii=False)}, {json.dumps(short, ensure_ascii=False)}],")
+        lines.append('  },')
     lines += [
         '};',
         '',
@@ -957,11 +987,12 @@ def main():
         '  return null;',
         '}',
         '',
-        '// 영문 원문 → { name, short } | null',
-        'export function teamKo(rawName) {',
+        '// 영문 원문 → { name, short } | null (v3.3.4 — leagueId 가 있으면 리그 조건 분기가 먼저다)',
+        'export function teamKo(rawName, leagueId) {',
         '  const k = normTeamKey(rawName);',
+        '  const ov = leagueId && LEAGUE_TEAM_KO[leagueId] ? LEAGUE_TEAM_KO[leagueId][k] : null;',
         '  if (!k || /[\\uac00-\\ud7a3]/.test(k)) return null; // 이미 한글이면 그대로 둔다',
-        '  let v = lookupTeamExact(rawName);',
+        '  let v = ov || lookupTeamExact(rawName);',
         '  if (!v) {',
         "    const toks = looseTeamKey(rawName).split(' ').filter(Boolean);",
         '    const trimmed = toks.filter((t, i) => !(CLUB_NOISE.has(t) && (i === 0 || i === toks.length - 1)) && !(MARKER_NOISE.has(t) && i === toks.length - 1));',
