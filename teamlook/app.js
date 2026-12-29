@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.2';
+} from './data_source.js?v=3.3.3';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
-} from './relay_engine.js?v=3.3.2';
-import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.2';
-import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.2';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.2';
+} from './relay_engine.js?v=3.3.3';
+import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
+import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.3';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -19,12 +19,12 @@ import {
   buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
   flowOptionsOf, flowTagOf,
-} from './v3_data.js?v=3.3.2';
+} from './v3_data.js?v=3.3.3';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.3.2';
+const APP_VERSION = '3.3.3';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -3357,9 +3357,54 @@ function feedCompactCardHtml(m) {
   </article>`;
 }
 
-// 알림음 테스트 차임 — Web Audio API (짧은 3음 스코어 차임)
-const feedChime = { ctx: null, plays: 0 };
-function playFeedChime() {
+// v3.3.3 — 기본 포그라운드 알림음 「골 팡파르」(C5 → E5 → G5 → C6 상승 차임 · 오빠가 직접 듣고 고른 3번 골 팡파르)
+//   · 1순위: sounds/goal-fanfare.mp3 (원본 3_fanfare.mp3 와 동일 파일)
+//   · 폴백: 오디오 파일이 아직 언락 안 됐거나(제스처 전) · 오프라인 · 로드 실패면 같은 주파수·타이밍의 Web Audio 합성이 대신 울린다
+const GOAL_FANFARE_URL = './sounds/goal-fanfare.mp3';
+const GOAL_FANFARE_NOTES = [
+  { freq: 523.25, at: 0.00, len: 0.45, amp: 0.75 }, // C5
+  { freq: 659.25, at: 0.12, len: 0.45, amp: 0.80 }, // E5
+  { freq: 783.99, at: 0.24, len: 0.55, amp: 0.85 }, // G5
+  { freq: 1046.5, at: 0.36, len: 0.68, amp: 1.00 }, // C6
+];
+const feedChime = { ctx: null, audio: null, audioOk: true, plays: 0, filePlays: 0, synthPlays: 0, lastSource: '', lastError: '', unlocked: false };
+
+function goalFanfareAudio() {
+  if (feedChime.audio) return feedChime.audio;
+  try {
+    const el = new Audio(GOAL_FANFARE_URL);
+    el.preload = 'auto';
+    el.setAttribute('playsinline', '');
+    el.addEventListener('error', () => {
+      feedChime.audioOk = false;
+      feedChime.lastError = 'audio-error';
+    });
+    feedChime.audio = el;
+    return el;
+  } catch (err) {
+    feedChime.audioOk = false;
+    feedChime.lastError = String((err && err.message) || err);
+    return null;
+  }
+}
+
+// 첫 사용자 제스처에서 Web Audio 잠금 해제 + mp3 미리 로드 (이후 폴링·실시간 변동 알림음도 바로 울리게)
+function unlockGoalFanfare() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && !feedChime.ctx) feedChime.ctx = new AC();
+    const ctx = feedChime.ctx;
+    if (ctx && ctx.state === 'suspended' && ctx.resume) ctx.resume();
+  } catch (err) { /* ignore */ }
+  try { goalFanfareAudio(); } catch (err) { /* ignore */ }
+  feedChime.unlocked = true;
+}
+['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+  document.addEventListener(ev, () => { if (!feedChime.unlocked) unlockGoalFanfare(); }, { capture: true, passive: true });
+});
+
+// 폴백: 3_fanfare.mp3 와 같은 주파수(C5→E5→G5→C6)·타이밍·배음 구조를 Web Audio 로 합성
+function playGoalFanfareSynth() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -3367,24 +3412,65 @@ function playFeedChime() {
     const ctx = feedChime.ctx;
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     const now = ctx.currentTime + 0.01;
-    [[880, 0], [1174.66, 0.12], [1567.98, 0.24]].forEach(([freq, at]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + at);
-      gain.gain.setValueAtTime(0.0001, now + at);
-      gain.gain.exponentialRampToValueAtTime(0.16, now + at + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + at + 0.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + at);
-      osc.stop(now + at + 0.22);
+    GOAL_FANFARE_NOTES.forEach((n) => {
+      // 기본음 + 2배음(0.35) + 3배음(0.12) — mp3 원본과 같은 종소리 배음
+      [[1, 1, 5.2], [2, 0.35, 7.0], [3, 0.12, 10.0]].forEach(([mult, pamp, decay]) => {
+        const t0 = now + n.at;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq * mult, t0);
+        const peak = 0.2 * n.amp * pamp;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(peak, t0 + 0.008);
+        gain.gain.setTargetAtTime(0.0001, t0 + 0.008, 1 / decay);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + n.len + 0.05);
+      });
     });
-    feedChime.plays += 1;
+    feedChime.synthPlays += 1;
+    feedChime.lastSource = 'synth';
     return true;
   } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
     return false;
   }
+}
+
+// 기본 포그라운드 알림음 재생 — mp3 먼저, 실패하면(언락 전·오프라인·로드 실패) Web Audio 골 팡파르 합성으로 폴백
+function playFeedChime() {
+  const el = feedChime.audioOk ? goalFanfareAudio() : null;
+  if (el) {
+    try {
+      el.pause();
+      el.currentTime = 0;
+      el.volume = 1;
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          feedChime.filePlays += 1;
+          feedChime.lastSource = 'file';
+        }).catch((err) => {
+          feedChime.lastError = String((err && err.name) || err);
+          playGoalFanfareSynth();
+        });
+      } else {
+        feedChime.filePlays += 1;
+        feedChime.lastSource = 'file';
+      }
+      feedChime.plays += 1;
+      return true;
+    } catch (err) {
+      feedChime.lastError = String((err && err.message) || err);
+    }
+  }
+  if (playGoalFanfareSynth()) {
+    feedChime.plays += 1;
+    return true;
+  }
+  return false;
 }
 
 // 같은 스크롤 위치를 유지한 채 다시 그리기 (종 토글·투표처럼 목록 맨 위로 튀면 안 되는 동작용)
@@ -4617,11 +4703,13 @@ function renderMy() {
         ${swRow('start', '경기 시작', '경기 시작 전에 알려드려요')}
         ${swRow('goal', '득점·주요 이벤트', '골·득점이 나오면 바로 알려드려요')}
         ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
-        ${swRow('sound', '알림음', '득점·종료 때 알림음으로 울려요', { act: 'toggle-sound', on: feedSoundOn(), testid: 'switch-sound' })}
+        ${swRow('sound', '알림음', '득점·종료 때 골 팡파르로 울려요', { act: 'toggle-sound', on: feedSoundOn(), testid: 'switch-sound' })}
         <div class="notif-test-row">
+          <button class="btn navy" type="button" data-act="sound-preview" data-testid="sound-preview" ${feedSoundOn() ? '' : 'disabled aria-disabled="true"'} title="${feedSoundOn() ? '골 팡파르를 바로 들어 봐요' : '알림음을 켜면 미리 들을 수 있어요'}">${ico('soundOn', 16)} 알림음 미리 듣기</button>
           <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
           <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
         </div>
+        <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${feedSoundOn() ? '알림음은 골 팡파르(C5→E5→G5→C6)예요 · 미리 듣기로 바로 들어 볼 수 있어요' : '알림음이 꺼져 있어요 · 스위치를 켜면 골 팡파르를 미리 들을 수 있어요'}</p>
         ${notifSupported ? '' : `<p class="notif-unsupported" data-testid="notif-unsupported">${ico('info', 14)} 이 브라우저는 시스템 알림을 지원하지 않아요. 경기 알림은 앱 안에서 알림음으로만 울려요.</p>`}
       </div>
 
@@ -10102,6 +10190,15 @@ const ACTIONS = {
     render();
     toast(`${FAN_NOTIF_PREF_LABEL[key]} 알림을 ${next ? '켰어요' : '껐어요'}`);
   },
+  // v3.3.3 — 알림음 미리 듣기: 알림음이 켜져 있으면 골 팡파르를 즉시 재생 (꺼져 있으면 토글을 그대로 존중해 조용히 안내)
+  'sound-preview': () => {
+    if (!feedSoundOn()) {
+      toast('알림음이 꺼져 있어요 · 알림음을 켜면 미리 들을 수 있어요');
+      return;
+    }
+    const ok = playFeedChime();
+    toast(ok ? '골 팡파르를 미리 들려드려요' : '이 브라우저에서는 알림음을 재생할 수 없어요');
+  },
   'notif-test': () => {
     if (typeof Notification === 'undefined') {
       toast('이 브라우저는 알림을 지원하지 않아요');
@@ -11364,6 +11461,8 @@ updateHeaderBadge();
 // v3.2.7 — 30초 포그라운드 폴링(실시간 변동 팝업) + 켜 둔 백그라운드 알림 구독 동기화
 startLiveWatch();
 pushResumeOnLoad();
+// v3.3.3 — 골 팡파르 mp3 미리 로드 (알림음 첫 재생이 바로 나도록)
+goalFanfareAudio();
 
 window.__teamlook = { 
   syncRules: () => JSON.parse(JSON.stringify(SYNC_RULES)),
@@ -11428,7 +11527,7 @@ window.__teamlook = {
   // v2.9.0 — 홈 압축 피드 상태(검증용) · v3.2.6 날짜·간단 모드·접힌 리그 포함
   feedInfo: () => {
     const fu = feedUi();
-    return { ...fu, soundPlays: feedChime.plays, pool: feedPool().all.length, todayKey: kstDateKey(), yesterdayKey: shiftDateKey(kstDateKey(), -1) };
+    return { ...fu, soundPlays: feedChime.plays, soundFilePlays: feedChime.filePlays, soundSynthPlays: feedChime.synthPlays, soundSource: feedChime.lastSource, soundFileOk: feedChime.audioOk, pool: feedPool().all.length, todayKey: kstDateKey(), yesterdayKey: shiftDateKey(kstDateKey(), -1) };
   },
   // v3.2.6 — 날짜별 아카이브 상태(검증용)
   archiveInfo: () => ({
@@ -11609,7 +11708,32 @@ window.__teamlook = {
     activePopups: document.getElementById('livePops') ? document.getElementById('livePops').children.length : 0,
     soundOn: feedSoundOn(),
     chimePlays: feedChime.plays,
+    chimeSource: feedChime.lastSource,
+    chimeFilePlays: feedChime.filePlays,
+    chimeSynthPlays: feedChime.synthPlays,
   }),
+  // v3.3.3 — 골 팡파르 알림음 검증용
+  soundInfo: () => ({
+    url: GOAL_FANFARE_URL,
+    notes: GOAL_FANFARE_NOTES.map((n) => ({ freq: n.freq, at: n.at, len: n.len, amp: n.amp })),
+    plays: feedChime.plays,
+    filePlays: feedChime.filePlays,
+    synthPlays: feedChime.synthPlays,
+    lastSource: feedChime.lastSource,
+    lastError: feedChime.lastError,
+    audioOk: feedChime.audioOk,
+    unlocked: feedChime.unlocked,
+    ctxState: feedChime.ctx ? feedChime.ctx.state : '',
+    audio: feedChime.audio ? {
+      src: feedChime.audio.currentSrc || feedChime.audio.src || '',
+      readyState: feedChime.audio.readyState,
+      networkState: feedChime.audio.networkState,
+      duration: Number.isFinite(feedChime.audio.duration) ? Math.round(feedChime.audio.duration * 100) / 100 : null,
+      paused: feedChime.audio.paused,
+      currentTime: Math.round((feedChime.audio.currentTime || 0) * 100) / 100,
+    } : null,
+  }),
+  soundPlay: () => playFeedChime(),
   livePollNow: () => livePollNow(),
   clearLivePopups: () => dismissAllLivePopups(),
 };
