@@ -52,6 +52,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
@@ -1010,6 +1011,55 @@ SP_STATS_REFRESH_SEC = 30 * 60            # 팀 스탯·라인업 재수집 간�
 SP_MAX_DETAIL_MATCHES_PER_RUN = 3         # 회당 상세 수집/갱신 최대 경기 수 (LIVE 우선)
 SP_MAX_LOG = 120
 SP_CLASS_POINTS = {'onePoint': 1, 'twoPoints': 2, 'threePoints': 3}
+
+# ── v3.3.0 ─ 미래 예정 경기(D+1~D+3) 수집 설정 ─────────────────────────────────────────────
+FUTURE_SCHEMA = 'teamlook-future-v1'
+FUTURE_DAY_OFFSETS = (1, 2, 3)
+FUTURE_REFRESH_SEC = {1: 6 * 3600, 2: 12 * 3600, 3: 24 * 3600}
+FUTURE_MIN_REMAINING = 20      # 종목 잔여가 이 값보다 클 때만 추가 날짜를 부른다 (축구·배구·야구 여유 / 농구는 09:00 KST 리셋 뒤 자동)
+FUTURE_MAX_CALLS_PER_RUN = 4   # 한 번의 실행에서 추가 날짜에 쓰는 최대 콜 수 (쿼터 폭주 방지)
+FUTURE_CAP = 8                 # 날짜·종목당 예정 경기 상한
+
+# ── v3.3.0 ─ 공식 /standings 순위표 ────────────────────────────────────────────────────────
+#   API-Sports 무료 키는 시즌 2022~2024 만 개방한다(2026 실측: 'Free plans do not have access to this season').
+#   그래서 각 리그의 '무료 키로 조회 가능한 최신 시즌'을 순서대로 시도해 실제 공식 순위표를 저장하고,
+#   응답의 season 값을 그대로 화면에 표기한다(가짜 숫자 0건).
+STANDINGS_SCHEMA = 'teamlook-standings-v1'
+STANDINGS_REFRESH_SEC = 20 * 3600
+STANDINGS_MIN_REMAINING = 15
+STANDINGS_URLS = {
+    'football': 'https://v3.football.api-sports.io/standings?league={league}&season={season}',
+    'volleyball': 'https://v1.volleyball.api-sports.io/standings?league={league}&season={season}',
+    'baseball': 'https://v1.baseball.api-sports.io/standings?league={league}&season={season}',
+    'basketball': 'https://v1.basketball.api-sports.io/standings?league={league}&season={season}',
+}
+STANDING_LEAGUES = [
+    {'id': 'kleague1', 'sport': 'football', 'league': 292, 'seasons': [2024]},
+    {'id': 'kleague2', 'sport': 'football', 'league': 293, 'seasons': [2024]},
+    {'id': 'epl', 'sport': 'football', 'league': 39, 'seasons': [2024]},
+    {'id': 'laliga', 'sport': 'football', 'league': 140, 'seasons': [2024]},
+    {'id': 'bundesliga', 'sport': 'football', 'league': 78, 'seasons': [2024]},
+    {'id': 'seriea', 'sport': 'football', 'league': 135, 'seasons': [2024]},
+    {'id': 'ligue1', 'sport': 'football', 'league': 61, 'seasons': [2024]},
+    {'id': 'vleague_m', 'sport': 'volleyball', 'league': 151, 'seasons': [2024]},
+    {'id': 'vleague_w', 'sport': 'volleyball', 'league': 152, 'seasons': [2024]},
+    {'id': 'kbo', 'sport': 'baseball', 'league': 5, 'seasons': [2024, 2023]},
+    {'id': 'mlb', 'sport': 'baseball', 'league': 1, 'seasons': [2024]},
+    # 농구(4개 표)는 잔여 <= 15 면 자동 건너뛰고 09:00 KST 리셋 뒤 첫 갱신에서 채운다
+    {'id': 'kbl', 'sport': 'basketball', 'league': 91, 'seasons': ['2024-2025']},
+    {'id': 'wkbl', 'sport': 'basketball', 'league': 92, 'seasons': ['2024-2025']},
+    {'id': 'nba', 'sport': 'basketball', 'league': 12, 'seasons': ['2024-2025']},
+]
+
+# ── v3.3.0 ─ SportsAPI Pro 축구 V2 프리뷰(예정 경기 프리뷰 10항목 · 종료 복기용) ──────────────
+#   · 문서(docs.sportsapipro.com/api-reference/football-v2/match.md): /api/match/{id}/h2h · /pregame-form (경기 전 전용) ·
+#     /predicted-lineups (공식 발표 전 예상 선발) · /ai-insights (종료 후 복기 전용, 경기 전에는 403) · /incidents(득점·경고·퇴장) · /lineups · /missing-players
+#   · 잔여 호출 가드: SP_MIN_REMAINING(6) 이하 중단 · 회당 최대 SP_FB_MAX_CALLS_PER_RUN(2)콜 · 같은 경기 6시간 캐시
+SP_FB_BASE = 'https://api.sportsapipro.com/v2/football'
+PREVIEWS_SCHEMA = 'teamlook-previews-v1'
+SP_FB_MAX_CALLS_PER_RUN = 2
+SP_FB_REFRESH_SEC = 6 * 3600
+SP_FB_MAX_MATCHES = 2
 
 
 def safe_text(m):
@@ -2129,6 +2179,474 @@ def collect_basketball_sp_details(matches, details, prev_payload, worker_url, ke
     return details, meta
 
 
+
+# ════════════════════════════════════════════════════════════════════════════
+#  v3.3.0 — 미래 예정 경기(D+1~D+3) · 공식 순위표(/standings) · SportsAPI Pro 축구 프리뷰
+# ════════════════════════════════════════════════════════════════════════════
+def shift_date_kst(date_kst, days):
+    try:
+        d = datetime.strptime(date_kst, '%Y-%m-%d') + timedelta(days=days)
+        return d.strftime('%Y-%m-%d')
+    except ValueError:
+        return date_kst
+
+
+def http_json(url, key, timeout=25):
+    """API-Sports 1콜 (GET JSON). 반환 (data, remaining, err)."""
+    req = urllib.request.Request(url, headers={'x-apisports-key': key, 'Accept': 'application/json', 'User-Agent': WORKER_UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            rem = res.headers.get('x-ratelimit-requests-remaining')
+            return json.loads(res.read().decode('utf-8')), (int(rem) if rem and str(rem).isdigit() else None), None
+    except urllib.error.HTTPError as e:
+        return None, None, f'http {e.code}'
+    except Exception as e:  # noqa: BLE001
+        return None, None, f'{type(e).__name__}: {e}'
+
+
+def collect_future_matches(date_kst, key, cache_dir, quota, prev_future, now, have_ids=None):
+    """v3.3.0 — D+1·D+2·D+3 예정 경기 수집. 결과 {dates:{date:{sport:{fetched_at, ok, season?, matches:[...]}}}, meta}
+    · 날짜·종목별 캐시(6h/12h/24h) · 종목 잔여 > FUTURE_MIN_REMAINING 일 때만 · 회당 최대 4콜
+    · 잔여가 부족한 종목(농구 등)은 건너뛰고 다음 실행에서 자동 수집한다.
+    """
+    out = {'schema': FUTURE_SCHEMA, 'updated_at': now.replace(microsecond=0).isoformat(), 'dates': {}, 'meta': {'calls': [], 'skipped': [], 'errors': [], 'fetched': []}}
+    prev_future = prev_future if isinstance(prev_future, dict) else {}
+    prev_dates = prev_future.get('dates') if isinstance(prev_future.get('dates'), dict) else {}
+    now_ts = now.timestamp()
+    have_ids = have_ids if isinstance(have_ids, set) else set()
+    budget = FUTURE_MAX_CALLS_PER_RUN
+    for off in FUTURE_DAY_OFFSETS:
+        d = shift_date_kst(date_kst, off)
+        out['dates'][d] = {}
+        prev_d = prev_dates.get(d) if isinstance(prev_dates.get(d), dict) else {}
+        for sport in SPORTS:
+            if cache_dir:
+                continue  # 테스트 캐시 모드에서는 미래 날짜를 부르지 않는다(고정 픽스처)
+            old = prev_d.get(sport) if isinstance(prev_d.get(sport), dict) else None
+            fresh = False
+            if old is not None:
+                fa = iso_epoch(old.get('fetched_at'))
+                fresh = old.get('ok') is True and fa is not None and (now_ts - fa) < FUTURE_REFRESH_SEC.get(off, 12 * 3600)
+            if fresh:
+                out['dates'][d][sport] = old
+                continue
+            rem = (quota.get(sport) or {}).get('remaining')
+            if rem is None or rem <= FUTURE_MIN_REMAINING:
+                out['meta']['skipped'].append({'date': d, 'sport': sport, 'why': f'quota {rem}'})
+                if old is not None:
+                    out['dates'][d][sport] = old
+                continue
+            if budget <= 0:
+                out['meta']['skipped'].append({'date': d, 'sport': sport, 'why': 'run budget'})
+                if old is not None:
+                    out['dates'][d][sport] = old
+                continue
+            data, rem2, err = fetch_sport(sport, d, key, cache_dir)
+            budget -= 1
+            quota.setdefault(sport, {})['remaining'] = rem2 if rem2 is not None else max(0, rem - 1)
+            quota.setdefault(sport, {})['calls_this_run'] = (quota.get(sport, {}).get('calls_this_run') or 0) + 1
+            out['meta']['calls'].append({'date': d, 'sport': sport, 'remaining': quota[sport]['remaining']})
+            picked = []
+            ok = False
+            if data is not None and isinstance(data.get('response'), list):
+                errors = data.get('errors')
+                if not (errors and (isinstance(errors, dict) and len(errors) > 0 or isinstance(errors, list) and len(errors) > 0)):
+                    ok = True
+                    norm = NORM[sport]
+                    ups = []
+                    for x in data.get('response') or []:
+                        try:
+                            m = norm(x, d)
+                        except Exception:  # noqa: BLE001
+                            m = None
+                        if not m or not m.get('kickoff'):
+                            continue
+                        if str(m.get('kickoff'))[:10] != d:
+                            continue
+                        if m.get('status') != 'upcoming':
+                            continue
+                        if not safe_text(m):
+                            continue
+                        if m['id'] in have_ids:
+                            continue
+                        ups.append(m)
+                    ups.sort(key=lambda m: (0 if m.get('major') else 1, m.get('kickoff') or ''))
+                    picked = ups[:FUTURE_CAP]
+                    for m in picked:
+                        have_ids.add(m['id'])
+                else:
+                    out['meta']['errors'].append({'date': d, 'sport': sport, 'error': json.dumps(errors, ensure_ascii=False)[:160]})
+            elif err:
+                out['meta']['errors'].append({'date': d, 'sport': sport, 'error': err})
+            if ok:
+                ent = {'fetched_at': now.replace(microsecond=0).isoformat(), 'ok': True, 'selected': len(picked), 'matches': picked}
+                out['dates'][d][sport] = ent
+                out['meta']['fetched'].append(f'{d}:{sport}')
+                log(f"[teamlook-sync] future {d} {sport}: upcoming={len(picked)} remaining={quota[sport]['remaining']}")
+            elif old is not None:
+                out['dates'][d][sport] = old
+    return out
+
+
+def _standings_rows(sport, resp):
+    """API-Sports /standings 응답 → 앱 순위표 행 모양(rank · teamId=api-{sport}-t{id} · 한글명)."""
+    pref = SPORT_CODE[sport]
+
+    def nm_short(api_id, raw):
+        # team_ko_lookup → (정식 한글명, 짧은 표기) 튜플 또는 None
+        v = team_ko_lookup(raw)
+        name = short = ''
+        if isinstance(v, (tuple, list)) and len(v) >= 2:
+            name, short = str(v[0] or '').strip(), str(v[1] or '').strip()
+        elif isinstance(v, dict):
+            name, short = str(v.get('name') or '').strip(), str(v.get('short') or '').strip()
+        if not name:
+            # 사전에 없는 팀은 원문 이름을 그대로 둔다(추후 team_ko 사전에 추가되면 한글명으로 자동 대체)
+            name = str(raw or f'팀 {api_id}').strip()
+        return name, (short or name)
+
+    rows = {}
+    if sport == 'football':
+        groups = []
+        for blk in resp or []:
+            lg = (blk or {}).get('league') or {}
+            for g in lg.get('standings') or []:
+                if isinstance(g, list):
+                    groups.append(g)
+        for g in groups:
+            for r in g:
+                t = r.get('team') or {}
+                tid = t.get('id')
+                if tid is None or tid in rows:
+                    continue
+                all_ = r.get('all') or {}
+                gf = to_int((all_.get('goals') or {}).get('for'))
+                ga = to_int((all_.get('goals') or {}).get('against'))
+                nm, sh = nm_short(tid, str(t.get('name') or ''))
+                rows[tid] = {
+                    'rank': to_int(r.get('rank')) or 0, 'teamId': f'api-{pref}-t{tid}', 'apiTeamId': tid,
+                    'name': nm, 'short': sh, 'logo': clean_logo_url(str(t.get('logo') or '')),
+                    'p': to_int(all_.get('played')), 'w': to_int(all_.get('win')), 'd': to_int(all_.get('draw')), 'l': to_int(all_.get('lose')),
+                    'gf': gf, 'ga': ga,
+                    'gd': (gf - ga) if gf is not None and ga is not None else to_int(r.get('goalsDiff')),
+                    'pts': to_int(r.get('points')), 'group': str(r.get('group') or ''),
+                }
+        return sorted(rows.values(), key=lambda x: (x['rank'] or 999))
+    # API-Sports 배구·야구·농구 standings 응답은 response: [[ {...}, {...} ] ] 처럼 한 겹 더 감싸져 온다 → 평탄화
+    flat = []
+    for r in resp or []:
+        if isinstance(r, list):
+            flat.extend(r)
+        elif isinstance(r, dict):
+            flat.append(r)
+    for r in flat:
+        if not isinstance(r, dict):
+            continue
+        t = r.get('team') or {}
+        tid = t.get('id')
+        if tid is None or tid in rows:
+            continue
+        g = r.get('games') or {}
+        win = g.get('win')
+        lose = g.get('lose')
+        draw = g.get('draw')
+        w = to_int(win.get('total')) if isinstance(win, dict) else to_int(win)
+        l = to_int(lose.get('total')) if isinstance(lose, dict) else to_int(lose)
+        dr = to_int(draw.get('total')) if isinstance(draw, dict) else to_int(draw)
+        p = to_int(g.get('played'))
+        pts_raw = r.get('points')
+        pts = to_int(pts_raw) if not isinstance(pts_raw, dict) else None
+        goals = r.get('goals') if isinstance(r.get('goals'), dict) else (pts_raw if isinstance(pts_raw, dict) else {})
+        gf = to_int(goals.get('for'))
+        ga = to_int(goals.get('against'))
+        pct = None
+        if isinstance(win, dict) and win.get('percentage') is not None:
+            try:
+                pct = float(win.get('percentage'))
+            except (TypeError, ValueError):
+                pct = None
+        if pct is None and w is not None and l is not None and (w + l) > 0:
+            pct = round(w / (w + l), 3)
+        if pct is not None and pct > 1.0:
+            pct = round(pct / 100.0, 3)
+        nm, sh = nm_short(tid, str(t.get('name') or ''))
+        grp = str(((r.get('group') or {}).get('name')) or '')
+        rows[tid] = {
+            'rank': to_int(r.get('position')) or to_int(r.get('rank')) or 0, 'teamId': f'api-{pref}-t{tid}', 'apiTeamId': tid,
+            'name': nm, 'short': sh, 'logo': clean_logo_url(str(t.get('logo') or '')), 'group': grp,
+            'p': p, 'w': w, 'd': dr, 'l': l, 'pts': pts, 'gf': gf, 'ga': ga,
+            'gd': (gf - ga) if gf is not None and ga is not None else None,
+            'sd': (gf - ga) if gf is not None and ga is not None else None,
+            'sr': round(gf / ga, 3) if gf and ga else None,
+            'pct': pct,
+        }
+    return sorted(rows.values(), key=lambda x: (x['rank'] or 999))
+
+
+def collect_standings(prev_standings, quota, key, cache_dir, date_kst, now, now_iso):
+    """v3.3.0 — 공식 /standings 순위표. 하루 1회(20h 캐시) · 종목 잔여 > 15 일 때만 · 리그별 무료 키 최신 시즌 순차 시도."""
+    out = {'schema': STANDINGS_SCHEMA, 'source': SOURCE, 'updated_at': now_iso, 'season_note': '', 'leagues': {}, 'meta': {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0}}
+    prev = prev_standings if isinstance(prev_standings, dict) and prev_standings.get('schema') == STANDINGS_SCHEMA else None
+    prev_leagues = (prev or {}).get('leagues') if isinstance((prev or {}).get('leagues'), dict) else {}
+    prev_meta = (prev or {}).get('meta') if isinstance((prev or {}).get('meta'), dict) else {}
+    prev_at = iso_epoch((prev or {}).get('updated_at'))
+    fresh = prev_at is not None and (now.timestamp() - prev_at) < STANDINGS_REFRESH_SEC
+    # 무료 키로 조회 가능한 시즌 밖이면 같은 리그를 매 실행마다 다시 부르지 않는다(실패 결과도 20h 캐시)
+    prev_failed = prev_meta.get('failed') if isinstance(prev_meta.get('failed'), dict) else {}
+    out['meta']['failed'] = {}
+    for cfg in STANDING_LEAGUES:
+        lid = cfg['id']
+        sport = cfg['sport']
+        old = prev_leagues.get(lid) if isinstance(prev_leagues.get(lid), dict) else None
+        if cache_dir:
+            if old:
+                out['leagues'][lid] = old
+            continue
+        if fresh and old:
+            out['leagues'][lid] = old
+            continue
+        fail_at = iso_epoch(prev_failed.get(lid)) if prev_failed.get(lid) else None
+        if fail_at is not None and (now.timestamp() - fail_at) < STANDINGS_REFRESH_SEC:
+            out['meta']['failed'][lid] = prev_failed.get(lid)
+            if old:
+                out['leagues'][lid] = old
+            continue
+        rem = (quota.get(sport) or {}).get('remaining')
+        if rem is None or rem <= STANDINGS_MIN_REMAINING:
+            out['meta']['skipped'].append({'league': lid, 'why': f'quota {rem}'})
+            if old:
+                out['leagues'][lid] = old
+            continue
+        rows = []
+        season_used = None
+        last_err = ''
+        for season in cfg['seasons']:
+            url = STANDINGS_URLS[sport].format(league=cfg['league'], season=urllib.parse.quote(str(season)))
+            data, rem2, err = http_json(url, key)
+            out['meta']['calls'] += 1
+            quota[sport]['remaining'] = rem2 if rem2 is not None else max(0, (quota[sport].get('remaining') or 1) - 1)
+            quota[sport]['calls_this_run'] = (quota[sport].get('calls_this_run') or 0) + 1
+            if err:
+                last_err = err
+                if 'http 429' in err or 'http 401' in err or 'http 403' in err:
+                    break
+                continue
+            errors = data.get('errors') if isinstance(data, dict) else None
+            if errors and (isinstance(errors, dict) and len(errors) > 0 or isinstance(errors, list) and len(errors) > 0):
+                last_err = json.dumps(errors, ensure_ascii=False)[:160]
+                break  # 플랜 제한 등 → 다음 시즌 시도도 의미 없음
+            resp = data.get('response') if isinstance(data, dict) else None
+            if isinstance(resp, list) and resp:
+                rows = _standings_rows(sport, resp)
+                if rows:
+                    season_used = season
+                    break
+        if not rows:
+            out['meta']['failed'][lid] = now_iso
+            out['meta']['errors'].append({'league': lid, 'error': last_err or 'empty'})
+            if old:
+                out['leagues'][lid] = old
+            continue
+        season_label = f'{season_used} 시즌' if season_used is not None else ''
+        if lid == 'mlb':
+            # MLB 응답은 6개 디비전 묶음(position 1~5) → 단일 MLB 표는 리그 전체 승률 순으로 다시 매긴다
+            rows = sorted(rows, key=lambda x: (-(x.get('pct') or 0), -(x.get('w') or 0)))
+            rows = [dict(r, rank=i + 1) for i, r in enumerate(rows)]
+        if sport in ('baseball', 'basketball') and rows:
+            lead = rows[0]
+            for r in rows:
+                if r.get('w') is not None and r.get('l') is not None and lead.get('w') is not None and lead.get('l') is not None:
+                    r['gb'] = round(((lead['w'] - r['w']) + (r['l'] - lead['l'])) / 2, 1)
+        entry = {'leagueId': lid, 'sport': sport, 'api_league': cfg['league'], 'season': season_used, 'season_label': season_label,
+                 'updated_at': now_iso, 'rows': rows, 'n': len(rows)}
+        if lid == 'nba':
+            east = [r for r in rows if 'east' in str(r.get('group') or '').lower()]
+            west = [r for r in rows if 'west' in str(r.get('group') or '').lower()]
+            if east and west:
+                for sub, subrows in (('nba_east', east), ('nba_west', west)):
+                    e2 = dict(entry); e2['leagueId'] = sub; e2['rows'] = [dict(r, rank=i + 1) for i, r in enumerate(sorted(subrows, key=lambda x: (x.get('rank') or 999)))]
+                    out['leagues'][sub] = e2
+                out['meta']['fetched'].append(lid)
+                continue
+        out['leagues'][lid] = entry
+        out['meta']['fetched'].append(lid)
+    out['season_note'] = '무료 API 키 제공 최신 시즌 기준 · 시즌 표기는 각 표에 그대로 표시'
+    log(f"[teamlook-sync] standings: fetched={out['meta']['fetched']} skipped={len(out['meta']['skipped'])} errors={out['meta']['errors'][:3]} calls={out['meta']['calls']}")
+    return out
+
+
+def sp_fb_get(path, key, cache_dir, cache_name):
+    """SportsAPI Pro 축구 V2 1콜. 반환 (data, remaining, err)."""
+    if cache_dir:
+        p = os.path.join(cache_dir, cache_name)
+        if not os.path.exists(p):
+            return None, None, f'cache missing: {cache_name}'
+        with open(p, encoding='utf-8') as fh:
+            return json.load(fh), None, None
+    url = SP_FB_BASE + path
+    req = urllib.request.Request(url, headers={'x-api-key': key, 'Accept': 'application/json', 'User-Agent': WORKER_UA})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            rem = res.headers.get('x-ratelimit-remaining') or res.headers.get('x-ratelimit-requests-remaining')
+            return json.loads(res.read().decode('utf-8')), (int(rem) if rem and str(rem).isdigit() else None), None
+    except urllib.error.HTTPError as e:
+        return None, None, f'http {e.code}'
+    except Exception as e:  # noqa: BLE001
+        return None, None, f'{type(e).__name__}: {e}'
+
+
+def collect_football_sp_previews(matches, prev_payload, key, cache_dir, date_kst, now, now_iso):
+    """v3.3.0 (14) — SportsAPI Pro 축구 V2 예정 경기 프리뷰.
+    · /api/schedule/{date} 1콜로 오늘 예정 축구의 SP 경기 id 를 찾고(캐시 3시간)
+      → /api/match/{id}/h2h · /pregame-form (경기 전 전용) 을 회당 최대 2콜 · 잔여 <= 6 중단
+    · /predicted-lineups(예상 선발) 는 잔여가 넉넉할 때만(가드 통과 + 남은 예산) 추가로 부른다
+    · ai-insights 는 종료 후 복기 전용(경기 전 403) → 종료 경기에서만 부른다(예산 남을 때)
+    · 결과는 payload.previews[matchId] = {h2h:{home,away,draw}, form:{home:[W/D/L],away:[...],homePos,awayPos}, lineups:{home:[..],away:[..]}, source:'sportsapipro'}
+    """
+    meta = {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': None, 'meta': {'calls': [], 'skipped': [], 'errors': [], 'fetched': []}, 'items': {}}
+    prev = (prev_payload or {}).get('previews') if isinstance(prev_payload, dict) else None
+    prev_items = (prev or {}).get('items') if isinstance((prev or {}).get('items'), dict) else {}
+    prev_meta = (prev or {}).get('meta') if isinstance((prev or {}).get('meta'), dict) else {}
+    prev_sched = prev_meta.get('schedule') if isinstance(prev_meta.get('schedule'), dict) else None
+    remaining = to_int((prev or {}).get('remaining')) if isinstance(prev, dict) else None
+    if remaining is None:
+        sp_cache = (prev_payload or {}).get('sportpro') if isinstance(prev_payload, dict) else None
+        remaining = to_int((sp_cache or {}).get('remaining')) if isinstance(sp_cache, dict) else None
+    items = {k: v for k, v in prev_items.items() if isinstance(v, dict)}
+    meta['items'] = items
+    now_ts = now.timestamp()
+    if cache_dir or not key:
+        return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': meta['meta'], 'items': items}
+
+    # 대상: 오늘·내일 예정 축구 주요 리그(우선) — SP 스케줄에서 경기 id 를 찾는다
+    cands = [m for m in matches if m.get('sport') == 'football' and m.get('status') == 'upcoming' and m.get('api_id') is not None]
+    cands.sort(key=lambda m: (0 if m.get('major') else 1, str(m.get('kickoff') or '')))
+    cands = cands[:SP_FB_MAX_MATCHES]
+    if not cands:
+        return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': meta['meta'], 'items': items}
+
+    # 1) 스케줄 1콜 (3시간 캐시)
+    sched_events = []
+    need_sched = True
+    if prev_sched and iso_epoch(prev_sched.get('fetched_at')) and (now_ts - iso_epoch(prev_sched.get('fetched_at'))) < 3 * 3600 and str(prev_sched.get('date')) == date_kst:
+        sched_events = prev_sched.get('events') if isinstance(prev_sched.get('events'), list) else []
+        need_sched = False
+    if need_sched:
+        if remaining is not None and remaining <= SP_MIN_REMAINING:
+            meta['meta']['skipped'].append({'why': f'schedule quota guard remaining {remaining} <= {SP_MIN_REMAINING}'})
+            return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': meta['meta'], 'items': items}
+        doc, rem, err = sp_fb_get(f'/api/schedule/{date_kst}', key, cache_dir, f'sp_fb_schedule_{date_kst}.json')
+        meta['meta']['calls'].append({'path': f'schedule/{date_kst}', 'remaining': rem})
+        if rem is not None:
+            remaining = rem
+        elif remaining is not None:
+            remaining -= 1
+        if err:
+            meta['meta']['errors'].append({'path': 'schedule', 'error': err})
+            return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': meta['meta'], 'items': items}
+        evs = doc.get('events') if isinstance(doc, dict) else None
+        for e in evs or []:
+            if not isinstance(e, dict):
+                continue
+            st = e.get('status') or {}
+            sched_events.append({
+                'id': to_int(e.get('id')), 'ts': to_int(e.get('startTimestamp')), 'st': str(st.get('type') or ''),
+                'hk': str(((e.get('homeTeam') or {}).get('name')) or ''), 'ak': str(((e.get('awayTeam') or {}).get('name')) or ''),
+            })
+        prev_sched = {'date': date_kst, 'fetched_at': now.replace(microsecond=0).isoformat(), 'events': sched_events}
+
+    call_budget = SP_FB_MAX_CALLS_PER_RUN
+    for m in cands:
+        mid = m['id']
+        ko_ts = iso_epoch(m.get('kickoff'))
+        sp_ev = None
+        for e in sched_events:
+            if e.get('st') not in ('notstarted', 'scheduled', ''):
+                continue
+            if ko_ts and e.get('ts') and abs(e['ts'] - ko_ts) > 36 * 3600:
+                continue
+            if sp_name_match(e.get('hk'), m.get('home')) and sp_name_match(e.get('ak'), m.get('away')):
+                sp_ev = e
+                break
+        if not sp_ev or not sp_ev.get('id'):
+            meta['meta']['skipped'].append({'id': mid, 'why': 'sp match not found'})
+            continue
+        old = items.get(mid)
+        if old and iso_epoch(old.get('updated_at')) and (now_ts - iso_epoch(old.get('updated_at'))) < SP_FB_REFRESH_SEC:
+            continue
+        if call_budget <= 0 or (remaining is not None and remaining <= SP_MIN_REMAINING):
+            meta['meta']['skipped'].append({'id': mid, 'why': f'quota/budget remaining {remaining}'})
+            continue
+        item = {'updated_at': now_iso, 'source': 'sportsapipro', 'sp_id': sp_ev['id']}
+        # h2h
+        doc, rem, err = sp_fb_get(f"/api/match/{sp_ev['id']}/h2h", key, cache_dir, f"sp_fb_h2h_{sp_ev['id']}.json")
+        call_budget -= 1
+        meta['meta']['calls'].append({'path': f"match/{sp_ev['id']}/h2h", 'remaining': rem})
+        if rem is not None:
+            remaining = rem
+        elif remaining is not None:
+            remaining -= 1
+        if err:
+            meta['meta']['errors'].append({'id': mid, 'path': 'h2h', 'error': err})
+        else:
+            duel = ((doc or {}).get('data') or {}).get('teamDuel') if isinstance(doc, dict) else None
+            if isinstance(duel, dict):
+                item['h2h'] = {'home': to_int(duel.get('homeWins')), 'away': to_int(duel.get('awayWins')), 'draw': to_int(duel.get('draws'))}
+        # pregame-form
+        if call_budget > 0 and not (remaining is not None and remaining <= SP_MIN_REMAINING):
+            doc, rem, err = sp_fb_get(f"/api/match/{sp_ev['id']}/pregame-form", key, cache_dir, f"sp_fb_pregame_{sp_ev['id']}.json")
+            call_budget -= 1
+            meta['meta']['calls'].append({'path': f"match/{sp_ev['id']}/pregame-form", 'remaining': rem})
+            if rem is not None:
+                remaining = rem
+            elif remaining is not None:
+                remaining -= 1
+            if err:
+                meta['meta']['errors'].append({'id': mid, 'path': 'pregame-form', 'error': err})
+            else:
+                d2 = (doc or {}).get('data') if isinstance(doc, dict) else None
+                if isinstance(d2, dict):
+                    form = {}
+                    for side in ('home', 'away'):
+                        sd = d2.get(f'{side}Team') or {}
+                        form[side] = [str(x).upper() for x in (sd.get('form') or []) if str(x).strip()][:10]
+                        form[f'{side}Pos'] = to_int(sd.get('position'))
+                        form[f'{side}Pts'] = str(sd.get('value') or '')
+                    item['form'] = form
+        # predicted-lineups — 공식 발표 전 예상 선발(예산 남을 때만)
+        if call_budget > 0 and not (remaining is not None and remaining <= SP_MIN_REMAINING):
+            doc, rem, err = sp_fb_get(f"/api/match/{sp_ev['id']}/predicted-lineups", key, cache_dir, f"sp_fb_lineups_{sp_ev['id']}.json")
+            call_budget -= 1
+            meta['meta']['calls'].append({'path': f"match/{sp_ev['id']}/predicted-lineups", 'remaining': rem})
+            if rem is not None:
+                remaining = rem
+            elif remaining is not None:
+                remaining -= 1
+            if not err:
+                d3 = (doc or {}).get('data') if isinstance(doc, dict) else None
+                if isinstance(d3, dict):
+                    lu = {}
+                    for side in ('home', 'away'):
+                        plist = ((d3.get(side) or {}).get('players')) or []
+                        names = []
+                        for p in plist[:11]:
+                            nm = ((p or {}).get('player') or {}).get('shortName') or ((p or {}).get('player') or {}).get('name') or ''
+                            if nm:
+                                names.append(str(nm))
+                        lu[side] = names
+                    item['lineups'] = lu
+                    item['lineups_confirmed'] = bool(d3.get('confirmed'))
+        if item.get('h2h') or item.get('form') or item.get('lineups'):
+            items[mid] = item
+            meta['meta']['fetched'].append(mid)
+            log(f"[teamlook-sync] sp football preview {mid}: h2h={'h2h' in item} form={'form' in item} lineups={'lineups' in item} remaining={remaining}")
+        if remaining is not None and remaining <= SP_MIN_REMAINING:
+            break
+    out_meta = dict(meta['meta'])
+    out_meta['schedule'] = prev_sched
+    return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': out_meta, 'items': items}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache-dir', default='')
@@ -2156,12 +2674,37 @@ def main():
 
     prev = load_prev_payload(args.out, args.worker_url, args.cache_dir)
     prev_same_day = prev if (prev and prev.get('date_kst') == date_kst) else None
+    prev_future = (prev or {}).get('future') if isinstance(prev, dict) else None
+    prev_standings = (prev or {}).get('standings') if isinstance(prev, dict) else None
 
     all_matches = []
     per_sport = {}
     quota = {}
     calls_ok = 0
+    # v3.3.0 — Worker v1.5.0 종목별 독립 쿼터 가드와 짝: 같은 UTC 날짜 안에서 잔여 <= 6 인 종목은 이번 실행에서 호출하지 않는다
+    #   (농구 잔여 6 이어도 축구·배구·야구는 계속 갱신 · 09:00 KST(00:00 UTC) 리셋으로 UTC 날짜가 바뀌면 자동 재개)
+    STOP_REMAINING = 6
+    prev_quota = (prev or {}).get('quota') if isinstance((prev or {}).get('quota'), dict) else {}
+    prev_utc = None
+    if prev and prev.get('updated_at'):
+        try:
+            prev_utc = datetime.fromisoformat(str(prev['updated_at'])).astimezone(timezone.utc).strftime('%Y-%m-%d')
+        except ValueError:
+            prev_utc = None
+    now_utc = now.astimezone(timezone.utc).strftime('%Y-%m-%d')
+    quota_guided = prev_utc == now_utc
     for sport in SPORTS:
+        prev_rem = to_int((prev_quota.get(sport) or {}).get('remaining')) if isinstance(prev_quota.get(sport), dict) else None
+        if quota_guided and prev_rem is not None and prev_rem <= STOP_REMAINING:
+            info = {'ok': False, 'selected': 0, 'results': 0, 'remaining': prev_rem,
+                    'error': f'quota guard: remaining {prev_rem} <= {STOP_REMAINING} → 이번 실행 건너뜀', 'skipped_quota': True}
+            kept = [m for m in (prev_same_day.get('matches', []) if prev_same_day else []) if m.get('sport') == sport]
+            all_matches.extend(kept)
+            info['kept_previous'] = len(kept)
+            per_sport[sport] = info
+            quota[sport] = {'remaining': prev_rem, 'limit': 100, 'calls_this_run': 0}
+            log(f"[teamlook-sync] {sport}: quota guard skip (remaining {prev_rem} <= {STOP_REMAINING}) — kept {len(kept)}")
+            continue
         data, rem, err = fetch_sport(sport, date_kst, key, args.cache_dir)
         info = {'ok': False, 'selected': 0, 'results': 0, 'remaining': rem, 'error': err or ''}
         matches = []
@@ -2206,8 +2749,18 @@ def main():
         quota[sport] = {'remaining': rem, 'limit': 100, 'calls_this_run': 0 if args.cache_dir else 1}
         log(f"[teamlook-sync] {sport}: ok={info['ok']} results={info['results']} selected={info['selected']} remaining={rem} err={info['error'] or '-'}")
 
+    # v3.3.0 — (5) 내일(D+1)·다가오는 날짜(D+2~D+3) 예정 경기 수집 (여유 잔여 가드 · 날짜별 캐시 · 회당 4콜 상한)
+    #   · 오늘 matches 와 분리해 payload.matches_future 로 싣는다 (아카이브·푸시·오늘 피드는 오늘 경기만)
+    future_block = collect_future_matches(date_kst, key, args.cache_dir, quota, prev_future, now, have_ids={m['id'] for m in all_matches})
+    future_matches = []
+    for _d in (future_block.get('dates') or {}).values():
+        for _ent in (_d or {}).values():
+            for _m in (_ent or {}).get('matches') or []:
+                future_matches.append(_m)
+    log(f"[teamlook-sync] future dates: added={len(future_matches)} calls={len(future_block['meta']['calls'])} skipped={len(future_block['meta']['skipped'])}")
     counts = {s: sum(1 for m in all_matches if m['sport'] == s) for s in SPORTS}
     counts['total'] = len(all_matches)
+    counts['future'] = len(future_matches)
 
     if not all_matches:
         log('[teamlook-sync] 수집 결과 0경기 — 기존 JSON 유지 (덮어쓰지 않음)')
@@ -2250,6 +2803,9 @@ def main():
         quota.setdefault('basketball', {})['calls_this_run'] = (quota.get('basketball', {}).get('calls_this_run') or 0) + detail_meta.get('calls', 0)
         log(f"[teamlook-sync] details: fetched={detail_meta['fetched']} calls={detail_meta['calls']} skipped={len(detail_meta['skipped'])} remaining_after={actual} errors={detail_meta['errors'][:3]}")
 
+    # v3.3.0 — (8) 공식 /standings 순위표 + (14) SportsAPI Pro 축구 V2 프리뷰
+    standings_block = collect_standings(prev_standings, quota, key, args.cache_dir, date_kst, now, now_iso)
+    previews_block = collect_football_sp_previews(all_matches, prev, os.environ.get('SPORTSAPIPRO_KEY', ''), args.cache_dir, date_kst, now, now_iso)
     payload = {
         'schema': SCHEMA,
         'source': SOURCE,
@@ -2261,7 +2817,11 @@ def main():
         'sports': per_sport,
         'team_ko_version': TEAM_KO_VERSION,
         'detail_meta': detail_meta,
+        'future': future_block,
+        'standings': standings_block,
+        'previews': previews_block,
         'matches': all_matches,
+        'matches_future': future_matches,
     }
     if details:
         payload['details'] = details
@@ -2282,7 +2842,7 @@ def main():
                 'schedule_calls': (firsts_meta.get('schedule_meta') or {}).get('calls') or 0,
             },
         }
-    if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k not in ('matches', 'details')}, ensure_ascii=False)):
+    if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k not in ('matches', 'matches_future', 'details')}, ensure_ascii=False)):
         log('[teamlook-sync] 금지 용어 감지 — 저장 중단')
         return 1
     text = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
