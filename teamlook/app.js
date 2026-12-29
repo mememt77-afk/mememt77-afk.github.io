@@ -11,7 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.6';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.7';
+import { teamKo } from './team_ko.js?v=3.3.4';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -24,8 +25,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.6 — 회원용 예정 경기 초간결 프리뷰 카드(예상 승률 · 예상 점수 · 한 줄 요약 · 데이터 없으면 '집계 중')
-const APP_VERSION = '3.3.6';
+// v3.3.7 — 경기별 문자 중계 카드 복원(실제 scoringLog 데이터 · 100% 한글 표기)
+const APP_VERSION = '3.3.7';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -181,7 +182,16 @@ function ensureMatchDetail(matchId) {
         requestAnimationFrame(() => { viewEl.scrollTop = top; });
       }
     })
-    .catch(() => { MATCH_DETAIL.cache[matchId] = { data: null, fetchedAt: Date.now() }; })
+    .catch(() => {
+      MATCH_DETAIL.cache[matchId] = { data: null, fetchedAt: Date.now() };
+      // v3.3.7 — 상세 요청 실패 시 '불러오는 중…' 상태로 남지 않게 현재 경기 화면을 다시 그린다
+      const route = ui.route || parseRoute();
+      if (route.name === 'match') {
+        const top = viewEl.scrollTop;
+        render();
+        viewEl.scrollTop = top;
+      }
+    })
     .finally(() => { delete MATCH_DETAIL.pending[matchId]; });
 }
 
@@ -5823,7 +5833,8 @@ function firstsRowHtml(m, kind, label, entry) {
   const team = TEAMS[teamId] || { short: entry.teamShort || entry.teamName || '', name: entry.teamName || '' };
   const cls = kind === 'first3pt' ? ' three' : kind === 'firstFt' ? ' ft' : '';
   const pts = entry.points === 3 ? '3점' : entry.points === 1 ? '자유투' : '2점';
-  const timeTxt = `${entry.period || 'Q'} ${entry.remaining || ''} 남음`;
+  // v3.3.7 — 쿼터 표기도 한글로 (Q1 → 1쿼터 · OT1 → 연장1)
+  const timeTxt = `${scoringPeriodKo(entry.period || 'Q')}${entry.remaining ? ` ${entry.remaining} 남음` : ''}`;
   const playerHtml = entry.player ? `<span class="firsts-player">${esc(entry.player)} · ${pts}</span>` : `<span class="firsts-player">${pts}</span>`;
   return `<li class="firsts-row${cls}" data-kind="${esc(kind)}" data-side="${esc(entry.side || '')}" data-testid="firsts-${esc(kind)}">
     <span class="firsts-emblem">${emblem(teamId, 26)}</span>
@@ -5851,7 +5862,139 @@ function detailFirstsCardHtml(m) {
     <ul class="firsts-list">${rows}</ul>
   </section>`;
 }
-// v3.2.9 — 오빠 지시('빼버려 데이터만 먹지')로 '득점 흐름' UI 섹션 제거 — scoringLog 는 detail data 로만 보관하고 화면에 그리지 않는다.
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.3.7 — 경기별 문자 중계 카드 (실제 scoringLog 데이터 · 100% 한글 표기)
+//   · 데이터: detail.scoringLog = [{ p: 쿼터, r: 남은 초, h: 홈(1)/원정(0), hs, as, n: 선수, c: 득점(1·2·3) }] (시간순)
+//   · 표기: Q1→1쿼터 / OT1→연장1 / 9:24 남음 / 2점 · 3점 · 자유투 / 팀명 한글(teamKo)
+//   · 진행 중 `중계` 탭 맨 위 '실시간 문자 중계' — 최신순, 기본 최신 8건 + '전체 N건 보기 ▾' 토글
+//   · 종료 `결과` 탭 '경기 첫 기록' 아래 '문자 중계 (N건)' — 기본 접힘('문자 중계 N건 보기 ▾' / '접기 ▴')
+//   · scoringLog 없는 경기: 진행 중엔 '공식 문자 중계 데이터 없음', 종료엔 카드 숨김 (가짜 문구 금지)
+// ─────────────────────────────────────────────────────────────────────────────
+function scoringPeriodKo(p) {
+  const raw = String(p == null ? '' : p).trim();
+  if (!raw) return '1쿼터';
+  const u = raw.replace(/\s+/g, '').toUpperCase();
+  let m = u.match(/^(?:Q|쿼터)(\d+)$/);
+  if (m) return `${Number(m[1])}쿼터`;
+  if (u === 'Q' || u === '쿼터') return '쿼터';
+  m = u.match(/^(?:OT|연장)(\d*)$/);
+  if (m) return `연장${Number(m[1]) || 1}`;
+  m = u.match(/^(\d+)Q$/);
+  if (m) return `${Number(m[1])}쿼터`;
+  return /[가-힣]/.test(raw) ? raw : '쿼터';
+}
+function scoringTimeKo(r) {
+  if (r === null || r === undefined || r === '') return '';
+  const n = Number(r);
+  if (!Number.isFinite(n)) return '';
+  const sec = Math.max(0, Math.round(n));
+  return `${Math.floor(sec / 60)}:${pad2(sec % 60)} 남음`;
+}
+function scoringPointsInfo(c) {
+  const n = Number(c) || 0;
+  if (n === 3) return { cls: 'is-three', label: '3점' };
+  if (n === 1) return { cls: 'is-ft', label: '자유투' };
+  if (n === 2) return { cls: 'is-two', label: '2점' };
+  return n > 0 ? { cls: 'is-two', label: `${n}점` } : null;
+}
+// 다크 카드(#16202F)에서도 팀 컬러가 읽히도록 흰색을 섞은 밝은 팀 컬러를 함께 만든다
+function scoringTintLite(hex) {
+  const h = String(hex || '').replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#8AB0F0';
+  const mix = (i) => Math.round(parseInt(h.slice(i, i + 2), 16) + (255 - parseInt(h.slice(i, i + 2), 16)) * 0.55);
+  return `#${[0, 2, 4].map((i) => mix(i).toString(16).padStart(2, '0')).join('')}`;
+}
+function scoringTeamOf(m, d, side) {
+  const id = side === 'home' ? m.homeId : m.awayId;
+  const t = TEAMS[id];
+  const dt = d && d[side] ? d[side] : null;
+  let name = t ? t.name || '' : (dt && dt.name) || '';
+  let short = t ? t.short || name : (dt && (dt.short || dt.name)) || name;
+  // 팀명은 반드시 한글 — 사전(teamKo)에 있으면 한글명으로 바꾼다
+  if (!/[가-힣]/.test(name + short)) {
+    const raw = (t && t.nameRaw) || name || short;
+    const ko = raw ? teamKo(raw, m.leagueId) : null;
+    if (ko) {
+      name = ko.name;
+      short = ko.short || ko.name;
+    }
+  }
+  return { id, name: name || short, short: short || name, color: (t && t.color) || (side === 'home' ? '#1B3B6F' : '#C8102E') };
+}
+function scoringLogRowHtml(m, d, r, idx) {
+  const isHome = !!Number(r.h);
+  const side = isHome ? 'home' : 'away';
+  const team = scoringTeamOf(m, d, side);
+  const period = scoringPeriodKo(r.p);
+  const time = scoringTimeKo(r.r);
+  const badge = scoringPointsInfo(r.c);
+  const hs = Number(r.hs);
+  const as = Number(r.as);
+  const hsTxt = Number.isFinite(hs) ? String(hs) : '-';
+  const asTxt = Number.isFinite(as) ? String(as) : '-';
+  const name = String(r.n == null ? '' : r.n).trim();
+  const whoName = name || team.short;
+  const tcLite = scoringTintLite(team.color);
+  return `<li class="slog-row side-${side}${badge ? ` ${badge.cls}` : ''}" data-side="${side}" data-c="${Number(r.c) || 0}" data-period="${esc(period)}" data-testid="scoring-row" data-idx="${idx}" style="--tc:${esc(team.color)};--tc-lite:${esc(tcLite)}">
+    <span class="slog-emblem">${emblem(team.id, 24)}</span>
+    <span class="slog-main">
+      <span class="slog-meta"><b class="slog-period">${esc(period)}</b>${time ? `<span class="slog-time">${esc(time)}</span>` : ''}</span>
+      <span class="slog-who"><strong class="slog-name">${esc(whoName)}</strong><em class="slog-team">${esc(team.short)}</em></span>
+    </span>
+    <span class="slog-side">
+      ${badge ? `<b class="slog-badge ${badge.cls}">${esc(badge.label)}</b>` : ''}
+      <span class="slog-score"><b class="${isHome ? 'mine' : 'other'}">${esc(hsTxt)}</b><i>:</i><b class="${isHome ? 'other' : 'mine'}">${esc(asTxt)}</b></span>
+    </span>
+  </li>`;
+}
+// detailScoringLogCardHtml(m, detail, opts) — opts.mode: 'live'(중계 탭) | 'finished'(결과 탭, 기본)
+function detailScoringLogCardHtml(m, detail, opts) {
+  if (!m || !m.real) return '';
+  const o = opts || {};
+  const mode = o.mode === 'live' ? 'live' : 'finished';
+  const d = detail || detailOf(m.id);
+  const log = d && Array.isArray(d.scoringLog) ? d.scoringLog.filter((r) => r && typeof r === 'object') : null;
+  const total = log ? log.length : 0;
+  const title = mode === 'live' ? '실시간 문자 중계' : '문자 중계';
+  const icon = mode === 'live' ? ico('live', 15) : ico('doc', 15);
+  if (!d || !total) {
+    // 종료 결과 탭은 scoringLog 가 없으면 카드 자체를 숨긴다 (가짜 문구 금지)
+    if (mode !== 'live') return '';
+    // 진행 중 중계 탭: 상세를 받아오는 종목(농구·배구)만 잠깐 '불러오는 중' → 없으면 공식 데이터 없음 안내
+    const loading = (m.sport === 'basketball' || m.sport === 'volleyball') && detailStateOf(m.id) === 'idle';
+    return `<section class="card slog-card" data-testid="detail-scoring-log" data-mode="live" data-open="0" data-total="0" data-empty="1">
+      <div class="slog-head"><span class="slog-head-main"><span class="slog-title" role="heading" aria-level="2">${icon}${title}</span></span></div>
+      <p class="slog-empty" data-testid="${loading ? 'scoring-loading' : 'scoring-empty'}">${loading ? '문자 중계를 불러오는 중…' : '공식 문자 중계 데이터 없음'}</p>
+    </section>`;
+  }
+  const open = !!(ui.scoringOpen && ui.scoringOpen[m.id]);
+  const reversed = log.slice().reverse(); // 최신 득점이 위로
+  const previewN = 8;
+  let shown;
+  let toggleLabel = '';
+  let hasToggle;
+  if (mode === 'live') {
+    shown = open ? reversed.length : Math.min(previewN, reversed.length);
+    hasToggle = reversed.length > previewN;
+    if (hasToggle) toggleLabel = open ? '접기 ▴' : `전체 ${total}건 보기 ▾`;
+  } else {
+    shown = open ? reversed.length : 0;
+    hasToggle = true;
+    toggleLabel = open ? '접기 ▴' : `문자 중계 ${total}건 보기 ▾`;
+  }
+  const isOpen = shown > 0;
+  const listHtml = shown > 0
+    ? `<ul class="slog-list" id="scoringList" data-testid="scoring-list">${reversed.slice(0, shown).map((r, i) => scoringLogRowHtml(m, d, r, i)).join('')}</ul>`
+    : '';
+  const headInner = `<span class="slog-head-main"><span class="slog-title" role="heading" aria-level="2">${icon}${title}</span><em class="slog-count" data-testid="scoring-count">(${total}건)</em></span>${hasToggle ? `<span class="slog-toggle-label" data-testid="scoring-toggle-label">${toggleLabel}</span>` : ''}`;
+  const head = hasToggle
+    ? `<button class="slog-head" type="button" data-act="toggle-scoring" data-match="${esc(m.id)}" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="scoringList" data-testid="scoring-toggle">${headInner}</button>`
+    : `<div class="slog-head">${headInner}</div>`;
+  return `<section class="card slog-card" data-testid="detail-scoring-log" data-mode="${mode}" data-open="${isOpen ? '1' : '0'}" data-total="${total}" data-shown="${shown}">
+    ${head}
+    ${listHtml}
+  </section>`;
+}
 
 // v3.3.4 — 배구 주요 기록(KOVO 공식): 최다 득점 · 공격 성공 · 블로킹 · 서브 · 디그
 function detailLeadersVolleyHtml(m, d) {
@@ -6816,6 +6959,7 @@ function renderFinished(m) {
   } else {
     body = `<div class="room-panels room-panels-v3" data-tab="summary">
     ${detailFirstsCardHtml(m)}
+    ${detailScoringLogCardHtml(m, null, { mode: 'finished' })}
     <section class="card" data-testid="finished-key">
       <div class="card-head"><h2>주요 기록</h2><span class="sub">${m.real ? '경기 기록' : '득점자 · MVP'}</span></div>
       ${m.real
@@ -8364,17 +8508,20 @@ function v3ChatItemHtml(it, locked = false) {
   </article>`;
 }
 function liveChatPanelHtml(m, sim) {
+  // v3.3.7 — 실데이터 경기: 실제 scoringLog 기반 '실시간 문자 중계' 카드를 중계 탭 맨 위에 둔다 (기존 빈 피드 카드는 데모 전용)
+  if (m.real) {
+    return `
+  ${detailScoringLogCardHtml(m, null, { mode: 'live' })}
+  ${detailFirstsCardHtml(m)}`;
+  }
   // v3.3.0 — 응원톡(팬 채팅) 제거 → 실시간 문자중계만 표시 (팬·내 chat 메시지는 숨김)
   const items = sim.feed.filter((it) => it.kind !== 'fan' && it.kind !== 'me');
   const feedHtml = items.length ? items.map(feedItemHtml).join('') : '<div class="empty">아직 중계가 없어요. 잠시만 기다려 주세요.</div>';
-  const timelineCard = m.real
-    ? ''
-    : `<section class="card v3-timeline-card" data-testid="v3-timeline">
+  const timelineCard = `<section class="card v3-timeline-card" data-testid="v3-timeline">
     <div class="card-head"><h2>${ico('live', 15)} 경기 타임라인</h2><span class="sub">최신순</span></div>
     <ul class="tl-list" id="timelineList" data-testid="live-timeline">${timelineHtml(m)}</ul>
   </section>`;
   return `
-  ${detailFirstsCardHtml(m)}
   ${timelineCard}
   <section class="card v3-livechat-card" data-testid="v3-livechat">
     <div class="card-head"><h2>${ico('live', 15)} 실시간 문자중계</h2><span class="sub">${esc(SPORT_NAME[m.sport] || '')} · 자동 갱신</span></div>
@@ -10144,6 +10291,14 @@ const ACTIONS = {
     // v3.0.8 — 종료 경기방 3탭: 결과·응원(summary) / 분석(analysis) / 라인업(lineup)
     state.ui.finTab[id] = ['summary', 'analysis', 'lineup'].includes(el.dataset.tab) ? el.dataset.tab : 'summary';
     render();
+  },
+  // v3.3.7 — 문자 중계 카드 접기/펴기 (진행 중: 최신 8건 ↔ 전체 · 종료: 접힘 ↔ 펼침)
+  'toggle-scoring': (el) => {
+    const id = el.dataset.match || (ui.route && ui.route.id);
+    if (!id) return;
+    ui.scoringOpen = ui.scoringOpen || {};
+    ui.scoringOpen[id] = !ui.scoringOpen[id];
+    rerenderKeepScroll();
   },
   'set-fontsize': (el) => {
     const v = FONT_SCALE[el.dataset.value] ? el.dataset.value : 'normal';

@@ -3715,3 +3715,43 @@ html[data-theme="dark"] .h2h-side { background: #1A2537; }
 .cpv-wait { font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
 html[data-theme="dark"] .cpv-bar-away { background: #3B4E6E; }
 html[data-theme="dark"] .cpv-bar-draw { background: #5A6B82; }
+
+/* ============================================================================
+   v3.3.7 — 경기별 문자 중계 카드 (실제 scoringLog · 100% 한글 표기)
+   · 진행 중 `중계` 탭 맨 위 '실시간 문자 중계' / 종료 `결과` 탭 '문자 중계 (N건)'
+   · 팀 컬러(--tc → 다크에선 --tc-lite)로 홈/원정 구분 ·득점 팀 점수 강조
+   ============================================================================ */
+.slog-card { padding: 14px 16px; }
+.slog-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; width: 100%; padding: 0; border: none; background: transparent; color: inherit; text-align: left; min-width: 0; }
+.slog-head-main { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; }
+.slog-title { display: inline-flex; align-items: center; gap: 5px; font-size: calc(15px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.slog-title .ico { color: var(--navy); }
+.slog-count { font-style: normal; font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); font-weight: 700; color: var(--sub); white-space: nowrap; }
+.slog-toggle-label { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--soft); color: var(--navy); font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; white-space: nowrap; }
+.slog-empty { margin-top: 10px; padding: 14px 12px; border-radius: 12px; background: var(--soft); color: var(--sub); font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; text-align: center; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.slog-list { display: flex; flex-direction: column; margin-top: 10px; }
+.slog-row { --tc-ink: var(--tc, #1B3B6F); display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 9px 0 9px 9px; border-left: 3px solid var(--tc-ink); border-bottom: 1px dashed var(--line); min-width: 0; }
+.slog-row:last-child { border-bottom: none; padding-bottom: 2px; }
+html[data-theme="dark"] .slog-row { --tc-ink: var(--tc-lite, #8AB0F0); }
+.slog-emblem { display: grid; place-items: center; width: 24px; height: 24px; }
+.slog-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.slog-meta { display: flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.slog-period { font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; color: var(--navy); letter-spacing: 0.01em; }
+.slog-time { font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+.slog-who { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; row-gap: 1px; min-width: 0; }
+.slog-name { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
+.slog-team { font-style: normal; flex: 0 1 auto; min-width: 0; font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; color: var(--tc-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slog-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.slog-badge { display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 6px; border-radius: 5px; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; line-height: 1; }
+.slog-badge.is-three { background: #FFF4E5; border: 1px solid #F1D9B5; color: #9A5B00; }
+.slog-badge.is-two { background: var(--soft); border: 1px solid var(--line); color: var(--sub); }
+.slog-badge.is-ft { height: 17px; padding: 0 5px; border-radius: 4px; background: transparent; border: 1px solid var(--line-strong); color: var(--sub); font-weight: 700; font-size: min(calc(9.5px * var(--fs, 1)), 10px); }
+.slog-score { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+.slog-score i { font-style: normal; opacity: 0.5; font-weight: 700; padding: 0 2px; }
+.slog-score .mine { font-weight: 900; color: var(--tc-ink); }
+.slog-score .other { font-weight: 600; color: var(--muted); }
+html[data-theme="dark"] .slog-title .ico { color: #9DC0F5; }
+html[data-theme="dark"] .slog-toggle-label { background: #1A2537; border-color: #2C3A52; color: #A9C6F5; }
+html[data-theme="dark"] .slog-badge.is-three { background: #3A2A12; border-color: #5A4118; color: #FFC46B; }
+html[data-theme="dark"] .slog-badge.is-two { background: #1C2738; border-color: #2C3A52; color: #AAB4C3; }
+html[data-theme="dark"] .slog-badge.is-ft { background: transparent; border-color: #3A4A66; color: #AAB4C3; }
