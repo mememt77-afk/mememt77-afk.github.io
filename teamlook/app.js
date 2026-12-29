@@ -591,6 +591,16 @@ function applyLiveMatches(payload) {
 function rerenderAfterLiveData(silent = false) {
   if (ui.sheet) return;
   const r = ui.route || parseRoute();
+  // v3.2.8 — 푸시 알림 탭·딥링크로 #/match/<id> 콜드 스타트: 실데이터 도착 전에는 MATCH_MAP 에 없어 'missing' 으로 판정된다.
+  //   실데이터가 들어와 그 경기가 생기면 404 대신 경기방을 바로 그린다.
+  if (r.name === 'missing') {
+    const dm = /^#\/match\/([^?]+)/.exec(location.hash || '');
+    const deepId = dm ? decodeURIComponent(dm[1]) : '';
+    if (deepId && MATCH_MAP[deepId]) {
+      render();
+      return;
+    }
+  }
   if (r.name === 'match' && !MATCH_MAP[r.id]) {
     // 샘플 경기가 실데이터로 교체되며 사라진 경우 → 홈으로
     if (location.hash !== '#/home') location.hash = '#/home';
@@ -6357,7 +6367,14 @@ function renderView(route) {
     if (effectiveStatus(m) === 'live') return renderLiveRoom(m);
     return renderFinished(m);
   }
-  if (route.name === 'missing') return renderMissing();
+  if (route.name === 'missing') {
+    // v3.2.8 — 푸시 알림 탭 등으로 #/match/<id> 딥링크 콜드 스타트: 실데이터가 도착하기 전 404 깜빡임 대신 로딩 표시
+    const deepMatch = /^#\/match\/[^?]+/.test(location.hash || '');
+    if (deepMatch && !LIVE_MATCHES.loaded && !LIVE_MATCHES.error) {
+      return `<section class="missing-page" data-testid="match-deeplink-loading" role="status"><div class="feed-loading"><i class="feed-spinner" aria-hidden="true"></i><span>경기 정보를 불러오는 중이에요…</span></div></section>`;
+    }
+    return renderMissing();
+  }
   return `<div class="empty-card">경기를 찾을 수 없어요. <a href="#/home">홈으로</a></div>`;
 }
 
