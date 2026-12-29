@@ -1,7 +1,8 @@
 // TEAMLOOK SPORTS — 서비스 워커 (스코프 /teamlook/ 전용)
 // 다른 앱(GitHub Pages 루트 및 하위 앱들) 캐시와 섞이지 않도록
 // 자기 스코프 안의 GET 요청만 다룬다. 네트워크 우선 + 오프라인 폴백 캐시.
-const CACHE_VERSION = 'teamlook-app-v3.2.6';
+// v3.2.7 — Web Push 수신(push) → 시스템 알림 표시, 알림 탭(notificationclick) → 열린 탭 포커스 + 해당 경기로 이동
+const CACHE_VERSION = 'teamlook-app-v3.2.7';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
 const LIVE_MATCHES_PATH = 'data/live_matches.json';
@@ -78,6 +79,52 @@ self.addEventListener('message', (event) => {
   if (data && (data.type === 'SKIP_WAITING' || data === 'SKIP_WAITING')) {
     self.skipWaiting();
   }
+});
+
+// v3.2.7 — 백그라운드 Web Push 수신 → 시스템 알림(잠금화면·알림창)
+//   payload JSON: { title, body, tag, url, matchId, type }
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (err) {
+    try { data = { title: 'TEAMLOOK SPORTS', body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
+  }
+  if (!data || typeof data !== 'object') data = {};
+  const title = String(data.title || 'TEAMLOOK SPORTS');
+  const body = String(data.body || '');
+  const scope = self.registration.scope;
+  const icon = new URL('./icons/icon-192.png', scope).href;
+  const options = {
+    body,
+    icon,
+    badge: icon,
+    tag: String(data.tag || 'teamlook-match'),
+    renotify: true,
+    vibrate: data.type === 'score' ? [180, 60, 120] : [120],
+    data: { url: String(data.url || './#/home'), matchId: String(data.matchId || ''), type: String(data.type || '') },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// v3.2.7 — 알림 탭: 열린 탭이 있으면 포커스 + 해당 경기로 이동, 없으면 새 창 열기
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const d = event.notification.data || {};
+  const target = String(d.url || './#/home');
+  const scope = self.registration.scope;
+  const absUrl = new URL(target, scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url && c.url.indexOf(scope) === 0 && 'focus' in c) {
+          try { c.postMessage({ type: 'TEAMLOOK_NAVIGATE', url: target, matchId: d.matchId || '' }); } catch (err) { /* ignore */ }
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(absUrl);
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {

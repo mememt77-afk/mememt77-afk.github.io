@@ -3562,3 +3562,29 @@ html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E
   .feed-score-fin { gap: 4px; }
   .fc-line { gap: 6px; padding: 0 8px; }
 }
+
+/* ── v3.2.7 — 실시간 점수 변동 상단 슬라이드 팝업(인앱 토스트) ───────────── */
+.live-pops { position: absolute; top: 62px; left: 0; right: 0; z-index: 76; display: flex; flex-direction: column; gap: 7px; padding: 0 12px; pointer-events: none; }
+.live-pop { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-strong, var(--line)); background: var(--card); color: var(--ink); box-shadow: 0 10px 26px rgba(16, 33, 58, 0.22); transform: translateY(-18px); opacity: 0; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease; will-change: transform, opacity; }
+.live-pop.show { transform: translateY(0); opacity: 1; }
+.live-pop.hide { transform: translateY(-12px); opacity: 0; }
+.live-pop-ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; background: var(--navy-tint); color: var(--navy); display: inline-flex; align-items: center; justify-content: center; }
+.live-pop-score .live-pop-ico { background: rgba(229, 62, 62, 0.12); color: var(--live); }
+.live-pop-finish .live-pop-ico { background: var(--soft); color: var(--sub); }
+.live-pop-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.live-pop-txt em { font-style: normal; font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: var(--live); }
+.live-pop-finish .live-pop-txt em, .live-pop-start .live-pop-txt em { color: var(--navy); }
+.live-pop-txt strong { font-size: calc(13.5px * var(--fs, 1)); font-weight: 900; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.live-pop-txt span { font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme="dark"] .live-pop { background: #1A2638; border-color: #33435F; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); }
+html[data-theme="dark"] .live-pop-ico { background: #22324C; }
+@media (max-width: 360px) { .live-pop { padding: 9px 10px; gap: 8px; } .live-pop-ico { width: 32px; height: 32px; } }
+
+/* ── v3.2.7 — MY 알림 설정: 폰 백그라운드 알림 박스 ───────────────────── */
+.push-box { margin: 6px 0 10px; padding: 10px 12px 4px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+.push-box .notif-sec-head { margin-bottom: 2px; }
+.push-box .set-row { border-bottom-color: var(--line); }
+.push-box .push-test-row { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; padding-bottom: 8px; }
+.push-sub-head { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-strong, var(--line)); }
+html[data-theme="dark"] .push-box { background: #121C2C; border-color: #263147; }
+@media (max-width: 360px) { .push-box { padding: 9px 10px 4px; } }

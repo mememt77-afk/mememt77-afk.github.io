@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TEAMLOOK SPORTS v3.2.6 — 홈 날짜 이동 바(어제 아카이브 7일) · 리그 접기/펴기 + ↑ · 종료 카드 홈승/무/홈패 · 간단/상세 토글 · 폰 화면 크기 고정 · v3.2.5 한글화 유지 -->
+<!-- TEAMLOOK SPORTS v3.2.7 — 폰 백그라운드 알림(Web Push · VAPID + Service Worker) + 앱 안 실시간 점수 변동 슬라이드 팝업·알림음 + MY 알림 설정 패널(백그라운드 알림 토글·테스트 알림·항목별 ON/OFF) -->
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -43,6 +43,8 @@
 <body data-view="home" data-route="home">
   <div class="app-shell" id="appShell" data-ready="0">
     <header class="appbar" id="appbar"></header>
+    <!-- v3.2.7 — 실시간 점수 변동 상단 슬라이드 팝업(인앱 토스트) -->
+    <div class="live-pops" id="livePops" aria-live="polite" data-testid="live-pops"></div>
     <div class="ptr" id="ptr" aria-hidden="true" data-testid="ptr">
       <span class="ptr-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4.5V9h-4.5"/></svg></span>
       <span class="ptr-label" data-testid="ptr-label">당겨서 새로고침</span>

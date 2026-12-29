@@ -3,7 +3,7 @@
 // v3.2.6 — 홈 날짜 이동 바(어제 아카이브 7일)·리그 접기/펴기·종료 카드 배지·간단 보기 · 데이터 엔진 계산 변경 없음.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.2.6';
+export const V3_VERSION = '3.2.7';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {

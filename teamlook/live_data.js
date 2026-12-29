@@ -1,4 +1,5 @@
-// TEAMLOOK SPORTS — v3.2.6 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.2.7 API-Sports 실데이터 어댑터
+// · v3.2.7 — 백그라운드 Web Push 설정 추가: VAPID 공개키(/push/public-key) · 구독/해제/테스트 엔드포인트 상수.
 // · v3.2.6 — 날짜별 아카이브(최근 7일 · Worker KV) 어댑터 추가: /archives.json 색인 · /archive/{YYYY-MM-DD}.json 스냅샷.
 //   아카이브 JSON 은 live_matches.json 과 같은 스키마라 parseLiveMatchesPayload·buildAppMatch 를 그대로 쓴다(추가 API 호출 0).
 // · v3.2.5 — 리그명·국가명·라운드도 화면에서 100% 한글로 바꾼다(team_ko.js 사전 보강 + 여기 런타임 매핑).
@@ -31,6 +32,13 @@ export const LIVE_DETAIL_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/detail_index.json`
 
 // v3.2.6 — 날짜별 아카이브(최근 7일 롤링 · 어제 종료 경기 기록)
 export const LIVE_ARCHIVES_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/archives.json`;
+// v3.2.7 — 백그라운드 Web Push (VAPID 공개키 · 구독/해제/테스트). 비밀키는 Worker Secret 에만 있다.
+export const LIVE_PUSH_PUBLIC_KEY_URL = `${LIVE_DETAIL_BASE_URL}/push/public-key`;
+export const LIVE_PUSH_SUBSCRIBE_URL = `${LIVE_DETAIL_BASE_URL}/push/subscribe`;
+export const LIVE_PUSH_UNSUBSCRIBE_URL = `${LIVE_DETAIL_BASE_URL}/push/unsubscribe`;
+export const LIVE_PUSH_TEST_URL = `${LIVE_DETAIL_BASE_URL}/push/test`;
+// /push/public-key 가 막힐 때만 쓰는 공개키 사본(비밀 아님 · 65바이트 uncompressed P-256)
+export const LIVE_PUSH_PUBLIC_KEY_FALLBACK = 'BHMuJqVqza31mQHpUThcqSvidlvfG3gvXvpAhRWgrJG4fVwNxYXCBCSdudMR6g59ILv6RSkmvhXaZVLay6huiXU';
 export function liveArchiveUrl(dateKst) {
   return `${LIVE_DETAIL_BASE_URL}/archive/${encodeURIComponent(String(dateKst || ''))}.json`;
 }

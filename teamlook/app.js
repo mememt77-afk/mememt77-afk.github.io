@@ -11,7 +11,7 @@ import {
 } from './relay_engine.js';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle } from './live_data.js';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.6';
+const APP_VERSION = '3.2.7';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -547,6 +547,8 @@ function applyLiveMatches(payload) {
     const yesterday = kstDateKey(y);
     if (parsed.dateKst !== today && parsed.dateKst !== yesterday) return false;
   }
+  // v3.2.7 — 직전 스냅샷과 비교해 경기 시작·점수 변동·종료를 감지 (첫 로드땐 스냅샷만 저장)
+  const changes = detectLiveChanges(parsed.matches);
   const realMatches = [];
   for (const r of parsed.matches) {
     const built = buildAppMatch(r, parsed.updatedAt);
@@ -582,9 +584,11 @@ function applyLiveMatches(payload) {
   LIVE_MATCHES.counts = { total: realMatches.length, bySport };
   shell.dataset.liveMatches = 'live';
   shell.dataset.liveMatchesCount = String(realMatches.length);
+  // v3.2.7 — 변동이 있을 때만 인앱 슬라이드 팝업 + 알림음
+  if (changes.length) handleLiveChanges(changes);
   return true;
 }
-function rerenderAfterLiveData() {
+function rerenderAfterLiveData(silent = false) {
   if (ui.sheet) return;
   const r = ui.route || parseRoute();
   if (r.name === 'match' && !MATCH_MAP[r.id]) {
@@ -592,9 +596,20 @@ function rerenderAfterLiveData() {
     if (location.hash !== '#/home') location.hash = '#/home';
     return;
   }
+  if (silent) {
+    // v3.2.7 — 30초 자동 폴링은 보던 스크롤 위치를 지키고, 경기방(입력 중)은 다시 그리지 않는다
+    if (r.name === 'home' || r.name === 'schedule' || r.name === 'my') {
+      const top = viewEl.scrollTop;
+      render();
+      viewEl.scrollTop = top;
+      requestAnimationFrame(() => { viewEl.scrollTop = top; });
+    }
+    return;
+  }
   if (['home', 'schedule', 'search', 'match', 'my'].includes(r.name)) render();
 }
-async function loadLiveMatches(force = false) {
+async function loadLiveMatches(force = false, opts = {}) {
+  const silent = !!(opts && opts.silent);
   if (!LIVE_MATCHES.loaded) {
     shell.dataset.liveMatches = 'loading';
     LIVE_MATCHES.state = 'loading';
@@ -621,7 +636,7 @@ async function loadLiveMatches(force = false) {
     LIVE_MATCHES.sourceUsed = usedSource;
     shell.dataset.liveSource = usedSource;
     LIVE_MATCHES.error = false;
-    rerenderAfterLiveData();
+    rerenderAfterLiveData(silent);
     return true;
   } catch (err) {
     LIVE_MATCHES.error = true;
@@ -978,6 +993,8 @@ function defaultState() {
     standingsSort: {},
     installDismissed: false,
     deletedAt: null,
+    // v3.2.7 — 폰 백그라운드 알림(Web Push · VAPID) 설정 · 구독 상태 (endpoint 는 이 기기 구독 주소)
+    push: { enabled: false, allLive: false, endpoint: '', subscribedAt: 0, lastTestAt: 0, lastTestResult: '' },
     // v3.0.0 — 승부 예상 · 팬 활동 · 출석 · 신고 · 팬클럽 · AI 분석 하루 캐시
     v3: {
       seedReset: SEED_RESET_VERSION,
@@ -1109,6 +1126,8 @@ function loadState() {
       standingsSort: parsed.standingsSort && typeof parsed.standingsSort === 'object' ? parsed.standingsSort : {},
       recentSearches: Array.isArray(parsed.recentSearches) ? parsed.recentSearches.filter((x) => typeof x === 'string').slice(0, 8) : [],
       votes: parsed.votes && typeof parsed.votes === 'object' ? parsed.votes : {},
+      // v3.2.7 — 폰 백그라운드 알림 상태
+      push: normalizePushState(parsed.push, d.push),
       v3: normalizeV3State(d.v3, parsed.v3),
     };
     // v3.2.1 — 구버전 localStorage 에 남은 테스트/시드 회원 흔적 1회 정리 (본인 승부 예상 records 는 유지)
@@ -1939,6 +1958,402 @@ function fireMatchPush(type, match, title, body = '') {
   if (shell) shell.dataset.matchPush = String(Number(shell.dataset.matchPush || 0) + 1);
   return { type, skipped: false, pushed, sounded, vibrated };
 }
+
+// -----------------------------------------------------------------------------
+// 5-b. v3.2.7 — 폰 백그라운드 알림 (Web Push · VAPID + Service Worker)
+//   · Worker(v1.4.0) /push/subscribe · /push/unsubscribe · /push/test
+//   · 알림 권한 허용 → pushManager.subscribe → 구독 저장. 종(관심 경기)·항목별 ON/OFF 를 서버 matchIds·prefs 로 동기화
+// -----------------------------------------------------------------------------
+function normalizePushState(raw, dflt) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const base = dflt && typeof dflt === 'object' ? dflt : { enabled: false, allLive: false, endpoint: '', subscribedAt: 0, lastTestAt: 0, lastTestResult: '' };
+  return {
+    enabled: r.enabled === true,
+    allLive: r.allLive === true,
+    endpoint: typeof r.endpoint === 'string' ? r.endpoint.slice(0, 1024) : base.endpoint || '',
+    subscribedAt: Number(r.subscribedAt) || 0,
+    lastTestAt: Number(r.lastTestAt) || 0,
+    lastTestResult: typeof r.lastTestResult === 'string' ? r.lastTestResult.slice(0, 80) : '',
+  };
+}
+const PUSH = {
+  publicKey: '',
+  lastError: '',
+  busy: false,
+  syncing: 0,
+  lastSyncAt: 0,
+  lastSubscribeAt: 0,
+  lastTest: null,
+};
+function pushSupported() {
+  return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined';
+}
+function pushPermission() {
+  try { return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'; } catch (err) { return 'unsupported'; }
+}
+function pushConfiguredOn() {
+  return !!(state.push && state.push.enabled === true);
+}
+function pushPermissionText() {
+  const p = pushPermission();
+  return p === 'granted' ? '허용됨' : p === 'denied' ? '차단됨' : p === 'default' ? '아직 안 물어봄' : '지원 안 함';
+}
+function pushStatusText() {
+  if (!pushSupported()) return '이 브라우저는 백그라운드 알림을 지원하지 않아요';
+  const perm = pushPermission();
+  if (state.push && state.push.enabled) {
+    if (perm === 'denied') return '알림 권한이 차단돼 있어요 · 브라우저 설정에서 허용해 주세요';
+    return `연결됨 · 알림 권한 ${pushPermissionText()}`;
+  }
+  return `알림 권한: ${pushPermissionText()}`;
+}
+function pushErrorMessage(code) {
+  const c = String(code || '');
+  if (c === 'unsupported') return '이 브라우저는 백그라운드 알림을 지원하지 않아요';
+  if (c === 'denied') return '알림 권한이 차단됐어요 · 브라우저 설정에서 알림을 허용해 주세요';
+  if (c === 'permission' || c === 'permission not granted') return '알림 권한을 허용해야 받을 수 있어요';
+  if (c === 'busy') return '잠시 후 다시 눌러 주세요';
+  if (c === 'not subscribed') return '구독 정보를 찾을 수 없어요 · 스위치를 꺼다 다시 켜 주세요';
+  if (c === 'too fast — wait a moment') return '방금 보냈어요 · 잠시 뒤 다시 눌러 주세요';
+  return `알림 연결에 실패했어요${c ? ` (${c.slice(0, 60)})` : ''}`;
+}
+function pushKeyBytes(base64String) {
+  const s = String(base64String || '');
+  const padding = '='.repeat((4 - (s.length % 4)) % 4);
+  const base64 = (s + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function pushFetchPublicKey() {
+  try {
+    const res = await fetch(`${LIVE_PUSH_PUBLIC_KEY_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (res && res.ok) {
+      const data = await res.json();
+      if (data && typeof data.key === 'string' && data.key.length >= 80) {
+        PUSH.publicKey = data.key;
+        return data.key;
+      }
+    }
+  } catch (err) { /* 아래 공개키 사본 사용 */ }
+  PUSH.publicKey = PUSH.publicKey || LIVE_PUSH_PUBLIC_KEY_FALLBACK;
+  return PUSH.publicKey;
+}
+function pushPrefsPayload() {
+  return { start: state.settings.start !== false, score: state.settings.goal !== false, finish: state.settings.end !== false };
+}
+async function pushGetRegistration() {
+  if (!pushSupported()) return null;
+  try {
+    let reg = swReg || (await navigator.serviceWorker.getRegistration());
+    if (!reg) reg = await registerServiceWorker();
+    if (!reg) reg = await Promise.race([navigator.serviceWorker.ready, sleep(4000).then(() => null)]);
+    return reg || null;
+  } catch (err) {
+    return null;
+  }
+}
+async function pushPost(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  let data = null;
+  try { data = await res.json(); } catch (err) { data = null; }
+  if (!res.ok) {
+    const e = new Error((data && data.error) || `http ${res.status}`);
+    e.status = res.status;
+    throw e;
+  }
+  return data || {};
+}
+// 브라우저 구독 확인/생성 — 이미 있으면 재사용(같은 기기·같은 키)
+async function pushEnsureSubscription() {
+  const reg = await pushGetRegistration();
+  if (!reg || !reg.pushManager) throw new Error('service worker not ready');
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const key = await pushFetchPublicKey();
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(key) });
+  }
+  return { reg, sub };
+}
+// 서버(KV push_subs)에 구독 + 종 켠 경기(matchIds) + 항목별 ON/OFF(prefs) + 전체 경기(allLive)를 동기화
+async function pushSyncSubscription() {
+  if (!state.push || state.push.enabled !== true) return { ok: false, skipped: true };
+  if (!pushSupported()) return { ok: false, error: 'unsupported' };
+  PUSH.syncing += 1;
+  try {
+    const { sub } = await pushEnsureSubscription();
+    const data = await pushPost(LIVE_PUSH_SUBSCRIBE_URL, {
+      subscription: sub.toJSON(),
+      matchIds: (state.subscribedMatches || []).slice(0, 200),
+      prefs: pushPrefsPayload(),
+      allLive: !!state.push.allLive,
+    });
+    state.push.endpoint = sub.endpoint;
+    state.push.subscribedAt = state.push.subscribedAt || Date.now();
+    PUSH.lastError = '';
+    PUSH.lastSyncAt = Date.now();
+    saveState();
+    return { ok: true, subscribers: data.subscribers };
+  } catch (err) {
+    PUSH.lastError = String(err && err.message ? err.message : err).slice(0, 120);
+    return { ok: false, error: PUSH.lastError };
+  } finally {
+    PUSH.syncing -= 1;
+  }
+}
+// 스위치 ON — 알림 권한 요청 → pushManager.subscribe → 서버 저장
+async function pushEnable() {
+  if (!pushSupported()) return { ok: false, error: 'unsupported' };
+  if (PUSH.busy) return { ok: false, error: 'busy' };
+  PUSH.busy = true;
+  try {
+    let perm = pushPermission();
+    if (perm === 'default') {
+      try { perm = await Notification.requestPermission(); } catch (err) { perm = 'default'; }
+    }
+    if (perm !== 'granted') return { ok: false, error: perm === 'denied' ? 'denied' : 'permission' };
+    state.push.enabled = true;
+    saveState();
+    const r = await pushSyncSubscription();
+    if (!r.ok) { state.push.enabled = false; saveState(); return r; }
+    return { ok: true };
+  } catch (err) {
+    state.push.enabled = false;
+    saveState();
+    PUSH.lastError = String(err && err.message ? err.message : err).slice(0, 120);
+    return { ok: false, error: PUSH.lastError };
+  } finally {
+    PUSH.busy = false;
+  }
+}
+// 스위치 OFF — 서버 구독 삭제 + 브라우저 구독 해제
+async function pushDisable() {
+  state.push.enabled = false;
+  saveState();
+  try {
+    const reg = await pushGetRegistration();
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    if (sub) {
+      const endpoint = sub.endpoint;
+      try { await pushPost(LIVE_PUSH_UNSUBSCRIBE_URL, { endpoint }); } catch (err) { /* 서버 정리 실패해도 브라우저 구독은 해제 */ }
+      try { await sub.unsubscribe(); } catch (err) { /* ignore */ }
+    }
+  } catch (err) { /* ignore */ }
+  state.push.endpoint = '';
+  saveState();
+  return { ok: true };
+}
+// 테스트 알림 — 권한·구독을 준비하고 Worker /push/test 로 실제 백그라운드 푸시 1건 발송
+async function pushSendTest() {
+  if (!pushSupported()) return { ok: false, error: 'unsupported' };
+  if (PUSH.busy) return { ok: false, error: 'busy' };
+  PUSH.busy = true;
+  try {
+    let perm = pushPermission();
+    if (perm === 'default') {
+      try { perm = await Notification.requestPermission(); } catch (err) { perm = 'default'; }
+    }
+    if (perm !== 'granted') return { ok: false, error: perm === 'denied' ? 'denied' : 'permission' };
+    const wasEnabled = state.push.enabled === true;
+    state.push.enabled = true;
+    saveState();
+    let sub = null;
+    try {
+      ({ sub } = await pushEnsureSubscription());
+    } catch (err) {
+      if (!wasEnabled) { state.push.enabled = false; saveState(); }
+      return { ok: false, error: String(err && err.message ? err.message : err).slice(0, 120) };
+    }
+    const sync = await pushSyncSubscription();
+    if (!sync.ok) return sync;
+    const data = await pushPost(LIVE_PUSH_TEST_URL, { endpoint: sub.endpoint });
+    state.push.endpoint = sub.endpoint;
+    state.push.lastTestAt = Date.now();
+    state.push.lastTestResult = 'ok';
+    saveState();
+    PUSH.lastTest = { ok: true, at: Date.now(), status: data.status || 0 };
+    return { ok: true, sent: !!data.sent, status: data.status || 0 };
+  } catch (err) {
+    PUSH.lastError = String(err && err.message ? err.message : err).slice(0, 120);
+    state.push.lastTestAt = Date.now();
+    state.push.lastTestResult = 'fail';
+    saveState();
+    PUSH.lastTest = { ok: false, at: Date.now(), error: PUSH.lastError };
+    return { ok: false, error: PUSH.lastError };
+  } finally {
+    PUSH.busy = false;
+  }
+}
+// 앱 시작 때: 켜 둔 백그라운드 알림이면 브라우저 구독을 확인하고 서버 구독 정보를 최신(관심 경기·항목)으로 맞춘다
+async function pushResumeOnLoad() {
+  if (!state.push || state.push.enabled !== true) return;
+  if (!pushSupported()) { state.push.enabled = false; saveState(); return; }
+  try {
+    const reg = await pushGetRegistration();
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    if (!sub) {
+      state.push.enabled = false;
+      state.push.endpoint = '';
+      saveState();
+      return;
+    }
+    await pushSyncSubscription();
+  } catch (err) { /* 조용히 유지 */ }
+}
+// 경기 카드 종(관심 경기) 변경 → 백그라운드 구독 matchIds 동기화
+//   · 이미 켜 둔 경우: 서버 구독을 바로 갱신
+//   · 꺼 둔 경우라도 알림 권한이 이미 허용돼 있으면 종을 켤 때 백그라운드 구독을 자동 연결한다
+function pushOnBellChanged(turnedOn) {
+  if (!state.push) return;
+  if (state.push.enabled === true) {
+    pushSyncSubscription();
+    return;
+  }
+  if (turnedOn && pushSupported() && pushPermission() === 'granted') {
+    state.push.enabled = true;
+    saveState();
+    pushSyncSubscription().then((r) => {
+      if (!r || !r.ok) {
+        state.push.enabled = false;
+        saveState();
+      }
+      if (ui.route && ui.route.name === 'my' && !ui.sheet) render();
+    });
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 5-c. v3.2.7 — 포그라운드 실시간 변동 감지(30초 폴링) + 상단 슬라이드 팝업 + 알림음
+//   · 첫 스냅샷은 저장만(미발송). 이후 (status, score.home, score.away) 변동이 있을 때만
+//   · 관심 경기(종 켠 경기) 우선, 알림음 ON 이면 다른 경기 변동도 최대 3건까지 보여 준다
+// -----------------------------------------------------------------------------
+const LIVE_WATCH = {
+  snapshot: null,
+  timer: 0,
+  intervalMs: 30000,
+  lastCheckAt: 0,
+  events: 0,
+  popups: 0,
+  lastEvents: [],
+};
+const LIVE_POP_MAX = 3;
+const LIVE_POP_MS = 6500;
+function liveScoreNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+function liveSnapOf(m) {
+  const live = m.status === 'live' || m.status === 'finished';
+  return { status: String(m.status || ''), home: live ? liveScoreNum(m.score && m.score.home) : null, away: live ? liveScoreNum(m.score && m.score.away) : null };
+}
+function detectLiveChanges(matches) {
+  const next = {};
+  for (const m of matches || []) if (m && m.id) next[m.id] = liveSnapOf(m);
+  const prev = LIVE_WATCH.snapshot;
+  const out = [];
+  if (prev) {
+    for (const m of matches || []) {
+      if (!m || !m.id) continue;
+      const p = prev[m.id];
+      if (!p) continue;
+      const ps = String(p.status || '');
+      const ns = String(m.status || '');
+      const nh = liveScoreNum(m.score && m.score.home);
+      const na = liveScoreNum(m.score && m.score.away);
+      const home = (m.home && m.home.name) || '홈팀';
+      const away = (m.away && m.away.name) || '원정팀';
+      const shortHome = (m.home && (m.home.short || m.home.name)) || home;
+      const shortAway = (m.away && (m.away.short || m.away.name)) || away;
+      if ((ps === 'upcoming' || ps === 'live') && ns === 'finished') {
+        const res = nh > na ? '홈승' : nh < na ? '홈패' : '무';
+        out.push({ type: 'finish', key: 'end', matchId: m.id, sport: m.sport, title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: `경기 종료 · ${res}`, text: `${home} ${nh} : ${na} ${away} 경기 종료 (${res})`, icon: 'flag' });
+      } else if (ps === 'upcoming' && ns === 'live') {
+        out.push({ type: 'start', key: 'start', matchId: m.id, sport: m.sport, title: `${shortHome} vs ${shortAway}`, body: '경기가 시작됐어요', text: `${home} vs ${away} 경기가 시작됐어요`, icon: 'live' });
+      } else if (ps === 'live' && ns === 'live' && (p.home !== nh || p.away !== na)) {
+        const clock = String(m.clock || '').trim();
+        out.push({ type: 'score', key: 'goal', matchId: m.id, sport: m.sport, title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: clock ? `${clock} · 점수 변동` : '점수 변동', text: `${home} ${nh} : ${na} ${away}${clock ? ` (${clock})` : ''}`, icon: 'soundOn' });
+      }
+    }
+  }
+  LIVE_WATCH.snapshot = next;
+  return out;
+}
+function handleLiveChanges(changes) {
+  if (!changes || !changes.length) return;
+  LIVE_WATCH.events += changes.length;
+  LIVE_WATCH.lastEvents = changes.map((c) => ({ type: c.type, matchId: c.matchId, title: c.title, body: c.body, text: c.text, at: Date.now() }));
+  if (LIVE_WATCH.lastEvents.length > 20) LIVE_WATCH.lastEvents.length = 20;
+  const soundOn = feedSoundOn();
+  const subs = state.subscribedMatches || [];
+  const picked = [];
+  for (const ev of changes) {
+    if (state.settings[ev.key] === false) continue; // 경기 시작 / 득점·주요 이벤트 / 경기 종료 항목별 OFF
+    const subscribed = subs.includes(ev.matchId);
+    if (subscribed || soundOn) picked.push({ ...ev, subscribed });
+  }
+  picked.sort((a, b) => Number(b.subscribed) - Number(a.subscribed));
+  const show = picked.slice(0, LIVE_POP_MAX);
+  show.forEach((ev, i) => {
+    setTimeout(() => {
+      showLivePopup(ev);
+      if (soundOn) {
+        try { playFeedChime(); } catch (err) { /* ignore */ }
+      }
+    }, i * 420);
+  });
+}
+function showLivePopup(ev) {
+  const host = $('livePops');
+  if (!host || !ev) return;
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = `live-pop live-pop-${ev.type}`;
+  el.dataset.act = 'live-pop-go';
+  el.dataset.match = ev.matchId || '';
+  el.dataset.type = ev.type || '';
+  el.dataset.testid = 'live-pop';
+  const kicker = ev.type === 'score' ? '득점' : ev.type === 'start' ? '경기 시작' : '경기 종료';
+  el.setAttribute('aria-label', `${kicker} ${ev.title} ${ev.body}`);
+  el.innerHTML = `<span class="live-pop-ico">${ico(ev.icon || 'bell', 18)}</span><span class="live-pop-txt"><em>${esc(kicker)}${ev.subscribed ? ' · 관심 경기' : ''}</em><strong>${esc(ev.title)}</strong><span>${esc(ev.body)}</span></span>`;
+  host.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  LIVE_WATCH.popups += 1;
+  el._ttl = setTimeout(() => dismissLivePopup(el), LIVE_POP_MS);
+  while (host.children.length > 3) host.removeChild(host.firstElementChild);
+}
+function dismissLivePopup(el) {
+  if (!el || !el.parentNode) return;
+  if (el._ttl) clearTimeout(el._ttl);
+  el.classList.remove('show');
+  el.classList.add('hide');
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+}
+function dismissAllLivePopups() {
+  const host = $('livePops');
+  if (!host) return;
+  Array.from(host.children).forEach((el) => dismissLivePopup(el));
+}
+function startLiveWatch() {
+  if (LIVE_WATCH.timer) return;
+  LIVE_WATCH.timer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (REFRESH.busy) return;
+    loadLiveMatches(true, { silent: true });
+  }, LIVE_WATCH.intervalMs);
+}
+function stopLiveWatch() {
+  if (LIVE_WATCH.timer) {
+    clearInterval(LIVE_WATCH.timer);
+    LIVE_WATCH.timer = 0;
+  }
+}
+async function livePollNow() {
+  LIVE_WATCH.lastCheckAt = Date.now();
+  const ok = await loadLiveMatches(true, { silent: true });
+  return ok;
+}
+
 // v2.8.2 — 알림함 본문에서 제목과 겹치는 부분을 덜어 낸다 (제목·본문 중복 정리)
 function notifBodyText(n) {
   const title = String((n && n.title) || '').trim();
@@ -3804,6 +4219,14 @@ function renderMy() {
   const fs = FONT_SCALE[state.fontSize] ? state.fontSize : 'normal';
   const theme = state.theme === 'light' ? 'light' : 'dark';
   const notifSupported = typeof Notification !== 'undefined';
+  // v3.2.7 — 폰 백그라운드 알림(Web Push) 패널 상태
+  const pushOk = pushSupported();
+  const pushOn = pushConfiguredOn();
+  const pushSubCount = state.subscribedMatches.length;
+  const pushNoteText = pushSubCount
+    ? `관심 경기 ${pushSubCount}개 · 종 아이콘으로 추가한 경기의 시작·득점·종료를 잠금화면으로 보내드려요`
+    : '경기 카드의 종 아이콘을 눌러 관심 경기를 추가하면 시작·득점·종료를 잠금화면으로 보내드려요';
+  const pushLastTest = state.push && state.push.lastTestAt ? ` · 마지막 테스트 ${fmtTime(new Date(state.push.lastTestAt).toISOString())}` : '';
   const swRow = (key, title, desc, opt = {}) => {
     const on = opt.on != null ? !!opt.on : !!state.settings[key];
     const act = opt.act || 'toggle-setting';
@@ -3866,6 +4289,18 @@ function renderMy() {
       <div class="notif-sec" data-testid="notif-sec-match">
         <div class="notif-sec-head"><h3>경기 푸시 알림</h3><span class="notif-sec-tag">알림함 저장 안 함</span></div>
         <p class="notif-sec-note" data-testid="notif-match-note">${ico('info', 13)} 폰 푸시·알림음으로만 울리고 알림함에 저장하지 않아요</p>
+        <!-- v3.2.7 — 폰 백그라운드 알림(Web Push) -->
+        <div class="push-box" data-testid="push-box">
+          <div class="notif-sec-head"><h3>폰 백그라운드 알림</h3><span class="notif-sec-tag">앱을 닫아도 도착</span></div>
+          <p class="notif-sec-note" data-testid="push-note">${ico('info', 13)} ${esc(pushNoteText)}</p>
+          ${swRow('push', '폰 백그라운드 알림 받기', '앱을 꺼 둬도 잠금화면에 알려드려요', { act: 'toggle-push', on: pushOn, testid: 'switch-push' })}
+          ${swRow('pushAll', '전체 경기 알림 받기', '관심 경기 말고도 오늘 경기 변동을 알려드려요', { act: 'toggle-push-all', on: !!(state.push && state.push.allLive), testid: 'switch-push-all' })}
+          <div class="notif-test-row push-test-row">
+            <button class="btn navy" type="button" data-act="push-test" data-testid="push-test" ${pushOk ? '' : 'disabled aria-disabled="true"'} title="${pushOk ? '' : '이 브라우저는 백그라운드 알림을 지원하지 않아요'}">${ico('bell', 16)} 테스트 알림 보내기</button>
+            <span class="sub" data-testid="push-status">${esc(pushStatusText())}${esc(pushLastTest)}</span>
+          </div>
+        </div>
+        <div class="notif-sec-head push-sub-head"><h3>알림 항목</h3><span class="notif-sec-tag">앱 안 · 잠금화면 공통</span></div>
         ${swRow('start', '경기 시작', '경기 시작 전에 알려드려요')}
         ${swRow('goal', '득점·주요 이벤트', '골·득점이 나오면 바로 알려드려요')}
         ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
@@ -7279,7 +7714,8 @@ function realAnalysisPanelHtml(m, sim) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // v3.2.3 — 홈 경유 경기 상세 `경기 정보` 탭
-//   · 경기장 · 날씨 · 부상자 · 예상 라인업만 깔끔하게 표시한다 (AI 프리뷰·예측 문구 없음)
+//   · 경기장 · 날씨 · 부상자 · 예상 라인업을 깔끔하게 표시한다 (AI 프리뷰·예측 문구 없음)
+//   · v3.2.7 — 진행 중·종료 경기에 detail.firsts(첫 득점·첫 3점·첫 자유투)가 있으면 맨 위에 `경기 첫 기록` 카드를 먼저 보여 준다 (없으면 숨김)
 //   · 실데이터가 없거나 아직 발표 전인 항목은 지어내지 않고 그대로 안내한다
 // ─────────────────────────────────────────────────────────────────────────────
 function matchInfoVenueCardHtml(m) {
@@ -7374,7 +7810,9 @@ function matchInfoLineupCardHtml(m) {
 function matchInfoPanelHtml(m) {
   // 예정 경기는 선발 명단 데이터가 없으므로 상세 요청을 하지 않는다 (종료·진행 중 농구만 캐시된 선발 기록 사용)
   if (effectiveStatus(m) !== 'upcoming') requestMatchDetail(m);
-  return `${matchInfoVenueCardHtml(m)}${matchInfoWeatherCardHtml(m)}${matchInfoInjuriesCardHtml(m)}${matchInfoLineupCardHtml(m)}`;
+  // v3.2.7 — 홈 경기 정보 탭 맨 위에 실제 '경기 첫 기록'(첫 득점·첫 3점·첫 자유투) — 진행 중·종료 농구에 detail.firsts 가 있을 때만, 없으면 카드 숨김
+  const firsts = effectiveStatus(m) !== 'upcoming' ? detailFirstsCardHtml(m) : '';
+  return `${firsts}${matchInfoVenueCardHtml(m)}${matchInfoWeatherCardHtml(m)}${matchInfoInjuriesCardHtml(m)}${matchInfoLineupCardHtml(m)}`;
 }
 
 // v3.2.3 — LIVE 경기의 실제 팀 통계·주요 기록이 있을 때만 경기 정보 아래에 덧붙인다 (없으면 아무것도 표시하지 않음)
@@ -8596,6 +9034,8 @@ const ACTIONS = {
     saveState();
     render();
     toast(i === -1 ? `${TEAMS[m.homeId].short} vs ${TEAMS[m.awayId].short} 알림을 켰어요` : `${TEAMS[m.homeId].short} vs ${TEAMS[m.awayId].short} 알림을 껐어요`);
+    // v3.2.7 — 종(관심 경기) 변경을 백그라운드 구독 matchIds 에도 동기화
+    pushOnBellChanged(i === -1);
   },
   // v2.8.3 — 히어로 카드 '관심 ×' 버튼: 절대 게임방으로 이동하지 않는다
   //   · 알림 종으로 직접 추가한 관심 경기 → 즉시 관심 경기에서 해제
@@ -8749,6 +9189,8 @@ const ACTIONS = {
     if (i === -1) toast(`${label} 관심 경기에 추가했어요`);
     else if (heroInterestOf(m)) toast(`${label} 관심 경기에서 해제했어요 · 관심팀 경기로 계속 표시`);
     else toast(`${label} 관심 경기에서 해제했어요`);
+    // v3.2.7 — 종(관심 경기) 변경을 백그라운드 구독 matchIds 에도 동기화
+    pushOnBellChanged(i === -1);
   },
   'feed-vote-open': (el) => {
     const id = el.dataset.match;
@@ -9024,6 +9466,8 @@ const ACTIONS = {
     saveState();
     render();
     toast(`${setSettingLabel(key)} ${state.settings[key] ? '켜짐' : '꺼짐'}`);
+    // v3.2.7 — 항목별 ON/OFF 를 백그라운드 구독 prefs 에도 동기화
+    if (state.push && state.push.enabled) pushSyncSubscription();
   },
   // v3.0.2 — 경기 푸시 알림의 `알림음` 스위치(홈 피드 알림음과 같은 설정)
   'toggle-sound': () => {
@@ -9055,6 +9499,46 @@ const ACTIONS = {
       return;
     }
     doNotifTest();
+  },
+  // v3.2.7 — 폰 백그라운드 알림(Web Push) 토글 · 전체 경기 · 테스트 발송
+  'toggle-push': async () => {
+    try {
+      if (pushConfiguredOn()) {
+        await pushDisable();
+        if (ui.route && ui.route.name === 'my') render();
+        toast('폰 백그라운드 알림을 껐어요');
+        return;
+      }
+      const r = await pushEnable();
+      if (ui.route && ui.route.name === 'my') render();
+      toast(r && r.ok ? '폰 백그라운드 알림을 켰어요 · 테스트 알림으로 확인해 보세요' : pushErrorMessage(r && r.error));
+    } catch (err) {
+      toast(pushErrorMessage(err && err.message));
+    }
+  },
+  'toggle-push-all': () => {
+    state.push.allLive = !state.push.allLive;
+    saveState();
+    if (ui.route && ui.route.name === 'my') render();
+    toast(state.push.allLive ? '전체 경기 알림을 켰어요' : '관심 경기만 알려드려요');
+    if (state.push.enabled) pushSyncSubscription();
+  },
+  'push-test': async () => {
+    try {
+      const r = await pushSendTest();
+      if (ui.route && ui.route.name === 'my') render();
+      toast(r && r.ok ? '테스트 알림을 보냈어요 · 잠금화면을 확인해 보세요' : pushErrorMessage(r && r.error));
+    } catch (err) {
+      toast(pushErrorMessage(err && err.message));
+    }
+  },
+  // v3.2.7 — 인앱 실시간 팝업을 누르면 그 경기방으로 이동
+  'live-pop-go': (el) => {
+    const id = el.dataset.match;
+    dismissAllLivePopups();
+    if (id && MATCH_MAP[id]) {
+      location.hash = matchHref(id, 'home');
+    }
   },
   'pwa-install': () => doInstall(),
   'dismiss-install': () => {
@@ -10035,6 +10519,17 @@ if ('serviceWorker' in navigator) {
     }
     reloadForNewWorker();
   });
+  // v3.2.7 — 백그라운드 푸시 알림을 눌렀을 때 SW 가 보낸 이동 요청 → 해당 경기방으로
+  navigator.serviceWorker.addEventListener('message', (ev) => {
+    const d = ev.data || {};
+    if (d.type !== 'TEAMLOOK_NAVIGATE') return;
+    const url = String(d.url || '');
+    const m = /#\/match\/([^?]+)/.exec(url);
+    const id = m ? decodeURIComponent(m[1]) : String(d.matchId || '');
+    if (id && MATCH_MAP[id]) {
+      location.hash = matchHref(id, 'home');
+    }
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkSwUpdate();
   });
@@ -10092,6 +10587,9 @@ loadArchives(); // v3.2.6 — 날짜별 아카이브(최근 7일 · Worker) — 
 syncMyGradeNotifications();
 syncFanPredictionNotifications();
 updateHeaderBadge();
+// v3.2.7 — 30초 포그라운드 폴링(실시간 변동 팝업) + 켜 둔 백그라운드 알림 구독 동기화
+startLiveWatch();
+pushResumeOnLoad();
 
 window.__teamlook = { 
   syncRules: () => JSON.parse(JSON.stringify(SYNC_RULES)),
@@ -10259,4 +10757,38 @@ window.__teamlook = {
     tr.animateEvent(sim, ev, { moves: ev.__moves || [] });
     return true;
   },
+  // v3.2.7 — 폰 백그라운드 알림(Web Push) 검증용
+  pushInfo: () => ({
+    supported: pushSupported(),
+    permission: pushPermission(),
+    configured: pushConfiguredOn(),
+    enabled: !!(state.push && state.push.enabled),
+    allLive: !!(state.push && state.push.allLive),
+    endpointTail: state.push && state.push.endpoint ? state.push.endpoint.slice(-16) : '',
+    endpointSet: !!(state.push && state.push.endpoint),
+    lastTestAt: state.push ? state.push.lastTestAt : 0,
+    lastTestResult: state.push ? state.push.lastTestResult : '',
+    prefs: pushPrefsPayload(),
+    matchIds: (state.subscribedMatches || []).slice(),
+    busy: PUSH.busy,
+    syncing: PUSH.syncing,
+    lastSyncAt: PUSH.lastSyncAt,
+    lastError: PUSH.lastError,
+    lastTest: PUSH.lastTest ? { ...PUSH.lastTest } : null,
+    publicKeyLen: (PUSH.publicKey || '').length,
+  }),
+  // v3.2.7 — 포그라운드 실시간 팝업·알림음 검증용
+  liveWatchInfo: () => ({
+    intervalMs: LIVE_WATCH.intervalMs,
+    timerOn: !!LIVE_WATCH.timer,
+    snapshotCount: LIVE_WATCH.snapshot ? Object.keys(LIVE_WATCH.snapshot).length : 0,
+    events: LIVE_WATCH.events,
+    popups: LIVE_WATCH.popups,
+    lastEvents: LIVE_WATCH.lastEvents.slice(0, 10),
+    activePopups: document.getElementById('livePops') ? document.getElementById('livePops').children.length : 0,
+    soundOn: feedSoundOn(),
+    chimePlays: feedChime.plays,
+  }),
+  livePollNow: () => livePollNow(),
+  clearLivePopups: () => dismissAllLivePopups(),
 };
