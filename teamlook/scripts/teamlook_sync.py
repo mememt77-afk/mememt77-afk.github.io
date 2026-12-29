@@ -2237,7 +2237,12 @@ def collect_future_matches(date_kst, key, cache_dir, quota, prev_future, now, ha
             fresh = False
             if old is not None:
                 fa = iso_epoch(old.get('fetched_at'))
-                fresh = old.get('ok') is True and fa is not None and (now_ts - fa) < FUTURE_REFRESH_SEC.get(off, 12 * 3600)
+                if fa is not None:
+                    if old.get('ok') is True:
+                        fresh = (now_ts - fa) < FUTURE_REFRESH_SEC.get(off, 12 * 3600)
+                    else:
+                        # 실패·플랜 제한 결과도 캐시: 플랜 날짜 제한은 12h, 그 외 오류는 30분 뒤 재시도
+                        fresh = (now_ts - fa) < (12 * 3600 if old.get('plan_limited') else 1800)
             if fresh:
                 out['dates'][d][sport] = old
                 continue
@@ -2294,8 +2299,20 @@ def collect_future_matches(date_kst, key, cache_dir, quota, prev_future, now, ha
                 out['dates'][d][sport] = ent
                 out['meta']['fetched'].append(f'{d}:{sport}')
                 log(f"[teamlook-sync] future {d} {sport}: upcoming={len(picked)} remaining={quota[sport]['remaining']}")
-            elif old is not None:
-                out['dates'][d][sport] = old
+            else:
+                # 실패·플랜 제한 결과를 캐시해 매 실행마다 같은 날짜를 다시 부르지 않는다
+                #   (API-Sports 무료 플랜은 어제~내일(오늘±1일)만 개방 → D+2·D+3 은 'plan_limited' 로 표시)
+                err_txt = err or ''
+                plan_limited = False
+                if isinstance(data, dict):
+                    er = data.get('errors')
+                    if isinstance(er, dict) and er:
+                        plan_limited = any('plan' in str(k).lower() for k in er.keys())
+                        err_txt = json.dumps(er, ensure_ascii=False)[:160]
+                    elif isinstance(er, list) and er:
+                        err_txt = json.dumps(er, ensure_ascii=False)[:160]
+                out['dates'][d][sport] = {'fetched_at': now.replace(microsecond=0).isoformat(), 'ok': False, 'plan_limited': plan_limited, 'error': err_txt[:200], 'selected': 0, 'matches': []}
+                out['meta']['errors'].append({'date': d, 'sport': sport, 'error': err_txt[:160], 'plan_limited': plan_limited})
     return out
 
 
