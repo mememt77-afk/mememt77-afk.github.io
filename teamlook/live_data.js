@@ -1,4 +1,6 @@
-// TEAMLOOK SPORTS — v3.2.5 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.2.6 API-Sports 실데이터 어댑터
+// · v3.2.6 — 날짜별 아카이브(최근 7일 · Worker KV) 어댑터 추가: /archives.json 색인 · /archive/{YYYY-MM-DD}.json 스냅샷.
+//   아카이브 JSON 은 live_matches.json 과 같은 스키마라 parseLiveMatchesPayload·buildAppMatch 를 그대로 쓴다(추가 API 호출 0).
 // · v3.2.5 — 리그명·국가명·라운드도 화면에서 100% 한글로 바꾼다(team_ko.js 사전 보강 + 여기 런타임 매핑).
 //   동기화 전 영문 스냅샷이 와도 앱에서 바로 한글 표기가 된다(추가 API 호출 0).
 // · v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·MVP) 를 Cloudflare Worker KV `/detail/{matchId}` 에서
@@ -26,6 +28,25 @@ export const LIVE_DETAIL_BASE_URL = LIVE_MATCHES_WORKER_URL.replace(/\/live_matc
 export const LIVE_DETAIL_SCHEMA = 'teamlook-match-detail-v1';
 // v3.2.0 — 캐시된 경기 상세 목록(팀명 매칭·firsts 보유 여부) — 예정 경기 AI 경기 프리뷰의 최근 기록 참고용
 export const LIVE_DETAIL_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/detail_index.json`;
+
+// v3.2.6 — 날짜별 아카이브(최근 7일 롤링 · 어제 종료 경기 기록)
+export const LIVE_ARCHIVES_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/archives.json`;
+export function liveArchiveUrl(dateKst) {
+  return `${LIVE_DETAIL_BASE_URL}/archive/${encodeURIComponent(String(dateKst || ''))}.json`;
+}
+// /archives.json → { dates: ['2026-12-28', …](최신순 최대 7일), updatedAt }
+export function parseArchiveIndex(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const raw = Array.isArray(data.dates) ? data.dates : [];
+  const dates = raw
+    .map((d) => str(d))
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .filter((d, i, a) => a.indexOf(d) === i)
+    .sort()
+    .reverse()
+    .slice(0, 7);
+  return { dates, updatedAt: str(data.updatedAt) };
+}
 
 export function liveDetailUrl(matchId) {
   return `${LIVE_DETAIL_BASE_URL}/detail/${encodeURIComponent(String(matchId || ''))}`;

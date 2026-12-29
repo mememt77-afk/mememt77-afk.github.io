@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- TEAMLOOK SPORTS v3.2.5 — 전 팀·리그·국가·라운드 전면 한글화(영문 잔여 0건) · v3.2.4 기능 유지 -->
+<!-- TEAMLOOK SPORTS v3.2.6 — 홈 날짜 이동 바(어제 아카이브 7일) · 리그 접기/펴기 + ↑ · 종료 카드 홈승/무/홈패 · 간단/상세 토글 · 폰 화면 크기 고정 · v3.2.5 한글화 유지 -->
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0E1420">
   <script>
     /* v3.1.4 — 기본 테마 다크. 첫 페인트부터 흰 깜빡임(FOUC) 없이 저장된 사용자 테마를 적용한다(저장값이 'light'일 때만 라이트, 없으면 다크). */
@@ -48,6 +48,8 @@
       <span class="ptr-label" data-testid="ptr-label">당겨서 새로고침</span>
     </div>
     <main class="view" id="view" tabindex="-1"></main>
+    <!-- v3.2.6 — 우측 하단 플로팅 ↑ (스크롤 내려갔을 때만 표시 · app.js updateScrollTopFab) -->
+    <button class="scroll-top-fab" id="scrollTopFab" type="button" data-act="scroll-top" aria-label="맨 위로" aria-hidden="true" tabindex="-1" data-testid="scroll-top-fab"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <nav class="tabbar" id="tabbar" aria-label="주요 메뉴"></nav>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <div class="sheet-backdrop" id="sheetBackdrop" hidden>

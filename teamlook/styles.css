@@ -2468,6 +2468,9 @@ html[data-theme="dark"] body[data-view="home"] .app-shell { background: var(--pa
 .feed-list { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 6px; background: var(--feed-bg); min-width: 0; }
 .feed-sec-band { display: flex; align-items: baseline; gap: 6px; margin: 6px -14px 0; padding: 9px 16px; background: var(--feed-band); font-size: min(calc(13px * var(--fs, 1)), 14px); font-weight: 800; color: var(--feed-ink); }
 .feed-sec-band em { font-style: normal; font-weight: 600; font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); color: var(--sub); }
+/* v3.2.6 — sticky 날짜 바(약 47px) 아래로 스크롤 정렬 */
+.feed-sec-band { scroll-margin-top: 48px; }
+.feed-lg-head { scroll-margin-top: 48px; }
 .feed-card { position: relative; background: var(--card); border: 1px solid var(--feed-line); border-radius: 14px; padding: 9px 12px 4px; box-shadow: 0 1px 2px rgba(16, 33, 58, 0.04); min-width: 0; }
 .feed-top { position: relative; z-index: 2; pointer-events: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 6px; min-width: 0; }
 .feed-top > * { pointer-events: auto; }
@@ -3456,3 +3459,106 @@ html[data-theme="dark"] .sched-uponly-note .ico { color: #9DC0F5; }
 .mi-card-lineup .lineup-wrap { margin-top: 0; }
 html[data-theme="dark"] .mi-head-ico { background: #1D2C45; color: #9DC0F5; }
 html[data-theme="dark"] .mi-lineup-name { background: #1A2537; border-color: #2C3A52; }
+
+/* ============================================================================
+   v3.2.6 — 홈 날짜 이동 바(어제 아카이브 7일) · 리그 접기/펴기 + ↑ · 종료 카드 배지 ·
+            간단/상세 토글 · 플로팅 ↑ · 폰 화면 크기 고정(핀치·좌우 밀림 차단)
+   ============================================================================ */
+
+/* 0) 폰 화면 크기 고정 — 핀치 확대·좌우 밀림·흔들림 원천 차단 (가로 스크롤 칩 바 내부만 pan-x pan-y 허용) */
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; -webkit-text-size-adjust: 100%; }
+.view { touch-action: pan-y; overscroll-behavior-x: none; }
+.feed-tabs, .feed-chips, .chips, .seg-row, .league-chips, .sched-league-chips, .status-filter, .fd-kr-row, .stand-scroll, .room-tabs { touch-action: pan-x pan-y; }
+
+/* 1) 날짜 이동 바 — [< 28] [오늘(12.29) 📅] [30 >] + 우측 [간단] */
+.feed-datebar { position: sticky; top: 0; z-index: 24; display: flex; align-items: center; gap: 6px; padding: 8px 12px 5px; background: var(--feed-bg); min-width: 0; box-shadow: 0 1px 0 var(--feed-line); }
+.fd-step { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 1px; height: 34px; min-width: 50px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--feed-line); background: var(--card); color: var(--feed-ink); font-size: min(calc(13px * var(--fs, 1)), 14px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.fd-step .fd-chev { width: 15px; height: 15px; color: var(--sub); }
+.fd-prev .fd-chev { transform: rotate(180deg); }
+.fd-step.fd-next .ico { transform: none; }
+.fd-step.is-dim { opacity: 0.42; }
+.fd-today { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--feed-line); background: var(--card); color: var(--feed-ink); font-size: min(calc(13px * var(--fs, 1)), 14px); font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
+.fd-today span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fd-today .ico { color: var(--sub); }
+.fd-today.is-today { background: var(--navy-tint); border-color: #B9C8DE; }
+.fd-simple { flex: 0 0 auto; height: 34px; min-width: 46px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--navy); background: transparent; color: var(--navy); font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; line-height: 1; }
+.fd-simple.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.fd-step:focus-visible, .fd-today:focus-visible, .fd-simple:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+html[data-theme="dark"] .fd-step, html[data-theme="dark"] .fd-today { background: #16202F; border-color: #2A3650; }
+html[data-theme="dark"] .fd-today.is-today { background: #1B2A44; border-color: #35507A; }
+html[data-theme="dark"] .fd-simple { border-color: #8AB0F0; color: #8AB0F0; }
+html[data-theme="dark"] .fd-simple.on { background: #8AB0F0; border-color: #8AB0F0; color: #0E1420; }
+
+/* 2) 리그 접기/펴기 헤더 — [로고/국기] 리그명 (N) [종목아이콘] [⌃/⌄]  + 우측 [↑] */
+.feed-lg-head { display: flex; align-items: center; gap: 6px; margin: 2px 0 -1px; padding: 4px 0 0; border-top: 1px solid var(--feed-line); }
+.feed-sport-head + .feed-group .feed-lg-head { border-top: none; padding-top: 0; margin-top: 0; }
+.feed-lg-toggle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 2px 2px; border: none; background: transparent; color: inherit; text-align: left; border-radius: 8px; }
+.feed-lg-toggle:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.feed-lg-side { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--sub); }
+.feed-lg-side .ico { width: 14px; height: 14px; }
+.feed-lg-side .fd-sport-ico { color: var(--sub); opacity: 0.9; }
+.feed-lg-chev { transform: rotate(90deg); transition: transform 0.15s ease; color: var(--sub); }
+.feed-lg-chev.is-open { transform: rotate(-90deg); }
+.feed-lg-n { flex: 0 0 auto; margin-left: 0; padding: 0; border: none; background: transparent; border-radius: 0; font-style: normal; font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; line-height: 1.3; }
+html[data-theme="dark"] .feed-lg-n { background: transparent; }
+.feed-lg-top { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--feed-line); background: var(--card); color: var(--sub); }
+.feed-lg-top .ico { width: 14px; height: 14px; }
+.feed-lg-top:active { background: var(--soft); }
+html[data-theme="dark"] .feed-lg-top { background: #16202F; border-color: #2A3650; }
+.feed-group.is-collapsed { padding-bottom: 2px; }
+
+/* 3) 종료 카드 — 승리 팀 점수 강조 + 가운데 상태 배지(홈승/무/홈패 · 농구·배구·야구는 홈승/원정승) */
+.feed-score-fin { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.feed-res-num { font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.feed-res-num.is-win { color: #D92D20; }
+.feed-res-num.is-lose { color: var(--muted); font-weight: 800; }
+.feed-res-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 26px; padding: 0 8px; border-radius: 7px; background: #7B848F; color: #fff; font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+.feed-team-txt strong.is-win { color: var(--feed-ink); }
+.feed-team-txt strong.is-lose { color: var(--sub); }
+html[data-theme="dark"] .feed-res-num.is-win { color: #FF7B72; }
+html[data-theme="dark"] .feed-res-badge { background: #5B6676; color: #F4F7FB; }
+
+/* 4) 간단 모드 — 1줄 컴팩트 카드 */
+.feed-card-compact { padding: 0; border-radius: 12px; }
+.fc-line { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; color: inherit; text-decoration: none; min-width: 0; }
+.fc-line:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; border-radius: 12px; }
+.fc-side { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; gap: 5px; }
+.fc-side.home { justify-content: flex-start; }
+.fc-side.away { justify-content: flex-end; }
+.fc-side strong { min-width: 0; font-size: min(calc(12.5px * var(--fs, 1)), 13.5px); font-weight: 800; color: var(--feed-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
+.fc-emblem { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
+.fc-emblem .emblem-real { width: 22px !important; height: 22px !important; }
+.fc-emblem svg.emblem { width: 22px; height: 22px; }
+.fc-mid { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; font-size: min(calc(15px * var(--fs, 1)), 16px); font-weight: 900; color: var(--feed-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fc-mid.is-live { color: var(--live); }
+.fc-mid.is-up { color: var(--sub); font-weight: 800; font-size: min(calc(14px * var(--fs, 1)), 15px); }
+.fc-mid .is-win { color: #D92D20; }
+.fc-mid .is-lose { color: var(--muted); }
+.fc-colon { opacity: 0.35; font-weight: 800; padding: 0 1px; }
+.fc-badge { font-style: normal; display: inline-flex; align-items: center; height: 22px; padding: 0 6px; margin-left: 2px; border-radius: 6px; background: #7B848F; color: #fff; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 800; line-height: 1; }
+.fc-chev { flex: 0 0 auto; width: 14px; height: 14px; color: var(--muted); }
+html[data-theme="dark"] .fc-mid .is-win { color: #FF7B72; }
+html[data-theme="dark"] .fc-badge { background: #5B6676; color: #F4F7FB; }
+.feed-wrap[data-feed-simple="1"] .feed-group { gap: 5px; }
+.feed-wrap[data-feed-simple="1"] .feed-list { gap: 8px; }
+
+/* 5) 어제 경기 결과 아카이브 밴드 + 날짜 보기 링크 */
+.feed-band-more { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 1px; padding: 0 0 0 6px; border: none; background: transparent; color: var(--feed-ink); font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); font-weight: 800; white-space: nowrap; }
+.feed-band-more .ico { width: 13px; height: 13px; color: var(--sub); }
+.feed-date-loading { min-height: 120px; }
+
+/* 6) 우측 하단 플로팅 ↑ 버튼(스크롤 내려갔을 때만) — 탭바 바로 위 · 작고 방해 안 되게 */
+.scroll-top-fab { position: fixed; z-index: 38; right: calc(max(0px, (100vw - var(--tl-shell-w, 520px)) / 2) + 14px); bottom: calc(var(--tl-tabbar-h, 58px) + env(safe-area-inset-bottom, 0px) + 14px); width: 38px; height: 38px; padding: 0; border-radius: 999px; border: 1px solid var(--feed-line, var(--line)); background: var(--card); color: var(--feed-ink, var(--ink)); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(16, 33, 58, 0.18); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; }
+.scroll-top-fab.show { opacity: 0.94; transform: translateY(0); pointer-events: auto; }
+body[data-view="match"] .scroll-top-fab, body[data-view="search"] .scroll-top-fab { display: none; }
+html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E3D57; color: #E6EDF8; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+
+@media (max-width: 360px) {
+  .feed-datebar { gap: 5px; padding: 7px 10px 3px; }
+  .fd-step { min-width: 46px; padding: 0 6px; }
+  .fd-today { padding: 0 8px; font-size: min(calc(12.5px * var(--fs, 1)), 13.5px); }
+  .fd-simple { min-width: 42px; padding: 0 8px; }
+  .feed-res-badge { min-width: 40px; height: 24px; padding: 0 6px; }
+  .feed-score-fin { gap: 4px; }
+  .fc-line { gap: 6px; padding: 0 8px; }
+}
