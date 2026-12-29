@@ -2187,8 +2187,15 @@ async function pushEnsureSubscription() {
   }
   return { reg, sub };
 }
+// v3.3.0 — 관심 경기 여러 개를 빠르게 켜고 꺼도 마지막 상태가 이기도록 구독 동기화를 직렬화한다(동시 POST 로 목록이 덮이는 경쟁 방지) · 관종 한도 500개(Worker v1.5.0 PUSH_MAX_MATCH_IDS)
+let pushSyncChain = Promise.resolve();
+function pushSyncSubscription() {
+  const run = () => pushSyncSubscriptionNow();
+  pushSyncChain = pushSyncChain.then(run, run);
+  return pushSyncChain;
+}
 // 서버(KV push_subs)에 구독 + 종 켠 경기(matchIds) + 항목별 ON/OFF(prefs) + 전체 경기(allLive)를 동기화
-async function pushSyncSubscription() {
+async function pushSyncSubscriptionNow() {
   if (!state.push || state.push.enabled !== true) return { ok: false, skipped: true };
   if (!pushSupported()) return { ok: false, error: 'unsupported' };
   PUSH.syncing += 1;
@@ -2196,7 +2203,7 @@ async function pushSyncSubscription() {
     const { sub } = await pushEnsureSubscription();
     const data = await pushPost(LIVE_PUSH_SUBSCRIBE_URL, {
       subscription: sub.toJSON(),
-      matchIds: (state.subscribedMatches || []).slice(0, 200),
+      matchIds: (state.subscribedMatches || []).slice(0, 500),
       prefs: pushPrefsPayload(),
       allLive: !!state.push.allLive,
     });
