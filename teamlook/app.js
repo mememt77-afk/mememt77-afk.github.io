@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.2.8';
+} from './data_source.js?v=3.2.9';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
-} from './relay_engine.js?v=3.2.8';
-import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.2.8';
-import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.2.8';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.2.8';
+} from './relay_engine.js?v=3.2.9';
+import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.2.9';
+import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.2.9';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.2.9';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -19,12 +19,12 @@ import {
   buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
   flowOptionsOf, flowTagOf,
-} from './v3_data.js?v=3.2.8';
+} from './v3_data.js?v=3.2.9';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.8';
+const APP_VERSION = '3.2.9';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -571,6 +571,23 @@ function applyLiveMatches(payload) {
       delete simStore[id];
     }
   }
+  // v3.2.9 — 스냅샷이 갱신된 실데이터(LIVE) 경기의 정적 시뮬레이터는 새 경기로 다시 만든다.
+  //   (기존엔 첫 스냅샷의 sim 이 남아 ticker·시계·점수가 옛 값으로 굳었다 — '4Q인데 연장' 오표기가 화면에 남던 경로)
+  const rebuilt = [];
+  for (const m of realMatches) {
+    const old = simStore[m.id];
+    if (!old || !old.real) continue;
+    const oldScore = old.score ? `${old.score.home}:${old.score.away}` : '';
+    const newScore = m.live && m.live.anchorScore ? `${m.live.anchorScore.home}:${m.live.anchorScore.away}` : '';
+    const oldTicker = old.ticker || '';
+    const newTicker = (m.live && m.live.ticker) || '';
+    if (String(old.match && old.match.realUpdatedAt ? old.match.realUpdatedAt : '') !== String(m.realUpdatedAt || '') || oldScore !== newScore || oldTicker !== newTicker || (old.match && old.match.status) !== m.status) {
+      destroySim(m.id);
+      delete simStore[m.id];
+      rebuilt.push(m.id);
+    }
+  }
+  ui.rebuiltSims = rebuilt;
   LIVE_MATCHES.loaded = true;
   LIVE_MATCHES.error = false;
   LIVE_MATCHES.state = 'live';
@@ -607,6 +624,17 @@ function rerenderAfterLiveData(silent = false) {
     return;
   }
   if (silent) {
+    // v3.2.9 — 보고 있는 실데이터 경기방의 스냅샷이 바뀌어 sim 을 새로 만들었으면 그 방만 조용히 다시 그린다(입력 중이면 보류)
+    if (r.name === 'match' && Array.isArray(ui.rebuiltSims) && ui.rebuiltSims.includes(r.id) && !ui.sheet) {
+      const ae = document.activeElement;
+      const typing = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
+      if (!typing) {
+        const top = viewEl.scrollTop;
+        render();
+        viewEl.scrollTop = top;
+      }
+      return;
+    }
     // v3.2.7 — 30초 자동 폴링은 보던 스크롤 위치를 지키고, 경기방(입력 중)은 다시 그리지 않는다
     if (r.name === 'home' || r.name === 'schedule' || r.name === 'my') {
       const top = viewEl.scrollTop;
@@ -1770,6 +1798,12 @@ function liveClockText(sim) {
       return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
     }
     case 'basketball': {
+      // v3.2.9 — 실데이터(LIVE)는 서버 표기(realClock: '4Q 07:00' · '연장 03:20' · '하프타임')를 그대로 쓴다.
+      //   (기존 basketballClock 은 4쿼터까지만 표현해 연장·하프타임을 '4Q 12:00' 처럼 잘못 보여 줬다)
+      if (sim.real) {
+        const rc = sim.match && sim.match.realClock;
+        if (rc) return rc;
+      }
       if (sim.finished) return '경기 종료';
       return basketballClock(sim.clock);
     }
@@ -1804,7 +1838,7 @@ function liveSnapshot(match) {
   if (ls.clockType === 'football') {
     const t = Math.floor(ls.startClock);
     clock = `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`;
-  } else if (ls.clockType === 'basketball') clock = basketballClock(ls.startClock);
+  } else if (ls.clockType === 'basketball') clock = match.realClock || basketballClock(ls.startClock);
   else if (ls.clockType === 'volleyball') clock = `${ls.anchorSet.setNo}세트 · ${ls.anchorSet.home} : ${ls.anchorSet.away}`;
   else clock = ls.anchorInning || '';
   return { home: ls.anchorScore.home, away: ls.anchorScore.away, clock, finished: false, ticker: ls.ticker, chatCount: ls.baseChatCount };
@@ -1952,7 +1986,7 @@ function fireMatchPush(type, match, title, body = '') {
   let pushed = false;
   try {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      new Notification('TEAMLOOK SPORTS', {
+      new Notification(`[팀룩] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
         icon: './icons/icon-192.png',
         tag: `match-${type}-${match ? match.id : ''}`,
@@ -2417,8 +2451,12 @@ function showLivePopup(ev) {
   el.dataset.type = ev.type || '';
   el.dataset.testid = 'live-pop';
   const kicker = ev.type === 'score' ? '득점' : ev.type === 'start' ? '경기 시작' : '경기 종료';
-  el.setAttribute('aria-label', `${kicker} ${ev.title} ${ev.body}`);
-  el.innerHTML = `<span class="live-pop-ico">${ico(ev.icon || 'bell', 18)}</span><span class="live-pop-txt"><em>${esc(kicker)}${ev.subscribed ? ' · 관심 경기' : ''}</em><strong>${esc(ev.title)}</strong><span>${esc(ev.body)}</span></span>`;
+  // v3.2.9 — 상단 중앙 다크 캡슐: 첫 줄 '팀룩'(+구분) · 둘째 줄 한 줄 요약(예: 덴버 82 : 90 미네소타 · 4Q 07:00) · 큰 아이콘 없음
+  let rest = String(ev.body || '');
+  if (ev.type === 'score') rest = rest.replace(/\s*·?\s*점수 변동\s*$/, '');
+  const summary = [ev.title, rest].filter(Boolean).join(' · ');
+  el.setAttribute('aria-label', `팀룩 ${kicker} ${summary}`);
+  el.innerHTML = `<span class="live-pop-txt"><span class="live-pop-top"><b class="live-pop-brand">팀룩</b><em class="live-pop-kicker">${esc(kicker)}${ev.subscribed ? ' · 관심 경기' : ''}</em></span><strong class="live-pop-line">${esc(summary)}</strong></span>`;
   host.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
   LIVE_WATCH.popups += 1;
@@ -5271,37 +5309,7 @@ function detailFirstsCardHtml(m) {
     <ul class="firsts-list">${rows}</ul>
   </section>`;
 }
-// v3.2.0 — 득점 흐름(득점 타임라인) — 기본 최근 6건 + '전체 N건 보기' 토글
-function scoringLogRowHtml(m, r) {
-  const teamId = Number(r.h) ? m.homeId : m.awayId;
-  const team = TEAMS[teamId] || { short: '' };
-  const rem = Math.max(0, Number(r.r) || 0);
-  const time = `${r.p || 'Q'} ${Math.floor(rem / 60)}:${pad2(rem % 60)}`;
-  const ptsTxt = Number(r.c) === 3 ? '3점' : Number(r.c) === 1 ? '자유투' : '2점';
-  return `<li class="sc-row${Number(r.c) === 3 ? ' is-three' : ''}" data-c="${Number(r.c) || 0}">
-    <span class="sc-time">${esc(time)}</span>
-    <span class="sc-who"><span class="sc-team">${esc(team.short)}</span><span class="sc-name">${esc(r.n || team.short)}</span></span>
-    <span class="sc-pts">${Number(r.c) === 3 ? '<b class="sc-badge">3점</b>' : `<b class="sc-pts-txt">${ptsTxt}</b>`}</span>
-    <span class="sc-score">${esc(String(r.hs))} : ${esc(String(r.as))}</span>
-  </li>`;
-}
-function detailScoringLogHtml(m) {
-  if (!m || !m.real || m.sport !== 'basketball') return '';
-  const d = detailOf(m.id);
-  const log = d && Array.isArray(d.scoringLog) ? d.scoringLog : null;
-  if (!log || !log.length) return '';
-  // v3.2.1 — 기본은 접힘. 헤더/버튼을 누르면 펼쳐지고 다시 누르면 접힌다.
-  const open = !!(ui.scoringOpen && ui.scoringOpen[m.id]);
-  const total = log.length;
-  const list = log.slice().reverse(); // 최신순
-  return `<section class="card scoring-card" data-testid="detail-scoring-log" data-open="${open ? '1' : '0'}" data-total="${total}">
-    <button class="sc-head" type="button" data-act="toggle-scoring" data-match="${esc(m.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="scoringList" data-testid="scoring-toggle">
-      <span class="sc-head-title"><span class="sc-title" role="heading" aria-level="2">득점 흐름</span><em class="sc-count" data-testid="scoring-count">(${total}건)</em></span>
-      <span class="sc-head-act" data-testid="scoring-toggle-label">${open ? '접기 ▴' : '보기 ▾'}</span>
-    </button>
-    ${open ? `<ul class="sc-list" id="scoringList" data-testid="scoring-list">${list.map((r) => scoringLogRowHtml(m, r)).join('')}</ul>` : ''}
-  </section>`;
-}
+// v3.2.9 — 오빠 지시('빼버려 데이터만 먹지')로 '득점 흐름' UI 섹션 제거 — scoringLog 는 detail data 로만 보관하고 화면에 그리지 않는다.
 
 // 주요 기록 — 최다 득점(양팀 TOP · MVP 표시) · 3점슛 · 리바운드 · 어시스트 최다 (실제 수치만)
 function detailLeadersHtml(m) {
@@ -6202,7 +6210,6 @@ function renderFinished(m) {
       ${myGradedCardHtml(m, mine, resultScore, graded)}
     </section>` : ''}
     ${detailFirstsCardHtml(m)}
-    ${detailScoringLogHtml(m)}
     <section class="card" data-testid="finished-key">
       <div class="card-head"><h2>주요 기록</h2><span class="sub">${m.real ? '경기 기록' : '득점자 · MVP'}</span></div>
       ${m.real
@@ -6383,6 +6390,11 @@ function render() {
   const route = parseRoute();
   let h = location.hash || '#/home';
   const prevRoute = ui.route;
+  // v3.2.9 — 같은 라우트 상태 재렌더(체크박스·토글·탭 등)에서는 보던 스크롤 위치를 그대로 유지한다.
+  //   (MY 알림 설정 체크할 때마다 viewEl.scrollTop = 0 으로 맨 위로 튀던 버그 수정 · 라우트가 실제로 바뀔 때만 맨 위로)
+  const prevHash = lastHash;
+  const sameRoute = !!(prevRoute && prevRoute.name === route.name && String(prevRoute.id || '') === String(route.id || '') && String(prevHash || '') === String(h || ''));
+  const keepTop = sameRoute ? viewEl.scrollTop : 0;
   if (ui.route && ['home', 'schedule', 'standings', 'news', 'my', 'search'].includes(ui.route.name) && h !== lastHash) {
     ui.listHash = lastHash || '#/home';
   }
@@ -6448,8 +6460,13 @@ function render() {
   renderAppbar(route);
   viewEl.innerHTML = renderView(route);
   renderTabbar(route);
-  viewEl.scrollTop = 0;
+  viewEl.scrollTop = keepTop > 0 ? keepTop : 0;
   afterRender(route);
+  if (keepTop > 0) {
+    // 레이아웃 반영 뒤에도 한 번 더 — 토글 직후 스크롤 점프 0px 보장
+    viewEl.scrollTop = keepTop;
+    requestAnimationFrame(() => { if (viewEl.scrollTop !== keepTop) viewEl.scrollTop = keepTop; });
+  }
   if (route.name === 'my') kickPushSubCheck();
   shell.dataset.ready = '1';
   shell.dataset.route = route.name;
@@ -7682,7 +7699,6 @@ function liveChatPanelHtml(m, sim) {
   </section>`;
   return `
   ${detailFirstsCardHtml(m)}
-  ${detailScoringLogHtml(m)}
   ${timelineCard}
   <section class="card v3-livechat-card" data-testid="v3-livechat">
     <div class="card-head"><h2>${ico('chat', 15)} 실시간 응원톡 · <span data-testid="v3-room-viewers">${viewers}명 접속</span></h2><span class="sub">응원톡 <b id="chatCount" data-testid="v3-chat-count">${chatN}</b></span></div>
@@ -9949,14 +9965,6 @@ Object.assign(ACTIONS, {
     if (!['low', 'high'].includes(val)) return;
     d.flow = d.flow === val ? null : val;
     refreshPredictDraftUI();
-  },
-  // v3.2.1 — 득점 흐름 펼침/접기 토글(기본 접힘)
-  'toggle-scoring': (el) => {
-    const id = el.dataset.match || (curMatch() && curMatch().id);
-    if (!id) return;
-    ui.scoringOpen = ui.scoringOpen || {};
-    ui.scoringOpen[id] = !ui.scoringOpen[id];
-    rerenderKeepScroll();
   },
   'v3-score': (el) => {
     const m = curMatch();

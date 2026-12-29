@@ -4,7 +4,7 @@
 // v3.2.7 — Web Push 수신(push) → 시스템 알림 표시, 알림 탭(notificationclick) → 열린 탭 포커스 + 해당 경기로 이동
 // v3.2.8 — 자동 업데이트 보강: HTML·app.js·styles.css·manifest·version.json 은 HTTP 캐시까지 무시하는 네트워크 우선
 //          (fetch(req, { cache: 'no-store' }) → 실패 시에만 캐시 폴백) · install skipWaiting · activate 구버전 캐시 즉시 삭제 + clients.claim
-const CACHE_VERSION = 'teamlook-app-v3.2.8';
+const CACHE_VERSION = 'teamlook-app-v3.2.9';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -32,6 +32,7 @@ const PRECACHE = [
   './assets/news-fallback-baseball.jpg',
   './assets/news-fallback-world.jpg',
   './icons/icon.svg',
+  './icons/badge-96.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -100,14 +101,18 @@ self.addEventListener('push', (event) => {
     try { data = { title: 'TEAMLOOK SPORTS', body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
   }
   if (!data || typeof data !== 'object') data = {};
-  const title = String(data.title || 'TEAMLOOK SPORTS');
+  // v3.2.9 — 알림 제목 맨 앞에 [팀룩] 고정 표기 (예: [팀룩] TEAMLOOK SPORTS)
+  const rawTitle = String(data.title || 'TEAMLOOK SPORTS');
+  const title = rawTitle.indexOf('[팀룩]') === 0 ? rawTitle : `[팀룩] ${rawTitle}`;
   const body = String(data.body || '');
   const scope = self.registration.scope;
   const icon = new URL('./icons/icon-192.png', scope).href;
+  // v3.2.9 — 안드로이드 상태바(시계 옆) 전용 단색 흰색+투명 96×96 배지 (컬러 아이콘을 badge 로 쓰면 흰 네모로 깨진다)
+  const badge = new URL('./icons/badge-96.png', scope).href;
   const options = {
     body,
     icon,
-    badge: icon,
+    badge,
     tag: String(data.tag || 'teamlook-match'),
     renotify: true,
     vibrate: data.type === 'score' ? [180, 60, 120] : [120],
@@ -176,7 +181,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // v3.2.8 — 앱 셸(HTML · app.js · styles.css · manifest · version.json)은 HTTP 캐시까지 무시하는 네트워크 우선.
-  //   실패(오프라인)할 때만 캐시 폴백. 버전 쿼리(?v=3.2.8)가 붙어도 캐시 키는 경로만으로 맞춘다.
+  //   실패(오프라인)할 때만 캐시 폴백. 버전 쿼리(?v=3.2.9)가 붙어도 캐시 키는 경로만으로 맞춘다.
   if (isNoStoreAsset(url.pathname)) {
     event.respondWith(
       freshFetch(req)

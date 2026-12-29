@@ -1,9 +1,9 @@
 // TEAMLOOK SPORTS — 데이터 엔진 (AI 경기 분석 · 승부 예상 · 회원 랭킹)
 // 순수 데이터·계산만 담당한다 (DOM·localStorage 접근 없음).
-// v3.2.8 — 자동 업데이트: 정적 import 를 app.js 와 같은 버전 쿼리(?v=3.2.8)로 맞춰 같은 모듈 인스턴스를 공유한다. 계산 변경 없음.
-import { TEAMS } from './data_source.js?v=3.2.8';
+// v3.2.8 — 자동 업데이트: 정적 import 를 app.js 와 같은 버전 쿼리(?v=3.2.9)로 맞춰 같은 모듈 인스턴스를 공유한다. 계산 변경 없음.
+import { TEAMS } from './data_source.js?v=3.2.9';
 
-export const V3_VERSION = '3.2.8';
+export const V3_VERSION = '3.2.9';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {

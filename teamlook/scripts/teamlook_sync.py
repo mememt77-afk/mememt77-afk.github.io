@@ -635,38 +635,61 @@ def norm_basketball(x, date_kst):
     qa = [to_int(as_.get(f'quarter_{i}')) for i in range(1, 5)]
     oth, ota = to_int(hs.get('over_time')), to_int(as_.get('over_time'))
 
+    # v3.2.9 — 1Q~4Q / HT / OT / BT 전수 점검: BT(Break Time·쿼터 사이 휴식)를 무조건 연장으로 보던 버그 수정.
+    #   · Q1~Q4 = 해당 쿼터 · OT(연장)만 연장 · HT(하프타임)는 '하프타임'
+    #   · BT 는 끝난 쿼터 수(scores.quarter_N)로 다음 쿼터를 판단하고, 4쿼터까지 값이 차 있고 동점일 때만 연장 전 휴식으로 본다.
     qnow = None
     if short and short[0] == 'Q' and short[1:].isdigit():
         qnow = int(short[1:])
-    elif short in ('OT', 'BT'):
+    elif short == 'OT':
         qnow = 5
     elif short == 'HT':
         qnow = 2
+    elif short == 'BT':
+        done_q = sum(1 for i in range(4) if qh[i] is not None)
+        if done_q < 4:
+            qnow = done_q + 1
+        else:
+            sh = sum(qh[i] or 0 for i in range(4))
+            sa = sum(qa[i] or 0 for i in range(4))
+            tied = bool(score) and score['home'] == score['away']
+            qnow = 5 if (tied and score['home'] == sh and score['away'] == sa and oth is None and ota is None) else 4
+
+    def _timer_sec():
+        timer = st.get('timer')
+        if timer is None:
+            return None
+        parts = str(timer).split(':')
+        try:
+            if len(parts) == 2:
+                return int(parts[0]) * 60 + int(parts[1])
+            return int(float(parts[0])) * 60
+        except (ValueError, TypeError):
+            return None
 
     clock = ''
     clock_sec = 0
     if status == 'live':
-        if qnow and qnow <= 4:
-            timer = st.get('timer')
-            tsec = None
-            if timer is not None:
-                parts = str(timer).split(':')
-                try:
-                    if len(parts) == 2:
-                        tsec = int(parts[0]) * 60 + int(parts[1])
-                    else:
-                        tsec = int(float(parts[0])) * 60
-                except ValueError:
-                    tsec = None
-            remain = tsec if tsec is not None and 0 <= tsec <= 720 else 0
+        tsec = _timer_sec()
+        if short == 'HT':
+            clock = '하프타임'
+            clock_sec = 2 * 720
+        elif qnow and qnow <= 4:
+            if tsec is None:
+                tsec = 720  # 휴식(BT)·타이머 미제공 → 쿼터 시작(12:00)으로 표기
+            remain = tsec if 0 <= tsec <= 720 else 720
             clock_sec = (qnow - 1) * 720 + (720 - remain)
-            timer_txt = ''
-            if tsec is not None:
-                timer_txt = f" {tsec // 60:02d}:{tsec % 60:02d}"
-            clock = f"{qnow}Q{timer_txt}"
+            clock = f"{qnow}Q {tsec // 60:02d}:{tsec % 60:02d}"
+        elif qnow == 5:
+            if tsec is not None and 0 <= tsec <= 720:
+                clock_sec = 4 * 720 + (720 - tsec)
+                clock = f"연장 {tsec // 60:02d}:{tsec % 60:02d}"
+            else:
+                clock_sec = 4 * 720
+                clock = '연장'
         else:
-            clock = '연장' if qnow == 5 else 'LIVE'
-            clock_sec = 48 * 60
+            clock = 'LIVE'
+            clock_sec = 0
     elif status == 'finished' and short in ('AOT',):
         clock = '연장 종료'
 
@@ -962,8 +985,8 @@ URLS = {
 DETAIL_SCHEMA = 'teamlook-match-detail-v1'
 DETAIL_BASE = 'https://v1.basketball.api-sports.io'
 DETAIL_LEAGUES = {'nba', 'kbl', 'wkbl'}   # 상세를 수집할 농구 주요 리그
-DETAIL_MIN_REMAINING = 25                  # 농구 잔여 호출이 이 값 미만이면 상세 수집 중단 (쿼터 보호)
-DETAIL_MAX_GAMES_PER_RUN = 3              # 회당 상세 수집 최대 경기 수 (경기당 2콜)
+DETAIL_MIN_REMAINING = 10                  # v3.2.9 — 농구 잔여 호출이 이 값 이하이면 API-Sports 상세 수집 중단 (쿼터 보호 · 무료 한도 보호)
+DETAIL_MAX_GAMES_PER_RUN = 3              # 회당 상세 수집 최대 경기 수 (경기당 2콜 · 종료 경기 중 아직 상세 없는 경기만)
 DETAIL_LIVE_REFRESH_SEC = 10 * 60          # 진행 중 경기 상세 재수집 최소 간격
 WORKER_URL_DEFAULT = 'https://teamlook-live-sync.mememt77.workers.dev'
 WORKER_UA = 'teamlook-sync/3.2.0'
@@ -977,10 +1000,14 @@ FIRSTS_SCHEMA = 'teamlook-firsts-v1'
 SPORTPRO_SCHEMA = 'teamlook-sportpro-cache-v1'
 SP_BASE = 'https://v2.basketball.sportsapipro.com'
 SP_LEAGUES = {'nba', 'kbl', 'wkbl'}
-SP_MIN_REMAINING = 20
+SP_MIN_REMAINING = 6                      # v3.2.9 — SportsAPI Pro 잔여가 이 값 이하이면 호출 중단 (스케줄 갱신·상세 수집 공통)
 SP_MAX_INCIDENTS_PER_RUN = 4
 SP_SCHEDULE_REFRESH_SEC = 3 * 60 * 60
 SP_LIVE_INCIDENTS_REFRESH_SEC = 10 * 60
+# v3.2.9 — LIVE 경기 상세(첫 기록 + 팀 스탯 + 라인업) SportsAPI Pro 수집 설정
+SP_DETAIL_COOLDOWN_SEC = 10 * 60          # 진행 중 경기 상세 재수집 최소 간격 (쿨다운 · 중복 폭주 방지)
+SP_STATS_REFRESH_SEC = 30 * 60            # 팀 스탯·라인업 재수집 간격 (그 사이엔 incidents 1콜만으로 득점 흐름 갱신)
+SP_MAX_DETAIL_MATCHES_PER_RUN = 3         # 회당 상세 수집/갱신 최대 경기 수 (LIVE 우선)
 SP_MAX_LOG = 120
 SP_CLASS_POINTS = {'onePoint': 1, 'twoPoints': 2, 'threePoints': 3}
 
@@ -1272,6 +1299,17 @@ def build_basketball_detail(match, team_rows, player_rows, now_iso):
     for side in ('home', 'away'):
         for kind in ('starters', 'bench'):
             side_players[side][kind].sort(key=lambda x: (-x['min_sec'], x['name']))
+    return assemble_basketball_detail(match, hs, as_, side_players, now_iso)
+
+
+def assemble_basketball_detail(match, hs, as_, side_players, now_iso):
+    """팀 스탯(hs·as_)·선수 박스스코어(side_players) → 앱용 상세 1건 (리더·MVP 계산 공용 · API-Sports/SportsAPI Pro 공통)."""
+    def api_tid(app_tid):
+        s = str(app_tid or '')
+        return to_int(s.split('-t')[-1]) if '-t' in s else None
+
+    htid = api_tid((match.get('home') or {}).get('id'))
+    atid = api_tid((match.get('away') or {}).get('id'))
     all_home = side_players['home']['starters'] + side_players['home']['bench']
     all_away = side_players['away']['starters'] + side_players['away']['bench']
     if not all_home and not all_away:
@@ -1389,20 +1427,22 @@ def api_error_field(d):
     return bool(e)
 
 
-def collect_basketball_details(matches, remaining, key, cache_dir, index, now, now_iso):
-    """농구 주요 리그(NBA·KBL·WKBL) live/finished 경기의 팀·선수 상세를 수집한다.
-    · 잔여 호출이 DETAIL_MIN_REMAINING 미만이면 중단 · 회당 최대 DETAIL_MAX_GAMES_PER_RUN 경기
-    · 이미 finished 로 캐시된 경기 재호출 0회 · live 경기는 DETAIL_LIVE_REFRESH_SEC 간격으로만 갱신
+def collect_basketball_details(matches, remaining, key, cache_dir, index, now, now_iso, have=None):
+    """v3.2.9 — API-Sports 농구 주요 리그(NBA·KBL·WKBL) '종료' 경기 보조 상세(팀 스탯·선수 박스스코어·MVP).
+    · LIVE 상세는 SportsAPI Pro 가 1순위로 먼저 채운다 → 여기서는 종료 경기 중 아직 상세가 없는 경기만.
+    · 잔여 호출이 DETAIL_MIN_REMAINING 이하이면 중단 · 회당 최대 DETAIL_MAX_GAMES_PER_RUN 경기
+    · 이미 finished 로 캐시된 경기 재호출 0회 · have(이미 SportsAPI Pro 로 채운 id) 는 건너뛴다
     """
     meta = {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0, 'remaining_after': remaining}
     details = {}
+    have = have or set()
     cands = [m for m in matches if m.get('sport') == 'basketball'
              and m.get('league_id') in DETAIL_LEAGUES
-             and m.get('status') in ('live', 'finished')
-             and m.get('api_id') is not None]
-    live_c = sorted([m for m in cands if m['status'] == 'live'], key=lambda m: str(m.get('kickoff') or ''))
-    fin_c = sorted([m for m in cands if m['status'] == 'finished'], key=lambda m: str(m.get('kickoff') or ''), reverse=True)
-    cands = live_c + fin_c
+             and m.get('status') == 'finished'
+             and m.get('api_id') is not None
+             and m.get('id') not in have]
+    fin_c = sorted(cands, key=lambda m: str(m.get('kickoff') or ''), reverse=True)
+    cands = fin_c
     now_ts = now.timestamp()
     fetched = 0
     errors_in_row = 0
@@ -1421,8 +1461,8 @@ def collect_basketball_details(matches, remaining, key, cache_dir, index, now, n
                     continue
         if fetched >= DETAIL_MAX_GAMES_PER_RUN:
             break
-        if remaining is not None and remaining < DETAIL_MIN_REMAINING:
-            meta['errors'].append(f'quota guard: remaining {remaining} < {DETAIL_MIN_REMAINING}')
+        if remaining is not None and remaining <= DETAIL_MIN_REMAINING:
+            meta['errors'].append(f'quota guard: remaining {remaining} <= {DETAIL_MIN_REMAINING}')
             break
         api_id = m['api_id']
         teams, rem1, err1 = fetch_detail_api(f'/games/statistics/teams?id={api_id}', key, cache_dir, f'detail_{api_id}_teams.json')
@@ -1754,8 +1794,129 @@ def sp_fetch_schedules(cache, date_kst, key, cache_dir, remaining, now):
     return schedules, remaining, meta
 
 
-def collect_basketball_firsts(matches, details, prev_payload, worker_url, key, cache_dir, date_kst, now, now_iso):
-    """농구 주요 리그(NBA·KBL·WKBL)의 첫 득점·첫 3점·첫 자유투 + 득점 타임라인을 detail 에 병합한다."""
+def sp_detail_stats(doc):
+    """SportsAPI Pro `/api/match/{id}/statistics` → 앱 team_stats 모양 {home, away}. 비어 있으면 None."""
+    stats = ((doc or {}).get('data') or {}).get('statistics') if isinstance(doc, dict) else None
+    if not isinstance(stats, list):
+        return None
+    block = None
+    for blk in stats:
+        if isinstance(blk, dict) and str(blk.get('period') or '').upper() == 'ALL':
+            block = blk
+            break
+    if not block:
+        return None
+    items = {}
+    for grp in block.get('groups') or []:
+        for it in grp.get('statisticsItems') or []:
+            if isinstance(it, dict) and it.get('key'):
+                items[it['key']] = it
+
+    def gv(key, side, field):
+        it = items.get(key)
+        if not isinstance(it, dict):
+            return None
+        return to_int(it.get(side + field))
+
+    def side_stats(side):
+        fg2m, fg2a = gv('twoPointersScored', side, 'Value'), gv('twoPointersScored', side, 'Total')
+        tpm, tpa = gv('threePointersScored', side, 'Value'), gv('threePointersScored', side, 'Total')
+        ftm, fta = gv('freeThrowsScored', side, 'Value'), gv('freeThrowsScored', side, 'Total')
+        fgm, fga = gv('fieldGoalsScored', side, 'Value'), gv('fieldGoalsScored', side, 'Total')
+        if fgm is None and fg2m is not None and tpm is not None:
+            fgm, fga = (fg2m or 0) + (tpm or 0), (fg2a or 0) + (tpa or 0)
+        return {
+            'fg': {'made': fgm or 0, 'att': fga or 0, 'pct': pct_of(fgm or 0, fga or 0)},
+            'fg2': {'made': fg2m or 0, 'att': fg2a or 0, 'pct': pct_of(fg2m or 0, fg2a or 0)},
+            'tp': {'made': tpm or 0, 'att': tpa or 0, 'pct': pct_of(tpm or 0, tpa or 0)},
+            'ft': {'made': ftm or 0, 'att': fta or 0, 'pct': pct_of(ftm or 0, fta or 0)},
+            'rebounds': gv('rebounds', side, 'Value') or 0,
+            'assists': gv('assists', side, 'Value') or 0,
+            'steals': gv('steals', side, 'Value') or 0,
+            'blocks': gv('blocks', side, 'Value') or 0,
+            'turnovers': gv('turnovers', side, 'Value') or 0,
+        }
+
+    hs, as_ = side_stats('home'), side_stats('away')
+    if not any([hs['fg']['att'], hs['rebounds'], hs['assists'], as_['fg']['att'], as_['rebounds'], as_['assists']]):
+        return None
+    return {'home': hs, 'away': as_}
+
+
+def sp_lineups_players(doc):
+    """SportsAPI Pro `/api/match/{id}/lineups` → (players{home,away}{starters,bench}, team_stats_from_players)."""
+    data = (doc or {}).get('data') if isinstance(doc, dict) else None
+    if not isinstance(data, dict):
+        return None, None
+    out = {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}}
+    agg = {s: {'fg2m': 0, 'fg2a': 0, 'tpm': 0, 'tpa': 0, 'ftm': 0, 'fta': 0, 'reb': 0, 'ast': 0, 'stl': 0, 'blk': 0, 'to': 0}
+           for s in ('home', 'away')}
+    for side in ('home', 'away'):
+        blk = data.get(side)
+        players = (blk or {}).get('players') if isinstance(blk, dict) else None
+        if not isinstance(players, list):
+            continue
+        for p in players:
+            if not isinstance(p, dict):
+                continue
+            pl = p.get('player') or {}
+            st = p.get('statistics') or {}
+            if not isinstance(st, dict):
+                st = {}
+            sec = to_int(st.get('secondsPlayed')) or 0
+            name = str(pl.get('name') or pl.get('shortName') or '').strip()
+            if not name:
+                continue
+            fg2m, fg2a = to_int(st.get('twoPointsMade')) or 0, to_int(st.get('twoPointAttempts')) or 0
+            tpm, tpa = to_int(st.get('threePointsMade')) or 0, to_int(st.get('threePointAttempts')) or 0
+            ftm, fta = to_int(st.get('freeThrowsMade')) or 0, to_int(st.get('freeThrowAttempts')) or 0
+            reb, ast = to_int(st.get('rebounds')) or 0, to_int(st.get('assists')) or 0
+            stl, blk_ = to_int(st.get('steals')) or 0, to_int(st.get('blocks')) or 0
+            tov = to_int(st.get('turnovers')) or 0
+            a = agg[side]
+            a['fg2m'] += fg2m; a['fg2a'] += fg2a; a['tpm'] += tpm; a['tpa'] += tpa
+            a['ftm'] += ftm; a['fta'] += fta; a['reb'] += reb; a['ast'] += ast
+            a['stl'] += stl; a['blk'] += blk_; a['to'] += tov
+            row = {
+                'id': pl.get('id'),
+                'name': name,
+                'minutes': (f"{sec // 60}:{sec % 60:02d}" if sec else ''),
+                'min_sec': sec,
+                'points': to_int(st.get('points')) or 0,
+                'fg2': {'made': fg2m, 'att': fg2a},
+                'tp': {'made': tpm, 'att': tpa},
+                'ft': {'made': ftm, 'att': fta},
+                'rebounds': reb,
+                'assists': ast,
+            }
+            kind = 'bench' if p.get('substitute') else 'starters'
+            out[side][kind].append(row)
+        for kind in ('starters', 'bench'):
+            out[side][kind].sort(key=lambda x: (-x['min_sec'], x['name']))
+    if not sum(len(out[s][k]) for s in ('home', 'away') for k in ('starters', 'bench')):
+        return None, None
+    team = {}
+    for side in ('home', 'away'):
+        a = agg[side]
+        fgm, fga = a['fg2m'] + a['tpm'], a['fg2a'] + a['tpa']
+        team[side] = {
+            'fg': {'made': fgm, 'att': fga, 'pct': pct_of(fgm, fga)},
+            'fg2': {'made': a['fg2m'], 'att': a['fg2a'], 'pct': pct_of(a['fg2m'], a['fg2a'])},
+            'tp': {'made': a['tpm'], 'att': a['tpa'], 'pct': pct_of(a['tpm'], a['tpa'])},
+            'ft': {'made': a['ftm'], 'att': a['fta'], 'pct': pct_of(a['ftm'], a['fta'])},
+            'rebounds': a['reb'], 'assists': a['ast'], 'steals': a['stl'], 'blocks': a['blk'], 'turnovers': a['to'],
+        }
+    return out, team
+
+
+def collect_basketball_sp_details(matches, details, prev_payload, worker_url, key, cache_dir, date_kst, now, now_iso, index=None):
+    """v3.2.9 — SportsAPI Pro 1순위 농구 상세: incidents(첫 득점·첫 3점·첫 자유투 + 득점 흐름) +
+    statistics(팀 스탯) + lineups(선발·벤치·선수 박스스코어) 를 합쳐 상세(detail:{matchId})를 만든다.
+    · LIVE 경기도 수집(대상: NBA·KBL·WKBL) — 진행 중이면 SP_DETAIL_COOLDOWN_SEC(10분) 쿨다운
+    · 팀 스탯·라인업은 SP_STATS_REFRESH_SEC(30분) 간격으로만 다시 받는다(그 사이엔 incidents 1콜만으로 득점 흐름 갱신)
+    · 종료 경기: 이미 status finished + firsts 가 저장된 상세는 재호출 0회 · live→finished 로 바뀔 때 최종 1회 갱신
+    · 남은 호출(remaining) <= SP_MIN_REMAINING 이면 중단 · 3콜(상세 전체)은 잔여가 넉넉할 때만, 부족하면 incidents 1콜만
+    """
     meta = {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0, 'matched': 0, 'unmatched': [],
             'remaining_after': None, 'schedules': {}, 'schedule_meta': {}}
     cache = (prev_payload or {}).get('sportpro') if isinstance(prev_payload, dict) else None
@@ -1778,9 +1939,22 @@ def collect_basketball_firsts(matches, details, prev_payload, worker_url, key, c
     fin_c = sorted([m for m in cands if m['status'] == 'finished'], key=lambda m: str(m.get('kickoff') or ''), reverse=True)
     cands = live_c + fin_c
     now_ts = now.timestamp()
-    fetched = 0
+    touched = 0
     errors_in_row = 0
-    detail_cache = {}
+    worker_detail_cache = {}
+    idx = index if isinstance(index, dict) else {}
+
+    def fetch_worker_detail(mid):
+        if mid in worker_detail_cache:
+            return worker_detail_cache[mid]
+        d = None
+        if worker_url and not cache_dir and (not idx or mid in idx):
+            d = worker_get_json(f'{worker_url.rstrip("/")}/detail/{mid}')
+        if not (isinstance(d, dict) and d.get('schema') == DETAIL_SCHEMA and d.get('match_id') == mid):
+            d = None
+        worker_detail_cache[mid] = d
+        return d
+
     for m in cands:
         mid = m['id']
         lg = str(m.get('league_id') or '')
@@ -1802,61 +1976,153 @@ def collect_basketball_firsts(matches, details, prev_payload, worker_url, key, c
         if ev.get('st') in ('postponed', 'cancelled', 'canceled', 'abandoned', 'interrupted'):
             meta['skipped'].append({'id': mid, 'why': ev.get('st')})
             continue
+
         detail = details.get(mid)
-        if detail is None and worker_url and not cache_dir:
-            if mid not in detail_cache:
-                detail_cache[mid] = worker_get_json(f'{worker_url.rstrip("/")}/detail/{mid}')
-            d = detail_cache[mid]
-            if isinstance(d, dict) and d.get('schema') == DETAIL_SCHEMA and d.get('match_id') == mid:
-                detail = d
         if detail is None:
-            meta['skipped'].append({'id': mid, 'why': 'no-base-detail'})
-            continue
-        cur_firsts = detail.get('firsts') if isinstance(detail.get('firsts'), dict) else None
-        if cur_firsts and cur_firsts.get('firstScore'):
-            if ev.get('st') == 'finished' and detail.get('status') == 'finished':
-                meta['skipped'].append({'id': mid, 'why': 'cached-firsts'})
+            detail = fetch_worker_detail(mid)
+        e_idx = idx.get(mid) if isinstance(idx, dict) else None
+        cur_firsts = detail.get('firsts') if isinstance(detail, dict) and isinstance(detail.get('firsts'), dict) else None
+        has_firsts = bool(cur_firsts and cur_firsts.get('firstScore'))
+        has_stats = bool(isinstance(detail, dict) and isinstance(detail.get('team_stats'), dict)
+                         and detail['team_stats'].get('home') and detail['team_stats'].get('away'))
+        has_players = bool(isinstance(detail, dict) and isinstance(detail.get('players'), dict)
+                           and detail['players'].get('home') and detail['players'].get('away'))
+        updated_ts = iso_epoch(detail.get('updated_at')) if isinstance(detail, dict) else None
+        transition = bool(isinstance(detail, dict) and detail.get('status') == 'live' and m['status'] == 'finished')
+
+        if m['status'] == 'finished':
+            if isinstance(detail, dict) and detail.get('status') == 'finished' and has_firsts and has_stats and has_players:
+                meta['skipped'].append({'id': mid, 'why': 'cached-finished'})
                 continue
-            fu = iso_epoch(cur_firsts.get('updated_at'))
-            if fu is not None and (now_ts - fu) < SP_LIVE_INCIDENTS_REFRESH_SEC:
-                meta['skipped'].append({'id': mid, 'why': 'fresh-firsts'})
+            if not isinstance(detail, dict) and isinstance(e_idx, dict) and e_idx.get('status') == 'finished' and e_idx.get('firsts'):
+                meta['skipped'].append({'id': mid, 'why': 'cached-finished'})
                 continue
-        if fetched >= SP_MAX_INCIDENTS_PER_RUN:
+        else:  # live
+            if updated_ts is not None and (now_ts - updated_ts) < SP_DETAIL_COOLDOWN_SEC:
+                meta['skipped'].append({'id': mid, 'why': 'fresh-live'})
+                continue
+
+        if touched >= SP_MAX_DETAIL_MATCHES_PER_RUN:
             break
+
+        need_inc = True
+        if m['status'] == 'finished' and has_firsts and isinstance(detail, dict) and detail.get('status') == 'finished':
+            need_inc = False
+        stats_ts = iso_epoch(detail.get('stats_updated_at')) if isinstance(detail, dict) and detail.get('stats_updated_at') else None
+        stats_fresh = bool(has_stats and has_players and stats_ts is not None and (now_ts - stats_ts) < SP_STATS_REFRESH_SEC)
+        if m['status'] == 'finished' and has_stats and has_players:
+            # 종료 경기(진행 중 스냅샷으로 만든 상세 포함)의 팀 스탯·라인업은 재호출하지 않는다(쿼터 보호).
+            # 단 live→finished 로 바뀌는 순간, 잔여가 넉넉(>18)할 때만 최종 라인업 1회 갱신.
+            stats_fresh = not (transition and (remaining is None or remaining > 18))
+        need_stats = not stats_fresh
+        calls_needed = (1 if need_inc else 0) + (2 if need_stats else 0)
+        if calls_needed == 0:
+            meta['skipped'].append({'id': mid, 'why': 'nothing-to-fetch'})
+            continue
         if remaining is not None and remaining <= SP_MIN_REMAINING:
             meta['errors'].append(f'quota guard: remaining {remaining} <= {SP_MIN_REMAINING}')
             break
-        doc, rem, err = sp_api_get(f'/api/match/{ev["id"]}/incidents', key, cache_dir, f'sp_inc_{ev["id"]}.json')
-        if err:
-            meta['errors'].append(f'{mid} incidents: {err}')
-            if 'http 429' in err or 'http 403' in err or 'http 401' in err:
-                break
+        if need_stats and remaining is not None and (remaining - calls_needed) <= SP_MIN_REMAINING:
+            need_stats = False  # 잔여 부족 → incidents 1콜만으로 득점 기록 갱신
+            calls_needed = 1 if need_inc else 0
+            if calls_needed == 0:
+                meta['skipped'].append({'id': mid, 'why': 'quota-stats-skip'})
+                continue
+
+        got_firsts = None
+        got_log = None
+        if need_inc:
+            doc, rem, err = sp_api_get(f'/api/match/{ev["id"]}/incidents', key, cache_dir, f'sp_inc_{ev["id"]}.json')
+            if err:
+                meta['errors'].append(f'{mid} incidents: {err}')
+                if 'http 429' in err or 'http 403' in err or 'http 401' in err:
+                    break
+                errors_in_row += 1
+                if errors_in_row >= 3:
+                    break
+                continue
+            meta['calls'] += 1
+            if rem is not None:
+                remaining = rem
+            elif remaining is not None:
+                remaining -= 1
+            incs = ((doc or {}).get('data') or {}).get('incidents') if isinstance(doc, dict) else None
+            got_firsts, got_log = sp_build_firsts(m, incs, now_iso)
+            if not got_firsts:
+                meta['errors'].append(f'{mid}: no incidents')
+
+        new_stats = None
+        new_players = None
+        team_from_players = None
+        if need_stats:
+            sdoc, rem, err = sp_api_get(f'/api/match/{ev["id"]}/statistics', key, cache_dir, f'sp_stats_{ev["id"]}.json')
+            if err:
+                meta['errors'].append(f'{mid} statistics: {err}')
+                if 'http 429' in err or 'http 403' in err or 'http 401' in err:
+                    break
+            else:
+                meta['calls'] += 1
+                if rem is not None:
+                    remaining = rem
+                elif remaining is not None:
+                    remaining -= 1
+                new_stats = sp_detail_stats(sdoc)
+            ldoc, rem, err = sp_api_get(f'/api/match/{ev["id"]}/lineups', key, cache_dir, f'sp_lineups_{ev["id"]}.json')
+            if err:
+                meta['errors'].append(f'{mid} lineups: {err}')
+                if 'http 429' in err or 'http 403' in err or 'http 401' in err:
+                    break
+            else:
+                meta['calls'] += 1
+                if rem is not None:
+                    remaining = rem
+                elif remaining is not None:
+                    remaining -= 1
+                new_players, team_from_players = sp_lineups_players(ldoc)
+            if not new_stats and team_from_players:
+                new_stats = team_from_players
+
+        hs = as_ = None
+        if isinstance(new_stats, dict):
+            hs, as_ = new_stats.get('home'), new_stats.get('away')
+        elif isinstance(detail, dict) and isinstance(detail.get('team_stats'), dict):
+            hs, as_ = detail['team_stats'].get('home'), detail['team_stats'].get('away')
+        side_players = new_players
+        if side_players is None and isinstance(detail, dict) and isinstance(detail.get('players'), dict):
+            pl = detail['players']
+            if pl.get('home') and pl.get('away'):
+                side_players = pl
+
+        if not hs or not as_ or not isinstance(side_players, dict) or not side_players.get('home') or not side_players.get('away'):
+            meta['errors'].append(f'{mid}: insufficient detail data')
             errors_in_row += 1
             if errors_in_row >= 3:
                 break
             continue
-        meta['calls'] += 1
-        if rem is not None:
-            remaining = rem
-        elif remaining is not None:
-            remaining -= 1
-        incs = ((doc or {}).get('data') or {}).get('incidents') if isinstance(doc, dict) else None
-        firsts, log_rows = sp_build_firsts(m, incs, now_iso)
-        if not firsts:
-            meta['errors'].append(f'{mid}: no incidents')
+
+        built = assemble_basketball_detail(m, hs, as_, side_players, now_iso)
+        if not built:
+            meta['errors'].append(f'{mid}: empty detail')
             errors_in_row += 1
             if errors_in_row >= 3:
                 break
             continue
-        if BANNED_RE.search(json.dumps({'firsts': firsts, 'scoringLog': log_rows}, ensure_ascii=False)):
+        if got_firsts:
+            built['firsts'] = got_firsts
+            built['scoringLog'] = got_log or []
+        elif isinstance(detail, dict) and has_firsts:
+            built['firsts'] = detail.get('firsts')
+            if isinstance(detail.get('scoringLog'), list):
+                built['scoringLog'] = detail['scoringLog']
+        if new_stats is not None or new_players is not None:
+            built['stats_updated_at'] = now_iso
+        elif isinstance(detail, dict) and detail.get('stats_updated_at'):
+            built['stats_updated_at'] = detail['stats_updated_at']
+        if BANNED_RE.search(json.dumps(built, ensure_ascii=False)):
             meta['errors'].append(f'{mid}: banned term — skip')
             continue
-        merged = dict(detail)
-        merged['firsts'] = firsts
-        merged['scoringLog'] = log_rows
-        merged['updated_at'] = now_iso
-        details[mid] = merged
-        fetched += 1
+        details[mid] = built
+        touched += 1
         errors_in_row = 0
         meta['fetched'].append(mid)
     meta['remaining_after'] = remaining
@@ -1949,16 +2215,32 @@ def main():
 
     now_iso = now.replace(microsecond=0).isoformat()
 
-    # v3.1.6 — 농구 주요 리그 상세(팀 스탯·선수 박스스코어·최다 득점 MVP) 수집.
+    # v3.2.9 — 농구 주요 리그 상세 수집 (LIVE 포함 전면 개방 · SportsAPI Pro 1순위 → API-Sports 보조)
+    #   1) SportsAPI Pro: incidents(첫 득점·첫 3점·첫 자유투 + 득점 흐름) + statistics(팀 스탯) + lineups(선발·벤치 박스스코어)
+    #      → LIVE·종료 모두 상세(detail:{matchId})를 만든다(0원 · 진행 중 10분 쿨다운 · 팀 스탯/라인업 30분 간격).
+    #   2) API-Sports(유료·무료 쿼터 소모): 종료 경기 중 위에서 아직 상세를 못 채운 경기만, 잔여 > DETAIL_MIN_REMAINING(10) 일 때.
     #   GitHub Actions 러너에서만 API-Sports 를 호출한다(Cloudflare Worker 직접 호출 금지).
     details = {}
     detail_meta = {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0, 'remaining_after': None, 'index_size': 0}
+    firsts_meta = None
     if not args.no_details:
         worker_url = '' if args.cache_dir else args.worker_url
         index = fetch_detail_index(worker_url)
         detail_meta['index_size'] = len(index) if isinstance(index, dict) else 0
+        sp_key = os.environ.get('SPORTSAPIPRO_KEY', '')
+        if not args.no_firsts:
+            if not sp_key:
+                log('[teamlook-sync] SPORTSAPIPRO_KEY missing — SportsAPI Pro 상세 수집 건너뜀(기존 데이터 유지)')
+            else:
+                details, firsts_meta = collect_basketball_sp_details(all_matches, details, prev, worker_url, sp_key, args.cache_dir, date_kst, now, now_iso, index)
+                log(f"[teamlook-sync] sp detail: matched={firsts_meta['matched']} fetched={firsts_meta['fetched']} calls={firsts_meta['calls']} "
+                    f"remaining_after={firsts_meta['remaining_after']} skipped={len(firsts_meta['skipped'])} unmatched={len(firsts_meta['unmatched'])} errors={firsts_meta['errors'][:3]}")
+                per_sport.setdefault('basketball', {})['sp_detail_calls'] = firsts_meta.get('calls', 0)
+                per_sport.setdefault('basketball', {})['sp_detail_fetched'] = len(firsts_meta.get('fetched') or [])
         bb_remaining = (quota.get('basketball') or {}).get('remaining')
-        details, detail_meta = collect_basketball_details(all_matches, bb_remaining, key, args.cache_dir, index, now, now_iso)
+        api_details, detail_meta = collect_basketball_details(all_matches, bb_remaining, key, args.cache_dir, index, now, now_iso, have=set(details.keys()))
+        if api_details:
+            details.update(api_details)
         actual = detail_meta.get('remaining_after')
         if actual is not None:
             quota.setdefault('basketball', {})['remaining'] = actual
@@ -1967,18 +2249,6 @@ def main():
         per_sport.setdefault('basketball', {})['detail_fetched'] = len(details)
         quota.setdefault('basketball', {})['calls_this_run'] = (quota.get('basketball', {}).get('calls_this_run') or 0) + detail_meta.get('calls', 0)
         log(f"[teamlook-sync] details: fetched={detail_meta['fetched']} calls={detail_meta['calls']} skipped={len(detail_meta['skipped'])} remaining_after={actual} errors={detail_meta['errors'][:3]}")
-
-    # v3.2.0 — 농구 득점 기록(첫 득점·첫 3점·첫 자유투 + 득점 타임라인). GitHub Actions 러너 전용.
-    firsts_meta = None
-    sp_key = os.environ.get('SPORTSAPIPRO_KEY', '')
-    if not args.no_details and not args.no_firsts:
-        if not sp_key:
-            log('[teamlook-sync] SPORTSAPIPRO_KEY missing — 득점 기록 수집 건너뜀(기존 데이터 유지)')
-        else:
-            worker_url = '' if args.cache_dir else args.worker_url
-            details, firsts_meta = collect_basketball_firsts(all_matches, details, prev, worker_url, sp_key, args.cache_dir, date_kst, now, now_iso)
-            log(f"[teamlook-sync] firsts: matched={firsts_meta['matched']} fetched={firsts_meta['fetched']} calls={firsts_meta['calls']} "
-                f"remaining_after={firsts_meta['remaining_after']} skipped={len(firsts_meta['skipped'])} unmatched={len(firsts_meta['unmatched'])} errors={firsts_meta['errors'][:3]}")
 
     payload = {
         'schema': SCHEMA,

@@ -3563,22 +3563,19 @@ html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E
   .fc-line { gap: 6px; padding: 0 8px; }
 }
 
-/* ── v3.2.7 — 실시간 점수 변동 상단 슬라이드 팝업(인앱 토스트) ───────────── */
-.live-pops { position: absolute; top: 62px; left: 0; right: 0; z-index: 76; display: flex; flex-direction: column; gap: 7px; padding: 0 12px; pointer-events: none; }
-.live-pop { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line-strong, var(--line)); background: var(--card); color: var(--ink); box-shadow: 0 10px 26px rgba(16, 33, 58, 0.22); transform: translateY(-18px); opacity: 0; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease; will-change: transform, opacity; }
+/* ── v3.2.9 — 실시간 점수 변동 '상단 중앙 다크 플로팅 캡슐' (팀룩 · 한 줄 요약 · 큰 아이콘 없음) ── */
+.live-pops { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 0; right: 0; z-index: 76; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12px; pointer-events: none; }
+.live-pop { pointer-events: auto; display: flex; align-items: center; justify-content: center; max-width: min(92vw, 420px); text-align: center; padding: 7px 18px 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(13, 19, 30, 0.94); color: #FFFFFF; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); transform: translateY(-18px); opacity: 0; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease; will-change: transform, opacity; }
 .live-pop.show { transform: translateY(0); opacity: 1; }
 .live-pop.hide { transform: translateY(-12px); opacity: 0; }
-.live-pop-ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; background: var(--navy-tint); color: var(--navy); display: inline-flex; align-items: center; justify-content: center; }
-.live-pop-score .live-pop-ico { background: rgba(229, 62, 62, 0.12); color: var(--live); }
-.live-pop-finish .live-pop-ico { background: var(--soft); color: var(--sub); }
-.live-pop-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.live-pop-txt em { font-style: normal; font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: var(--live); }
-.live-pop-finish .live-pop-txt em, .live-pop-start .live-pop-txt em { color: var(--navy); }
-.live-pop-txt strong { font-size: calc(13.5px * var(--fs, 1)); font-weight: 900; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.live-pop-txt span { font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html[data-theme="dark"] .live-pop { background: #1A2638; border-color: #33435F; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); }
-html[data-theme="dark"] .live-pop-ico { background: #22324C; }
-@media (max-width: 360px) { .live-pop { padding: 9px 10px; gap: 8px; } .live-pop-ico { width: 32px; height: 32px; } }
+.live-pop-txt { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.live-pop-top { display: inline-flex; align-items: center; gap: 5px; line-height: 1.1; }
+.live-pop-brand { font-size: calc(11.5px * var(--fs, 1)); font-weight: 900; letter-spacing: 0.01em; color: #FFFFFF; }
+.live-pop-kicker { font-style: normal; font-size: calc(10px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: #7CC4FF; }
+.live-pop-score .live-pop-kicker { color: #FF9B9B; }
+.live-pop-finish .live-pop-kicker { color: #B9C6D8; }
+.live-pop-line { font-size: calc(13px * var(--fs, 1)); font-weight: 900; letter-spacing: -0.01em; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) { .live-pop { padding: 6px 14px 7px; } }
 
 /* ── v3.2.7 — MY 알림 설정: 폰 백그라운드 알림 박스 ───────────────────── */
 .push-box { margin: 6px 0 10px; padding: 10px 12px 4px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
