@@ -361,6 +361,9 @@ LEAGUES = {
         152: (None, 'V리그 여자부', True),
     },
     'baseball': {
+        1: ('mlb', 'MLB', True),
+        2: ('npb', 'NPB', True),
+        5: ('kbo', 'KBO', True),
         6: (None, '호주 야구리그', True),
         11: (None, '도미니카 리그', True),
         22: (None, '멕시코 퍼시픽 리그', True),
@@ -369,6 +372,39 @@ LEAGUES = {
         49: (None, '콜롬비아 프로야구', False),
     },
 }
+
+# v3.3.8 — 허용 리그 Allowlist: 국내 정규 4대 리그 + 세계 최상위 메이저만 수집·노출한다.
+#   · 축구 K리그1·2 · EPL · 라리가 · 분데스리가 · 세리에A · 리그1 · UEFA 챔피언스리그 · UEFA 유로파리그
+#   · 농구 KBL · WKBL · NBA / 배구 V리그 남자부 · 여자부 / 야구 KBO · MLB · NPB
+#   · 그 밖의 잡리그·2부·컵대회·윈터리그는 수집 단계에서 버린다 (API 호출 0 추가 · 저장 용량 절감)
+ALLOWED_LEAGUE_IDS = {
+    'football': {'kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'api-fbl-l2', 'api-fbl-l3'},
+    'basketball': {'kbl', 'wkbl', 'nba'},
+    'volleyball': {'api-vbl-l151', 'api-vbl-l152'},
+    'baseball': {'kbo', 'mlb', 'npb', 'api-bsb-l1', 'api-bsb-l2', 'api-bsb-l5'},
+}
+ALLOWED_LEAGUE_NAMES = {
+    'football': {'k리그1', 'k리그2', 'epl', '라리가', '분데스리가', '세리에a', '리그1', 'uefa 챔피언스리그', 'uefa 유로파리그'},
+    'basketball': {'kbl', 'wkbl', 'nba'},
+    'volleyball': {'v리그 남자부', 'v리그 여자부'},
+    'baseball': {'kbo', 'mlb', 'npb', 'kbo 리그'},
+}
+
+
+def is_allowed_league(sport, league_id, league_name=''):
+    """v3.3.8 — 허용 리그(Allowlist)만 통과. 잡리그·2부·컵대회·윈터리그는 제외."""
+    lid = str(league_id or '').strip()
+    if lid in ALLOWED_LEAGUE_IDS.get(sport, ()):
+        return True
+    nm = re.sub(r'\s+', ' ', str(league_name or '')).strip().lower()
+    return bool(nm) and nm in ALLOWED_LEAGUE_NAMES.get(sport, ())
+
+
+def is_allowed_match(m):
+    if not isinstance(m, dict):
+        return False
+    return is_allowed_league(m.get('sport'), m.get('league_id'), m.get('league') or m.get('league_raw'))
+
 
 # 종목별 선택 상한 (홈 피드 성능·가독성)
 CAP = {'live': 8, 'upcoming': 10, 'finished': 5}
@@ -2428,6 +2464,8 @@ def collect_future_matches(date_kst, key, cache_dir, quota, prev_future, now, ha
                             m = None
                         if not m or not m.get('kickoff'):
                             continue
+                        if not is_allowed_match(m):
+                            continue
                         if str(m.get('kickoff'))[:10] != d:
                             continue
                         if m.get('status') != 'upcoming':
@@ -3944,6 +3982,486 @@ def _espn_nba_official_detail(match, doc, now_iso):
     return detail
 
 
+# ════════════════════════════════════════════════════════════════════════════
+#  v3.3.8 — 해외 5대 축구(EPL·라리가·분데스리가·세리에A·리그1) ESPN 공개 API(0원)
+#            실시간 한글 문자 중계 — commentary · keyEvents → 한글 이벤트 한 줄
+#    · API-Sports / SportsAPI Pro 추가 호출 0회 · 비용 0원
+#    · 영어 원문 문장은 저장하지 않는다 — 종류·시간·팀·선수를 한글로 정제해
+#      detail.scoringLog 에 [{t: '51분', k: 'goal', x: '…한글 한 줄…', s: 'home|away|', hs, as}] 로 넣는다
+# ════════════════════════════════════════════════════════════════════════════
+FB_DETAIL_LEAGUES = ('epl', 'laliga', 'bundesliga', 'seriea', 'ligue1')
+FB_ESPN_PATHS = {'epl': 'soccer/eng.1', 'laliga': 'soccer/esp.1', 'bundesliga': 'soccer/ger.1',
+                 'seriea': 'soccer/ita.1', 'ligue1': 'soccer/fra.1'}
+FB_MAX_LOG = 180
+
+
+def _fb_key(s):
+    """팀·선수 이름 비교용 키 — 악센트·기호 제거, '&' → 'and'."""
+    t = str(s or '').replace('&', ' and ').replace('’', "'")
+    t = unicodedata.normalize('NFKD', t)
+    t = ''.join(ch for ch in t if not unicodedata.combining(ch))
+    t = re.sub(r"[^a-z0-9']+", ' ', t.lower())
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def _fb_name_hit(ours, theirs):
+    a, b = _fb_key(ours), _fb_key(theirs)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if b.startswith(a + ' ') or a.startswith(b + ' '):
+        return True
+    if b.endswith(' ' + a) or a.endswith(' ' + b):
+        return True
+    stop = {'fc', 'cf', 'afc', 'sc', 'club', 'the'}
+    ta = [x for x in a.split() if x not in stop]
+    tb = [x for x in b.split() if x not in stop]
+    if not ta or not tb:
+        return False
+    small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    return all(t in big for t in small)
+
+
+def _fb_side_of(team_name, match):
+    """ESPN 영문 팀명 → 우리 경기 home/away 판정."""
+    if not team_name:
+        return ''
+    for side in ('home', 'away'):
+        t = match.get(side) or {}
+        for nm in (t.get('name_raw'), t.get('short_raw'), t.get('name'), t.get('short')):
+            if nm and not has_hangul_str(nm) and _fb_name_hit(nm, team_name):
+                return side
+    ko = team_ko_lookup(team_name, match.get('league_id'))
+    if ko:
+        for side in ('home', 'away'):
+            t = match.get(side) or {}
+            if t.get('name') == ko[0]:
+                return side
+    return ''
+
+
+def _fb_team_ko(team_name, match):
+    """ESPN 영문 팀명 → 우리 경기의 한글 팀 정식명. 모르면 빈 문자열."""
+    raw = str(team_name or '').strip()
+    if not raw:
+        return ''
+    if has_hangul_str(raw):
+        return raw
+    side = _fb_side_of(raw, match)
+    if side:
+        t = match.get(side) or {}
+        return str(t.get('name') or t.get('short') or '')
+    ko = team_ko_lookup(raw, match.get('league_id'))
+    if ko:
+        return ko[0]
+    return ''
+
+
+def _fb_time_ko(display):
+    """45'+2' → 전반 추가 2분 · 51' → 51분 · 90'+3' → 후반 추가 3분."""
+    s = str(display or '').strip().replace('\u2032', "'")
+    m = re.match(r"^(\d+)'(?:\s*\+\s*(\d+)')?$", s)
+    if not m:
+        return ''
+    base = to_int(m.group(1))
+    if base is None:
+        return ''
+    if m.group(2) is not None:
+        half = '전반' if base <= 45 else '후반'
+        return f'{half} 추가 {to_int(m.group(2))}분'
+    return f'{base}분'
+
+
+def _fb_score_line(match, s):
+    """'Hull City 0, Leeds United 1.' → {h, a, hs, as, rest} (팀명은 한글)."""
+    m = re.match(r'^(?P<h>.+?)\s+(?P<hs>\d+)\s*,\s*(?P<a>.+?)\s+(?P<as>\d+)\s*\.?\s*(?P<rest>.*)$', str(s or '').strip())
+    if not m:
+        return None
+    hs, as_ = to_int(m.group('hs')), to_int(m.group('as'))
+    h_ko = _fb_team_ko(m.group('h'), match) or str((match.get('home') or {}).get('name') or '')
+    a_ko = _fb_team_ko(m.group('a'), match) or str((match.get('away') or {}).get('name') or '')
+    return {'h': h_ko, 'a': a_ko, 'hs': hs, 'as': as_, 'rest': m.group('rest').strip()}
+
+
+def _fb_loc_ko(desc):
+    d = ' ' + str(desc or '').lower() + ' '
+    table = [
+        ('from outside the box', '박스 밖'),
+        ('from the centre of the box', '박스 중앙'),
+        ('from the center of the box', '박스 중앙'),
+        ('from the left side of the box', '박스 왼쪽'),
+        ('from the right side of the box', '박스 오른쪽'),
+        ('from the left side of the six yard box', '골문 앞 왼쪽'),
+        ('from the right side of the six yard box', '골문 앞 오른쪽'),
+        ('from the centre of the six yard box', '골문 앞'),
+        ('from the center of the six yard box', '골문 앞'),
+        ('from very close range', '문전'),
+        ('from a difficult angle on the left', '왼쪽 좁은 각도'),
+        ('from a difficult angle on the right', '오른쪽 좁은 각도'),
+        ('from a difficult angle on the left', '왼쪽 좁은 각도'),
+        ('from the left side of the six yard box', '골문 앞 왼쪽'),
+    ]
+    for pat, ko in table:
+        if pat in d:
+            return ko
+    return ''
+
+
+def _fb_method_ko(desc):
+    d = ' ' + str(desc or '').lower() + ' '
+    if 'converts the penalty' in d or 'penalty kick' in d:
+        return '페널티킥'
+    if ' header ' in d or d.strip().startswith('header '):
+        return '헤더'
+    if 'left footed shot' in d:
+        return '왼발 슈팅'
+    if 'right footed shot' in d:
+        return '오른발 슈팅'
+    if 'volley' in d:
+        return '발리슛'
+    return ''
+
+
+def _fb_assist_ko(rest):
+    m = re.search(r'Assisted by\s+(.+?)(?:\s+with\s+(?:a|an)\s+\w+|\s+following\b|\.\s|\.$|$)', str(rest or ''), re.S)
+    if not m:
+        return ''
+    name = ' '.join(m.group(1).split()).strip(' .')
+    # 이름 안에 문장이 이어 붙지 않도록 첫 문장 부호 앞까지만
+    name = re.split(r'[.;]', name)[0].strip()
+    return name
+
+
+def _fb_join(parts):
+    return ' · '.join([p for p in parts if p])
+
+
+def _fb_translate_commentary(match, c):
+    """ESPN commentary 1건 → {t, k, x, s, hs, as} · 해석 못 하면 None (영문 원문 노출 금지)."""
+    if not isinstance(c, dict):
+        return None
+    text = re.sub(r'\s+', ' ', str(c.get('text') or '')).strip()
+    if not text:
+        return None
+    play = c.get('play') if isinstance(c.get('play'), dict) else {}
+    typ = str(((play.get('type') or {}).get('text')) or '').strip()
+    tko = _fb_time_ko((c.get('time') or {}).get('displayValue'))
+    out = {'t': tko, 'k': 'info', 'x': '', 's': '', 'hs': None, 'as': None}
+    low = text.lower()
+
+    # ── 고정 문구 ──
+    if low.startswith('lineups are announced'):
+        out.update(k='info', x='라인업 발표 · 선수들 몸풀기 중')
+        return out
+    if low.startswith('fourth official has announced'):
+        m = re.search(r'(\d+)\s+minutes?', low)
+        out.update(k='info', x=f"추가시간 {m.group(1)}분 예고" if m else '추가시간 예고')
+        return out
+    if low.startswith('delay over'):
+        out.update(k='resume', x='경기 재개')
+        return out
+    m = re.match(r'^Delay in match because of an injury\s+(.+?)\s+\(([^()]+)\)\.?$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(2), match)
+        out.update(k='delay', x=_fb_join([ko, f'{m.group(1).strip()} 부상']), s=_fb_side_of(m.group(2), match))
+        return out
+    m = re.match(r'^Delay in match\s+\(([^()]+)\)\.?$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(1), match)
+        out.update(k='delay', x=ko or '경기 중단', s=_fb_side_of(m.group(1), match))
+        return out
+
+    # ── 전·후반 시작·종료 ──
+    for pat, kind, label in (
+        (r'^First Half begins\.?$', 'start', '전반 시작 · 경기 시작'),
+        (r'^First Half ends,\s*(.+)$', 'half', '하프타임'),
+        (r'^Second Half ends,\s*(.+)$', 'end', '경기 종료'),
+        (r'^Match ends,\s*(.+)$', 'end', '경기 종료'),
+    ):
+        m = re.match(pat, text, re.I)
+        if m:
+            sl = _fb_score_line(match, m.group(1)) if m.lastindex else None
+            if sl:
+                hs, as_ = sl['hs'], sl['as']
+                out.update({'k': kind, 'x': f"{sl['h']} {hs} : {as_} {sl['a']}", 'hs': hs, 'as': as_})
+            else:
+                out.update(k=kind, x=label)
+            return out
+    m = re.match(r'^Second Half begins\s*(.*)$', text, re.I)
+    if m:
+        sl = _fb_score_line(match, m.group(1))
+        if sl:
+            out.update({'k': 'start', 'x': f"후반 시작 · {sl['h']} {sl['hs']} : {sl['as']} {sl['a']}", 'hs': sl['hs'], 'as': sl['as']})
+        else:
+            out.update(k='start', x='후반 시작')
+        return out
+
+    # ── VAR · 자책골 · 페널티킥 선언 ──
+    m = re.match(r'^GOAL OVERTURNED BY VAR:\s*(.+?)\s+\(([^()]+)\)', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(2), match)
+        out.update(k='var', x=_fb_join([ko, f"{m.group(1).strip()} 득점 취소"]), s=_fb_side_of(m.group(2), match))
+        return out
+    if low.startswith('var decision'):
+        sl = re.search(r'(\d+)\s*[-:]\s*(\d+)', text)
+        hs, as_ = (to_int(sl.group(1)), to_int(sl.group(2))) if sl else (None, None)
+        out.update({'k': 'var', 'x': '비디오 판독 · 득점 취소', 'hs': hs, 'as': as_})
+        return out
+    m = re.match(r'^Own Goal by\s+(.+?),\s*(.+?)\.\s*(.*)$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(2), match) or str(m.group(2) or '')
+        sl = _fb_score_line(match, m.group(3)) if m.group(3) else None
+        hs, as_ = (sl['hs'], sl['as']) if sl else (None, None)
+        out.update({'k': 'og', 'x': _fb_join([ko, m.group(1).strip()]), 's': _fb_side_of(m.group(2), match), 'hs': hs, 'as': as_})
+        return out
+    m = re.match(r'^Penalty conceded by\s+(.+?)\s+\(([^()]+)\)\s*(.*)$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(2), match)
+        why = '핸드볼' if 'handball' in m.group(3).lower() else ('파울' if 'foul' in m.group(3).lower() else '')
+        out.update(k='pen', x=_fb_join([ko, _fb_join([m.group(1).strip(), why])]), s=_fb_side_of(m.group(2), match))
+        return out
+    m = re.match(r'^Penalty\s+(.+?)\.\s*(.+?)\s+draws a foul.*$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
+        out.update(k='pen', x=_fb_join([ko, f"{m.group(2).strip()} 파울 유도"]), s=_fb_side_of(m.group(1), match))
+        return out
+
+    # ── 득점 ──
+    if typ.startswith('Goal') or typ.startswith('Penalty - Scored') or low.startswith('goal!'):
+        body = re.sub(r'^Goal!\s*', '', text, flags=re.I)
+        sl = _fb_score_line(match, body)
+        rest = sl['rest'] if sl else body
+        m = re.match(r'^(.+?)\s+\(([^()]+)\)\s*(.*)$', rest)
+        if not m:
+            return None
+        scorer, team_raw, desc = m.group(1).strip(), m.group(2).strip(), m.group(3)
+        ko = _fb_team_ko(team_raw, match)
+        side = _fb_side_of(team_raw, match)
+        method = _fb_method_ko(desc) or ('페널티킥' if 'penalty' in typ.lower() else '')
+        if not method and typ.lower().endswith('header'):
+            method = '헤더'
+        assist = _fb_assist_ko(desc)
+        line = _fb_join([ko, f'{scorer} ({method})' if method else scorer])
+        if assist:
+            line = f'{line} · 도움 {assist}'
+        out.update({'k': 'goal', 'x': line, 's': side, 'hs': (sl['hs'] if sl else None), 'as': (sl['as'] if sl else None)})
+        return out
+
+    # ── 카드 ──
+    m = re.match(r'^Second yellow card to\s+(.+?)\s+\(([^()]+)\)(.*)$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(2), match)
+        why = ' — 경고 누적'
+        out.update(k='red', x=_fb_join([ko, m.group(1).strip()]) + why, s=_fb_side_of(m.group(2), match))
+        return out
+    m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+is shown the (yellow|red) card(.*)$', text, re.I)
+    if m:
+        kind = 'yellow' if m.group(3).lower() == 'yellow' else 'red'
+        tail = m.group(4).lower()
+        why = ' — 거친 파울' if 'bad foul' in tail else ''
+        out.update(k=kind, x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]) + why, s=_fb_side_of(m.group(2), match))
+        return out
+    m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+is sent off(.*)$', text, re.I)
+    if m:
+        out.update(k='red', x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]), s=_fb_side_of(m.group(2), match))
+        return out
+
+    # ── 교체 ──
+    m = re.match(r'^Substitution,\s*(.+?)\.\s*(.+?)\s+replaces\s+(.+?)\.?$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
+        out.update(k='sub', x=f'{ko} — {m.group(2).strip()} 투입, {m.group(3).strip()} 아웃', s=_fb_side_of(m.group(1), match))
+        return out
+
+    # ── 코너킥 ──
+    m = re.match(r'^Corner,\s*(.+?)\.\s*Conceded by\s+(.+?)\.?$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
+        out.update(k='corner', x=_fb_join([ko, f'{m.group(2).strip()} 걷어냄']), s=_fb_side_of(m.group(1), match))
+        return out
+
+    # ── 오프사이드 ──
+    m = re.match(r'^Offside,\s*(.+?)\.\s*(.+?)\s+is caught offside\.?$', text, re.I)
+    if m:
+        ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
+        out.update(k='offside', x=_fb_join([ko, m.group(2).strip()]), s=_fb_side_of(m.group(1), match))
+        return out
+
+    # ── 핸드볼 ──
+    m = re.match(r'^Handball by\s+(.+?)\s+\(([^()]+)\)\.?$', text, re.I)
+    if m:
+        out.update(k='hand', x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]), s=_fb_side_of(m.group(2), match))
+        return out
+
+    # ── 파울 · 프리킥 · 시뮬레이션 ──
+    m = re.match(r'^Foul by\s+(.+?)\s+\(([^()]+)\)\.?$', text, re.I)
+    if m:
+        out.update(k='foul', x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]), s=_fb_side_of(m.group(2), match))
+        return out
+    m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+wins a free kick\s*(.*)$', text, re.I)
+    if m:
+        areal = m.group(3).lower()
+        loc = ''
+        for pat, ko in (('defensive half', '수비 진영'), ('attacking half', '공격 진영'), ('left wing', '왼쪽 측면'),
+                        ('right wing', '오른쪽 측면'), ('centre', '중앙'), ('center', '중앙')):
+            if pat in areal:
+                loc = ko
+                break
+        out.update(k='free', x=_fb_join([_fb_team_ko(m.group(2), match), _fb_join([m.group(1).strip(), loc])]),
+                   s=_fb_side_of(m.group(2), match))
+        return out
+    m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+has gone down, but the referee deems it simulation\.?$', text, re.I)
+    if m:
+        out.update(k='foul', x=_fb_join([_fb_team_ko(m.group(2), match), f'{m.group(1).strip()} — 시뮬레이션 판정']),
+                   s=_fb_side_of(m.group(2), match))
+        return out
+
+    # ── 슈팅: 빗나감 · 막힘 · 선방 ──
+    m = re.match(r'^Attempt (missed|blocked|saved)\.\s*(.+?)\s+\(([^()]+)\)\s*(.*)$', text, re.I)
+    if m:
+        res, who, team_raw, desc = m.group(1).lower(), m.group(2).strip(), m.group(3).strip(), m.group(4)
+        ko = _fb_team_ko(team_raw, match)
+        side = _fb_side_of(team_raw, match)
+        method = _fb_method_ko(desc)
+        loc = _fb_loc_ko(desc)
+        assist = _fb_assist_ko(desc)
+        if res == 'saved':
+            gk = ''
+            g = re.search(r'by\s+(.+?)\s+\(([^()]+)\)', desc)
+            if g:
+                gk = g.group(1).strip()
+            detail = _fb_join([method, loc])
+            line = _fb_join([ko, f'{who} ({detail})' if detail else who])
+            line = f'{line} · {gk} 선방' if gk else f'{line} · 선방'
+            out.update(k='save', x=line, s=side)
+            return out
+        detail = _fb_join([method, loc])
+        line = _fb_join([ko, f'{who} ({detail})' if detail else who])
+        if res == 'blocked':
+            line = f'{line} · 막힘'
+            out.update(k='block', x=line, s=side)
+            return out
+        # missed
+        d = desc.lower()
+        miss = ''
+        if 'close' in d and 'misses' in d:
+            miss = '아깝게 빗나감'
+        elif 'too high' in d:
+            miss = '높게 뜸'
+        elif 'high and wide' in d:
+            miss = '크게 빗나감'
+        elif 'misses to the right' in d:
+            miss = '오른쪽으로 빗나감'
+        elif 'misses to the left' in d:
+            miss = '왼쪽으로 빗나감'
+        line = _fb_join([line, miss])
+        if assist:
+            line = f'{line} · 도움 {assist}'
+        out.update(k='miss', x=line, s=side)
+        return out
+
+    # ── 골대 강타 ──
+    m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+hits the (bar|left post|right post|crossbar|post)\s+with a\s+(.*)$', text, re.I)
+    if m:
+        who, team_raw, where, desc = m.group(1).strip(), m.group(2).strip(), m.group(3).lower(), m.group(4)
+        ko = _fb_team_ko(team_raw, match)
+        method = _fb_method_ko(desc)
+        loc = _fb_loc_ko(desc)
+        wko = '크로스바' if where in ('bar', 'crossbar') else ('왼쪽 골대' if where == 'left post' else ('오른쪽 골대' if where == 'right post' else '골대'))
+        detail = _fb_join([method, loc])
+        line = _fb_join([ko, f'{who} ({detail})' if detail else who, wko])
+        out.update(k='wood', x=line, s=_fb_side_of(team_raw, match))
+        return out
+
+    # ── 기타 ──
+    if typ:
+        # 해석하지 못한 문장은 영문 원문을 내보내지 않고 종류만 한글로 남긴다 (원문 노출 0건)
+        return None
+    return None
+
+
+def _fb_entry_from_key_event(match, e):
+    """keyEvents 중 commentary 에 없는 이벤트가 있으면 같은 변환기로 보완한다."""
+    if not isinstance(e, dict):
+        return None
+    fake = {
+        'text': e.get('text') or '',
+        'time': e.get('clock') or {},
+        'play': {'type': e.get('type') or {}, 'period': e.get('period') or {}, 'team': e.get('team') or {}},
+    }
+    if not fake['text'] and (e.get('type') or {}).get('text') == 'Kickoff':
+        fake['text'] = 'First Half begins.'
+    if not fake['text'] and (e.get('type') or {}).get('text') == 'Halftime':
+        fake['text'] = 'First Half ends, ' + str((match.get('home') or {}).get('name') or '') + ' 0, ' + str((match.get('away') or {}).get('name') or '') + ' 0'
+    return _fb_translate_commentary(match, fake)
+
+
+def _espn_football_detail(match, doc, now_iso):
+    """ESPN 축구 summary → detail 1건 (한글 문자 중계 scoringLog)."""
+    if not isinstance(doc, dict):
+        return None
+    com = doc.get('commentary') if isinstance(doc.get('commentary'), list) else []
+    entries = []
+    seen_keys = set()
+    for c in com:
+        ent = _fb_translate_commentary(match, c)
+        if not ent or not ent.get('x'):
+            continue
+        seq = c.get('sequence')
+        key = (str(seq), ent.get('k'), ent.get('x'))
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        entries.append(ent)
+    if not entries:
+        return None
+    # 시간순(sequence 순) 그대로 — 프론트에서 뒤집어 최신순으로 보여 준다
+    entries = entries[:FB_MAX_LOG]
+    detail = {
+        'schema': DETAIL_SCHEMA,
+        'source': SOURCE,
+        'match_id': match.get('id'),
+        'sport': 'football',
+        'detail_source': 'espn-football',
+        'league_id': match.get('league_id') or '',
+        'date_kst': str(match.get('kickoff') or '')[:10],
+        'status': match.get('status') or '',
+        'updated_at': now_iso,
+        'home': {'name': (match.get('home') or {}).get('name') or '', 'short': (match.get('home') or {}).get('short') or ''},
+        'away': {'name': (match.get('away') or {}).get('name') or '', 'short': (match.get('away') or {}).get('short') or ''},
+        'score': match.get('score') if isinstance(match.get('score'), dict) else None,
+        'scoringLog': entries,
+        'team_stats': {'home': {}, 'away': {}},
+        'players': {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}},
+    }
+    if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
+        return None
+    return detail
+
+
+def _fb_find_event(m, events):
+    """우리 축구 경기(홈·원정 영문 원문)와 ESPN 스코어보드 이벤트를 팀명으로 맞춘다."""
+    h_names = [x for x in [(m.get('home') or {}).get('name_raw'), (m.get('home') or {}).get('short_raw'), (m.get('home') or {}).get('name')] if x]
+    a_names = [x for x in [(m.get('away') or {}).get('name_raw'), (m.get('away') or {}).get('short_raw'), (m.get('away') or {}).get('name')] if x]
+    if not h_names or not a_names:
+        return None
+    for ev in events or []:
+        comp = (ev.get('competitions') or [{}])[0]
+        by = {}
+        for c in comp.get('competitors') or []:
+            if isinstance(c, dict) and c.get('homeAway') in ('home', 'away'):
+                t = c.get('team') or {}
+                by[c['homeAway']] = [x for x in [t.get('displayName'), t.get('shortDisplayName'), t.get('name'), t.get('abbreviation'), t.get('location')] if x]
+        if not by.get('home') or not by.get('away'):
+            continue
+        h_ok = any(_fb_name_hit(o, e) for o in h_names for e in by['home'])
+        a_ok = any(_fb_name_hit(o, e) for o in a_names for e in by['away'])
+        if h_ok and a_ok:
+            return ev
+    return None
+
+
 # ── WKBL (www.wkbl.or.kr · 0원) ─────────────────────────────────────────────
 def _wkbl_schedule_rows(date_kst):
     """WKBL 모바일 일정 페이지 → 그 날짜 경기의 결과 링크 파라미터·팀 코드. 반환 (rows, err, requests)."""
@@ -4307,7 +4825,7 @@ def collect_official_details(matches, existing_details, index, date_kst, now, no
     · existing_details(API-Sports/SportsAPI Pro 가 먼저 만든 상세)의 id 는 건드리지 않는다.
     · index(detail_index.json): 종료 경기의 상세가 이미 있으면 재호출 0회 · 진행 중은 8분 쿨다운.
     반환 (details, meta) · API-Sports / SportsAPI Pro 호출 0회."""
-    meta = {'sources': {'kbl': {}, 'espn_nba': {}, 'wkbl': {}, 'kovo': {}}, 'fetched': [], 'skipped': [], 'errors': [], 'requests': 0, 'api_calls': 0}
+    meta = {'sources': {'kbl': {}, 'espn_nba': {}, 'wkbl': {}, 'kovo': {}, 'espn_football': {}}, 'fetched': [], 'skipped': [], 'errors': [], 'requests': 0, 'api_calls': 0}
     out = {}
     if not matches or not date_kst:
         return out, meta
@@ -4432,6 +4950,53 @@ def collect_official_details(matches, existing_details, index, date_kst, now, no
                 out[m['id']] = det
                 vmeta['fetched'].append(m['id'])
                 meta['fetched'].append(m['id'])
+
+    # ── 해외 5대 축구 (ESPN 공개 API · 0원) 실시간 한글 문자 중계 ──
+    #   v3.3.8 — epl·laliga·bundesliga·seriea·ligue1 의 live/finished 경기 commentary → detail.scoringLog
+    #   · 리그별 scoreboard 1회(어제·오늘 날짜 공유) + 경기별 summary 1회 · API-Sports / SportsAPI Pro 호출 0회
+    #   · 종료 경기 상세가 이미 있으면 재호출 0회 · 진행 중은 8분 쿨다운(_official_want)
+    fbmeta = {'events': 0, 'matched': 0, 'fetched': [], 'skipped': [], 'errors': []}
+    meta['sources']['espn_football'] = fbmeta
+    cand = [m for m in matches if m.get('sport') == 'football' and str(m.get('league_id') or '') in FB_DETAIL_LEAGUES
+            and _official_want(m.get('id'), m, existing_details, idx, now_ts) and m.get('id') not in out]
+    if cand:
+        sb_by_league = {}
+        for lid in sorted({str(m.get('league_id')) for m in cand}):
+            path = FB_ESPN_PATHS.get(lid)
+            if not path:
+                continue
+            evs = []
+            for off in (-1, 0):
+                d = shift_date_kst(date_kst, off).replace('-', '')
+                doc, err = public_get_json(f"{ESPN_SCOREBOARD_BASE}{path}/scoreboard?dates={d}")
+                meta['requests'] += 1
+                if err or not isinstance(doc, dict):
+                    fbmeta['errors'].append(f'scoreboard {lid} {d}: {str(err or "empty")[:60]}')
+                    continue
+                for ev in doc.get('events') or []:
+                    if isinstance(ev, dict) and ev.get('id'):
+                        evs.append(ev)
+            sb_by_league[lid] = evs
+            fbmeta['events'] += len(evs)
+        for m in cand:
+            lid = str(m.get('league_id'))
+            ev = _fb_find_event(m, sb_by_league.get(lid) or [])
+            if not ev:
+                fbmeta['skipped'].append(m.get('id'))
+                continue
+            fbmeta['matched'] += 1
+            doc, err = public_get_json(f"{ESPN_SCOREBOARD_BASE}{FB_ESPN_PATHS[lid]}/summary?event={urllib.parse.quote(str(ev.get('id')))}")
+            meta['requests'] += 1
+            if err or not isinstance(doc, dict):
+                fbmeta['errors'].append(f'{m.get("id")}: {str(err or "empty")[:60]}')
+                continue
+            det = _espn_football_detail(m, doc, now_iso)
+            if det:
+                out[m['id']] = det
+                fbmeta['fetched'].append(m['id'])
+                meta['fetched'].append(m['id'])
+            else:
+                fbmeta['errors'].append(f'{m.get("id")}: parse failed')
 
     for name in ('kbl', 'espn_nba', 'wkbl', 'kovo'):
         for e in meta['sources'][name].get('errors') or []:
@@ -4663,7 +5228,8 @@ def run_free_update(args, now):
         log('[teamlook-sync] free-update: 직전 스냅샷 없음 — 중단')
         return 1
     date_kst = args.date or prev.get('date_kst') or now.strftime('%Y-%m-%d')
-    matches = [dict(m) for m in prev.get('matches') or []]
+    # v3.3.8 — 허용 리그(Allowlist)만 남긴다 (기존 스냅샷의 잡리그 정리)
+    matches = [dict(m) for m in prev.get('matches') or [] if is_allowed_match(m)]
     per_sport = json.loads(json.dumps(prev.get('sports') or {}))
     paused = []
     for sport in SPORTS:
@@ -4719,6 +5285,7 @@ def run_free_update(args, now):
             for _ent in (_d or {}).values():
                 for _m in (_ent or {}).get('matches') or []:
                     future_matches.append(_m)
+    future_matches = [m for m in future_matches if is_allowed_match(m)]
     counts['future'] = len(future_matches)
     payload = dict(prev)
     payload.update({'schema': SCHEMA, 'source': SOURCE, 'is_real': True, 'date_kst': date_kst, 'updated_at': now_iso,
@@ -4734,6 +5301,7 @@ def run_free_update(args, now):
         log(f"[teamlook-sync] free-update official details: fetched={len(off_meta['fetched'])} requests={off_meta['requests']} "
             f"kbl={len(off_meta['sources']['kbl']['fetched'])} nba_espn={len(off_meta['sources']['espn_nba']['fetched'])} "
             f"wkbl={len(off_meta['sources']['wkbl']['fetched'])} kovo={len(off_meta['sources']['kovo']['fetched'])} "
+            f"fbl_espn={len((off_meta['sources'].get('espn_football') or {}).get('fetched') or [])} "
             f"errors={off_meta['errors'][:3]}")
     except Exception as e:  # noqa: BLE001
         log(f'[teamlook-sync] free-update official details failed: {type(e).__name__}: {e}')
@@ -4842,6 +5410,8 @@ def main():
                         log(f'[teamlook-sync] {sport} normalize error: {e}')
                         m = None
                     if not m or not m.get('kickoff'):
+                        continue
+                    if not is_allowed_match(m):
                         continue
                     if not safe_text(m):
                         continue
@@ -4966,6 +5536,7 @@ def main():
             log(f"[teamlook-sync] official details: fetched={len(off_meta['fetched'])} requests={off_meta['requests']} "
                 f"kbl={len(off_meta['sources']['kbl']['fetched'])} nba_espn={len(off_meta['sources']['espn_nba']['fetched'])} "
                 f"wkbl={len(off_meta['sources']['wkbl']['fetched'])} kovo={len(off_meta['sources']['kovo']['fetched'])} "
+                f"fbl_espn={len((off_meta['sources'].get('espn_football') or {}).get('fetched') or [])} "
                 f"errors={off_meta['errors'][:3]}")
         except Exception as e:  # noqa: BLE001
             detail_meta['official'] = {'errors': [f'{type(e).__name__}: {e}'[:200]]}

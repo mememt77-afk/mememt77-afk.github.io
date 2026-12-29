@@ -3755,3 +3755,27 @@ html[data-theme="dark"] .slog-toggle-label { background: #1A2537; border-color: 
 html[data-theme="dark"] .slog-badge.is-three { background: #3A2A12; border-color: #5A4118; color: #FFC46B; }
 html[data-theme="dark"] .slog-badge.is-two { background: #1C2738; border-color: #2C3A52; color: #AAB4C3; }
 html[data-theme="dark"] .slog-badge.is-ft { background: transparent; border-color: #3A4A66; color: #AAB4C3; }
+
+/* ── v3.3.8 — 해외 5대 축구 실시간 한글 문자 중계 행 (득점 골드 · 경고 옐로 · 퇴장 레드 · 교체/기타 중립) ── */
+.flog-list .flog-row { grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; }
+.flog-row .slog-main { gap: 3px; }
+.flog-row .slog-meta { align-items: center; flex-wrap: wrap; gap: 4px 6px; white-space: normal; overflow: visible; }
+.flog-badge { display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--soft); color: var(--sub); font-style: normal; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; line-height: 1; white-space: nowrap; }
+.flog-text { display: block; font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 600; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; word-break: keep-all; }
+.flog-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: 0.7; }
+.flog-score { font-weight: 900; color: var(--ink); }
+.flog-row.is-goal { border-left-color: #E8A317 !important; background: linear-gradient(90deg, rgba(245, 188, 74, 0.16), rgba(245, 188, 74, 0) 78%); }
+.flog-row.is-goal .flog-badge { background: linear-gradient(180deg, #FFE3A3, #F5BC4A); border-color: #D6991F; color: #4A2C00; }
+.flog-row.is-goal .flog-text { font-weight: 800; }
+.flog-row.is-goal .slog-period { color: #B7791F; }
+.flog-row.is-yellow .flog-badge { background: #FFF6C2; border-color: #E5C100; color: #6B5A00; }
+.flog-row.is-yellow .flog-text { font-weight: 700; }
+.flog-row.is-red .flog-badge { background: #FFE1E1; border-color: #E5484D; color: #A01818; }
+.flog-row.is-red .flog-text { font-weight: 700; }
+html[data-theme="dark"] .flog-badge { background: #1C2738; border-color: #2C3A52; color: #AAB4C3; }
+html[data-theme="dark"] .flog-row.is-goal { background: linear-gradient(90deg, rgba(245, 188, 74, 0.20), rgba(245, 188, 74, 0) 78%); }
+html[data-theme="dark"] .flog-row.is-goal .flog-badge { background: linear-gradient(180deg, #FFD98A, #E8A317); border-color: #B77D0E; color: #2E1B00; }
+html[data-theme="dark"] .flog-row.is-goal .slog-period { color: #FFC46B; }
+html[data-theme="dark"] .flog-row.is-yellow .flog-badge { background: #FFF2A8; border-color: #D9BC00; color: #4A3F00; }
+html[data-theme="dark"] .flog-row.is-red .flog-badge { background: #E5484D; border-color: #FF7B7F; color: #FFFFFF; }
+html[data-theme="dark"] .flog-row.is-neutral .flog-badge { background: #1C2738; border-color: #2C3A52; color: #AAB4C3; }

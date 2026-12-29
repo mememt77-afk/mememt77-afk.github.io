@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.7';
-import { teamKo } from './team_ko.js?v=3.3.4';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.8';
+import { teamKo } from './team_ko.js?v=3.3.8';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,8 +25,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.7 — 경기별 문자 중계 카드 복원(실제 scoringLog 데이터 · 100% 한글 표기)
-const APP_VERSION = '3.3.7';
+// v3.3.8 — 해외 5대 축구 실시간 한글 문자 중계 + 허용 리그(Allowlist) 필터 + 해외 경기장 한글화
+const APP_VERSION = '3.3.8';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -155,7 +155,8 @@ function detailStateOf(matchId) {
 
 function ensureMatchDetail(matchId) {
   // v3.3.4 — 농구(api-bkb-) + 배구(api-vbl- · KOVO 공식 선수·팀 기록) 상세를 받는다
-  if (!matchId || !(String(matchId).startsWith('api-bkb-') || String(matchId).startsWith('api-vbl-'))) return;
+  // v3.3.8 — 해외 5대 축구(api-fbl-) 한글 문자 중계 상세도 같은 Worker /detail/{id} 에서 받는다
+  if (!matchId || !(String(matchId).startsWith('api-bkb-') || String(matchId).startsWith('api-vbl-') || String(matchId).startsWith('api-fbl-'))) return;
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
   if (e) {
@@ -195,8 +196,12 @@ function ensureMatchDetail(matchId) {
     .finally(() => { delete MATCH_DETAIL.pending[matchId]; });
 }
 
+// v3.3.8 — 해외 5대 축구(EPL·라리가·분데스리가·세리에A·리그1) 상세 대상
+const FOOTBALL_DETAIL_LEAGUES = new Set(['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1']);
 function requestMatchDetail(m) {
-  if (m && m.real && (m.sport === 'basketball' || m.sport === 'volleyball')) ensureMatchDetail(m.id);
+  if (!m || !m.real) return;
+  if (m.sport === 'basketball' || m.sport === 'volleyball') ensureMatchDetail(m.id);
+  else if (m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) ensureMatchDetail(m.id);
 }
 let MATCH_MAP = Object.fromEntries(MATCHES.map((m) => [m.id, m]));
 const TEAM_MATCHES = {};
@@ -5364,7 +5369,7 @@ function applyAgencyVenue() {
   if (!ag || !ag.games) return;
   for (const m of MATCHES) {
     const g = ag.games[m.id];
-    if (g && g.venue && String(g.venue).trim()) m.venue = String(g.venue).trim();
+    if (g && g.venue && String(g.venue).trim()) m.venue = koVenue(String(g.venue).trim());
   }
 }
 async function loadAgencyInfo(force = false) {
@@ -5947,6 +5952,44 @@ function scoringLogRowHtml(m, d, r, idx) {
     </span>
   </li>`;
 }
+// v3.3.8 — 해외 5대 축구 한글 문자 중계 행 (scoringLog: [{ t, k, x, s, hs, as }])
+//   · 배지: 득점(골드 강조) · 경고(옐로) · 퇴장(레드) · 교체/기타(중립) — 영문 원문 없이 한글 한 줄만 표시
+const FB_LOG_KIND_LABEL = {
+  goal: '득점', og: '자책골', pen: '페널티킥', yellow: '경고', red: '퇴장', sub: '교체',
+  corner: '코너킥', foul: '파울', free: '프리킥', offside: '오프사이드', hand: '핸드볼',
+  save: '유효슈팅', miss: '슈팅 빗나감', block: '슈팅 막힘', wood: '골대 강타',
+  half: '하프타임', start: '경기 시작', end: '경기 종료', delay: '경기 중단', resume: '경기 재개',
+  var: '비디오 판독', info: '안내',
+};
+function fbLogKindClass(k) {
+  if (k === 'goal' || k === 'og' || k === 'pen') return 'is-goal';
+  if (k === 'yellow') return 'is-yellow';
+  if (k === 'red') return 'is-red';
+  return 'is-neutral';
+}
+function footballLogRowHtml(m, d, r, idx) {
+  const kind = String(r.k || 'info');
+  const side = r.s === 'home' || r.s === 'away' ? r.s : '';
+  const team = side ? scoringTeamOf(m, d, side) : null;
+  const tc = team ? team.color : '#6B7A90';
+  const tcLite = scoringTintLite(tc);
+  const label = FB_LOG_KIND_LABEL[kind] || '소식';
+  const time = String(r.t == null ? '' : r.t).trim();
+  const text = String(r.x == null ? '' : r.x).trim();
+  const hasScore = typeof r.hs === 'number' && typeof r.as === 'number' && Number.isFinite(r.hs) && Number.isFinite(r.as);
+  const scoreHtml = hasScore
+    ? `<span class="slog-score flog-score"><b>${esc(String(r.hs))}</b><i>:</i><b>${esc(String(r.as))}</b></span>`
+    : '';
+  const emblemHtml = team ? emblem(team.id, 24) : `<span class="flog-dot" aria-hidden="true"></span>`;
+  return `<li class="slog-row flog-row ${fbLogKindClass(kind)}${side ? ` side-${side}` : ''}" data-side="${side}" data-kind="${esc(kind)}" data-testid="scoring-row" data-idx="${idx}" style="--tc:${esc(tc)};--tc-lite:${esc(tcLite)}">
+    <span class="slog-emblem">${emblemHtml}</span>
+    <span class="slog-main">
+      <span class="slog-meta">${time ? `<b class="slog-period">${esc(time)}</b>` : ''}<em class="flog-badge">${esc(label)}</em></span>
+      <span class="flog-text">${esc(text)}</span>
+    </span>
+    <span class="slog-side">${scoreHtml}</span>
+  </li>`;
+}
 // detailScoringLogCardHtml(m, detail, opts) — opts.mode: 'live'(중계 탭) | 'finished'(결과 탭, 기본)
 function detailScoringLogCardHtml(m, detail, opts) {
   if (!m || !m.real) return '';
@@ -5961,7 +6004,7 @@ function detailScoringLogCardHtml(m, detail, opts) {
     // 종료 결과 탭은 scoringLog 가 없으면 카드 자체를 숨긴다 (가짜 문구 금지)
     if (mode !== 'live') return '';
     // 진행 중 중계 탭: 상세를 받아오는 종목(농구·배구)만 잠깐 '불러오는 중' → 없으면 공식 데이터 없음 안내
-    const loading = (m.sport === 'basketball' || m.sport === 'volleyball') && detailStateOf(m.id) === 'idle';
+    const loading = (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'football') && detailStateOf(m.id) === 'idle';
     return `<section class="card slog-card" data-testid="detail-scoring-log" data-mode="live" data-open="0" data-total="0" data-empty="1">
       <div class="slog-head"><span class="slog-head-main"><span class="slog-title" role="heading" aria-level="2">${icon}${title}</span></span></div>
       <p class="slog-empty" data-testid="${loading ? 'scoring-loading' : 'scoring-empty'}">${loading ? '문자 중계를 불러오는 중…' : '공식 문자 중계 데이터 없음'}</p>
@@ -5983,8 +6026,10 @@ function detailScoringLogCardHtml(m, detail, opts) {
     toggleLabel = open ? '접기 ▴' : `문자 중계 ${total}건 보기 ▾`;
   }
   const isOpen = shown > 0;
+  const isFbLog = m.sport === 'football';
+  const rowFn = isFbLog ? footballLogRowHtml : scoringLogRowHtml;
   const listHtml = shown > 0
-    ? `<ul class="slog-list" id="scoringList" data-testid="scoring-list">${reversed.slice(0, shown).map((r, i) => scoringLogRowHtml(m, d, r, i)).join('')}</ul>`
+    ? `<ul class="slog-list${isFbLog ? ' flog-list' : ''}" id="scoringList" data-testid="scoring-list">${reversed.slice(0, shown).map((r, i) => rowFn(m, d, r, i)).join('')}</ul>`
     : '';
   const headInner = `<span class="slog-head-main"><span class="slog-title" role="heading" aria-level="2">${icon}${title}</span><em class="slog-count" data-testid="scoring-count">(${total}건)</em></span>${hasToggle ? `<span class="slog-toggle-label" data-testid="scoring-toggle-label">${toggleLabel}</span>` : ''}`;
   const head = hasToggle

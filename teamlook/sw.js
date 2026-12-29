@@ -9,7 +9,8 @@
 // v3.3.5 — 뒤로가기 스크롤 복원 버그 수정 (캐시 버전 갱신)
 // v3.3.6 — 회원용 예정 경기 초간결 프리뷰 카드 (캐시 버전 갱신)
 // v3.3.7 — 경기별 문자 중계 카드 복원 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.7';
+// v3.3.8 — 해외 5대 축구 실시간 한글 문자 중계 + 허용 리그(Allowlist) 필터 + 해외 경기장 한글화 (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.8';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

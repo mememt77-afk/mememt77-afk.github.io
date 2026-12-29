@@ -16,7 +16,7 @@
 // · v3.1.3 — 팀 로고는 API-Sports CDN(https) 또는 여백 보정 자산(assets/logos/*.png) 경로를 그대로 옮긴다.
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
-import { teamKo } from './team_ko.js?v=3.3.4';
+import { teamKo } from './team_ko.js?v=3.3.8';
 
 // v3.1.5 — 기본: Cloudflare Worker(teamlook-live-sync · KV) / 폴백: GitHub Pages 스냅샷
 export const LIVE_MATCHES_WORKER_URL = 'https://teamlook-live-sync.mememt77.workers.dev/live_matches.json';
@@ -87,8 +87,12 @@ export function parseMatchDetail(data, matchId) {
   if (data.schema !== LIVE_DETAIL_SCHEMA || data.source !== LIVE_MATCHES_SOURCE) return null;
   if (matchId && data.match_id !== matchId) return null;
   if (BANNED_RE.test(JSON.stringify(data))) return null;
-  if (!data.team_stats || typeof data.team_stats !== 'object' || !data.team_stats.home || !data.team_stats.away) return null;
-  if (!data.players || typeof data.players !== 'object' || !data.players.home || !data.players.away) return null;
+  // v3.3.8 — 해외 5대 축구 한글 문자 중계 상세(scoringLog: [{t,k,x,s,hs,as}])는 team_stats/players 없이도 통과
+  const isFootballLog = data.sport === 'football' && Array.isArray(data.scoringLog);
+  if (!isFootballLog) {
+    if (!data.team_stats || typeof data.team_stats !== 'object' || !data.team_stats.home || !data.team_stats.away) return null;
+    if (!data.players || typeof data.players !== 'object' || !data.players.home || !data.players.away) return null;
+  }
   return data;
 }
 
@@ -96,6 +100,33 @@ const SPORTS = ['football', 'basketball', 'volleyball', 'baseball'];
 const STATUSES = ['live', 'upcoming', 'finished'];
 const PATTERNS = ['stripes', 'band', 'hoops', 'half', 'sash', 'chevron', 'diamond'];
 const BANNED_RE = /프로토|토토|배트맨|베트맨|배당|핸디|언오버|기준점|유료픽|리딩방|쪽지|귓말/;
+
+// ── v3.3.8 — 허용 리그(Allowlist): 국내 정규 4대 리그 + 세계 최상위 메이저만 노출한다 ──
+//   · 축구 K리그1·2 · EPL · 라리가 · 분데스리가 · 세리에A · 리그1 · UEFA 챔피언스리그 · UEFA 유로파리그
+//   · 농구 KBL · WKBL · NBA / 배구 V리그 남자부 · 여자부 / 야구 KBO · MLB · NPB
+export const ALLOWED_LEAGUE_IDS = {
+  football: new Set(['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'api-fbl-l2', 'api-fbl-l3']),
+  basketball: new Set(['kbl', 'wkbl', 'nba']),
+  volleyball: new Set(['api-vbl-l151', 'api-vbl-l152']),
+  baseball: new Set(['kbo', 'mlb', 'npb', 'api-bsb-l1', 'api-bsb-l2', 'api-bsb-l5']),
+};
+export const ALLOWED_LEAGUE_NAMES = {
+  football: new Set(['k리그1', 'k리그2', 'epl', '라리가', '분데스리가', '세리에a', '리그1', 'uefa 챔피언스리그', 'uefa 유로파리그']),
+  basketball: new Set(['kbl', 'wkbl', 'nba']),
+  volleyball: new Set(['v리그 남자부', 'v리그 여자부']),
+  baseball: new Set(['kbo', 'mlb', 'npb', 'kbo 리그']),
+};
+export function isAllowedLeague(sport, leagueId, leagueName) {
+  const ids = ALLOWED_LEAGUE_IDS[sport];
+  if (ids && ids.has(str(leagueId))) return true;
+  const nm = normLabel(str(leagueName));
+  const names = ALLOWED_LEAGUE_NAMES[sport];
+  return !!(names && nm && names.has(nm));
+}
+export function isAllowedMatchRecord(m) {
+  if (!m || typeof m !== 'object') return false;
+  return isAllowedLeague(m.sport, m.league_id, m.league || m.league_raw);
+}
 
 // ── v3.2.5 — 리그명·국가명·라운드 한글 매핑(동기화 스크립트 teamlook_sync.py 와 같은 표) ──────────
 const COUNTRY_KO = {
@@ -154,17 +185,159 @@ const VENUE_KO = {
   'Suzhou Sports Centre': '쑤저우 스포츠 센터',
   'Shenzhen Dayun Arena': '선전 다윈 아레나',
   'Tap Seac Multisport Pavilion': '탑식 다목적 체육관',
+  // v3.3.8 — 해외 5대 축구(EPL·라리가·분데스리가·세리에A·리그1) + UEFA 대회 주요 경기장 한글명
+  'Hill Dickinson Stadium': '힐 디킨슨 스타디움',
+  'MKM Stadium': 'MKM 스타디움',
+  'Tottenham Hotspur Stadium': '토트넘 홋스퍼 스타디움',
+  'Emirates Stadium': '에미레이츠 스타디움',
+  'Anfield': '안필드',
+  'Etihad Stadium': '에티하드 스타디움',
+  'Stamford Bridge': '스탬퍼드 브리지',
+  "St James' Park": '세인트 제임스 파크',
+  'St. James\' Park': '세인트 제임스 파크',
+  'Villa Park': '빌라 파크',
+  'London Stadium': '런던 스타디움',
+  'King Power Stadium': '킹 파워 스타디움',
+  'City Ground': '시티 그라운드',
+  'Craven Cottage': '크레이븐 코티지',
+  'Molineux Stadium': '몰리뉴 스타디움',
+  'Vitality Stadium': '바이탈리티 스타디움',
+  'Gtech Community Stadium': '지테크 커뮤니티 스타디움',
+  'Elland Road': '엘런드 로드',
+  'Stadium of Light': '스타디움 오브 라이트',
+  'Portman Road': '포트먼 로드',
+  'Coventry Building Society Arena': '코번트리 빌딩 소사이어티 아레나',
+  'Turf Moor': '터프 무어',
+  'Riverside Stadium': '리버사이드 스타디움',
+  "St. Mary's Stadium": '세인트 메리스 스타디움',
+  'Ashton Gate': '애슈턴 게이트',
+  'Bet365 Stadium': '벳365 스타디움',
+  'Goodison Park': '구디슨 파크',
+  'Bramall Lane': '브라몰 레인',
+  'The Hawthorns': '더 호손스',
+  'Vicarage Road': '비커리지 로드',
+  'Carrow Road': '캐로 로드',
+  'Loftus Road': '로프터스 로드',
+  'Santiago Bernabéu': '산티아고 베르나베우',
+  'Estadio Santiago Bernabéu': '산티아고 베르나베우',
+  'Spotify Camp Nou': '스포티파이 캄프 누',
+  'Camp Nou': '캄프 누',
+  'Estadi Olímpic Lluís Companys': '에스타디 올림피크 루이스 콤파니스',
+  'Riyadh Air Metropolitano': '리야드 에어 메트로폴리타노',
+  'Civitas Metropolitano': '메트로폴리타노',
+  'Estadio Metropolitano': '메트로폴리타노',
+  'Ramón Sánchez-Pizjuán': '라몬 산체스 피스후안',
+  'Estadio de La Cartuja': '라 카르투하',
+  'San Mamés': '산 마메스',
+  'Estadio de Mestalla': '메스타야',
+  'Mestalla': '메스타야',
+  'Estadio Benito Villamarín': '베니토 비야마린',
+  'Reale Arena': '레알레 아레나',
+  'Estadio de Balaídos': '발라이도스',
+  'RCDE Stadium': 'RCDE 스타디움',
+  'Estadio Coliseum': '콜리세움',
+  'Estadio Municipal de Montilivi': '몬틸리비',
+  'El Sadar': '엘 사다르',
+  'Estadio de Vallecas': '바예카스',
+  'Allianz Arena': '알리안츠 아레나',
+  'Signal Iduna Park': '지그날 이두나 파르크',
+  'BVB Stadion Dortmund': '도르트문트 스타디움',
+  'BayArena': '바이아레나',
+  'Red Bull Arena': '레드불 아레나',
+  'Mercedes-Benz Arena': '메르세데스-벤츠 아레나',
+  'MHPArena': 'MHP 아레나',
+  'Volkswagen Arena': '폭스바겐 아레나',
+  'Deutsche Bank Park': '도이체 방크 파크',
+  'Europa-Park Stadion': '유로파파크 슈타디온',
+  'Weserstadion': '베저슈타디온',
+  'Millerntor-Stadion': '밀른토어 슈타디온',
+  'Stadion An der Alten Försterei': '알텐 푀르스터라이',
+  'PreZero Arena': '프리제로 아레나',
+  'WWK Arena': 'WWK 아레나',
+  'Mewa Arena': '메바 아레나',
+  'Borussia-Park': '보루시아 파크',
+  'San Siro': '산 시로',
+  'Giuseppe Meazza': '주세페 메아차',
+  'Stadio Giuseppe Meazza': '주세페 메아차',
+  'Allianz Stadium': '알리안츠 스타디움',
+  'Stadio Olimpico': '스타디오 올림피코',
+  'Stadio Diego Armando Maradona': '디에고 아르만도 마라도나',
+  'Stadio Artemio Franchi': '아르테미오 프란키',
+  "Stadio Renato Dall'Ara": '레나토 달라라',
+  'Gewiss Stadium': '게비스 스타디움',
+  'Stadio Friuli': '프리울리',
+  'Bluenergy Stadium': '블루에너지 스타디움',
+  'Stadio Via del Mare': '비아 델 마레',
+  'Stadio Marcantonio Bentegodi': '벤테고디',
+  'Stadio Ennio Tardini': '타르디니',
+  'Stadio Luigi Ferraris': '루이지 페라리스',
+  'Stadio Carlo Castellani': '카를로 카스텔라니',
+  'Stadio Pier Luigi Penzo': '펜초',
+  'Parc des Princes': '파르크 데 프랭스',
+  'Orange Vélodrome': '오랑주 벨로드롬',
+  'Stade Vélodrome': '벨로드롬',
+  'Stade Louis II': '스타드 루이 2세',
+  'Groupama Stadium': '그루파마 스타디움',
+  'Stade Pierre-Mauroy': '피에르 모루아',
+  'Stade de la Beaujoire': '보주아르',
+  'Roazhon Park': '로아종 파크',
+  'Stade Geoffroy-Guichard': '제프루아 기샤르',
+  'Stade Auguste-Delaune': '오귀스트 들론',
+  'Stade Bollaert-Delelis': '볼라르 들렐리스',
+  'Stade Gabriel Montpied': '가브리엘 몽피에',
+  'Stade du Moustoir': '뒤 무스투아르',
+  'Stade Francis-Le Blé': '프랑시스 르 블레',
+  'Stade Raymond Kopa': '레몽 코파',
+  'Allianz Riviera': '알리안츠 리비에라',
+  'Stade de l\'Aube': '스타드 드 로브',
+  'Stade Saint-Symphorien': '생심포리앵',
+  "Stade Michel d'Ornano": '미셸 도르나노',
+  'Estádio da Luz': '에스타디오 다 루즈',
+  'Estádio José Alvalade': '에스타디오 주제 알바라드',
+  'Estádio do Dragão': '에스타디오 두 드라강',
+  'Johan Cruijff ArenA': '요한 크루이프 아레나',
+  'Johan Cruyff Arena': '요한 크루이프 아레나',
+  'Philips Stadion': '필립스 스타디온',
+  'De Kuip': '더 카위프',
+  'Stadion Feijenoord': '더 카위프',
+  'Celtic Park': '셀틱 파크',
+  'Ibrox Stadium': '아이브록스 스타디움',
+  'Rams Park': '람스 파크',
+  'Şükrü Saracoğlu Stadium': '쉬크뤼 사라조을루',
+  'Karaiskakis Stadium': '카라이스카키스 스타디움',
+  'Fortuna Arena': '포르투나 아레나',
+  'Parken': '파르켄',
+  'Jan Breydel Stadium': '얀 브레이델 스타디움',
 };
+
+// v3.3.8 — 경기장 이름 정규화(소문자 · 악센트/마침표/따옴표 제거 · 앞 'the' 제거 · 공백 정리)
+function venueKey(s) {
+  return String(s == null ? '' : s)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/\./g, ' ')
+    .replace(/^\s*the\s+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const VENUE_KO_KEY = (() => {
+  const out = {};
+  for (const [k, v] of Object.entries(VENUE_KO)) {
+    const kk = venueKey(k);
+    if (kk && !out[kk]) out[kk] = v;
+  }
+  return out;
+})();
 
 export function koVenue(raw) {
   const s = str(raw).trim();
   if (!s) return '';
   if (/[\uac00-\ud7a3]/.test(s)) return s;
   if (VENUE_KO[s]) return VENUE_KO[s];
-  const k = s.toLowerCase().replace(/\s+/g, ' ');
-  for (const key of Object.keys(VENUE_KO)) {
-    if (key.toLowerCase().replace(/\s+/g, ' ') === k) return VENUE_KO[key];
-  }
+  const k = venueKey(s);
+  if (VENUE_KO_KEY[k]) return VENUE_KO_KEY[k];
   return s;
 }
 
@@ -292,6 +465,8 @@ export function parseLiveMatchesPayload(data) {
   const matches = [];
   for (const it of data.matches) {
     if (!isValidLiveMatch(it)) continue;
+    // v3.3.8 — 허용 리그(Allowlist)만 표시: 국내 정규 4대 리그 + 세계 최상위 메이저 (잡리그·2부·윈터리그 제외)
+    if (!isAllowedMatchRecord(it)) continue;
     if (seen.has(it.id)) continue;
     seen.add(it.id);
     matches.push(it);
@@ -300,6 +475,7 @@ export function parseLiveMatchesPayload(data) {
   if (Array.isArray(data.matches_future)) {
     for (const it of data.matches_future) {
       if (!isValidLiveMatch(it)) continue;
+      if (!isAllowedMatchRecord(it)) continue;
       if (seen.has(it.id)) continue;
       seen.add(it.id);
       matches.push(it);
