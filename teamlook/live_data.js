@@ -1,5 +1,5 @@
-// TEAMLOOK SPORTS — v3.2.9 API-Sports 실데이터 어댑터
-// · v3.2.8 — 자동 업데이트: 정적 import 를 app.js 와 같은 버전 쿼리(?v=3.2.9)로 맞춘다. 데이터 어댑터 변경 없음.
+// TEAMLOOK SPORTS — v3.3.0 API-Sports 실데이터 어댑터 (matches_future · 공식 standings · SportsAPI Pro 프리뷰)
+// · v3.2.8 — 자동 업데이트: 정적 import 를 app.js 와 같은 버전 쿼리(?v=3.3.0)로 맞춘다. 데이터 어댑터 변경 없음.
 // · v3.2.7 — 백그라운드 Web Push 설정 추가: VAPID 공개키(/push/public-key) · 구독/해제/테스트 엔드포인트 상수.
 // · v3.2.6 — 날짜별 아카이브(최근 7일 · Worker KV) 어댑터 추가: /archives.json 색인 · /archive/{YYYY-MM-DD}.json 스냅샷.
 //   아카이브 JSON 은 live_matches.json 과 같은 스키마라 parseLiveMatchesPayload·buildAppMatch 를 그대로 쓴다(추가 API 호출 0).
@@ -16,7 +16,7 @@
 // · v3.1.3 — 팀 로고는 API-Sports CDN(https) 또는 여백 보정 자산(assets/logos/*.png) 경로를 그대로 옮긴다.
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
-import { teamKo } from './team_ko.js?v=3.2.9';
+import { teamKo } from './team_ko.js?v=3.3.0';
 
 // v3.1.5 — 기본: Cloudflare Worker(teamlook-live-sync · KV) / 폴백: GitHub Pages 스냅샷
 export const LIVE_MATCHES_WORKER_URL = 'https://teamlook-live-sync.mememt77.workers.dev/live_matches.json';
@@ -254,6 +254,15 @@ export function parseLiveMatchesPayload(data) {
     seen.add(it.id);
     matches.push(it);
   }
+  // v3.3.0 — D+1~D+3 미래 예정 경기(matches_future)도 같은 스키마로 합쳐 MATCHES 에 올린다 (일정·상세 탭의 내일/다가오는 날짜)
+  if (Array.isArray(data.matches_future)) {
+    for (const it of data.matches_future) {
+      if (!isValidLiveMatch(it)) continue;
+      if (seen.has(it.id)) continue;
+      seen.add(it.id);
+      matches.push(it);
+    }
+  }
   if (!matches.length) return null;
   const updatedAt = !Number.isNaN(new Date(data.updated_at).getTime()) ? data.updated_at : new Date().toISOString();
   return {
@@ -265,6 +274,9 @@ export function parseLiveMatchesPayload(data) {
     matches,
     // v3.2.0 — 농구 최근 경기 결과·쿼터 점수 캐시(스케줄) — 예정 경기 AI 경기 프리뷰 계산에만 쓴다
     sportpro: data.sportpro && typeof data.sportpro === 'object' && !Array.isArray(data.sportpro) ? data.sportpro : null,
+    // v3.3.0 — 공식 API-Sports /standings 순위표 · SportsAPI Pro 축구 V2 프리뷰(예정 경기 프리뷰 10항목)
+    standings: data.standings && typeof data.standings === 'object' && data.standings.leagues && typeof data.standings.leagues === 'object' ? data.standings : null,
+    previews: data.previews && typeof data.previews === 'object' && data.previews.items && typeof data.previews.items === 'object' && !Array.isArray(data.previews.items) ? data.previews.items : null,
   };
 }
 

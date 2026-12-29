@@ -1726,6 +1726,15 @@ def sp_build_firsts(match, incidents, now_iso):
     return firsts, scoring_log
 
 
+def sp_quota_day_rolled(prev_updated_at, now):
+    """v3.3.0 — SportsAPI Pro 무료 한도는 00:00 UTC(09:00 KST) 리셋. 이전 스냅샷의 UTC 날짜가 오늘과 다르면 어제 잔여를 버린다."""
+    try:
+        pu = datetime.fromisoformat(str(prev_updated_at)).astimezone(timezone.utc).strftime('%Y-%m-%d')
+        return pu != now.astimezone(timezone.utc).strftime('%Y-%m-%d')
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def sp_api_get(path, key, cache_dir, cache_name):
     """SportsAPI Pro 1콜. 반환 (data, remaining, err)."""
     if cache_dir:
@@ -1971,6 +1980,8 @@ def collect_basketball_sp_details(matches, details, prev_payload, worker_url, ke
             'remaining_after': None, 'schedules': {}, 'schedule_meta': {}}
     cache = (prev_payload or {}).get('sportpro') if isinstance(prev_payload, dict) else None
     remaining = to_int((cache or {}).get('remaining')) if isinstance(cache, dict) else None
+    if isinstance(prev_payload, dict) and sp_quota_day_rolled(prev_payload.get('updated_at'), now):
+        remaining = None  # 09:00 KST 리셋 뒤에는 어제 잔여로 막지 않는다 (첫 응답 헤더로 다시 잡힘)
     schedules, remaining, smeta = sp_fetch_schedules(cache, date_kst, key, cache_dir, remaining, now)
     meta['schedules'] = schedules
     meta['schedule_meta'] = smeta
@@ -2512,6 +2523,8 @@ def collect_football_sp_previews(matches, prev_payload, key, cache_dir, date_kst
     if remaining is None:
         sp_cache = (prev_payload or {}).get('sportpro') if isinstance(prev_payload, dict) else None
         remaining = to_int((sp_cache or {}).get('remaining')) if isinstance(sp_cache, dict) else None
+    if isinstance(prev_payload, dict) and sp_quota_day_rolled(prev_payload.get('updated_at'), now):
+        remaining = None  # 09:00 KST 리셋 뒤에는 어제 잔여를 버리고 첫 응답 헤더로 다시 계산
     items = {k: v for k, v in prev_items.items() if isinstance(v, dict)}
     meta['items'] = items
     now_ts = now.timestamp()

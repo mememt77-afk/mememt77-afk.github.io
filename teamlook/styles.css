@@ -3604,3 +3604,50 @@ html[data-theme="dark"] .btn.navy.push-connect-btn { background: #3B6FD4; border
 .push-blocked { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--lose-bg); color: var(--lose); font-size: calc(12px * var(--fs, 1)); font-weight: 700; line-height: 1.45; word-break: keep-all; }
 .push-blocked svg { flex: 0 0 auto; margin-top: 2px; }
 .my-version-foot { margin: 16px auto 6px; padding: 6px 0 4px; text-align: center; font-size: calc(11px * var(--fs, 1)); font-weight: 700; letter-spacing: 0.02em; color: var(--muted); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v3.3.0 — MY 출석체크 다크 모드 대비 보정 (완료 버튼 글자·오늘 완료 체크 가시성)
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-theme="dark"] .attend-card .attend-btn:disabled,
+html[data-theme="dark"] .attend-card .attend-btn.done:disabled { background: var(--soft); border-color: var(--line-strong); color: var(--sub); }
+html[data-theme="dark"] .attend-day.done .attend-circle { background: var(--navy); border-color: var(--navy); color: #0E1420; }
+html[data-theme="dark"] .attend-day.today.done .attend-circle { background: var(--navy); border-color: var(--navy); color: #0E1420; }
+html[data-theme="dark"] .attend-day.today .attend-label { color: #C7D8F5; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v3.3.0 — 예정 경기 프리뷰 10항목 체크 · H2H · 최근 폼 · 순위 · 순위표 빈 안내
+   ══════════════════════════════════════════════════════════════════════════ */
+.pv-check-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pv-check-row { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); }
+.pv-check-idx { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--card); color: var(--sub); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pv-check-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pv-check-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pv-check-top strong { font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); }
+.pv-check-pill { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.pv-check-row.is-ok .pv-check-pill { background: var(--win-bg); color: var(--win); border-color: transparent; }
+.pv-check-row.is-wait .pv-check-pill { background: var(--card); color: var(--sub); }
+.pv-check-val { font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.pv-check-note { font-style: normal; font-size: 11px; color: var(--sub); font-weight: 600; overflow-wrap: anywhere; }
+.pv-check-row.is-wait .pv-check-val { color: var(--sub); font-weight: 600; }
+.h2h-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.h2h-side { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; background: var(--soft); min-width: 0; }
+.h2h-side span { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.h2h-side b { font-size: calc(18px * var(--fs, 1)); font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pv-form-row, .pv-rank-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--line); font-size: calc(12px * var(--fs, 1)); }
+.pv-form-row:first-of-type, .pv-rank-row:first-of-type { border-top: 0; }
+.pv-form-row strong, .pv-rank-row strong { min-width: 68px; font-weight: 800; color: var(--ink); }
+.pv-form-avg, .pv-rank-rec { color: var(--sub); font-weight: 600; }
+.pv-form-none { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+.pv-rank-no { font-weight: 900; color: var(--navy); }
+.pv-form-seq { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.pv-form-seq-l { font-size: 11px; font-weight: 700; color: var(--sub); }
+.pv-form-seq-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; }
+.pv-form-seq-row b { min-width: 62px; font-weight: 800; color: var(--ink); }
+.pv-form-pos { margin-left: 4px; font-size: 11px; font-weight: 700; color: var(--sub); }
+.stand-empty-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 16px; text-align: center; }
+.stand-empty-ico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--sub); }
+.stand-empty-card strong { font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--ink); }
+.stand-empty-card p { font-size: calc(12px * var(--fs, 1)); color: var(--sub); line-height: 1.5; margin: 0; }
+html[data-theme="dark"] .pv-check-row { background: #1A2537; border-color: #263147; }
+html[data-theme="dark"] .h2h-side { background: #1A2537; }
+.live-pop-brand { white-space: nowrap; }
