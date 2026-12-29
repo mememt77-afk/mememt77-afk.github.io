@@ -1133,6 +1133,23 @@ ESPN_SCOREBOARD = {
     ],
 }
 
+# ── v3.3.3 ─ KBL·WKBL 공식 API(0원) 스코어·상태 보완 — 한도 정지 종목 pausedSports 보완 파이프 전용 ──────
+#   · KBL : api.kbl.or.kr /match/list(일자별 목록·스코어·isEnded) + /match/{gmkey}(쿼터 점수) — 정규리그 두 팀 모두 KBL_TEAM_META 에 있는 경기만
+#   · WKBL: www.wkbl.or.kr/m/game/schedule.asp?sch_ym=YYYYMM (월별 일정·결과 · teamlogo_XX 코드 · 결과 페이지 링크만 종료로 인정)
+#   · 실제 응답의 스코어·상태만 반영(가짜 값 0건) · API-Sports / SportsAPI Pro 호출 0회 · 실패/불일치 시 기존 값 유지
+KBL_MATCH_LIST_URL = 'https://api.kbl.or.kr/match/list'
+KBL_MATCH_DETAIL_URL = 'https://api.kbl.or.kr/match/{gmkey}'
+WKBL_MOBILE_SCHEDULE_URL = 'https://www.wkbl.or.kr/m/game/schedule.asp'
+KBL_PUBLIC_HEADERS = {'Accept': 'application/json', 'Channel': 'WEB', 'TeamCode': 'XX',
+                      'X-Requested-With': 'XMLHttpRequest', 'lang': 'ko',
+                      'Referer': 'https://www.kbl.or.kr/', 'Origin': 'https://www.kbl.or.kr'}
+WKBL_PUBLIC_HEADERS = {'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8',
+                       'Referer': 'https://www.wkbl.or.kr/m/game/schedule.asp'}
+WKBL_SCHEDULE_ALIASES = {
+    '01': ('KB스타즈', 'KB 스타즈', '청주 KB'), '03': ('삼성생명', '용인 삼성생명'), '07': ('신한은행', '인천 신한은행'),
+    '09': ('하나은행', '부천 하나은행'), '11': ('BNK 썸', 'BNK썸', '부산 BNK'), '05': ('우리은행', '아산 우리은행'),
+}
+
 # ── v3.3.0 ─ SportsAPI Pro 축구 V2 프리뷰(예정 경기 프리뷰 10항목 · 종료 복기용) ──────────────
 #   · 문서(docs.sportsapipro.com/api-reference/football-v2/match.md): /api/match/{id}/h2h · /pregame-form (경기 전 전용) ·
 #     /predicted-lineups (공식 발표 전 예상 선발) · /ai-insights (종료 후 복기 전용, 경기 전에는 403) · /incidents(득점·경고·퇴장) · /lineups · /missing-players
@@ -3248,6 +3265,210 @@ def collect_espn_supplement(sport, date_kst, prev, matches, now, now_iso):
     return merged, meta
 
 
+# ════════════════════════════════════════════════════════════════════════════
+#  v3.3.3 — KBL·WKBL 공식 API(0원) 스코어·상태 보완 (pausedSports 보완 파이프 전용)
+#    · API-Sports / SportsAPI Pro 호출 0회 · 실제 공식 응답의 스코어·상태만 반영
+#    · 실패·형식 불일치·합계 불일치 시 기존 데이터 그대로 유지(가짜 값 0건)
+# ════════════════════════════════════════════════════════════════════════════
+def _kbl_public_games(date_kst):
+    """KBL 공식 API 경기 목록(0원). 반환 (games, err, requests)."""
+    d = str(date_kst or '').replace('-', '')
+    q = urllib.parse.urlencode({'fromDate': d, 'toDate': d, 'tcodeList': 'all'})
+    doc, err = public_get_json(f'{KBL_MATCH_LIST_URL}?{q}', headers=KBL_PUBLIC_HEADERS)
+    if err or not isinstance(doc, list):
+        return [], err or 'empty', 1
+    out = []
+    for x in doc:
+        if not isinstance(x, dict):
+            continue
+        if str(x.get('gameDate') or '') != d:
+            continue
+        hcode, acode = str(x.get('tcodeH') or ''), str(x.get('tcodeA') or '')
+        # KBL 리그 두 팀이 모두 KBL_TEAM_META 에 있는 경기만 (EASL 등 타 대회·외부 팀 경기 제외)
+        if hcode not in KBL_TEAM_META or acode not in KBL_TEAM_META:
+            continue
+        hs, as_ = to_int(x.get('scoreH')), to_int(x.get('scoreA'))
+        ended = to_int(x.get('isEnded')) == 1
+        started = to_int(x.get('isStarted')) == 1
+        quarter = str(x.get('playingQuarter') or '').strip()
+        status = 'upcoming'
+        if ended and hs is not None and as_ is not None:
+            status = 'finished'
+        elif started and hs is not None and as_ is not None and quarter and quarter.upper() != 'X':
+            status = 'live'
+        out.append({'league_id': 'kbl', 'gmkey': str(x.get('gmkey') or ''), 'home_code': hcode, 'away_code': acode,
+                    'home_name': KBL_TEAM_META[hcode][0], 'home_short': KBL_TEAM_META[hcode][1],
+                    'away_name': KBL_TEAM_META[acode][0], 'away_short': KBL_TEAM_META[acode][1],
+                    'score': {'home': hs, 'away': as_} if (status != 'upcoming' and hs is not None and as_ is not None) else None,
+                    'status': status, 'quarter': quarter})
+    return out, None, 1
+
+
+def _kbl_public_periods(gmkey, score):
+    """KBL 공식 경기 상세(/match/{gmkey})의 쿼터 점수 → teamlook periods. 반환 (periods|None, err, requests)."""
+    key = str(gmkey or '').strip()
+    if not key:
+        return None, 'no gmkey', 0
+    doc, err = public_get_json(KBL_MATCH_DETAIL_URL.format(gmkey=urllib.parse.quote(key, safe='')), headers=KBL_PUBLIC_HEADERS)
+    if err or not isinstance(doc, dict):
+        return None, err or 'empty', 1
+    tr = doc.get('teamrecords') if isinstance(doc.get('teamrecords'), dict) else {}
+    h, a = (tr.get('home') or {}), (tr.get('away') or {})
+    hq = [to_int(h.get(f'scoreq{i}')) for i in range(1, 5)]
+    aq = [to_int(a.get(f'scoreq{i}')) for i in range(1, 5)]
+    heq = h.get('scoreeq') if isinstance(h.get('scoreeq'), list) else []
+    aeq = a.get('scoreeq') if isinstance(a.get('scoreeq'), list) else []
+    if any(v is None for v in hq + aq) or len(heq) != len(aeq):
+        return None, 'quarter values missing', 1
+    hq = hq + [to_int(v) for v in heq]
+    aq = aq + [to_int(v) for v in aeq]
+    if any(v is None for v in hq + aq):
+        return None, 'overtime values missing', 1
+    if sum(hq) != to_int((score or {}).get('home')) or sum(aq) != to_int((score or {}).get('away')):
+        return None, 'quarter sum mismatch', 1
+    labels = ['1Q', '2Q', '3Q', '4Q']
+    for i in range(len(heq)):
+        labels.append('연장' if i == 0 else f'연장{i + 1}')
+    return {'labels': labels[:len(hq)], 'home': hq, 'away': aq, 'cur': -1}, None, 1
+
+
+def _wkbl_public_games(date_kst):
+    """WKBL 공식 모바일 일정·결과(0원) 파서. 반환 (games, err, requests)."""
+    ym = str(date_kst or '')[:7].replace('-', '')
+    txt, err = public_get_text(f"{WKBL_MOBILE_SCHEDULE_URL}?{urllib.parse.urlencode({'sch_ym': ym})}", headers=WKBL_PUBLIC_HEADERS)
+    if err or not txt:
+        return [], err or 'empty', 1
+    ds = str(date_kst or '')
+    mmdd = f'{ds[5:7]}.{ds[8:10]}' if len(ds) >= 10 else ''
+    out = []
+    for href, body in re.findall(r'<li>\s*<a href="([^"]*)"[^>]*class="link_detail">(.*?)</a>\s*</li>', txt, re.S):
+        dm = re.search(r'<span class="date">\s*([0-9]{1,2}\.[0-9]{1,2})\s*</span>', body)
+        if not dm or dm.group(1) != mmdd:
+            continue
+        teams = []
+        for blk in re.findall(r'<div class="wrap_team">(.*?)</div>', body, re.S):
+            cm = re.search(r'teamlogo_(\d+)\.png', blk)
+            nm = re.search(r'<strong class="team_name">\s*([^<]+?)\s*</strong>', blk)
+            sm2 = re.search(r'<em>\s*(\d+)\s*</em>', blk)
+            if not cm or not nm:
+                continue
+            teams.append({'code': cm.group(1), 'schedule_name': html.unescape(nm.group(1)).strip(),
+                          'score': int(sm2.group(1)) if sm2 else None})
+        if len(teams) != 2:
+            continue
+        hcode, acode = teams[0]['code'], teams[1]['code']
+        # WKBL 6개 구단 코드가 모두 있는 1군 리그 경기만 (박신자컵 등 국제팀 경기 제외)
+        if hcode not in WKBL_TEAM_META or acode not in WKBL_TEAM_META:
+            continue
+        hs, as_ = teams[0]['score'], teams[1]['score']
+        # 결과 페이지 링크(result.asp) + 양 팀 숫자 스코어가 모두 있을 때만 종료로 인정
+        finished = ('result.asp' in str(href or '')) and hs is not None and as_ is not None
+        out.append({'league_id': 'wkbl', 'gmkey': '', 'home_code': hcode, 'away_code': acode,
+                    'home_name': WKBL_TEAM_META[hcode][0], 'home_short': WKBL_TEAM_META[hcode][1],
+                    'away_name': WKBL_TEAM_META[acode][0], 'away_short': WKBL_TEAM_META[acode][1],
+                    'score': {'home': hs, 'away': as_} if finished else None,
+                    'status': 'finished' if finished else 'upcoming', 'quarter': ''})
+    return out, None, 1
+
+
+def _supp_team_hit(team, code, meta_map, aliases=None):
+    """기존 경기 팀(home/away)이 공식 팀 코드와 같은 팀인지 한글명·짧은 이름·별칭으로 확인."""
+    meta = meta_map.get(str(code or ''))
+    if not meta or not isinstance(team, dict):
+        return False
+    blob = _ko_key(team.get('name')) + '|' + _ko_key(team.get('short'))
+    for c in [meta[0], meta[1]] + list((aliases or {}).get(str(code), ())):
+        k = _ko_key(c)
+        if k and k in blob:
+            return True
+    return False
+
+
+def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
+    """v3.3.3 — 농구 한도 정지(pausedSports) 보완: KBL·WKBL 공식 API(0원) 스코어·상태 반영.
+    · 같은 리그·같은 두 팀의 기존 경기만 id·팀 정보를 유지한 채 상태·스코어·쿼터점수만 덮어쓴다.
+    · 오늘(KST) 경기만 · 새 경기 추가 없음 · 실패/불일치 시 기존 값 유지(가짜 값 0건) · API-Sports / SportsAPI Pro 호출 0회.
+    """
+    meta = {'source': 'kbl-wkbl-public', 'events': 0, 'matched': 0, 'updated': 0, 'updated_ids': [], 'skipped': [],
+            'errors': [], 'requests': 0, 'api_calls': 0,
+            'leagues': {'kbl': {'events': 0, 'updated': 0, 'errors': [], 'requests': 0},
+                        'wkbl': {'events': 0, 'updated': 0, 'errors': [], 'requests': 0}}}
+    merged = [dict(m) for m in (matches or []) if isinstance(m, dict)]
+    if not date_kst:
+        return merged, meta
+    league_games, meta_maps = {}, {'kbl': KBL_TEAM_META, 'wkbl': WKBL_TEAM_META}
+    aliases = {'wkbl': WKBL_SCHEDULE_ALIASES}
+    for lid, fn in (('kbl', _kbl_public_games), ('wkbl', _wkbl_public_games)):
+        try:
+            games, err, reqs = fn(date_kst)
+        except Exception as e:  # noqa: BLE001
+            games, err, reqs = [], f'{type(e).__name__}: {e}', 1
+        meta['requests'] += reqs
+        meta['leagues'][lid]['requests'] += reqs
+        if err:
+            meta['errors'].append({'league': lid, 'error': str(err)[:120]})
+            meta['leagues'][lid]['errors'].append(str(err)[:120])
+            continue
+        league_games[lid] = games
+        meta['leagues'][lid]['events'] = len(games)
+    for lid in ('kbl', 'wkbl'):
+        mm = meta_maps[lid]
+        for og in league_games.get(lid) or []:
+            meta['events'] += 1
+            hit_idx = None
+            for i, m in enumerate(merged):
+                if m.get('sport') != 'basketball' or str(m.get('league_id') or '') != lid:
+                    continue
+                if (_supp_team_hit(m.get('home') or {}, og['home_code'], mm, aliases.get(lid))
+                        and _supp_team_hit(m.get('away') or {}, og['away_code'], mm, aliases.get(lid))):
+                    hit_idx = i
+                    break
+            if hit_idx is None:
+                meta['skipped'].append({'league': lid, 'home': og.get('home_short'), 'away': og.get('away_short'), 'why': 'no matching match'})
+                continue
+            meta['matched'] += 1
+            cur = merged[hit_idx]
+            if og['status'] not in ('finished', 'live'):
+                continue
+            sc = og.get('score') or {}
+            cur_sc = cur.get('score') if isinstance(cur.get('score'), dict) else {}
+            same_score = cur_sc and to_int(cur_sc.get('home')) == sc.get('home') and to_int(cur_sc.get('away')) == sc.get('away')
+            if str(cur.get('status') or '') == og['status'] and same_score and og['status'] == 'finished':
+                continue
+            if og['status'] == 'finished':
+                periods = None
+                if lid == 'kbl' and og.get('gmkey'):
+                    periods, perr, preq = _kbl_public_periods(og['gmkey'], sc)
+                    meta['requests'] += preq
+                    meta['leagues'][lid]['requests'] += preq
+                    if perr:
+                        meta['leagues'][lid]['errors'].append({'gmkey': og['gmkey'], 'error': str(perr)[:120]})
+                ot = bool(periods and len(periods.get('labels') or []) > 4)
+                cur['status'] = 'finished'
+                cur['status_short'] = 'AOT' if ot else 'FT'
+                cur['status_long'] = '종료'
+                cur['score'] = {'home': sc['home'], 'away': sc['away']}
+                cur['clock'] = '연장 종료' if ot else '종료'
+                cur['clock_sec'] = 0
+                cur['elapsed'] = None
+                if periods:
+                    cur['periods'] = periods
+            else:  # live — KBL 목록의 playingQuarter 만 사용(시계 값은 공식 응답에 없음)
+                q = str(og.get('quarter') or '').strip()
+                period = to_int(q)
+                cur['status'] = 'live'
+                cur['status_long'] = '진행 중'
+                cur['status_short'] = 'OT' if (q.upper().startswith('OT') or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
+                cur['score'] = {'home': sc['home'], 'away': sc['away']}
+                cur['clock'] = 'LIVE'
+                cur['clock_sec'] = (period - 1) * 720 if (period and 1 <= period <= 4) else 0
+                cur['elapsed'] = None
+            meta['updated'] += 1
+            meta['leagues'][lid]['updated'] += 1
+            meta['updated_ids'].append(cur.get('id'))
+    return merged, meta
+
+
 def update_agency_info_if_possible():
     """v3.3.2 — 에이전시 v2 스냅샷이 있으면 공개 JSON(agency_info.json)을 자동 재생성한다(실패 시 기존 파일 보존)."""
     base = BASE_DIR
@@ -3488,6 +3709,11 @@ def run_free_update(args, now):
         sm = [m for m in matches if m.get('sport') == sport]
         merged_sport, smeta = collect_espn_supplement(sport, date_kst, prev, sm, now, now_iso)
         smeta['why'] = why
+        if sport == 'basketball':
+            merged_sport, kmeta = collect_kbl_wkbl_supplement(date_kst, prev, merged_sport, now, now_iso)
+            kmeta['why'] = why
+            per_sport.setdefault(sport, {})['supplement_kblwkbl'] = kmeta
+            log(f"[teamlook-sync] {sport}: kbl/wkbl supplement why={why} events={kmeta['events']} matched={kmeta['matched']} updated={kmeta['updated']} requests={kmeta['requests']} errors={kmeta['errors'][:2]}")
         new_all, ins = [], False
         for m in matches:
             if m.get('sport') == sport:
@@ -3662,6 +3888,11 @@ def main():
         _sm = [m for m in all_matches if m.get('sport') == _sport]
         _merged, _smeta = collect_espn_supplement(_sport, date_kst, prev, _sm, now, now_iso)
         _smeta['why'] = _item.get('why') or ''
+        if _sport == 'basketball':
+            _merged, _kmeta = collect_kbl_wkbl_supplement(date_kst, prev, _merged, now, now_iso)
+            _kmeta['why'] = _item.get('why') or ''
+            per_sport.setdefault(_sport, {})['supplement_kblwkbl'] = _kmeta
+            log(f"[teamlook-sync] {_sport}: kbl/wkbl supplement why={_item.get('why')} events={_kmeta['events']} matched={_kmeta['matched']} updated={_kmeta['updated']} requests={_kmeta['requests']} errors={_kmeta['errors'][:2]}")
         _new_all, _ins = [], False
         for _m in all_matches:
             if _m.get('sport') == _sport:
