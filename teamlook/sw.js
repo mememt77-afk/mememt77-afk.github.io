@@ -7,7 +7,8 @@
 // v3.3.3 — 기본 포그라운드 알림음 「골 팡파르」 sounds/goal-fanfare.mp3 프리캐시 추가 (오프라인에서도 mp3 재생)
 // v3.3.4 — KBL·NBA(ESPN)·WKBL·KOVO 공식 상세 + 경기장 한글명 + 배구 상세 화면 (캐시 버전 갱신)
 // v3.3.5 — 뒤로가기 스크롤 복원 버그 수정 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.5';
+// v3.3.6 — 회원용 예정 경기 초간결 프리뷰 카드 (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.6';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

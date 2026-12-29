@@ -82,8 +82,20 @@ def atomic_write(path, text):
         raise
 
 SPORT_PREFIX = {'football': 'fbl', 'basketball': 'bkb', 'volleyball': 'vbl', 'baseball': 'bsb'}
+# 금지어 1 — 공개 JSON 전체(뉴스 제목 등 외부 글 포함)에 절대 들어가면 안 되는 말
 FORBIDDEN = ['배당', '핸디', '언오버', '언더', '오버', '프로토', '최선픽', '추천', '가치 등급', '상 — ', '중 — ', '하 — ',
-             '예상 승률', '기댓값', '커버', '%p', 'EV ']
+             '기댓값', '커버', '%p', 'EV ',
+             '에이전시', '와이즈토토', 'wisetoto', 'API-Sports', 'api-sports', 'SportsAPI', 'sportsapipro', 'ESPN', '체크라인',
+             '미수집', '외부 보완', '병합', '베팅', '배팅', '적중', '미적중']
+# 금지어 2 — v3.3.6 회원용 예상(pred)에만 적용하는 더 엄한 목록 (엔진 내부·등급·픽·출처 용어)
+FORBIDDEN_PRED = FORBIDDEN + ['등급', '픽', '투자', '수익', '출처', '항목', '번호', '근거', '확인']
+# v3.3.6 — 정규식 금지(예상 텍스트): 출처 번호(#01~#09) · 배당 표기(@1.98) · 항목 체크(확인 10/15)
+FORBIDDEN_RE = [
+    (re.compile(r'#\s?\d{1,2}\b'), 'source-number'),
+    (re.compile(r'@\s?\d'), 'odds-at'),
+    (re.compile(r'확인\s*\d+\s*/\s*\d+'), 'check-count'),
+    (re.compile(r'\d+\s*/\s*\d+'), 'item-fraction'),
+]
 INJURY_RE = re.compile(r'결장|부상|공백|출전|가세|합류|복귀|아웃|이탈|엔트리|MRI|선발|로테이션')
 
 
@@ -147,6 +159,189 @@ def parse_h2h_row(r):
         return None
     ta, sa, sb, tb = m.group(1).strip(), int(m.group(2)), int(m.group(3)), m.group(4).strip()
     return {'date': str(r.get('date') or ''), 'teamA': ta, 'scoreA': sa, 'scoreB': sb, 'teamB': tb}
+
+
+def _f1(v):
+    """1자리 소수로 반올림(없으면 None). 예: 157.95 → 157.9 · 2.88 → 2.9"""
+    if v is None:
+        return None
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return round(x, 1)
+
+
+def _short(g, side):
+    t = g.get(side) or {}
+    s = str(t.get('short') or t.get('name') or '').strip()
+    return s or ('홈팀' if side == 'home' else '원정팀')
+
+
+def _josa(word, with_b, without_b):
+    """받침 여부에 따라 조사를 고른다: 보스턴→이, 피닉스→가."""
+    s = str(word or '').strip()
+    if not s:
+        return without_b
+    c = ord(s[-1])
+    if 0xAC00 <= c <= 0xD7A3:
+        return with_b if (c - 0xAC00) % 28 else without_b
+    if '0' <= s[-1] <= '9':
+        return with_b if int(s[-1]) in (0, 1, 3, 6, 7, 8) else without_b
+    return without_b
+
+
+def _pace_clause(g, score, entry):
+    """예상 총점이 최근 맞대결 평균과 얼마나 다른지 — 한 줄 요약 뒤에 붙이는 짧은 꼬리."""
+    if not isinstance(score, dict) or score.get('total') is None:
+        return ''
+    avg = (entry.get('h2h') or {}).get('avgTotal')
+    if avg is None:
+        return ''
+    thr = 0.5 if g.get('sport') in ('football', 'volleyball') else 4.0
+    try:
+        d = float(score['total']) - float(avg)
+    except (TypeError, ValueError):
+        return ''
+    if d >= thr:
+        return '평소 맞대결보다 점수가 더 나올 흐름이에요'
+    if d <= -thr:
+        return '평소 맞대결보다 점수가 덜 나올 흐름이에요'
+    return ''
+
+
+def _form_val(f):
+    """최근 폼 점수(0~3): 승 3 · 무 1 · 패 0 을 경기당 평균."""
+    if not isinstance(f, dict):
+        return None
+    n = int(f.get('n') or 0)
+    if n <= 0:
+        return None
+    return (int(f.get('w') or 0) * 3 + int(f.get('d') or 0)) / n
+
+
+def build_summary(g, win, entry, score=None):
+    """v3.3.6 — 회원용 쉬운 한글 한 줄 요약.
+
+    예상 승률(win)과 이미 공개된 객관 기록(최근 폼·상대전적·리그 순위·최근 맞대결 평균)만 엮어
+    해요체 한 문장으로 만든다. 배당·핸디·언오버·픽·등급·출처는 읽지도 쓰지도 않는다.
+    """
+    if not win or win.get('home') is None or win.get('away') is None:
+        return ''
+    h = _short(g, 'home')
+    a = _short(g, 'away')
+    form = entry.get('form') or {}
+    hv = _form_val(form.get('home'))
+    av = _form_val(form.get('away'))
+    form_lean = ''
+    if hv is not None and av is not None:
+        d = hv - av
+        if abs(d) >= 0.45:
+            form_lean = 'home' if d > 0 else 'away'
+    h2h = entry.get('h2h') or {}
+    h2h_lean = ''
+    if int(h2h.get('n') or 0) >= 4:
+        d = int(h2h.get('homeW') or 0) - int(h2h.get('awayW') or 0)
+        if abs(d) >= 2:
+            h2h_lean = 'home' if d > 0 else 'away'
+    st = entry.get('standings') or {}
+    hr = (st.get('home') or {}).get('rank')
+    ar = (st.get('away') or {}).get('rank')
+    rank_lean = ''
+    if hr is not None and ar is not None and int(hr) != int(ar):
+        d = int(ar) - int(hr)
+        if abs(d) >= 2:
+            rank_lean = 'home' if d > 0 else 'away'
+
+    hp = float(win['home'])
+    ap = float(win['away'])
+    diff = hp - ap
+    gap = abs(diff)
+    fav = 'home' if diff > 0 else ('away' if diff < 0 else '')
+
+    # ── 접전 (격차 4%p 미만) ──
+    if not fav or gap < 4:
+        if form_lean and h2h_lean and form_lean != h2h_lean:
+            tf = h if form_lean == 'home' else a
+            th = h if h2h_lean == 'home' else a
+            main = f'최근 폼은 {tf} 우위, 맞대결은 {th} 우위여서 팽팽한 접전 예상'
+        elif form_lean:
+            tf = h if form_lean == 'home' else a
+            main = f'최근 폼이 좋은 {tf}지만 홈 이점과 맞물려 팽팽한 접전 예상'
+        elif h2h_lean:
+            th = h if h2h_lean == 'home' else a
+            main = f'맞대결에서 앞선 {th}지만 양 팀 전력이 비슷해 팽팽한 접전 예상'
+        else:
+            main = '최근 전력이 비슷해 막판까지 팽팽한 접전 예상'
+        return main
+
+    fname = h if fav == 'home' else a
+    oname = a if fav == 'home' else h
+    f_j = fname + _josa(fname, '이', '가')
+    o_j = oname + _josa(oname, '이', '가')
+    adv = '뚜렷하게 ' if gap >= 25 else ('' if gap >= 12 else '살짝 ')
+    lean = '크게 ' if gap >= 25 else adv
+    if form_lean == fav:
+        main = f'최근 폼이 좋은 {f_j} {adv}앞서요'
+    elif h2h_lean == fav:
+        main = f'맞대결에서 앞선 {f_j} {adv}앞서요'
+    elif rank_lean == fav:
+        main = f'리그 순위가 높은 {f_j} {adv}앞서요'
+    elif form_lean and form_lean != fav:
+        main = f'최근 폼은 {o_j} 좋지만 {fname} 쪽으로 {lean}기울어요'
+    elif h2h_lean and h2h_lean != fav:
+        main = f'맞대결은 {o_j} 앞섰지만 {fname} 쪽으로 {lean}기울어요'
+    elif rank_lean and rank_lean != fav:
+        main = f'리그 순위는 {o_j} 높지만 {fname} 쪽으로 {lean}기울어요'
+    elif gap >= 25:
+        main = f'{fname} 쪽으로 크게 기울어요'
+    else:
+        main = f'{fname} 쪽으로 {lean}기울어요'
+
+    pace = _pace_clause(g, score, entry)
+    if pace:
+        main = main.replace('앞서요', '앞서고').replace('기울어요', '기울고')
+        return f'{main}, {pace}'
+    return main
+
+
+def build_pred(g, entry):
+    """v3.3.6 — 회원용 초간결 예상: 예상 승률 · 예상 점수 · 한 줄 요약만 추린다.
+
+    · 예상 승률 = engine.win (없으면 analysis.probs) — 홈/원정 %(축구는 무 포함)
+    · 예상 점수 = engine.expected (없으면 analysis.expected) — 홈/원정/총점
+    · 픽·등급·배당·근거 번호·출처 분포는 이 함수에서 아예 읽지 않는다.
+    · 값이 없으면 그 줄은 빼고(null), 아무 값도 없으면 pred 자체를 넣지 않는다.
+    """
+    e = g.get('engine') if isinstance(g.get('engine'), dict) else {}
+    a = g.get('analysis') if isinstance(g.get('analysis'), dict) else {}
+    w = e.get('win') if isinstance(e.get('win'), dict) else None
+    if not w or w.get('home') is None or w.get('away') is None:
+        w = a.get('probs') if isinstance(a.get('probs'), dict) else None
+    exp = e.get('expected') if isinstance(e.get('expected'), dict) else None
+    if not exp or exp.get('home') is None or exp.get('away') is None:
+        exp = a.get('expected') if isinstance(a.get('expected'), dict) else None
+    win = None
+    if w and w.get('home') is not None and w.get('away') is not None:
+        win = {'home': _f1(w.get('home')), 'away': _f1(w.get('away'))}
+        if w.get('draw') is not None:
+            win['draw'] = _f1(w.get('draw'))
+    score = None
+    if exp and exp.get('home') is not None and exp.get('away') is not None:
+        score = {'home': _f1(exp.get('home')), 'away': _f1(exp.get('away'))}
+        if exp.get('total') is not None:
+            score['total'] = _f1(exp.get('total'))
+    if not win and not score:
+        return None
+    out = {}
+    if win:
+        out['win'] = win
+    if score:
+        out['score'] = score
+    summary = build_summary(g, win, entry, score)
+    if summary:
+        out['summary'] = summary
+    return out
 
 
 def build_game(g, now_iso):
@@ -333,8 +528,13 @@ def build_game(g, now_iso):
         if inj:
             entry['injuriesNews'] = inj
 
+    # ── v3.3.6 — 회원용 초간결 예상 (예상 승률 · 예상 점수 · 한 줄 요약) ──
+    pred = build_pred(g, entry)
+    if pred:
+        entry['pred'] = pred
+
     # 화이트리스트 밖 키가 섞이지 않았는지 확인
-    allowed = {'id', 'sport', 'league', 'kickoff', 'date_kst', 'updated_at', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews'}
+    allowed = {'id', 'sport', 'league', 'kickoff', 'date_kst', 'updated_at', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred'}
     assert set(entry.keys()) <= allowed, set(entry.keys()) - allowed
     return tl_id, entry
 
@@ -376,12 +576,15 @@ def main():
         'schema': 'teamlook-agency-info-v1',
         'updated_at': now_iso,
         'source_date': snap.get('date_kst'),
-        'note': '공개 경기 정보(최근 5경기·상대전적·리그 순위·휴식일·뉴스 헤드라인·예상 라인업)만 포함',
+        'note': '공개 경기 정보(최근 5경기·상대전적·리그 순위·휴식일·뉴스 헤드라인·예상 라인업)와 회원용 경기 예상(예상 승률·예상 점수·한 줄 요약)만 포함',
         'games': games,
     }
     text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
-    # 금지어 자동 검사 (JSON 안에 단 1글자도 없어야 한다)
+    # 금지어 자동 검사 — ① 공개 JSON 전체에 금지어 0건 ② 회원용 예상(pred)에는 더 엄한 목록 + 정규식 0건
     hits = [w for w in FORBIDDEN if w in text]
+    pred_text = json.dumps({k: (v.get('pred') or {}) for k, v in games.items() if v.get('pred')}, ensure_ascii=False)
+    hits += [f'pred:{w}' for w in FORBIDDEN_PRED if w in pred_text]
+    hits += [f'pred:{label}:{m.group(0)}' for rx, label in FORBIDDEN_RE for m in rx.finditer(pred_text)]
     if hits:
         print('FORBIDDEN TERMS FOUND:', hits)
         sys.exit(2)
@@ -397,10 +600,12 @@ def main():
                 print('mirror skip', mp, e, file=sys.stderr)
     print('agency_info saved', primary, len(text), 'bytes · games', list(games.keys()), '· meta', meta, '· mirrored', len(mirrored))
     for k, v in games.items():
+        p = v.get('pred') or {}
         print(' -', k, 'venue', v.get('venue'), 'form', {s: v['form'][s]['n'] for s in v.get('form', {})},
               'h2h', (v.get('h2h') or {}).get('n'), 'standings', (v.get('standings') or {}).get('home', {}).get('rank'),
               (v.get('standings') or {}).get('away', {}).get('rank'), 'lineups', bool(v.get('lineups')),
-              'news', len(v.get('news') or []), 'injNews', len(v.get('injuriesNews') or []))
+              'news', len(v.get('news') or []), 'injNews', len(v.get('injuriesNews') or []),
+              'pred', (p.get('win'), p.get('score')) if p else None, '|', p.get('summary', ''))
 
 
 if __name__ == '__main__':

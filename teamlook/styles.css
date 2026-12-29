@@ -3684,3 +3684,34 @@ html[data-theme="dark"] .h2h-side { background: #1A2537; }
 .h2h-recent .h2h-score { font-size: calc(12.5px * var(--fs, 1)); padding: 0 2px; }
 .pv-rank-total { font-style: normal; font-size: 0.78em; font-weight: 700; color: var(--sub); }
 .inj-link { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ============================================================================
+   v3.3.6 — 회원용 예정 경기 초간결 프리뷰 카드 (예상 승률 · 예상 점수 · 한 줄 요약)
+   ============================================================================ */
+.clean-pv { padding: 14px 16px 4px; }
+.cpv-head { margin-bottom: 0; }
+.cpv-head h2 { font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.cpv-row { padding: 11px 0 12px; border-top: 1px solid var(--line); margin-top: 10px; }
+.cpv-row.cpv-win { border-top: 0; margin-top: 0; padding-top: 6px; }
+.cpv-label { display: block; font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--sub); margin-bottom: 6px; }
+.cpv-win-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.cpv-team { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 0; }
+.cpv-team b { font-size: min(calc(13px * var(--fs, 1)), 13.5px); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpv-team em { font-style: normal; flex: 0 0 auto; font-size: min(calc(15px * var(--fs, 1)), 16px); font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+.cpv-team.away { justify-content: flex-end; }
+.cpv-draw { display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; line-height: 1.15; }
+.cpv-draw i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--sub); }
+.cpv-draw em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; }
+.cpv-bar { display: flex; height: 8px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: var(--soft); }
+.cpv-bar-home { display: block; height: 100%; background: var(--navy); }
+.cpv-bar-draw { display: block; height: 100%; background: var(--line-strong); }
+.cpv-bar-away { display: block; height: 100%; background: #C3CFE0; }
+.cpv-score-line { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.cpv-st { font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); }
+.cpv-num { font-size: min(calc(19px * var(--fs, 1)), 20px); font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.cpv-dash { color: var(--muted); font-weight: 700; }
+.cpv-total { margin-top: 4px; text-align: center; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+.cpv-sum-text { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.cpv-wait { font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
+html[data-theme="dark"] .cpv-bar-away { background: #3B4E6E; }
+html[data-theme="dark"] .cpv-bar-draw { background: #5A6B82; }
