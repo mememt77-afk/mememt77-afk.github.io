@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- TEAMLOOK SPORTS v3.3.1 — 상태바 알림 배지 글씨 「팀룩」 · 순위표 스플릿 리그(파이널 A/B) 그룹 묶음 + 리그 공식 연속 순위(1~12위) · 예정 경기 프리뷰 빈칸(최근 폼·H2H·결장/부상·순위 요약) 에이전시 v2 무과금 데이터로 보강 · 자동 업데이트 엔진(버전 쿼리 캐시 버스팅 · SW 네트워크 우선 no-store · version.json 불일치 안전장치) -->
+<!-- TEAMLOOK SPORTS v3.3.2 — 2026/2026-27 최신 공식 순위표 15개 표(0원 공개 데이터 · 경기 종료 시 즉시 재수집) · 한도 정지 종목 ESPN 0원 실시간 보완 · 일정·상세 탭 시작 시각 지난 예정 경기 자동 제외 · agency_info 자동 갱신 훅 -->
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -31,7 +31,7 @@
       syncVh();
     })();
   </script>
-  <meta name="app-version" content="3.3.1">
+  <meta name="app-version" content="3.3.2">
   <meta name="description" content="TEAMLOOK SPORTS — 국내 4대 종목 일정, 실시간 스코어·문자중계, 예정 경기 프리뷰와 공식 순위표">
   <title>TEAMLOOK SPORTS</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -39,7 +39,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="preload" href="./fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=3.3.1">
+  <link rel="stylesheet" href="./styles.css?v=3.3.2">
 </head>
 <body data-view="home" data-route="home">
   <div class="app-shell" id="appShell" data-ready="0">
@@ -60,6 +60,6 @@
     </div>
   </div>
   <noscript>TEAMLOOK SPORTS는 자바스크립트가 필요합니다.</noscript>
-  <script type="module" src="./app.js?v=3.3.1"></script>
+  <script type="module" src="./app.js?v=3.3.2"></script>
 </body>
 </html>

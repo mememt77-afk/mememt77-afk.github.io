@@ -858,6 +858,20 @@ TEAMS = [
     ('Rethymno', '레팀노', '레팀노'),
     ('Cleveland Indians', '클리블랜드 가디언스', '클리블랜드'),
     ('KT Wiz Suwon', 'KT 위즈', 'KT'),
+    # ── v3.3.2 — 2026-27 ESPN 순위표·스코어보드에 새로 나온 팀 (0원 공개 데이터 한글화) ──
+    ('Coventry City', '코번트리 시티', '코번트리'),
+    ('Deportivo', '데포르티보 라코루냐', '라코루냐'),
+    ('Stade Rennais', '렌', '렌'),
+    ('Le Mans', '르망', '르망'),
+    ('Troyes', '트루아', '트루아'),
+    ('AJ Auxerre', '오세르', '오세르'),
+    ('SV Elversberg', '엘버스베르크', '엘버스베르크'),
+    ('FC Cologne', '쾰른', '쾰른'),
+    ('Hamburg SV', '함부르크', '함부르크'),
+    ('SC Paderborn 07', '파더보른', '파더보른'),
+    ('Schalke 04', '샬케 04', '샬케'),
+    ('Internazionale', '인터 밀란', '인테르'),
+    ('Málaga', '말라가', '말라가'),
 ]
 # fmt: on
 

@@ -46,6 +46,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import unicodedata
 import sys
 import tempfile
@@ -1020,36 +1021,117 @@ FUTURE_MIN_REMAINING = 20      # 종목 잔여가 이 값보다 클 때만 추�
 FUTURE_MAX_CALLS_PER_RUN = 4   # 한 번의 실행에서 추가 날짜에 쓰는 최대 콜 수 (쿼터 폭주 방지)
 FUTURE_CAP = 8                 # 날짜·종목당 예정 경기 상한
 
-# ── v3.3.0 ─ 공식 /standings 순위표 ────────────────────────────────────────────────────────
-#   API-Sports 무료 키는 시즌 2022~2024 만 개방한다(2026 실측: 'Free plans do not have access to this season').
-#   그래서 각 리그의 '무료 키로 조회 가능한 최신 시즌'을 순서대로 시도해 실제 공식 순위표를 저장하고,
-#   응답의 season 값을 그대로 화면에 표기한다(가짜 숫자 0건).
+# ── v3.3.2 ─ 리그 공식 순위표 15개 표 — 0원 공개 데이터 전용 (API-Sports / SportsAPI Pro 호출 0회) ──
+#   · ESPN 공개 순위 JSON (EPL·라리가·분데스리가·세리에A·리그1·NBA 동/서부·MLB) → 2026 / 2026-27 시즌
+#   · K리그 공식 팀순위 JSON (K리그1·2) · KBO 공식 팀순위 · KBL 공식 API · WKBL 공식 AJAX · KOVO 공식 API (V리그 남·여)
+#   · 경기 종료(upcoming/live → finished) 가 감지되면 그 리그 표만 TTL(20h)을 무시하고 즉시 0원 재수집한다.
 STANDINGS_SCHEMA = 'teamlook-standings-v1'
+STANDINGS_GENERATOR = 'teamlook-public-standings-v332'
 STANDINGS_REFRESH_SEC = 20 * 3600
-STANDINGS_MIN_REMAINING = 15
-STANDINGS_URLS = {
-    'football': 'https://v3.football.api-sports.io/standings?league={league}&season={season}',
-    'volleyball': 'https://v1.volleyball.api-sports.io/standings?league={league}&season={season}',
-    'baseball': 'https://v1.baseball.api-sports.io/standings?league={league}&season={season}',
-    'basketball': 'https://v1.basketball.api-sports.io/standings?league={league}&season={season}',
+STANDINGS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+ESPN_STANDINGS_BASE = 'https://site.api.espn.com/apis/v2/sports/'
+ESPN_SCOREBOARD_BASE = 'https://site.api.espn.com/apis/site/v2/sports/'
+KLEAGUE_RANK_URL = 'https://www.kleague.com/record/teamRank.do?leagueId={lid}'
+KBO_RANK_URL = 'https://www.koreabaseball.com/Record/TeamRank/TeamRank.aspx'
+KBL_RANK_URL = 'https://api.kbl.or.kr/league/rank/team'
+KBL_SEASON_URL = 'https://api.kbl.or.kr/season/list'
+WKBL_RANK_URL = 'https://www.wkbl.or.kr/game/team_rank.asp'
+WKBL_AJAX_URL = 'https://www.wkbl.or.kr/game/ajax/ajax_team_rank.asp'
+KOVO_SEASON_URL = 'https://user-api.kovo.co.kr/main/game/season'
+KOVO_SEASON_LIST_URL = 'https://user-api.kovo.co.kr/stat/season-list?gcode={gcode}'
+KOVO_RANK_URL = 'https://user-api.kovo.co.kr/stat/league/team-rank'
+
+# ESPN 순위표 설정 (표 id → ESPN 경로·시즌). NBA 는 동부·서부 2개 표(nba_east / nba_west), MLB 는 AL·NL 30팀을 합산 정렬한 1개 표.
+ESPN_STANDINGS = {
+    'epl': {'sport': 'football', 'path': 'soccer/eng.1', 'season': '2026-27', 'label': '2026-27 시즌'},
+    'laliga': {'sport': 'football', 'path': 'soccer/esp.1', 'season': '2026-27', 'label': '2026-27 시즌'},
+    'bundesliga': {'sport': 'football', 'path': 'soccer/ger.1', 'season': '2026-27', 'label': '2026-27 시즌'},
+    'seriea': {'sport': 'football', 'path': 'soccer/ita.1', 'season': '2026-27', 'label': '2026-27 시즌'},
+    'ligue1': {'sport': 'football', 'path': 'soccer/fra.1', 'season': '2026-27', 'label': '2026-27 시즌'},
+    'nba': {'sport': 'basketball', 'path': 'basketball/nba', 'season': '2026-27', 'label': '2026-27 시즌'},
+    'mlb': {'sport': 'baseball', 'path': 'baseball/mlb', 'season': '2026', 'label': '2026 시즌'},
 }
-STANDING_LEAGUES = [
-    {'id': 'kleague1', 'sport': 'football', 'league': 292, 'seasons': [2024]},
-    {'id': 'kleague2', 'sport': 'football', 'league': 293, 'seasons': [2024]},
-    {'id': 'epl', 'sport': 'football', 'league': 39, 'seasons': [2024]},
-    {'id': 'laliga', 'sport': 'football', 'league': 140, 'seasons': [2024]},
-    {'id': 'bundesliga', 'sport': 'football', 'league': 78, 'seasons': [2024]},
-    {'id': 'seriea', 'sport': 'football', 'league': 135, 'seasons': [2024]},
-    {'id': 'ligue1', 'sport': 'football', 'league': 61, 'seasons': [2024]},
-    {'id': 'vleague_m', 'sport': 'volleyball', 'league': 151, 'seasons': [2024]},
-    {'id': 'vleague_w', 'sport': 'volleyball', 'league': 152, 'seasons': [2024]},
-    {'id': 'kbo', 'sport': 'baseball', 'league': 5, 'seasons': [2024, 2023]},
-    {'id': 'mlb', 'sport': 'baseball', 'league': 1, 'seasons': [2024]},
-    # 농구(4개 표)는 잔여 <= 15 면 자동 건너뛰고 09:00 KST 리셋 뒤 첫 갱신에서 채운다
-    {'id': 'kbl', 'sport': 'basketball', 'league': 91, 'seasons': ['2024-2025']},
-    {'id': 'wkbl', 'sport': 'basketball', 'league': 92, 'seasons': ['2024-2025']},
-    {'id': 'nba', 'sport': 'basketball', 'league': 12, 'seasons': ['2024-2025']},
-]
+
+STANDINGS_TABLES = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1',
+                    'kbl', 'wkbl', 'nba_east', 'nba_west', 'vleague_m', 'vleague_w', 'kbo', 'mlb']
+STANDINGS_SPORT_OF_TABLE = {
+    'kleague1': 'football', 'kleague2': 'football', 'epl': 'football', 'laliga': 'football', 'bundesliga': 'football',
+    'seriea': 'football', 'ligue1': 'football', 'kbl': 'basketball', 'wkbl': 'basketball', 'nba_east': 'basketball',
+    'nba_west': 'basketball', 'vleague_m': 'volleyball', 'vleague_w': 'volleyball', 'kbo': 'baseball', 'mlb': 'baseball',
+}
+# 앱 league_id → 순위표 표 id (경기 종료 트리거에서 "그 리그 표만 즉시 재수집" 매핑)
+STANDINGS_TABLES_BY_LEAGUE = {
+    'kleague1': ['kleague1'], 'kleague2': ['kleague2'], 'epl': ['epl'], 'laliga': ['laliga'], 'bundesliga': ['bundesliga'],
+    'seriea': ['seriea'], 'ligue1': ['ligue1'], 'kbl': ['kbl'], 'wkbl': ['wkbl'], 'nba': ['nba_east', 'nba_west'],
+    'vleague_m': ['vleague_m'], 'vleague_w': ['vleague_w'], 'kbo': ['kbo'], 'mlb': ['mlb'],
+}
+
+# K리그 공식 팀순위 JSON teamId → (정식 한글명, 짧은 표기)
+KLEAGUE_LEAGUES = {
+    'kleague1': {'lid': 1, 'season': '2026', 'label': '2026 시즌'},
+    'kleague2': {'lid': 2, 'season': '2026', 'label': '2026 시즌'},
+}
+KLEAGUE_TEAM_META = {
+    'K09': ('FC서울', 'FC서울'), 'K10': ('대전 하나시티즌', '대전'), 'K01': ('울산 HD', '울산'), 'K21': ('강원 FC', '강원'),
+    'K05': ('전북 현대', '전북'), 'K18': ('인천 유나이티드', '인천'), 'K04': ('제주 SK', '제주'), 'K27': ('안양', '안양'),
+    'K03': ('포항 스틸러스', '포항'), 'K35': ('김천 상무', '김천'), 'K26': ('부천 FC 1995', '부천'), 'K22': ('광주 FC', '광주'),
+    'K02': ('수원 삼성', '수원삼성'), 'K29': ('수원 FC', '수원FC'), 'K31': ('서울 이랜드', '서울E'), 'K17': ('대구 FC', '대구'),
+    'K39': ('화성 FC', '화성'), 'K06': ('부산 아이파크', '부산'), 'K34': ('충남 아산', '충남아산'), 'K36': ('김포 FC', '김포'),
+    'K08': ('성남 FC', '성남'), 'K20': ('경남 FC', '경남'), 'K40': ('파주 시민축구단', '파주'), 'K38': ('천안 시티', '천안'),
+    'K37': ('충북 청주', '충북청주'), 'K42': ('용인 FC', '용인'), 'K32': ('안산 그리너스', '안산'),
+    'K07': ('전남 드래곤즈', '전남'), 'K41': ('김해 FC', '김해'),
+}
+# K리그 공식 팀순위 teamId → 기존 한글 표기 후보(이전 순위표·경기 기록에서 teamId·로고를 이어받기 위한 별칭)
+KLEAGUE_TEAM_ALIASES = {
+    'K10': ('대전 하나 시티즌',), 'K04': ('제주 유나이티드',), 'K34': ('아산 무궁화',), 'K37': ('청주 FC',),
+}
+# KBO 공식 팀순위 팀명(약칭) → (정식 한글명, 짧은 표기)
+KBO_TEAM_META = {
+    '삼성': ('삼성 라이온즈', '삼성'), 'KT': ('KT 위즈', 'KT'), 'KIA': ('KIA 타이거즈', 'KIA'), 'LG': ('LG 트윈스', 'LG'),
+    '두산': ('두산 베어스', '두산'), 'SSG': ('SSG 랜더스', 'SSG'), '롯데': ('롯데 자이언츠', '롯데'),
+    'NC': ('NC 다이노스', 'NC'), '한화': ('한화 이글스', '한화'), '키움': ('키움 히어로즈', '키움'),
+}
+# KBL 공식 API tcode → (정식 한글명, 짧은 표기)
+KBL_TEAM_META = {
+    '70': ('안양 정관장 레드부스터스', '안양 정관장'), '35': ('서울 삼성 썬더스', '서울 삼성'),
+    '64': ('대구 한국가스공사 페가수스', '한국가스공사'), '55': ('서울 SK 나이츠', '서울 SK'),
+    '50': ('창원 LG 세이커스', '창원 LG'), '66': ('고양 소노 스카이거너스', '고양 소노'),
+    '16': ('원주 DB 프로미', '원주 DB'), '06': ('수원 KT 소닉붐', '수원 KT'),
+    '60': ('부산 KCC 이지스', '부산 KCC'), '10': ('울산 현대모비스 피버스', '현대모비스'),
+}
+# WKBL 팀 코드(teamlogo_XX.png) → (정식 한글명, 짧은 표기)
+WKBL_TEAM_META = {
+    '01': ('청주 KB 스타즈', '청주 KB'), '03': ('용인 삼성생명 블루밍스', '삼성생명'), '07': ('인천 신한은행 에스버드', '신한은행'),
+    '05': ('아산 우리은행', '우리은행'), '11': ('부산 BNK 썸', '부산 BNK'), '09': ('부천 하나은행', '하나은행'),
+}
+# KOVO 공식 API tcode → (정식 한글명, 짧은 표기)
+KOVO_TEAM_META = {
+    '1006': ('한국전력', '한국전력'), '1001': ('인천 대한항공 점보스', '대한항공'), '1002': ('대전 삼성화재', '삼성화재'),
+    '1005': ('현대캐피탈 스카이워커스', '현대캐피탈'), '1009': ('서울 우리카드 위비', '우리카드'),
+    '1008': ('안산 OK저축은행', 'OK저축은행'), '1004': ('의정부 KB손해보험 스타즈', 'KB손해보험'),
+    '2002': ('김천 한국도로공사', '도로공사'), '2005': ('서울 GS칼텍스', 'GS칼텍스'), '2006': ('IBK기업은행', 'IBK기업은행'),
+    '2001': ('수원 현대건설 힐스테이트', '현대건설'), '2004': ('인천 흥국생명', '흥국생명'), '2003': ('대전 정관장', '정관장'),
+    '2008': ('SOOP 수퍼스', 'SOOP'),
+}
+KOVO_TEAM_ALIASES = {
+    '1004': ('청주 KB 스타즈',), '2002': ('한국도로공사',), '2001': ('수원 현대건설',), '2003': ('대전 정관장 레드스파크스',),
+}
+# 한도 정지 종목 0원 보완용 ESPN 공개 스코어보드 (API-Sports / SportsAPI Pro 호출 0회)
+ESPN_SCOREBOARD = {
+    'basketball': [
+        {'league_id': 'nba', 'path': 'basketball/nba', 'league': 'NBA', 'league_raw': 'NBA', 'country': '미국', 'country_raw': 'USA'},
+    ],
+    'football': [
+        {'league_id': 'epl', 'path': 'soccer/eng.1', 'league': 'EPL', 'league_raw': 'English Premier League', 'country': '잉글랜드', 'country_raw': 'England'},
+        {'league_id': 'laliga', 'path': 'soccer/esp.1', 'league': '라리가', 'league_raw': 'Spanish LALIGA', 'country': '스페인', 'country_raw': 'Spain'},
+        {'league_id': 'bundesliga', 'path': 'soccer/ger.1', 'league': '분데스리가', 'league_raw': 'German Bundesliga', 'country': '독일', 'country_raw': 'Germany'},
+        {'league_id': 'seriea', 'path': 'soccer/ita.1', 'league': '세리에A', 'league_raw': 'Italian Serie A', 'country': '이탈리아', 'country_raw': 'Italy'},
+        {'league_id': 'ligue1', 'path': 'soccer/fra.1', 'league': '리그1', 'league_raw': 'French Ligue 1', 'country': '프랑스', 'country_raw': 'France'},
+    ],
+    'baseball': [
+        {'league_id': 'mlb', 'path': 'baseball/mlb', 'league': 'MLB', 'league_raw': 'Major League Baseball', 'country': '미국', 'country_raw': 'USA'},
+    ],
+}
 
 # ── v3.3.0 ─ SportsAPI Pro 축구 V2 프리뷰(예정 경기 프리뷰 10항목 · 종료 복기용) ──────────────
 #   · 문서(docs.sportsapipro.com/api-reference/football-v2/match.md): /api/match/{id}/h2h · /pregame-form (경기 전 전용) ·
@@ -2316,191 +2398,887 @@ def collect_future_matches(date_kst, key, cache_dir, quota, prev_future, now, ha
     return out
 
 
-def _standings_rows(sport, resp):
-    """API-Sports /standings 응답 → 앱 순위표 행 모양(rank · teamId=api-{sport}-t{id} · 한글명)."""
-    pref = SPORT_CODE[sport]
+# ════════════════════════════════════════════════════════════════════════════
+#  v3.3.2 — 리그 공식 순위표 15개 표 · 0원 공개 데이터 수집 (API-Sports / SportsAPI Pro 호출 0회)
+# ════════════════════════════════════════════════════════════════════════════
+def _to_float(v):
+    try:
+        if v is None or v == '':
+            return None
+        return float(v)
+    except (TypeError, ValueError):
+        return None
 
-    def nm_short(api_id, raw):
-        # team_ko_lookup → (정식 한글명, 짧은 표기) 튜플 또는 None
-        v = team_ko_lookup(raw)
-        name = short = ''
-        if isinstance(v, (tuple, list)) and len(v) >= 2:
-            name, short = str(v[0] or '').strip(), str(v[1] or '').strip()
-        elif isinstance(v, dict):
-            name, short = str(v.get('name') or '').strip(), str(v.get('short') or '').strip()
-        if not name:
-            # 사전에 없는 팀은 원문 이름을 그대로 둔다(추후 team_ko 사전에 추가되면 한글명으로 자동 대체)
-            name = str(raw or f'팀 {api_id}').strip()
-        return name, (short or name)
 
-    rows = {}
-    if sport == 'football':
-        groups = []
-        for blk in resp or []:
-            lg = (blk or {}).get('league') or {}
-            for g in lg.get('standings') or []:
-                if isinstance(g, list):
-                    groups.append(g)
-        for g in groups:
-            for r in g:
-                t = r.get('team') or {}
-                tid = t.get('id')
-                if tid is None or tid in rows:
-                    continue
-                all_ = r.get('all') or {}
-                gf = to_int((all_.get('goals') or {}).get('for'))
-                ga = to_int((all_.get('goals') or {}).get('against'))
-                nm, sh = nm_short(tid, str(t.get('name') or ''))
-                rows[tid] = {
-                    'rank': to_int(r.get('rank')) or 0, 'teamId': f'api-{pref}-t{tid}', 'apiTeamId': tid,
-                    'name': nm, 'short': sh, 'logo': clean_logo_url(str(t.get('logo') or '')),
-                    'p': to_int(all_.get('played')), 'w': to_int(all_.get('win')), 'd': to_int(all_.get('draw')), 'l': to_int(all_.get('lose')),
-                    'gf': gf, 'ga': ga,
-                    'gd': (gf - ga) if gf is not None and ga is not None else to_int(r.get('goalsDiff')),
-                    'pts': to_int(r.get('points')), 'group': str(r.get('group') or ''),
-                }
-        return sorted(rows.values(), key=lambda x: (x['rank'] or 999))
-    # API-Sports 배구·야구·농구 standings 응답은 response: [[ {...}, {...} ] ] 처럼 한 겹 더 감싸져 온다 → 평탄화
-    flat = []
-    for r in resp or []:
-        if isinstance(r, list):
-            flat.extend(r)
-        elif isinstance(r, dict):
-            flat.append(r)
-    for r in flat:
-        if not isinstance(r, dict):
+def _ko_key(s):
+    return re.sub(r'\s+', '', str(s or '')).lower()
+
+
+def public_logo(u):
+    """공개 순위표에 실려 오는 공식 로고 URL만 통과시킨다(추가 호출 0)."""
+    s = str(u or '').strip()
+    if not s or len(s) > 300 or ' ' in s:
+        return ''
+    if (s.startswith('assets/logos/') or s.startswith('https://media.api-sports.io/')
+            or s.startswith('https://a.espncdn.com/') or s.startswith('https://cdn.kovo.co.kr/')
+            or s.startswith('https://www.wkbl.or.kr/')):
+        return s
+    return ''
+
+
+def public_get_text(url, headers=None, data=None, timeout=20):
+    """0원 공개 페이지/JSON GET(또는 form POST). 반환 (text, err). API-Sports 키 없음."""
+    h = {'Accept': 'application/json, text/html;q=0.9, */*;q=0.8', 'User-Agent': STANDINGS_UA}
+    if headers:
+        h.update(headers)
+    body = None
+    if data is not None:
+        body = urllib.parse.urlencode(data).encode('utf-8')
+        h.setdefault('Content-Type', 'application/x-www-form-urlencoded')
+    req = urllib.request.Request(url, data=body, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            return res.read().decode('utf-8', errors='replace'), None
+    except Exception as e:  # noqa: BLE001
+        return None, f'{type(e).__name__}: {e}'
+
+
+def public_get_json(url, headers=None, data=None, timeout=20):
+    txt, err = public_get_text(url, headers=headers, data=data, timeout=timeout)
+    if err:
+        return None, err
+    try:
+        return json.loads(txt), None
+    except Exception as e:  # noqa: BLE001
+        return None, f'json: {e}'
+
+
+def build_standings_registry(prev):
+    """직전 스냅샷(순위표 행 + 오늘/다음 경기 팀)에서 '한글 팀명 → teamId·짧은 이름·로고' 색인을 만든다.
+    새 순위표가 기존 경기·팀과 같은 teamId(로고·이름)를 이어받도록 하기 위함(추가 호출 0)."""
+    reg = {}
+
+    def add(name, tid, short='', logo='', sport=''):
+        k = _ko_key(name)
+        if not k or not tid:
+            return
+        key = f'{sport or ""}|{k}'  # 종목까지 키에 포함 — 다른 종목의 동명/오역 팀과 섞이지 않게
+        cur = reg.get(key)
+        if not cur:
+            reg[key] = {'name': name, 'teamId': tid, 'short': short or name, 'logo': logo or '', 'sport': sport or ''}
+        elif not cur.get('logo') and logo:
+            cur['logo'] = logo
+
+    p = prev if isinstance(prev, dict) else {}
+    st = p.get('standings') if isinstance(p.get('standings'), dict) else {}
+    for _lid, lg in (st.get('leagues') or {}).items():
+        if not isinstance(lg, dict):
             continue
-        t = r.get('team') or {}
-        tid = t.get('id')
-        if tid is None or tid in rows:
+        _sp = str(lg.get('sport') or STANDINGS_SPORT_OF_TABLE.get(_lid) or '')
+        for r in lg.get('rows') or []:
+            if isinstance(r, dict):
+                add(r.get('name'), r.get('teamId'), r.get('short'), r.get('logo'), _sp)
+    for m in list(p.get('matches') or []) + list(p.get('matches_future') or []):
+        if not isinstance(m, dict):
             continue
-        g = r.get('games') or {}
-        win = g.get('win')
-        lose = g.get('lose')
-        draw = g.get('draw')
-        w = to_int(win.get('total')) if isinstance(win, dict) else to_int(win)
-        l = to_int(lose.get('total')) if isinstance(lose, dict) else to_int(lose)
-        dr = to_int(draw.get('total')) if isinstance(draw, dict) else to_int(draw)
-        p = to_int(g.get('played'))
-        pts_raw = r.get('points')
-        pts = to_int(pts_raw) if not isinstance(pts_raw, dict) else None
-        goals = r.get('goals') if isinstance(r.get('goals'), dict) else (pts_raw if isinstance(pts_raw, dict) else {})
-        gf = to_int(goals.get('for'))
-        ga = to_int(goals.get('against'))
-        pct = None
-        if isinstance(win, dict) and win.get('percentage') is not None:
-            try:
-                pct = float(win.get('percentage'))
-            except (TypeError, ValueError):
-                pct = None
+        _sp = str(m.get('sport') or '')
+        for side in ('home', 'away'):
+            t = m.get(side) or {}
+            if isinstance(t, dict):
+                add(t.get('name'), t.get('id'), t.get('short'), t.get('logo'), _sp)
+    return reg
+
+
+def _reg_lookup(reg, names, sport=''):
+    for n in names or []:
+        k = _ko_key(n)
+        if not k:
+            continue
+        if sport:
+            hit = reg.get(f'{sport}|{k}')
+            if hit:
+                return hit
+        else:
+            for key, v in reg.items():
+                if key.endswith('|' + k):
+                    return v
+    return None
+
+
+def _renumber_rows(rows):
+    return [dict(r, rank=i + 1) for i, r in enumerate(rows or [])]
+
+
+def _espn_entries_list(doc):
+    """ESPN 순위 JSON → [(그룹명, entries)] — 최상위 standings 또는 children(동·서부 / AL·NL)"""
+    st = doc.get('standings') if isinstance(doc, dict) else None
+    if isinstance(st, dict) and isinstance(st.get('entries'), list) and st['entries']:
+        return [('', st['entries'])]
+    out = []
+    for c in (doc.get('children') or []) if isinstance(doc, dict) else []:
+        cst = (c or {}).get('standings')
+        if isinstance(cst, dict) and isinstance(cst.get('entries'), list) and cst['entries']:
+            out.append((str((c or {}).get('name') or ''), cst['entries']))
+    return out
+
+
+def _espn_stat(entry, name):
+    for s in entry.get('stats') or []:
+        if isinstance(s, dict) and s.get('name') == name:
+            return s.get('value')
+    return None
+
+
+def _espn_resolve_team(reg, sport, team):
+    """ESPN team → (teamId, 한글 정식명, 짧은 이름, 로고). 사전에 없으면 원문 그대로(가짜 번역 금지)."""
+    raw = str((team or {}).get('displayName') or (team or {}).get('name') or '').strip()
+    ko = team_ko_lookup(raw)
+    name = ko[0] if ko else raw
+    short = ko[1] if ko else team_short(name)
+    eid = (team or {}).get('id')
+    logo = str((team or {}).get('logo') or '')
+    if not logo:
+        logos = (team or {}).get('logos') or []
+        if logos and isinstance(logos[0], dict):
+            logo = str(logos[0].get('href') or '')
+    hit = _reg_lookup(reg, (name,), sport)
+    if hit:
+        return hit['teamId'], name, (hit.get('short') or short or name), (public_logo(hit.get('logo')) or public_logo(logo))
+    return f'espn-{SPORT_CODE.get(sport, sport)}-t{eid}', name, (short or name), public_logo(logo)
+
+
+def _espn_soccer_rows(entries, reg):
+    rows = []
+    for e in entries or []:
+        t = (e or {}).get('team') or {}
+        rank = to_int(_espn_stat(e, 'rank'))
+        if rank is None:
+            continue
+        tid, name, short, logo = _espn_resolve_team(reg, 'football', t)
+        gf = to_int(_espn_stat(e, 'pointsFor'))
+        ga = to_int(_espn_stat(e, 'pointsAgainst'))
+        rows.append({
+            'rank': rank, 'teamId': tid, 'name': name, 'short': short, 'logo': logo,
+            'p': to_int(_espn_stat(e, 'gamesPlayed')), 'w': to_int(_espn_stat(e, 'wins')),
+            'd': to_int(_espn_stat(e, 'ties')), 'l': to_int(_espn_stat(e, 'losses')),
+            'gf': gf, 'ga': ga, 'gd': (gf - ga) if (gf is not None and ga is not None) else None,
+            'pts': to_int(_espn_stat(e, 'points')),
+        })
+    rows.sort(key=lambda r: (r['rank'] or 999))
+    return _renumber_rows(rows)
+
+
+def _espn_basketball_rows(entries, reg):
+    rows = []
+    for e in entries or []:
+        t = (e or {}).get('team') or {}
+        w = to_int(_espn_stat(e, 'wins'))
+        l = to_int(_espn_stat(e, 'losses'))
+        pct = _to_float(_espn_stat(e, 'winPercent'))
         if pct is None and w is not None and l is not None and (w + l) > 0:
             pct = round(w / (w + l), 3)
         if pct is not None and pct > 1.0:
             pct = round(pct / 100.0, 3)
-        nm, sh = nm_short(tid, str(t.get('name') or ''))
-        grp = str(((r.get('group') or {}).get('name')) or '')
-        rows[tid] = {
-            'rank': to_int(r.get('position')) or to_int(r.get('rank')) or 0, 'teamId': f'api-{pref}-t{tid}', 'apiTeamId': tid,
-            'name': nm, 'short': sh, 'logo': clean_logo_url(str(t.get('logo') or '')), 'group': grp,
-            'p': p, 'w': w, 'd': dr, 'l': l, 'pts': pts, 'gf': gf, 'ga': ga,
-            'gd': (gf - ga) if gf is not None and ga is not None else None,
-            'sd': (gf - ga) if gf is not None and ga is not None else None,
-            'sr': round(gf / ga, 3) if gf and ga else None,
-            'pct': pct,
-        }
-    return sorted(rows.values(), key=lambda x: (x['rank'] or 999))
+        if pct is not None:
+            pct = round(pct, 3)
+        gf = to_int(_espn_stat(e, 'pointsFor'))
+        ga = to_int(_espn_stat(e, 'pointsAgainst'))
+        pdiff = _to_float(_espn_stat(e, 'pointDifferential'))
+        gd = int(round(pdiff)) if pdiff is not None else ((gf - ga) if gf is not None and ga is not None else None)
+        gp = to_int(_espn_stat(e, 'gamesPlayed'))
+        if gp is None and w is not None and l is not None:
+            gp = w + l
+        tid, name, short, logo = _espn_resolve_team(reg, 'basketball', t)
+        rows.append({
+            'rank': 0, 'teamId': tid, 'name': name, 'short': short, 'logo': logo,
+            'p': gp, 'w': w, 'l': l, 'pct': pct,
+            'gf': gf, 'ga': ga, 'gd': gd, 'gb': None,
+        })
+    rows.sort(key=lambda r: (-(r.get('pct') or 0), -(r.get('w') or 0), -(r.get('gd') or 0)))
+    lead = rows[0] if rows else None
+    for i, r in enumerate(rows):
+        r['rank'] = i + 1
+        if lead and r.get('w') is not None and r.get('l') is not None and lead.get('w') is not None and lead.get('l') is not None:
+            r['gb'] = round(((lead['w'] - r['w']) + (r['l'] - lead['l'])) / 2, 1)
+    return rows
 
 
-def collect_standings(prev_standings, quota, key, cache_dir, date_kst, now, now_iso):
-    """v3.3.0 — 공식 /standings 순위표. 하루 1회(20h 캐시) · 종목 잔여 > 15 일 때만 · 리그별 무료 키 최신 시즌 순차 시도."""
-    out = {'schema': STANDINGS_SCHEMA, 'source': SOURCE, 'updated_at': now_iso, 'season_note': '', 'leagues': {}, 'meta': {'fetched': [], 'skipped': [], 'errors': [], 'calls': 0}}
-    prev = prev_standings if isinstance(prev_standings, dict) and prev_standings.get('schema') == STANDINGS_SCHEMA else None
-    prev_leagues = (prev or {}).get('leagues') if isinstance((prev or {}).get('leagues'), dict) else {}
-    prev_meta = (prev or {}).get('meta') if isinstance((prev or {}).get('meta'), dict) else {}
-    prev_at = iso_epoch((prev or {}).get('updated_at'))
-    fresh = prev_at is not None and (now.timestamp() - prev_at) < STANDINGS_REFRESH_SEC
-    # 무료 키로 조회 가능한 시즌 밖이면 같은 리그를 매 실행마다 다시 부르지 않는다(실패 결과도 20h 캐시)
-    prev_failed = prev_meta.get('failed') if isinstance(prev_meta.get('failed'), dict) else {}
-    out['meta']['failed'] = {}
-    for cfg in STANDING_LEAGUES:
-        lid = cfg['id']
-        sport = cfg['sport']
-        old = prev_leagues.get(lid) if isinstance(prev_leagues.get(lid), dict) else None
-        if cache_dir:
-            if old:
-                out['leagues'][lid] = old
+def _espn_mlb_rows(entries, reg):
+    rows = []
+    for e in entries or []:
+        t = (e or {}).get('team') or {}
+        w = to_int(_espn_stat(e, 'wins'))
+        l = to_int(_espn_stat(e, 'losses'))
+        pct = _to_float(_espn_stat(e, 'winPercent'))
+        if pct is None and w is not None and l is not None and (w + l) > 0:
+            pct = round(w / (w + l), 3)
+        if pct is not None and pct > 1.0:
+            pct = round(pct / 100.0, 3)
+        if pct is not None:
+            pct = round(pct, 3)
+        tid, name, short, logo = _espn_resolve_team(reg, 'baseball', t)
+        rows.append({
+            'rank': 0, 'teamId': tid, 'name': name, 'short': short, 'logo': logo,
+            'p': to_int(_espn_stat(e, 'gamesPlayed')), 'w': w, 'l': l, 'pct': pct,
+            'gf': to_int(_espn_stat(e, 'pointsFor')), 'ga': to_int(_espn_stat(e, 'pointsAgainst')), 'gb': None,
+        })
+    rows.sort(key=lambda r: (-(r.get('pct') or 0), -(r.get('w') or 0)))
+    lead = rows[0] if rows else None
+    for i, r in enumerate(rows):
+        r['rank'] = i + 1
+        if lead and r.get('w') is not None and r.get('l') is not None and lead.get('w') is not None and lead.get('l') is not None:
+            r['gb'] = round(((lead['w'] - r['w']) + (r['l'] - lead['l'])) / 2, 1)
+    return rows
+
+
+def _fetch_kleague(reg, lid):
+    """K리그 공식 팀순위 JSON (2026 시즌 · 0원)."""
+    cfg = KLEAGUE_LEAGUES[lid]
+    doc, err = public_get_json(KLEAGUE_RANK_URL.format(lid=cfg['lid']), headers={'Accept': 'application/json'})
+    if err or not isinstance(doc, dict):
+        return None, err or 'empty'
+    tr = (doc.get('data') or {}).get('teamRank') if isinstance(doc.get('data'), dict) else None
+    if not isinstance(tr, list) or not tr:
+        return None, 'empty teamRank'
+    year = to_int(tr[0].get('year')) or 2026
+    rows = []
+    for x in tr:
+        if not isinstance(x, dict):
             continue
-        if fresh and old:
-            out['leagues'][lid] = old
+        code = str(x.get('teamId') or '')
+        official = str(x.get('teamName') or '').strip()
+        meta = KLEAGUE_TEAM_META.get(code)
+        name, short = meta if meta else (official, official)
+        hit = _reg_lookup(reg, [name, official] + list(KLEAGUE_TEAM_ALIASES.get(code, ())), 'football')
+        team_id = hit['teamId'] if hit else f'kl-{code or len(rows)}'
+        logo = hit['logo'] if hit else ''
+        w = to_int(x.get('winCnt')); d = to_int(x.get('tieCnt')); l = to_int(x.get('lossCnt'))
+        gf = to_int(x.get('gainGoal')); ga = to_int(x.get('lossGoal'))
+        rows.append({
+            'rank': to_int(x.get('rank')) or (len(rows) + 1), 'teamId': team_id, 'name': name, 'short': short or name, 'logo': logo,
+            'p': to_int(x.get('gameCount')), 'w': w, 'd': d, 'l': l, 'gf': gf, 'ga': ga,
+            'gd': (gf - ga) if (gf is not None and ga is not None) else None, 'pts': to_int(x.get('gainPoint')),
+        })
+    rows.sort(key=lambda r: (r['rank'] or 999))
+    return {'season': str(year), 'season_label': f'{year} 시즌', 'rows': _renumber_rows(rows)}, None
+
+
+def _fetch_kbo(reg):
+    """KBO 공식 팀순위 페이지 (2026 최종 순위 · 0원 HTML)."""
+    txt, err = public_get_text(KBO_RANK_URL)
+    if err or not txt:
+        return None, err or 'empty'
+    m = re.search(r'<table summary="순위[^"]*"[^>]*>(.*?)</table>', txt, re.S)
+    if not m:
+        return None, 'table missing'
+    ym = re.search(r'DateTitle[^>]*>\s*(20\d\d)', txt) or re.search(r'(20\d\d)\s*년', txt)
+    year = int(ym.group(1)) if ym else 2026
+    rows = []
+    for rhtml in re.findall(r'<tr[^>]*>(.*?)</tr>', m.group(1), re.S):
+        cells = [html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c))).strip()
+                 for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', rhtml, re.S)]
+        if len(cells) < 8 or not cells[0].isdigit():
             continue
-        fail_at = iso_epoch(prev_failed.get(lid)) if prev_failed.get(lid) else None
-        if fail_at is not None and (now.timestamp() - fail_at) < STANDINGS_REFRESH_SEC:
-            out['meta']['failed'][lid] = prev_failed.get(lid)
-            if old:
-                out['leagues'][lid] = old
+        short_o = cells[1]
+        meta = KBO_TEAM_META.get(short_o) or KBO_TEAM_META.get(short_o.replace(' ', ''))
+        if not meta:
             continue
-        rem = (quota.get(sport) or {}).get('remaining')
-        if rem is None or rem <= STANDINGS_MIN_REMAINING:
-            out['meta']['skipped'].append({'league': lid, 'why': f'quota {rem}'})
-            if old:
-                out['leagues'][lid] = old
+        name, short = meta
+        w = to_int(cells[3]); l = to_int(cells[4]); d = to_int(cells[5])
+        pct = _to_float(cells[6])
+        if pct is not None and pct > 1.0:
+            pct = round(pct / 100.0, 3)
+        if pct is None and w is not None and l is not None and (w + l) > 0:
+            pct = round(w / (w + l), 3)
+        hit = _reg_lookup(reg, (name, short_o), 'baseball')
+        rows.append({
+            'rank': to_int(cells[0]) or (len(rows) + 1), 'teamId': (hit['teamId'] if hit else f'kbo-{short_o}'),
+            'name': name, 'short': short, 'logo': (hit['logo'] if hit else ''),
+            'p': to_int(cells[2]), 'w': w, 'd': d, 'l': l, 'pct': pct, 'gb': _to_float(cells[7]),
+            'gf': None, 'ga': None,
+        })
+    if not rows:
+        return None, 'empty'
+    rows.sort(key=lambda r: (r['rank'] or 999))
+    return {'season': str(year), 'season_label': f'{year} 시즌', 'rows': _renumber_rows(rows)}, None
+
+
+def _fetch_kbl(reg):
+    """KBL 공식 API 팀순위 (현재 2026-2027 시즌 · 0원)."""
+    hdr = {'Channel': 'WEB', 'TeamCode': 'XX', 'X-Requested-With': 'XMLHttpRequest', 'lang': 'ko', 'Referer': 'https://www.kbl.or.kr/'}
+    doc, err = public_get_json(KBL_RANK_URL, headers=hdr)
+    if err or not isinstance(doc, list) or not doc:
+        return None, err or 'empty'
+    season_name = ''
+    sdoc, _serr = public_get_json(KBL_SEASON_URL, headers=hdr)
+    if isinstance(sdoc, list):
+        for s in sdoc:
+            if isinstance(s, dict) and s.get('seasonGrade') == 1 and s.get('seasonCategory') == 'R' and s.get('seasonName'):
+                season_name = str(s.get('seasonName'))
+                break
+    rows = []
+    for x in doc:
+        if not isinstance(x, dict):
             continue
+        code = str(x.get('tcode') or '')
+        meta = KBL_TEAM_META.get(code)
+        tname = str(x.get('tname') or '').strip()
+        tnameF = str(x.get('tnameF') or '').strip()
+        name, short = meta if meta else ((tnameF or tname), (tname or tnameF))
+        hit = _reg_lookup(reg, (name, tnameF, tname), 'basketball')
+        w = to_int(x.get('win')); l = to_int(x.get('loss'))
+        p = (w + l) if (w is not None and l is not None) else None
+        rows.append({
+            'rank': to_int(x.get('rank')) or (len(rows) + 1), 'teamId': (hit['teamId'] if hit else f'kbl-{code}'),
+            'name': name, 'short': short or name, 'logo': (hit['logo'] if hit else ''),
+            'p': p, 'w': w, 'l': l,
+            'pct': round(w / (w + l), 3) if (w is not None and l is not None and (w + l) > 0) else None,
+            'gb': None, 'gf': None, 'ga': None, 'gd': None,
+        })
+    if not rows:
+        return None, 'empty'
+    rows.sort(key=lambda r: (r['rank'] or 999, -(r.get('pct') or 0), -(r.get('w') or 0)))
+    lead = rows[0]
+    for r in rows:
+        if r.get('w') is not None and r.get('l') is not None and lead.get('w') is not None and lead.get('l') is not None:
+            r['gb'] = round(((lead['w'] - r['w']) + (r['l'] - lead['l'])) / 2, 1)
+    season = season_name or '2026-2027'
+    return {'season': season, 'season_label': f'{season} 시즌', 'rows': _renumber_rows(rows)}, None
+
+
+def _fetch_wkbl(reg):
+    """WKBL 공식 팀순위 AJAX (2026-2027 시즌 · 0원)."""
+    page, err = public_get_text(WKBL_RANK_URL)
+    if err or not page:
+        return None, err or 'empty'
+    m = re.search(r"fnTeamRank\(\s*'([^']+)'\s*,\s*'([^']+)'", page)
+    season_gu, season_name = (m.group(1), m.group(2)) if m else ('047', '2026-2027')
+    frag, err2 = public_get_text(WKBL_AJAX_URL, headers={'X-Requested-With': 'XMLHttpRequest', 'Referer': WKBL_RANK_URL},
+                                 data={'season_gu': season_gu, 'gun': '1'})
+    if err2 or not frag:
+        return None, err2 or 'empty'
+    rows = []
+    for rhtml in re.findall(r'<tr[^>]*class="[^"]*team_rnak_table[^"]*"[^>]*>(.*?)</tr>', frag, re.S):
+        tds = re.findall(r'<td[^>]*>(.*?)</td>', rhtml, re.S)
+        if len(tds) < 6:
+            continue
+        rank = to_int(re.sub(r'<[^>]+>', '', tds[0]))
+        km = re.search(r'data-kr="([^"]+)"', tds[1])
+        name_o = html.unescape(km.group(1)).strip() if km else html.unescape(re.sub(r'<[^>]+>', '', tds[1])).strip()
+        cm = re.search(r'teamlogo_(\d+)\.png', tds[1])
+        code = cm.group(1) if cm else ''
+        meta = WKBL_TEAM_META.get(code)
+        name, short = meta if meta else (name_o, name_o)
+        hit = _reg_lookup(reg, (name, name_o), 'basketball')
+        logo = (hit['logo'] if hit else '') or public_logo(f'https://www.wkbl.or.kr/static/images/team/teamlogo_{code}.png' if code else '')
+        rec_txt = html.unescape(re.sub(r'<[^>]+>', '', tds[3]))
+        wm = re.search(r'(\d+)승', rec_txt); lm = re.search(r'(\d+)패', rec_txt)
+        w = int(wm.group(1)) if wm else None; l = int(lm.group(1)) if lm else None
+        pct_raw = _to_float(re.sub(r'<[^>]+>', '', tds[4]))
+        if pct_raw is not None and pct_raw > 1.0:
+            pct = round(pct_raw / 100.0, 3)
+        elif pct_raw is not None:
+            pct = pct_raw
+        else:
+            pct = round(w / (w + l), 3) if (w is not None and l is not None and (w + l) > 0) else None
+        rows.append({
+            'rank': rank or (len(rows) + 1), 'teamId': (hit['teamId'] if hit else f'wkbl-{code}'),
+            'name': name, 'short': short or name, 'logo': logo,
+            'p': to_int(re.sub(r'<[^>]+>', '', tds[2])), 'w': w, 'l': l, 'pct': pct,
+            'gb': _to_float(re.sub(r'<[^>]+>', '', tds[5])), 'gf': None, 'ga': None, 'gd': None,
+        })
+    if not rows:
+        return None, 'empty'
+    rows.sort(key=lambda r: (r['rank'] or 999, -(r.get('pct') or 0), -(r.get('w') or 0)))
+    return {'season': season_name, 'season_label': f'{season_name} 시즌', 'rows': _renumber_rows(rows)}, None
+
+
+def _fetch_kovo(reg):
+    """KOVO 공식 API 팀순위 (V리그 남·여 2026-2027 시즌 · 0원 · 1회 호출로 남녀 모두)."""
+    hdr = {'Accept-Language': 'ko'}
+    sdoc, err = public_get_json(KOVO_SEASON_URL, headers=hdr)
+    if err or not isinstance(sdoc, dict):
+        return None, err or 'empty'
+    pl = sdoc.get('payload') or {}
+    season_code = str(pl.get('seasonCode') or '023')
+    gcode = str(pl.get('gcode') or '001')
+    ryear = '2026-2027'
+    ldoc, _lerr = public_get_json(KOVO_SEASON_LIST_URL.format(gcode=urllib.parse.quote(gcode)), headers=hdr)
+    if isinstance(ldoc, dict) and isinstance(ldoc.get('payload'), list):
+        for s in ldoc['payload']:
+            if isinstance(s, dict) and str(s.get('seasonCode')) == season_code and s.get('ryear'):
+                ryear = str(s.get('ryear'))
+                break
+    q = urllib.parse.urlencode({'seasonCode': season_code, 'leagueCode': '201', 'round': 0, 'page': 0, 'size': 30})
+    doc, err2 = public_get_json(KOVO_RANK_URL + '?' + q, headers=hdr)
+    payload = (doc or {}).get('payload') if isinstance(doc, dict) else None
+    if err2 or not isinstance(payload, list) or not payload:
+        return None, err2 or 'empty'
+    tabs = {'1': 'vleague_m', '2': 'vleague_w'}
+    out = {}
+    for spart, lid in tabs.items():
         rows = []
-        season_used = None
-        last_err = ''
-        for season in cfg['seasons']:
-            url = STANDINGS_URLS[sport].format(league=cfg['league'], season=urllib.parse.quote(str(season)))
-            data, rem2, err = http_json(url, key)
-            out['meta']['calls'] += 1
-            quota[sport]['remaining'] = rem2 if rem2 is not None else max(0, (quota[sport].get('remaining') or 1) - 1)
-            quota[sport]['calls_this_run'] = (quota[sport].get('calls_this_run') or 0) + 1
-            if err:
-                last_err = err
-                if 'http 429' in err or 'http 401' in err or 'http 403' in err:
-                    break
+        for x in payload:
+            if not isinstance(x, dict) or str(x.get('spart')) != spart:
                 continue
-            errors = data.get('errors') if isinstance(data, dict) else None
-            if errors and (isinstance(errors, dict) and len(errors) > 0 or isinstance(errors, list) and len(errors) > 0):
-                last_err = json.dumps(errors, ensure_ascii=False)[:160]
-                break  # 플랜 제한 등 → 다음 시즌 시도도 의미 없음
-            resp = data.get('response') if isinstance(data, dict) else None
-            if isinstance(resp, list) and resp:
-                rows = _standings_rows(sport, resp)
-                if rows:
-                    season_used = season
-                    break
-        if not rows:
-            out['meta']['failed'][lid] = now_iso
-            out['meta']['errors'].append({'league': lid, 'error': last_err or 'empty'})
-            if old:
-                out['leagues'][lid] = old
+            code = str(x.get('tcode') or '')
+            ts = str(x.get('tsname') or '').strip()
+            meta = KOVO_TEAM_META.get(code)
+            name, short = meta if meta else (ts, ts)
+            hit = _reg_lookup(reg, [name, ts] + list(KOVO_TEAM_ALIASES.get(code, ())), 'volleyball')
+            w = to_int(x.get('win')); l = to_int(x.get('lost'))
+            sw = to_int(x.get('swin')); sl = to_int(x.get('slost'))
+            p = (w + l) if (w is not None and l is not None) else None
+            rows.append({
+                'rank': to_int(x.get('rank')) or (len(rows) + 1),
+                'teamId': (hit['teamId'] if hit else f'kovo-{code}'), 'name': name, 'short': short or name,
+                'logo': ((hit['logo'] if hit else '') or public_logo(x.get('emblemUrl'))),
+                'p': p, 'w': w, 'l': l,
+                'pct': round(w / (w + l), 3) if (w is not None and l is not None and (w + l) > 0) else None,
+                'pts': to_int(x.get('winp')),
+                'sr': round(sw / sl, 3) if (sw and sl) else None,
+                'sd': (sw - sl) if (sw is not None and sl is not None) else None,
+                'gf': sw, 'ga': sl,
+            })
+        if rows:
+            rows.sort(key=lambda r: (r['rank'] or 999))
+            out[lid] = {'season': ryear, 'season_label': f'{ryear} 시즌', 'rows': _renumber_rows(rows)}
+    if len(out) < 2:
+        return None, 'empty'
+    return out, None
+
+
+def _standings_entry(lid, sport, season, label, rows, now_iso):
+    rows = [r for r in (rows or []) if isinstance(r, dict) and r.get('teamId') and r.get('name')]
+    return {'leagueId': lid, 'sport': sport, 'season': season, 'season_label': label, 'updated_at': now_iso,
+            'rows': rows, 'n': len(rows), 'public_source': True}
+
+
+def newly_finished_transitions(prev, matches):
+    """직전 스냅샷 대비 upcoming/live → finished 로 새로 바뀐 경기 목록 (경기 종료 트리거)."""
+    prev_by_id = {}
+    for m in (prev or {}).get('matches') or [] if isinstance(prev, dict) else []:
+        if isinstance(m, dict) and m.get('id'):
+            prev_by_id[m['id']] = m
+    out = []
+    for m in matches or []:
+        if not isinstance(m, dict):
             continue
-        season_label = f'{season_used} 시즌' if season_used is not None else ''
-        if lid == 'mlb':
-            # MLB 응답은 6개 디비전 묶음(position 1~5) → 단일 MLB 표는 리그 전체 승률 순으로 다시 매긴다
-            rows = sorted(rows, key=lambda x: (-(x.get('pct') or 0), -(x.get('w') or 0)))
-            rows = [dict(r, rank=i + 1) for i, r in enumerate(rows)]
-        if sport in ('baseball', 'basketball') and rows:
-            lead = rows[0]
-            for r in rows:
-                if r.get('w') is not None and r.get('l') is not None and lead.get('w') is not None and lead.get('l') is not None:
-                    r['gb'] = round(((lead['w'] - r['w']) + (r['l'] - lead['l'])) / 2, 1)
-        entry = {'leagueId': lid, 'sport': sport, 'api_league': cfg['league'], 'season': season_used, 'season_label': season_label,
-                 'updated_at': now_iso, 'rows': rows, 'n': len(rows)}
-        if lid == 'nba':
-            east = [r for r in rows if 'east' in str(r.get('group') or '').lower()]
-            west = [r for r in rows if 'west' in str(r.get('group') or '').lower()]
-            if east and west:
-                for sub, subrows in (('nba_east', east), ('nba_west', west)):
-                    e2 = dict(entry); e2['leagueId'] = sub; e2['rows'] = [dict(r, rank=i + 1) for i, r in enumerate(sorted(subrows, key=lambda x: (x.get('rank') or 999)))]
-                    out['leagues'][sub] = e2
-                out['meta']['fetched'].append(lid)
-                continue
-        out['leagues'][lid] = entry
-        out['meta']['fetched'].append(lid)
-    out['season_note'] = '무료 API 키 제공 최신 시즌 기준 · 시즌 표기는 각 표에 그대로 표시'
-    log(f"[teamlook-sync] standings: fetched={out['meta']['fetched']} skipped={len(out['meta']['skipped'])} errors={out['meta']['errors'][:3]} calls={out['meta']['calls']}")
+        pm = prev_by_id.get(m.get('id'))
+        if pm and m.get('status') == 'finished' and pm.get('status') in ('upcoming', 'live'):
+            out.append(m)
     return out
+
+
+def finish_trigger_tables(finished):
+    """새로 끝난 경기 → 즉시 재수집할 순위표 id 목록(같은 표는 한 번만 · 여러 경기 1회 묶음)."""
+    tables = []
+    for m in finished or []:
+        for tab in STANDINGS_TABLES_BY_LEAGUE.get(str(m.get('league_id') or ''), ()):
+            if tab not in tables:
+                tables.append(tab)
+    return {'tables': tables}
+
+
+def collect_standings(prev_standings, prev, cache_dir, date_kst, now, now_iso, force_tables=None, trigger=None):
+    """v3.3.2 — 15개 리그 공식 순위표를 0원 공개 출처에서 수집한다 (API-Sports / SportsAPI Pro 호출 0회).
+    · 20h 캐시 · 경기 종료 트리거(force_tables)가 오면 그 표만 TTL 무시하고 즉시 재수집.
+    · 어떤 출처든 실패하면 그 표는 기존 값 유지(가짜 숫자 0건).
+    """
+    out = {'schema': STANDINGS_SCHEMA, 'generator': STANDINGS_GENERATOR, 'updated_at': now_iso,
+           'season_note': '리그 공식 순위표 기준 · 시즌 표기는 각 표에 그대로 표시',
+           'leagues': {}, 'meta': {'fetched': [], 'kept': [], 'errors': [], 'calls': 0, 'api_calls': 0,
+                                   'finish_trigger': trigger if trigger else None}}
+    prev_payload = prev if isinstance(prev, dict) else None
+    prev_st = prev_standings if isinstance(prev_standings, dict) and isinstance(prev_standings.get('leagues'), dict) else None
+    prev_leagues = (prev_st or {}).get('leagues') or {}
+    prev_gen = (prev_st or {}).get('generator')
+    prev_at = iso_epoch((prev_st or {}).get('updated_at'))
+    now_ts = now.timestamp()
+    force_tables = set(force_tables or ())
+
+    if cache_dir:
+        out['leagues'] = dict(prev_leagues)
+        out['meta']['kept'] = [t for t in STANDINGS_TABLES if t in prev_leagues]
+        if prev_gen:
+            out['generator'] = prev_gen
+        return out
+
+    def is_fresh(lid, old):
+        if not isinstance(old, dict) or not old.get('rows'):
+            return False
+        if prev_gen != STANDINGS_GENERATOR:
+            return False
+        if lid in force_tables:
+            return False
+        if '2026' not in str(old.get('season') or ''):
+            return False
+        oa = iso_epoch(old.get('updated_at')) or prev_at
+        return oa is not None and (now_ts - oa) < STANDINGS_REFRESH_SEC
+
+    need = set()
+    for lid in STANDINGS_TABLES:
+        old = prev_leagues.get(lid)
+        if is_fresh(lid, old):
+            out['leagues'][lid] = old
+            out['meta']['kept'].append(lid)
+        else:
+            need.add(lid)
+
+    def put(lid, entry, err=None):
+        if entry and entry.get('rows'):
+            out['leagues'][lid] = entry
+            out['meta']['fetched'].append(lid)
+            return True
+        if err:
+            out['meta']['errors'].append({'league': lid, 'error': str(err)[:160]})
+        old = prev_leagues.get(lid)
+        if isinstance(old, dict) and old.get('rows'):
+            out['leagues'][lid] = old
+            if lid not in out['meta']['kept']:
+                out['meta']['kept'].append(lid)
+        return False
+
+    reg = build_standings_registry(prev_payload)
+
+    # 1) ESPN 공개 순위 JSON — 유럽 5개 축구 리그
+    for lid in ('epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'):
+        if lid not in need:
+            continue
+        cfg = ESPN_STANDINGS[lid]
+        doc, err = public_get_json(ESPN_STANDINGS_BASE + cfg['path'] + '/standings')
+        out['meta']['calls'] += 1
+        if err or not isinstance(doc, dict):
+            put(lid, None, err or 'empty')
+            continue
+        entries = []
+        for _nm, es in _espn_entries_list(doc):
+            entries.extend(es)
+        rows = _espn_soccer_rows(entries, reg)
+        put(lid, _standings_entry(lid, 'football', cfg['season'], cfg['label'], rows, now_iso) if rows else None, None if rows else 'empty rows')
+
+    # 2) NBA 동·서부 (ESPN basketball/nba children: Eastern/Western Conference)
+    if 'nba_east' in need or 'nba_west' in need:
+        cfg = ESPN_STANDINGS['nba']
+        doc, err = public_get_json(ESPN_STANDINGS_BASE + cfg['path'] + '/standings')
+        out['meta']['calls'] += 1
+        got = set()
+        if err or not isinstance(doc, dict):
+            for lid in ('nba_east', 'nba_west'):
+                if lid in need:
+                    put(lid, None, err or 'empty')
+        else:
+            for nm, es in _espn_entries_list(doc):
+                low = nm.lower()
+                lid = 'nba_east' if 'east' in low else ('nba_west' if 'west' in low else '')
+                if not lid or lid not in need:
+                    continue
+                rows = _espn_basketball_rows(es, reg)
+                if rows:
+                    put(lid, _standings_entry(lid, 'basketball', cfg['season'], cfg['label'], rows, now_iso))
+                    got.add(lid)
+            for lid in ('nba_east', 'nba_west'):
+                if lid in need and lid not in got:
+                    put(lid, None, 'conference missing')
+
+    # 3) MLB (AL·NL 30팀 합산 승률 순)
+    if 'mlb' in need:
+        cfg = ESPN_STANDINGS['mlb']
+        doc, err = public_get_json(ESPN_STANDINGS_BASE + cfg['path'] + '/standings')
+        out['meta']['calls'] += 1
+        if err or not isinstance(doc, dict):
+            put('mlb', None, err or 'empty')
+        else:
+            entries = []
+            for _nm, es in _espn_entries_list(doc):
+                entries.extend(es)
+            rows = _espn_mlb_rows(entries, reg)
+            put('mlb', _standings_entry('mlb', 'baseball', cfg['season'], cfg['label'], rows, now_iso) if rows else None, None if rows else 'empty rows')
+
+    # 4) K리그1·2 공식 JSON
+    for lid in ('kleague1', 'kleague2'):
+        if lid not in need:
+            continue
+        res, err = _fetch_kleague(reg, lid)
+        out['meta']['calls'] += 1
+        put(lid, _standings_entry(lid, 'football', res['season'], res['season_label'], res['rows'], now_iso) if res else None, err)
+
+    # 5) KBO 공식 페이지
+    if 'kbo' in need:
+        res, err = _fetch_kbo(reg)
+        out['meta']['calls'] += 1
+        put('kbo', _standings_entry('kbo', 'baseball', res['season'], res['season_label'], res['rows'], now_iso) if res else None, err)
+
+    # 6) KBL 공식 API
+    if 'kbl' in need:
+        res, err = _fetch_kbl(reg)
+        out['meta']['calls'] += 1
+        put('kbl', _standings_entry('kbl', 'basketball', res['season'], res['season_label'], res['rows'], now_iso) if res else None, err)
+
+    # 7) WKBL 공식 AJAX
+    if 'wkbl' in need:
+        res, err = _fetch_wkbl(reg)
+        out['meta']['calls'] += 1
+        put('wkbl', _standings_entry('wkbl', 'basketball', res['season'], res['season_label'], res['rows'], now_iso) if res else None, err)
+
+    # 8) V리그 남·여 (KOVO 공식 API 1회 호출)
+    if 'vleague_m' in need or 'vleague_w' in need:
+        res, err = _fetch_kovo(reg)
+        out['meta']['calls'] += 1
+        if res:
+            for lid in ('vleague_m', 'vleague_w'):
+                if lid in need:
+                    ent = res.get(lid)
+                    put(lid, _standings_entry(lid, 'volleyball', ent['season'], ent['season_label'], ent['rows'], now_iso) if ent else None, None if ent else 'empty')
+        else:
+            for lid in ('vleague_m', 'vleague_w'):
+                if lid in need:
+                    put(lid, None, err or 'empty')
+
+    # 15개 표 순서 고정(누락은 기존 값 유지)
+    ordered = {}
+    for lid in STANDINGS_TABLES:
+        if lid in out['leagues']:
+            ordered[lid] = out['leagues'][lid]
+        elif isinstance(prev_leagues.get(lid), dict) and prev_leagues[lid].get('rows'):
+            ordered[lid] = prev_leagues[lid]
+            out['meta']['kept'].append(lid)
+    out['leagues'] = ordered
+    log(f"[teamlook-sync] standings(public): fetched={out['meta']['fetched']} kept={out['meta']['kept']} "
+        f"errors={out['meta']['errors'][:3]} calls={out['meta']['calls']} api_calls=0 force={sorted(force_tables)}")
+    return out
+
+
+# ════════════════════════════════════════════════════════════════════════════
+#  v3.3.2 — 한도 정지 종목 0원 보완: ESPN 공개 스코어보드 (실제 스코어·상태만 · API 호출 0회)
+# ════════════════════════════════════════════════════════════════════════════
+def _kst_iso_from_espn_date(s):
+    try:
+        dt = datetime.fromisoformat(str(s).replace('Z', '+00:00'))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(KST).replace(microsecond=0).isoformat()
+    except Exception:  # noqa: BLE001
+        return ''
+
+
+def _espn_event_to_match(cfg, ev, reg, sport, hints):
+    comps = ev.get('competitions') or []
+    comp = comps[0] if comps and isinstance(comps[0], dict) else {}
+    st = comp.get('status') or {}
+    stt = st.get('type') or {}
+    state = str(stt.get('state') or '').lower()
+    if state == 'post':
+        status = 'finished'
+    elif state == 'in':
+        status = 'live'
+    elif state == 'pre':
+        status = 'upcoming'
+    else:
+        return None
+    by_side = {}
+    for c in comp.get('competitors') or []:
+        if isinstance(c, dict) and c.get('homeAway') in ('home', 'away'):
+            by_side[c['homeAway']] = c
+    hc, ac = by_side.get('home'), by_side.get('away')
+    if not hc or not ac:
+        return None
+    hid, hname, hshort, hlogo = _espn_resolve_team(reg, sport, hc.get('team') or {})
+    aid, aname, ashort, alogo = _espn_resolve_team(reg, sport, ac.get('team') or {})
+    if not hname or not aname or not hid or not aid:
+        return None
+    score = None
+    if status != 'upcoming':
+        hs, as_ = to_int(hc.get('score')), to_int(ac.get('score'))
+        if hs is None or as_ is None:
+            return None
+        score = {'home': hs, 'away': as_}
+    kickoff = _kst_iso_from_espn_date(ev.get('date'))
+    if not kickoff:
+        return None
+    period = to_int(st.get('period'))
+    dclock = str(st.get('displayClock') or '').strip()
+    clock = ''
+    clock_sec = 0
+    elapsed = None
+    if status == 'live':
+        if sport == 'basketball':
+            if period and period <= 4:
+                clock = f'{period}Q {dclock}'.strip()
+                sec = minutes_to_sec(dclock) if ':' in dclock else None
+                clock_sec = (period - 1) * 720 + (720 - sec if sec is not None else 0)
+            elif period and period > 4:
+                clock = f'연장 {dclock}'.strip()
+                sec = minutes_to_sec(dclock) if ':' in dclock else None
+                clock_sec = 4 * 720 + (720 - sec if sec is not None else 0)
+            else:
+                clock = 'LIVE'
+        elif sport == 'football':
+            elapsed = to_int(str(dclock).replace("'", ''))
+            clock = f"{elapsed}'" if elapsed is not None else (dclock or 'LIVE')
+            clock_sec = (elapsed or 0) * 60
+        else:
+            clock = dclock or 'LIVE'
+    elif status == 'finished':
+        if sport == 'basketball' and period and period > 4:
+            clock = '연장 종료'
+        else:
+            clock = '종료'
+    periods = None
+    if status != 'upcoming':
+        hls = [to_int(x.get('value')) for x in (hc.get('linescores') or []) if isinstance(x, dict)]
+        als = [to_int(x.get('value')) for x in (ac.get('linescores') or []) if isinstance(x, dict)]
+        if hls and als and len(hls) == len(als) and all(v is not None for v in hls + als):
+            if sport == 'basketball':
+                labels = ['1Q', '2Q', '3Q', '4Q']
+                while len(labels) < len(hls):
+                    labels.append('연장' if len(labels) == 4 else f'연장{len(labels) - 3}')
+                cur = -1 if status == 'finished' else max(0, (period or 1) - 1)
+                periods = {'labels': labels[:len(hls)], 'home': hls, 'away': als, 'cur': cur}
+            elif sport == 'baseball':
+                labels = [f'{i + 1}회' for i in range(len(hls))]
+                periods = {'labels': labels, 'home': hls, 'away': als, 'cur': (-1 if status == 'finished' else max(0, len(hls) - 1))}
+    status_short = 'NS'
+    status_long = '예정'
+    if status == 'live':
+        status_long = '진행 중'
+        if sport == 'basketball' and period:
+            status_short = 'OT' if period > 4 else f'Q{period}'
+        else:
+            status_short = 'LIVE'
+    elif status == 'finished':
+        status_long = '종료'
+        status_short = 'AOT' if (sport == 'basketball' and (period or 0) > 4) else 'FT'
+    league_logo = (hints or {}).get('league_logo') or ''
+    country_flag = (hints or {}).get('country_flag') or ''
+    venue = str((comp.get('venue') or {}).get('fullName') or '').strip() if isinstance(comp.get('venue'), dict) else ''
+    return {
+        'id': f"espn-{SPORT_CODE.get(sport, sport)}-{ev.get('id')}",
+        'sport': sport,
+        'api_id': None,
+        'league_id': cfg['league_id'],
+        'league': cfg['league'],
+        'league_raw': cfg['league_raw'],
+        'league_logo': league_logo,
+        'country_flag': country_flag,
+        'country': cfg['country'],
+        'country_raw': cfg['country_raw'],
+        'round': '',
+        'venue': venue,
+        'status': status,
+        'status_short': status_short,
+        'status_long': status_long,
+        'kickoff': kickoff,
+        'home': {'id': hid, 'name': hname, 'short': hshort or hname, 'badge': team_badge(hshort or hname), 'logo': hlogo,
+                 'name_raw': str((hc.get('team') or {}).get('displayName') or '')},
+        'away': {'id': aid, 'name': aname, 'short': ashort or aname, 'badge': team_badge(ashort or aname), 'logo': alogo,
+                 'name_raw': str((ac.get('team') or {}).get('displayName') or '')},
+        'score': score,
+        'elapsed': elapsed,
+        'clock': clock,
+        'clock_sec': clock_sec,
+        'periods': periods,
+        'major': True,
+    }
+
+
+def collect_espn_supplement(sport, date_kst, prev, matches, now, now_iso):
+    """v3.3.2 — API-Sports 한도 정지(잔여 <= 6) 종목을 ESPN 공개 스코어보드로 0원 보완한다.
+    · 실제 응답의 스코어·상태(live/finished)만 반영(가짜 값 0건) · API-Sports / SportsAPI Pro 호출 0회.
+    · 같은 팀 조합의 기존 경기는 id·팀 정보를 유지한 채 상태·스코어·쿼터점수만 덮어쓴다.
+    · 오늘(KST) 날짜 경기만 반영한다.
+    """
+    cfgs = ESPN_SCOREBOARD.get(sport) or []
+    meta = {'source': 'espn-public', 'events': 0, 'updated': 0, 'added': 0, 'matched_ids': [], 'added_ids': [], 'errors': [], 'requests': 0}
+    merged = [dict(m) for m in (matches or []) if isinstance(m, dict)]
+    if not cfgs:
+        return merged, meta
+    reg = build_standings_registry(prev)
+    hints_by_league = {}
+    for m in merged:
+        lid = str(m.get('league_id') or '')
+        if lid and lid not in hints_by_league:
+            hints_by_league[lid] = {'league_logo': m.get('league_logo') or '', 'country_flag': m.get('country_flag') or ''}
+    idx = {}
+    for i, m in enumerate(merged):
+        if m.get('sport') != sport:
+            continue
+        key = (_ko_key((m.get('home') or {}).get('name')), _ko_key((m.get('away') or {}).get('name')))
+        if key[0] and key[1]:
+            idx.setdefault(key, i)
+    seen_events = set()
+    for cfg in cfgs:
+        for off in (-1, 0):
+            d = shift_date_kst(date_kst, off).replace('-', '')
+            url = f"{ESPN_SCOREBOARD_BASE}{cfg['path']}/scoreboard?dates={d}"
+            doc, err = public_get_json(url)
+            meta['requests'] += 1
+            if err or not isinstance(doc, dict):
+                meta['errors'].append({'league': cfg['league_id'], 'date': d, 'error': str(err or 'empty')[:120]})
+                continue
+            for ev in doc.get('events') or []:
+                if not isinstance(ev, dict):
+                    continue
+                eid = str(ev.get('id') or '')
+                if not eid or eid in seen_events:
+                    continue
+                evm = _espn_event_to_match(cfg, ev, reg, sport, hints_by_league.get(cfg['league_id']) or {})
+                if not evm:
+                    continue
+                if str(evm.get('kickoff') or '')[:10] != date_kst:
+                    continue
+                if not safe_text(evm):
+                    continue
+                seen_events.add(eid)
+                meta['events'] += 1
+                key = (_ko_key(evm['home']['name']), _ko_key(evm['away']['name']))
+                j = idx.get(key)
+                if j is not None and j < len(merged) and merged[j].get('sport') == sport:
+                    cur = merged[j]
+                    if evm['status'] != 'upcoming' or cur.get('status') == 'upcoming':
+                        for f in ('status', 'status_short', 'status_long', 'score', 'clock', 'clock_sec', 'periods', 'elapsed'):
+                            cur[f] = evm.get(f)
+                        meta['updated'] += 1
+                        meta['matched_ids'].append(cur.get('id'))
+                else:
+                    merged.append(evm)
+                    idx[key] = len(merged) - 1
+                    meta['added'] += 1
+                    meta['added_ids'].append(evm['id'])
+    return merged, meta
+
+
+def update_agency_info_if_possible():
+    """v3.3.2 — 에이전시 v2 스냅샷이 있으면 공개 JSON(agency_info.json)을 자동 재생성한다(실패 시 기존 파일 보존)."""
+    base = BASE_DIR
+    builder = os.path.join(base, 'scripts', 'build_agency_info.py')
+    if not os.path.exists(builder):
+        log('[teamlook-sync] agency_info hook: build_agency_info.py 없음 — 건너뜀(기존 파일 유지)')
+        return {'ok': False, 'why': 'builder missing'}
+    cands = []
+    env_snap = os.environ.get('AGENCY_SNAPSHOT', '').strip()
+    if env_snap:
+        cands.append(env_snap)
+    for rel in (os.path.join('..', 'agency_engine_v2', 'data', 'snapshot.json'),
+                os.path.join('..', '..', 'agency_engine_v2', 'data', 'snapshot.json'),
+                os.path.join('..', '..', '..', 'agency_engine_v2', 'data', 'snapshot.json')):
+        cands.append(os.path.normpath(os.path.join(base, rel)))
+    snap = next((p for p in cands if os.path.exists(p)), '')
+    if not snap:
+        log('[teamlook-sync] agency_info hook: 에이전시 스냅샷 없음 — 건너뜀(기존 파일 유지)')
+        return {'ok': False, 'why': 'snapshot missing'}
+    try:
+        proc = subprocess.run([sys.executable, builder, '--snapshot', snap], capture_output=True, text=True, timeout=120,
+                              cwd=os.path.join(base, 'scripts'))
+        out = (proc.stdout or '').strip()
+        if proc.returncode != 0:
+            log(f'[teamlook-sync] agency_info hook 실패(기존 파일 유지): {(proc.stderr or out or "")[-200:]}')
+            return {'ok': False, 'why': f'rc {proc.returncode}'}
+        log(f'[teamlook-sync] agency_info hook ok: {out.splitlines()[-1] if out else ""}'[:300])
+        return {'ok': True}
+    except Exception as e:  # noqa: BLE001
+        log(f'[teamlook-sync] agency_info hook 예외(기존 파일 유지): {type(e).__name__}: {e}')
+        return {'ok': False, 'why': str(e)}
 
 
 def sp_fb_get(path, key, cache_dir, cache_name):
@@ -2677,6 +3455,93 @@ def collect_football_sp_previews(matches, prev_payload, key, cache_dir, date_kst
     return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': out_meta, 'items': items}
 
 
+def run_free_update(args, now):
+    """v3.3.2 — API-Sports / SportsAPI Pro 호출 0회. 직전 스냅샷에서 공개 순위표(0원)와
+    한도 정지 종목의 ESPN 0원 보완만 다시 계산해 저장한다. (--free-update)"""
+    now_iso = now.replace(microsecond=0).isoformat()
+    if args.in_path:
+        try:
+            with open(args.in_path, encoding='utf-8') as fh:
+                prev = json.load(fh)
+        except Exception as e:  # noqa: BLE001
+            log(f'[teamlook-sync] free-update: --in 파일을 읽을 수 없음: {e}')
+            return 1
+    else:
+        prev = load_prev_payload(args.out, args.worker_url, '')
+    if not isinstance(prev, dict) or not isinstance(prev.get('matches'), list):
+        log('[teamlook-sync] free-update: 직전 스냅샷 없음 — 중단')
+        return 1
+    date_kst = args.date or prev.get('date_kst') or now.strftime('%Y-%m-%d')
+    matches = [dict(m) for m in prev.get('matches') or []]
+    per_sport = json.loads(json.dumps(prev.get('sports') or {}))
+    paused = []
+    for sport in SPORTS:
+        info = per_sport.get(sport) if isinstance(per_sport.get(sport), dict) else {}
+        why = ''
+        if info.get('skipped_quota') or str(info.get('error') or '').startswith('quota guard'):
+            why = str(info.get('error') or 'quota guard')
+        elif info.get('ok') is False:
+            why = str(info.get('error') or 'fetch failed')
+        if why:
+            paused.append((sport, why))
+    for sport, why in paused:
+        sm = [m for m in matches if m.get('sport') == sport]
+        merged_sport, smeta = collect_espn_supplement(sport, date_kst, prev, sm, now, now_iso)
+        smeta['why'] = why
+        new_all, ins = [], False
+        for m in matches:
+            if m.get('sport') == sport:
+                if not ins:
+                    new_all.extend(merged_sport)
+                    ins = True
+            else:
+                new_all.append(m)
+        if not ins:
+            new_all.extend(merged_sport)
+        matches = new_all
+        per_sport.setdefault(sport, {})['supplement'] = smeta
+        log(f"[teamlook-sync] {sport}: espn supplement why={why} events={smeta['events']} updated={smeta['updated']} added={smeta['added']} requests={smeta['requests']} errors={smeta['errors'][:2]}")
+    finished_now = newly_finished_transitions(prev, matches)
+    ft = finish_trigger_tables(finished_now)
+    trigger = None
+    if ft['tables']:
+        trigger = {'at': now_iso, 'tables': ft['tables'], 'finished': [{'id': m.get('id'), 'league_id': m.get('league_id'), 'sport': m.get('sport')} for m in finished_now][:20]}
+        log(f"[teamlook-sync] finish trigger: 새로 끝난 경기 {len(finished_now)}건 → 즉시 순위표 재수집 {ft['tables']}")
+    standings_block = collect_standings(prev.get('standings'), prev, '', date_kst, now, now_iso, force_tables=set(ft['tables']), trigger=trigger)
+    counts = {s: sum(1 for m in matches if m.get('sport') == s) for s in SPORTS}
+    counts['total'] = len(matches)
+    future_matches = prev.get('matches_future')
+    if not isinstance(future_matches, list):
+        future_matches = []
+        for _d in ((prev.get('future') or {}).get('dates') or {}).values():
+            for _ent in (_d or {}).values():
+                for _m in (_ent or {}).get('matches') or []:
+                    future_matches.append(_m)
+    counts['future'] = len(future_matches)
+    payload = dict(prev)
+    payload.update({'schema': SCHEMA, 'source': SOURCE, 'is_real': True, 'date_kst': date_kst, 'updated_at': now_iso,
+                    'counts': counts, 'sports': per_sport, 'team_ko_version': TEAM_KO_VERSION,
+                    'standings': standings_block, 'matches': matches, 'matches_future': future_matches})
+    if BANNED_RE.search(json.dumps({k: v for k, v in payload.items() if k not in ('matches', 'matches_future', 'details')}, ensure_ascii=False)):
+        log('[teamlook-sync] 금지 용어 감지 — 저장 중단')
+        return 1
+    out_dir = os.path.dirname(os.path.abspath(args.out))
+    os.makedirs(out_dir, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.live_matches_', suffix='.json', dir=out_dir)
+    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps(payload, ensure_ascii=False, separators=(',', ':')))
+    os.replace(tmp, args.out)
+    try:
+        os.chmod(args.out, 0o644)
+    except OSError:
+        pass
+    log(f"[teamlook-sync] free-update saved {args.out} · total={counts['total']} · updated_at={now_iso} · standings={list((standings_block.get('leagues') or {}).keys())}")
+    if not args.skip_agency:
+        _ag = update_agency_info_if_possible()
+        log(f'[teamlook-sync] agency_info hook: {_ag}')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache-dir', default='')
@@ -2687,6 +3552,9 @@ def main():
     ap.add_argument('--worker-url', default=WORKER_URL_DEFAULT, help='Cloudflare Worker URL (detail_index·직전 스냅샷 조회 · API-Sports 호출 아님)')
     ap.add_argument('--no-details', action='store_true', help='농구 상세(팀·선수 통계) 수집 건너뛰기')
     ap.add_argument('--no-firsts', action='store_true', help='농구 득점 기록(첫 득점·첫 3점·첫 자유투) 수집 건너뛰기')
+    ap.add_argument('--free-update', action='store_true', help='v3.3.2 — API-Sports/SportsAPI Pro 호출 0회. 직전 스냅샷에서 공개 순위표와 한도 정지 종목 ESPN 보완만 갱신')
+    ap.add_argument('--in', dest='in_path', default='', help='--free-update 입력 스냅샷 파일(없으면 Worker KV/--out 사용)')
+    ap.add_argument('--skip-agency', action='store_true', help='agency_info.json 자동 갱신 훅 건너뛰기')
     args = ap.parse_args()
 
     load_team_ko()
@@ -2697,6 +3565,9 @@ def main():
 
     now = datetime.now(KST)
     date_kst = args.date or now.strftime('%Y-%m-%d')
+    now_iso = now.replace(microsecond=0).isoformat()
+    if args.free_update:
+        return run_free_update(args, now)
     key = os.environ.get('API_SPORTS_KEY', '')
     if not args.cache_dir and not key:
         log('[teamlook-sync] API_SPORTS_KEY missing — 기존 JSON 유지')
@@ -2711,6 +3582,7 @@ def main():
     per_sport = {}
     quota = {}
     calls_ok = 0
+    paused_sports = []
     # v3.3.0 — Worker v1.5.0 종목별 독립 쿼터 가드와 짝: 같은 UTC 날짜 안에서 잔여 <= 6 인 종목은 이번 실행에서 호출하지 않는다
     #   (농구 잔여 6 이어도 축구·배구·야구는 계속 갱신 · 09:00 KST(00:00 UTC) 리셋으로 UTC 날짜가 바뀌면 자동 재개)
     STOP_REMAINING = 6
@@ -2733,6 +3605,7 @@ def main():
             info['kept_previous'] = len(kept)
             per_sport[sport] = info
             quota[sport] = {'remaining': prev_rem, 'limit': 100, 'calls_this_run': 0}
+            paused_sports.append({'sport': sport, 'why': f'quota guard remaining {prev_rem} <= {STOP_REMAINING}'})
             log(f"[teamlook-sync] {sport}: quota guard skip (remaining {prev_rem} <= {STOP_REMAINING}) — kept {len(kept)}")
             continue
         data, rem, err = fetch_sport(sport, date_kst, key, args.cache_dir)
@@ -2777,7 +3650,31 @@ def main():
             info['kept_previous'] = len(kept)
         per_sport[sport] = info
         quota[sport] = {'remaining': rem, 'limit': 100, 'calls_this_run': 0 if args.cache_dir else 1}
+        if not info['ok']:
+            paused_sports.append({'sport': sport, 'why': info.get('error') or 'fetch failed'})
         log(f"[teamlook-sync] {sport}: ok={info['ok']} results={info['results']} selected={info['selected']} remaining={rem} err={info['error'] or '-'}")
+
+    # v3.3.2 — 한도 정지 종목 0원 실시간 보완: ESPN 공개 스코어보드(실제 스코어·상태만 · API-Sports/SportsAPI Pro 추가 호출 0회)
+    for _item in paused_sports:
+        if args.cache_dir:
+            break
+        _sport = _item['sport']
+        _sm = [m for m in all_matches if m.get('sport') == _sport]
+        _merged, _smeta = collect_espn_supplement(_sport, date_kst, prev, _sm, now, now_iso)
+        _smeta['why'] = _item.get('why') or ''
+        _new_all, _ins = [], False
+        for _m in all_matches:
+            if _m.get('sport') == _sport:
+                if not _ins:
+                    _new_all.extend(_merged)
+                    _ins = True
+            else:
+                _new_all.append(_m)
+        if not _ins:
+            _new_all.extend(_merged)
+        all_matches = _new_all
+        per_sport.setdefault(_sport, {})['supplement'] = _smeta
+        log(f"[teamlook-sync] {_sport}: espn supplement why={_item.get('why')} events={_smeta['events']} updated={_smeta['updated']} added={_smeta['added']} requests={_smeta['requests']} errors={_smeta['errors'][:2]}")
 
     # v3.3.0 — (5) 내일(D+1)·다가오는 날짜(D+2~D+3) 예정 경기 수집 (여유 잔여 가드 · 날짜별 캐시 · 회당 4콜 상한)
     #   · 오늘 matches 와 분리해 payload.matches_future 로 싣는다 (아카이브·푸시·오늘 피드는 오늘 경기만)
@@ -2833,8 +3730,14 @@ def main():
         quota.setdefault('basketball', {})['calls_this_run'] = (quota.get('basketball', {}).get('calls_this_run') or 0) + detail_meta.get('calls', 0)
         log(f"[teamlook-sync] details: fetched={detail_meta['fetched']} calls={detail_meta['calls']} skipped={len(detail_meta['skipped'])} remaining_after={actual} errors={detail_meta['errors'][:3]}")
 
-    # v3.3.0 — (8) 공식 /standings 순위표 + (14) SportsAPI Pro 축구 V2 프리뷰
-    standings_block = collect_standings(prev_standings, quota, key, args.cache_dir, date_kst, now, now_iso)
+    # v3.3.2 — (8) 리그 공식 순위표 15개 표(0원 공개 데이터 · 경기 종료 트리거) + (14) SportsAPI Pro 축구 V2 프리뷰
+    finished_now = newly_finished_transitions(prev, all_matches)
+    ft = finish_trigger_tables(finished_now)
+    _trigger = None
+    if ft['tables']:
+        _trigger = {'at': now_iso, 'tables': ft['tables'], 'finished': [{'id': m.get('id'), 'league_id': m.get('league_id'), 'sport': m.get('sport')} for m in finished_now][:20]}
+        log(f"[teamlook-sync] finish trigger: 새로 끝난 경기 {len(finished_now)}건 → 즉시 순위표 재수집 {ft['tables']}")
+    standings_block = collect_standings(prev_standings, prev, args.cache_dir, date_kst, now, now_iso, force_tables=set(ft['tables']), trigger=_trigger)
     previews_block = collect_football_sp_previews(all_matches, prev, os.environ.get('SPORTSAPIPRO_KEY', ''), args.cache_dir, date_kst, now, now_iso)
     payload = {
         'schema': SCHEMA,
@@ -2889,6 +3792,9 @@ def main():
     except OSError:
         pass
     log(f"[teamlook-sync] saved {args.out} · total={counts['total']} ({', '.join(f'{s}={counts[s]}' for s in SPORTS)}) · updated_at={payload['updated_at']}")
+    if not args.skip_agency:
+        _ag = update_agency_info_if_possible()
+        log(f'[teamlook-sync] agency_info hook: {_ag}')
     return 0
 
 
