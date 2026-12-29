@@ -4,7 +4,7 @@
 // v3.2.7 — Web Push 수신(push) → 시스템 알림 표시, 알림 탭(notificationclick) → 열린 탭 포커스 + 해당 경기로 이동
 // v3.2.8 — 자동 업데이트 보강: HTML·app.js·styles.css·manifest·version.json 은 HTTP 캐시까지 무시하는 네트워크 우선
 //          (fetch(req, { cache: 'no-store' }) → 실패 시에만 캐시 폴백) · install skipWaiting · activate 구버전 캐시 즉시 삭제 + clients.claim
-const CACHE_VERSION = 'teamlook-app-v3.3.0';
+const CACHE_VERSION = 'teamlook-app-v3.3.1';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -25,6 +25,7 @@ const PRECACHE = [
   './version.json',
   './data/live_news.json',
   './data/live_matches.json',
+  './data/agency_info.json',
   './assets/stadium-bg.jpg',
   './assets/news-fallback-football.jpg',
   './assets/news-fallback-basketball.jpg',

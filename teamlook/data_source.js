@@ -1090,7 +1090,7 @@ export const STANDINGS_TAB_META = {
 export const STANDING_ZONES = {
   kleague1: [
     { from: 1, to: 3, tone: 'rose', label: '1~3위 AFC 챔피언스리그' },
-    { from: 4, to: 6, tone: 'mint', label: '4~6위 파이널A' },
+    // v3.3.1 — K리그1 파이널 A는 1~6위 전체(공식 스플릿) → 그룹 헤더로 표시하고, 4~6위만 따로 '파이널A'라던 범례는 제거
     { from: 10, to: 12, tone: 'slate', label: '10~12위 강등 · 승강 플레이오프' },
   ],
   kleague2: [

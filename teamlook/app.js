@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.0';
+} from './data_source.js?v=3.3.1';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
-} from './relay_engine.js?v=3.3.0';
-import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.0';
-import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.0';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.0';
+} from './relay_engine.js?v=3.3.1';
+import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.1';
+import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.1';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.1';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -19,12 +19,12 @@ import {
   buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
   flowOptionsOf, flowTagOf,
-} from './v3_data.js?v=3.3.0';
+} from './v3_data.js?v=3.3.1';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.3.1';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -89,6 +89,8 @@ const LIVE_MATCHES = {
   // v3.3.0 — 공식 /standings 순위표 · SportsAPI Pro 축구 프리뷰(예정 경기 10항목 근거)
   standings: null,
   previews: null,
+  // v3.3.1 — 에이전시 v2 무과금 공개 경기 정보(최근 5경기·상대전적·리그 순위·휴식일·뉴스 헤드라인·예상 라인업)
+  agency: null,
   fetches: 0,
   lastFetchT: 0,
   bucketMs: 5 * 60 * 1000,
@@ -606,6 +608,7 @@ function applyLiveMatches(payload) {
   LIVE_MATCHES.counts = { total: realMatches.length, bySport };
   shell.dataset.liveMatches = 'live';
   shell.dataset.liveMatchesCount = String(realMatches.length);
+  applyAgencyVenue(); // v3.3.1 — 공개 경기 정보가 있으면 경기장 한글명으로 보강
   // v3.2.7 — 변동이 있을 때만 인앱 슬라이드 팝업 + 알림음
   if (changes.length) handleLiveChanges(changes);
   return true;
@@ -3854,6 +3857,54 @@ function normalizeStandingsTab(id) {
   if (id === 'nba') return 'nba_east'; // v2.7 이하 저장값 → 동부
   return STANDINGS_TAB_META[id] ? id : 'kleague1';
 }
+// v3.3.1 — 스플릿 리그(파이널 A/B 등) 순위표 정리: API-Sports 는 group 별로 rank 를 1부터 다시 매겨 준다.
+//   · K리그1처럼 같은 rank 가 여러 group 에 중복되면 group(API 응답 순서)별로 묶어 전체 순위를 1..N 연속으로 다시 매긴다.
+//   · MLB처럼 group 표기가 섞여도 rank 가 1..N 로 유일·연속이면 분할하지 않고 단일 표를 그대로 둔다.
+function standingsGroupLabel(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/championship\s*round/i.test(s)) return '파이널 A';
+  if (/relegation\s*round/i.test(s)) return '파이널 B';
+  const i = s.indexOf(':');
+  return (i >= 0 ? s.slice(i + 1) : s).trim();
+}
+function normalizeRealStandingsRows(lg) {
+  const src = Array.isArray(lg && lg.rows) ? lg.rows.filter(Boolean) : [];
+  if (!src.length) return { rows: [], groups: [] };
+  const seen = new Set();
+  let dup = false;
+  for (const r of src) {
+    const k = Number(r.rank) || 0;
+    if (k > 0 && seen.has(k)) dup = true;
+    if (k > 0) seen.add(k);
+  }
+  const byGroup = new Map();
+  for (const r of src) {
+    const key = String(r.group || '');
+    if (!byGroup.has(key)) byGroup.set(key, []);
+    byGroup.get(key).push({ ...r });
+  }
+  if (!dup || byGroup.size < 2) {
+    const rows = src
+      .map((r, i) => ({ ...r, groupRank: Number(r.rank) || i + 1, rank: Number(r.rank) || i + 1 }))
+      .sort((a, b) => a.rank - b.rank);
+    return { rows, groups: [] };
+  }
+  const rows = [];
+  const groups = [];
+  for (const [key, list] of byGroup) {
+    const sorted = list.slice().sort((a, b) => (Number(a.rank) || 999) - (Number(b.rank) || 999));
+    const from = rows.length + 1;
+    for (const r of sorted) {
+      const groupRank = Number(r.rank) || (rows.length - from + 2);
+      rows.push({ ...r, group: key, groupRank, rank: rows.length + 1, groupLabel: standingsGroupLabel(key) });
+    }
+    const label = standingsGroupLabel(key) || key || `그룹 ${groups.length + 1}`;
+    groups.push({ key, label, from, to: rows.length });
+  }
+  return { rows, groups };
+}
+
 // v3.3.0 — 공식 API-Sports /standings 실데이터(있으면 실데이터, 없으면 null → 가짜 숫자 대신 정직한 안내)
 function realStandingsData(tabId) {
   const st = LIVE_MATCHES.standings;
@@ -3874,22 +3925,25 @@ function realStandingsTable(tabId) {
   const base = STANDINGS[tabId] || STANDINGS.kleague1;
   const meta = STANDINGS_TAB_META[tabId] || { label: base.name || tabId };
   const season = String(lg.season_label || (lg.season != null ? `${lg.season} 시즌` : ''));
+  const norm = normalizeRealStandingsRows(lg);
   return {
     ...base, id: tabId, leagueId: tabId, name: meta.label || base.name, sport,
-    rows: lg.rows, real: true,
-    note: `공식 API 순위표 · ${season || '시즌 정보 없음'} (무료 API 키 제공 최신 시즌) · ${lg.updated_at ? fmtDate(lg.updated_at) : ''} 갱신`,
+    rows: norm.rows, groups: norm.groups, real: true,
+    note: `공식 API 순위표 · ${season || '시즌 정보 없음'} (무료 API 키 제공 최신 시즌)${norm.groups.length ? ` · ${norm.groups.map((g) => `${g.label} ${g.from}~${g.to}위`).join(' / ')}` : ''} · ${lg.updated_at ? fmtDate(lg.updated_at) : ''} 갱신`,
     seasonOverride: season,
   };
 }
 // v3.3.0 — 실데이터 순위표에서 팀 한 팀의 순위 행 찾기 (15개 표 전체 검색)
+// v3.3.1 — 표시용 정규화(스플릿 연속 순위)를 거친 행으로 찾는다.
 function realStandingOfTeam(teamId) {
   const st = LIVE_MATCHES.standings;
   if (!st || !st.leagues || typeof st.leagues !== 'object') return null;
   for (const id of Object.keys(st.leagues)) {
     const lg = st.leagues[id];
-    const rows = (lg && lg.rows) || [];
-    const idx = rows.findIndex((r) => r && r.teamId === teamId);
-    if (idx >= 0) return { tabId: id, lg, row: rows[idx], rank: rows[idx].rank || idx + 1, total: rows.length };
+    if (!lg || !Array.isArray(lg.rows)) continue;
+    const norm = normalizeRealStandingsRows(lg);
+    const idx = norm.rows.findIndex((r) => r && r.teamId === teamId);
+    if (idx >= 0) return { tabId: id, lg, row: norm.rows[idx], rank: norm.rows[idx].rank || idx + 1, total: norm.rows.length };
   }
   return null;
 }
@@ -4126,7 +4180,7 @@ function renderStandings() {
       </div>
       <div class="stand-scroll-wrap">
         <div class="stand-scroll" data-testid="stand-scroll">
-          <div class="stand-table mode-${mode}${offrank ? ' is-offrank' : ''}" style="${gridStyle}" data-testid="standings-table" data-league="${esc(tabId)}" data-mode="${mode}" data-sort-key="${esc(sort.key)}" data-sort-dir="${esc(sort.dir)}">
+          <div class="stand-table mode-${mode}${offrank ? ' is-offrank' : ''}" style="${gridStyle}" data-testid="standings-table" data-league="${esc(tabId)}" data-mode="${mode}" data-sort-key="${esc(sort.key)}" data-sort-dir="${esc(sort.dir)}" data-groups="${tbl.groups ? tbl.groups.length : 0}">
             <div class="st-row st-head" role="row">
               <button class="st-cell st-th rank ${sort.key === 'rank' ? 'active' : ''}" type="button" data-act="sort-standings" data-key="rank" aria-label="순위로 정렬" data-testid="sort-rank"><span class="st-th-label">순위</span>${standSortInd(sort.key === 'rank', sort.dir)}</button>
               <span class="st-cell st-th team"><span class="st-th-label">팀</span></span>
@@ -4136,6 +4190,9 @@ function renderStandings() {
               const zone = standingZoneOf(tabId, r.rank);
               const zCls = zone ? ` zone-${zone.tone}` : '';
               const zAttr = zone ? ` data-zone="${zone.tone}"` : '';
+              // v3.3.1 — 스플릿 리그(파이널 A/B) 그룹 헤더: 기본 '순위' 정렬일 때만 그룹 첫 행 앞에 붙인다
+              const grp = !offrank && tbl.groups && tbl.groups.length ? tbl.groups.find((g) => g.from === r.rank) : null;
+              const groupHead = grp ? `<div class="st-group-head" role="row" data-group="${esc(grp.key)}" data-testid="st-group-head-${grp.from}"><span class="st-group-name">${esc(grp.label)}</span><span class="st-group-range">${grp.from}~${grp.to}위</span></div>` : '';
               const numCells = cols.map((c) => {
                 const hl = hlMap[c.key];
                 const cls = ['st-cell', 'num'];
@@ -4145,7 +4202,7 @@ function renderStandings() {
                 else if (hl && hl.min.has(r.teamId)) { cls.push('is-min'); hlAttr = ' data-hl="min"'; }
                 return `<span class="${cls.join(' ')}" data-col="${c.key}"${hlAttr}>${esc(standingCellText(c.key, r))}</span>`;
               }).join('');
-              return `<div class="st-row st-click${zCls}"${zAttr} role="button" tabindex="0" data-act="open-team-sheet" data-team="${r.teamId}" aria-label="${esc(TEAMS[r.teamId].name)} 팀 정보 보기" data-testid="st-row-${r.teamId}">
+              return `${groupHead}<div class="st-row st-click${zCls}"${zAttr} role="button" tabindex="0" data-act="open-team-sheet" data-team="${r.teamId}"${r.groupRank ? ` data-group-rank="${r.groupRank}"` : ''} aria-label="${esc(TEAMS[r.teamId].name)} 팀 정보 보기" data-testid="st-row-${r.teamId}">
             <span class="st-cell rank"><span class="st-rank-n">${r.rank}</span></span>
             <span class="st-cell team">${emblem(r.teamId, 18)}<span class="st-team-name">${esc(standingsTeamShort(r.teamId))}</span></span>
             ${numCells}
@@ -5149,32 +5206,113 @@ function previewInfoOf(m) {
   const pv = LIVE_MATCHES.previews;
   return pv && typeof pv === 'object' && pv[m.id] && typeof pv[m.id] === 'object' ? pv[m.id] : null;
 }
+// v3.3.1 — 에이전시 v2 무과금 유틸에서 추린 공개 경기 정보(./data/agency_info.json).
+//   화이트리스트 필드(최근 5경기·상대전적 H2H·리그 순위·휴식일·뉴스 헤드라인·예상 라인업·경기장)만 읽는다.
+const AGENCY_INFO = { url: './data/agency_info.json', loaded: false, error: false, updatedAt: '', sourceDate: '', games: null };
+function agencyInfoOf(m) {
+  const ag = LIVE_MATCHES.agency;
+  if (!m || !ag || !ag.games || typeof ag.games !== 'object') return null;
+  const g = ag.games[m.id];
+  return g && typeof g === 'object' ? g : null;
+}
+function agencyRecentRec(f) {
+  if (!f || !f.n) return null;
+  const n = Number(f.n) || 0;
+  if (!n) return null;
+  const avgFor = typeof f.avgFor === 'number' ? f.avgFor : null;
+  const avgAgainst = typeof f.avgAgainst === 'number' ? f.avgAgainst : null;
+  const ts = f.lastDate ? Math.floor(Date.parse(`${f.lastDate}T12:00:00+09:00`) / 1000) : null;
+  return {
+    n, wins: Number(f.w) || 0, losses: Number(f.l) || 0, draws: Number(f.d) || 0,
+    avgFor: avgFor != null ? avgFor : 0, avgAgainst: avgAgainst != null ? avgAgainst : 0,
+    avgTotal: (avgFor || 0) + (avgAgainst || 0), diff: (avgFor || 0) - (avgAgainst || 0),
+    form: String(f.form || ''), lastTs: ts, fromAgency: true,
+  };
+}
+function agencyStandingOf(ag, side) {
+  const st = ag && ag.standings;
+  const s = st && (side === 'home' ? st.home : st.away);
+  if (!s || s.rank == null) return null;
+  return {
+    tabId: ag.id, agency: true, rank: Number(s.rank), total: st.totalTeams != null ? Number(st.totalTeams) : null,
+    lg: { season_label: st.label || '리그 순위' },
+    row: { p: s.games != null ? s.games : null, w: s.wins != null ? s.wins : null, d: s.draws != null ? s.draws : null, l: s.losses != null ? s.losses : null, pts: s.pts != null ? s.pts : null, gf: s.gf, ga: s.ga },
+  };
+}
+function applyAgencyVenue() {
+  const ag = LIVE_MATCHES.agency;
+  if (!ag || !ag.games) return;
+  for (const m of MATCHES) {
+    const g = ag.games[m.id];
+    if (g && g.venue && String(g.venue).trim()) m.venue = String(g.venue).trim();
+  }
+}
+async function loadAgencyInfo(force = false) {
+  if (AGENCY_INFO.loaded && !force) return true;
+  try {
+    const stamp = force ? Date.now() : Math.floor(Date.now() / 300000);
+    const res = await fetch(`${AGENCY_INFO.url}?v=${APP_VERSION}&t=${stamp}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`agency info http ${res.status}`);
+    const data = await res.json();
+    if (!data || data.schema !== 'teamlook-agency-info-v1' || !data.games || typeof data.games !== 'object') throw new Error('agency info invalid');
+    LIVE_MATCHES.agency = data;
+    AGENCY_INFO.games = data.games;
+    AGENCY_INFO.updatedAt = data.updated_at || '';
+    AGENCY_INFO.sourceDate = data.source_date || '';
+    AGENCY_INFO.loaded = true;
+    AGENCY_INFO.error = false;
+    applyAgencyVenue();
+    const r = ui.route || parseRoute();
+    if (LIVE_MATCHES.loaded && ['match', 'home', 'schedule'].includes(r.name) && !ui.sheet) {
+      const top = viewEl.scrollTop;
+      render();
+      viewEl.scrollTop = top;
+    }
+    return true;
+  } catch (err) {
+    AGENCY_INFO.error = true;
+    return false;
+  }
+}
 function upcomingDataOf(m) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
   const pi = previewInfoOf(m);
-  const hr = aggregateRecent(teamRecentGames(m, 'home'));
-  const ar = aggregateRecent(teamRecentGames(m, 'away'));
-  const hst = realStandingOfTeam(m.homeId);
-  const ast = realStandingOfTeam(m.awayId);
+  const ag = agencyInfoOf(m);
+  let hr = aggregateRecent(teamRecentGames(m, 'home'));
+  let ar = aggregateRecent(teamRecentGames(m, 'away'));
+  // v3.3.1 — 공개 경기 정보의 최근 5경기 기록이 더 완전하면 그쪽을 쓴다 (TEAMLOOK 자체 기록의 쿼터 점수는 보존)
+  const ahr = ag && ag.form ? agencyRecentRec(ag.form.home) : null;
+  const aar = ag && ag.form ? agencyRecentRec(ag.form.away) : null;
+  if (ahr && (!hr || ahr.n > hr.n)) hr = { ...ahr, qFor: hr && hr.qFor && hr.qFor.some((x) => x > 0) ? hr.qFor : undefined };
+  if (aar && (!ar || aar.n > ar.n)) ar = { ...aar, qFor: ar && ar.qFor && ar.qFor.some((x) => x > 0) ? ar.qFor : undefined };
+  let hst = realStandingOfTeam(m.homeId);
+  let ast = realStandingOfTeam(m.awayId);
+  if (ag && ag.standings) {
+    const ah = agencyStandingOf(ag, 'home');
+    const aa = agencyStandingOf(ag, 'away');
+    if (ah && !hst) hst = ah;
+    if (aa && !ast) ast = aa;
+  }
   const kickTs = Math.floor(new Date(m.kickoff).getTime() / 1000);
-  return { h, a, pi, hr, ar, hst, ast, kickTs };
+  return { h, a, pi, ag, hr, ar, hst, ast, kickTs };
 }
 function buildUpcomingPreview(m) {
-  const { h, a, pi, hr, ar, hst, ast, kickTs } = upcomingDataOf(m);
+  const { h, a, pi, ag, hr, ar, hst, ast, kickTs } = upcomingDataOf(m);
   const items = [];
   const push = (key, title, ok, value, note) => items.push({ key, title, ok: !!ok, value, note: note || '' });
 
   // 01 최근 폼
   if (hr || ar) {
-    const part = (rec, t) => (rec ? `${t.short} ${rec.wins}승 ${rec.losses}패` : `${t.short} 집계 중`);
+    const recLine = (rec) => `${rec.wins}승 ${rec.draws ? `${rec.draws}무 ` : ''}${rec.losses}패`;
+    const part = (rec, t) => (rec ? `${t.short} ${recLine(rec)}` : `${t.short} 집계 중`);
     push('form', '최근 폼', true, `${part(hr, h)} · ${part(ar, a)}`, `최근 ${(hr ? hr.n : 0) + (ar ? ar.n : 0)}경기 실제 결과 기준`);
   } else push('form', '최근 폼', false, '집계 중', '최근 경기 기록이 아직 모이지 않았어요');
 
   // 02 홈/원정 성적
   if (hst || ast) {
     const part = (st, t) => (st ? `${t.short} ${st.rank}위 (${st.row.w || 0}승 ${st.row.d != null ? `${st.row.d}무 ` : ''}${st.row.l || 0}패)` : `${t.short} 순위 미제공`);
-    push('homeaway', '홈/원정 성적', true, `${part(hst, h)} / ${part(ast, a)}`, '공식 순위표 기준');
+    push('homeaway', '홈/원정 성적', true, `${part(hst, h)} / ${part(ast, a)}`, '리그 순위표 기준');
   } else push('homeaway', '홈/원정 성적', false, '집계 중', '공식 순위표 데이터가 아직 없어요');
 
   // 03 평균 득실점
@@ -5190,14 +5328,18 @@ function buildUpcomingPreview(m) {
   } else push('rhythm', '공격/수비 리듬', false, '집계 중', '쿼터별 기록이 아직 없어요');
 
   // 05 상대전적 (H2H)
+  const agH2h = ag && ag.h2h && ag.h2h.n ? ag.h2h : null;
   if (pi && pi.h2h && typeof pi.h2h === 'object') {
     push('h2h', '상대전적 (H2H)', true, `${h.short} ${pi.h2h.home != null ? pi.h2h.home : 0}승 · 무 ${pi.h2h.draw != null ? pi.h2h.draw : 0} · ${a.short} ${pi.h2h.away != null ? pi.h2h.away : 0}승`, '최근 맞대결 누적');
+  } else if (agH2h) {
+    const unit = m.sport === 'basketball' ? '점' : m.sport === 'football' ? '골' : '';
+    push('h2h', '상대전적 (H2H)', true, `${h.short} ${agH2h.homeW}승 · 무 ${agH2h.draw} · ${a.short} ${agH2h.awayW}승`, `최근 ${agH2h.n}경기 맞대결 누적${agH2h.avgTotal != null ? ` · 평균 합산 ${fmt1(agH2h.avgTotal)}${unit}` : ''}`);
   } else push('h2h', '상대전적 (H2H)', false, '미제공', '맞대결 기록을 아직 받지 못했어요');
 
   // 06 순위 격차
   if (hst && ast) {
     const gap = hst.rank - ast.rank;
-    push('rank', '순위 격차', true, `${h.short} ${hst.rank}위 vs ${a.short} ${ast.rank}위`, gap === 0 ? '같은 순위' : `${gap < 0 ? h.short : a.short}가 ${Math.abs(gap)}계단 위`);
+    push('rank', '순위 격차', true, `${h.short} ${hst.rank}위 vs ${a.short} ${ast.rank}위`, gap === 0 ? '같은 순위' : `${gap < 0 ? h.short : a.short}${josaOf(gap < 0 ? h.short : a.short, '이', '가')} ${Math.abs(gap)}계단 위`);
   } else if (hst || ast) push('rank', '순위 격차', false, '한쪽 순위만 확인', '두 팀 순위가 모두 있어야 비교할 수 있어요');
   else push('rank', '순위 격차', false, '미제공', '공식 순위표 데이터가 아직 없어요');
 
@@ -5207,18 +5349,30 @@ function buildUpcomingPreview(m) {
       const d = rec ? restDaysOf(rec.lastTs, kickTs) : null;
       return `${t.short} ${d == null ? '—' : d <= 1 ? '연전' : d === 2 ? '1일 휴식' : `${d - 1}일 휴식`}`;
     };
-    push('rest', '휴식일 · 일정 밀도', true, `${restTxt(hr, h)} · ${restTxt(ar, a)}`, '직전 경기일 기준');
+    const rg = ag && ag.rest ? ag.rest : null;
+    const restNote = rg
+      ? `직전 경기일 기준 · 최근 10일 ${h.short} ${rg.home ? rg.home.games10 : '—'}경기 / ${a.short} ${rg.away ? rg.away.games10 : '—'}경기${(rg.home && rg.home.b2b) || (rg.away && rg.away.b2b) ? ' · 연전 있음' : ' · 연전 없음'}`
+      : '직전 경기일 기준';
+    push('rest', '휴식일 · 일정 밀도', true, `${restTxt(hr, h)} · ${restTxt(ar, a)}`, restNote);
   } else push('rest', '휴식일 · 일정 밀도', false, '집계 중', '직전 경기일 기록이 없어요');
 
   // 08 결장 · 부상
   const inj = (m.preview && Array.isArray(m.preview.injuries) ? m.preview.injuries : []).filter(Boolean);
+  const agInj = ag && Array.isArray(ag.injuriesNews) ? ag.injuriesNews.filter((x) => x && x.title) : [];
   if (inj.length) push('injuries', '결장 · 부상 현황', true, inj.map((x) => `${x[1]} ${x[2]}`).slice(0, 3).join(' · '), `총 ${inj.length}명`);
+  else if (agInj.length) push('injuries', '결장 · 부상 현황', true, agInj.slice(0, 2).map((x) => `${x.title}${x.publisher ? ` (${x.publisher})` : ''}`).join(' / '), `최근 공개 뉴스 헤드라인 ${agInj.length}건 · 공식 부상자 명단 아님`);
   else push('injuries', '결장 · 부상 현황', false, '미제공', '공식 부상자 명단을 아직 받지 못했어요');
 
   // 09 예상 라인업 상태
   const lu = pi && pi.lineups && typeof pi.lineups === 'object' ? pi.lineups : null;
+  const agLu = ag && ag.lineups && typeof ag.lineups === 'object' ? ag.lineups : null;
+  const agLuH = agLu && agLu.home && Array.isArray(agLu.home.starters) ? agLu.home.starters : [];
+  const agLuA = agLu && agLu.away && Array.isArray(agLu.away.starters) ? agLu.away.starters : [];
   if (lu && ((lu.home && lu.home.length) || (lu.away && lu.away.length))) {
     push('lineup', '예상 라인업', true, `${h.short} ${lu.home ? lu.home.length : 0}명 · ${a.short} ${lu.away ? lu.away.length : 0}명`, pi.lineups_confirmed ? '공식 발표' : '예상 선발 발표됨');
+  } else if (agLuH.length || agLuA.length) {
+    const fm = [agLu.home && agLu.home.formation ? `${h.short} ${agLu.home.formation}` : '', agLu.away && agLu.away.formation ? `${a.short} ${agLu.away.formation}` : ''].filter(Boolean).join(' · ');
+    push('lineup', '예상 라인업', true, `${h.short} ${agLuH.length}명 · ${a.short} ${agLuA.length}명`, `예상 선발 명단${fm ? ` · ${fm}` : ''}`);
   } else push('lineup', '예상 라인업', false, '발표 전', '경기 전 공식·예상 라인업이 아직 공개되지 않았어요');
 
   // 10 종합 관전 포인트
@@ -5258,26 +5412,49 @@ function upcomingH2hCardHtml(m) {
   const d = upcomingDataOf(m);
   const pi = d.pi;
   const h2 = pi && pi.h2h && typeof pi.h2h === 'object' ? pi.h2h : null;
-  const body = h2
-    ? `<div class="h2h-split" data-testid="upcoming-h2h-values">
+  const ag = d.ag && d.ag.h2h && d.ag.h2h.n ? d.ag.h2h : null;
+  let body = '';
+  let sub = '집계 중';
+  if (h2) {
+    sub = '최근 맞대결 누적';
+    body = `<div class="h2h-split" data-testid="upcoming-h2h-values">
         <div class="h2h-side home"><span>${esc(d.h.short)} 승</span><b>${h2.home != null ? h2.home : 0}</b></div>
         <div class="h2h-side draw"><span>무승부</span><b>${h2.draw != null ? h2.draw : 0}</b></div>
         <div class="h2h-side away"><span>${esc(d.a.short)} 승</span><b>${h2.away != null ? h2.away : 0}</b></div>
-      </div>`
-    : `<p class="mi-empty" data-testid="upcoming-h2h-empty">맞대결(H2H) 기록 미제공 · 아직 수집되지 않았어요</p>`;
+      </div>`;
+  } else if (ag) {
+    // v3.3.1 — 공개 경기 정보의 상대전적(최근 20경기 승무패 + 최근 5경기 스코어)
+    sub = `최근 ${ag.n}경기 맞대결 누적`;
+    const unit = m.sport === 'basketball' ? '점' : m.sport === 'football' ? '골' : '';
+    const rows = Array.isArray(ag.rows) ? ag.rows : [];
+    body = `<div class="h2h-split" data-testid="upcoming-h2h-values">
+        <div class="h2h-side home"><span>${esc(d.h.short)} 승</span><b>${ag.homeW != null ? ag.homeW : 0}</b></div>
+        <div class="h2h-side draw"><span>무승부</span><b>${ag.draw != null ? ag.draw : 0}</b></div>
+        <div class="h2h-side away"><span>${esc(d.a.short)} 승</span><b>${ag.awayW != null ? ag.awayW : 0}</b></div>
+      </div>
+      ${ag.avgTotal != null ? `<p class="h2h-avg" data-testid="upcoming-h2h-avg">최근 ${ag.n}경기 평균 합산 ${fmt1(ag.avgTotal)}${unit}</p>` : ''}
+      ${rows.length ? `<ul class="h2h-list h2h-recent" data-testid="upcoming-h2h-recent">${rows.map((r) => {
+        const sa = Number(r.scoreA) || 0, sb = Number(r.scoreB) || 0;
+        return `<li class="h2h-row"><span class="h2h-date">${esc(String(r.date || '').slice(2).replace(/-/g, '.'))}</span><span class="h2h-team l${sa > sb ? ' win' : ''}">${esc(r.teamA || '')}</span><span class="h2h-score">${esc(String(r.scoreA))} : ${esc(String(r.scoreB))}</span><span class="h2h-team r${sb > sa ? ' win' : ''}">${esc(r.teamB || '')}</span></li>`;
+      }).join('')}</ul>` : ''}`;
+  } else {
+    body = `<p class="mi-empty" data-testid="upcoming-h2h-empty">맞대결(H2H) 기록 미제공 · 아직 수집되지 않았어요</p>`;
+  }
   return `<section class="card" data-testid="upcoming-h2h">
-    <div class="card-head"><h2>상대전적 (H2H)</h2><span class="sub">${h2 ? '최근 맞대결 누적' : '집계 중'}</span></div>
+    <div class="card-head"><h2>상대전적 (H2H)</h2><span class="sub">${esc(sub)}</span></div>
     ${body}
   </section>`;
 }
 function upcomingFormCardHtml(m) {
   const d = upcomingDataOf(m);
+  const unit = m.sport === 'football' ? '골' : m.sport === 'basketball' ? '점' : '';
   const rowHtml = (rec, t) => {
     if (!rec) return `<div class="pv-form-row" data-testid="upcoming-form-${esc(t.id)}"><strong>${esc(t.short)}</strong><span class="pv-form-none">최근 경기 기록 집계 중</span></div>`;
+    const recTxt = `${rec.wins}승 ${rec.draws ? `${rec.draws}무 ` : ''}${rec.losses}패`;
     return `<div class="pv-form-row" data-testid="upcoming-form-${esc(t.id)}">
       <strong>${esc(t.short)}</strong>
-      <span class="pv-form-rec">최근 ${rec.n}경기 <b>${rec.wins}승 ${rec.losses}패</b></span>
-      <span class="pv-form-avg">평균 <b>${fmt1(rec.avgFor)}</b>점 · 실점 <b>${fmt1(rec.avgAgainst)}</b>점</span>
+      <span class="pv-form-rec">최근 ${rec.n}경기 <b>${recTxt}</b></span>
+      <span class="pv-form-avg">평균 <b>${fmt1(rec.avgFor)}</b>${unit} · 실점 <b>${fmt1(rec.avgAgainst)}</b>${unit}</span>
     </div>`;
   };
   const pi = d.pi;
@@ -5304,12 +5481,14 @@ function upcomingRankCardHtml(m) {
     const r = st.row;
     return `<div class="pv-rank-row" data-testid="upcoming-rank-${esc(t.id)}">
       <strong>${esc(t.short)}</strong>
-      <span class="pv-rank-no">${st.rank}위</span>
-      <span class="pv-rank-rec">${r.p != null ? `${r.p}경기 ` : ''}${r.w != null ? `${r.w}승 ` : ''}${r.d != null ? `${r.d}무 ` : ''}${r.l != null ? `${r.l}패` : ''}${r.pts != null ? ` · ${r.pts}점` : ''}</span>
+      <span class="pv-rank-no">${st.rank}위${st.total ? ` <em class="pv-rank-total">/ ${st.total}팀</em>` : ''}</span>
+      <span class="pv-rank-rec">${r.p != null ? `${r.p}경기 ` : ''}${r.w != null ? `${r.w}승 ` : ''}${r.d != null ? `${r.d}무 ` : ''}${r.l != null ? `${r.l}패` : ''}${r.pts != null ? ` · ${r.pts}점` : ''}${m.sport === 'basketball' && r.gf != null && r.ga != null ? ` · 평균 ${fmt1(r.gf)}득점 ${fmt1(r.ga)}실점` : ''}</span>
     </div>`;
   };
+  const isAg = (d.hst && d.hst.agency) || (d.ast && d.ast.agency);
+  const sub = isAg ? '리그 순위표' : `공식 순위표 · ${esc((d.hst && d.hst.lg.season_label) || (d.ast && d.ast.lg.season_label) || '시즌 정보 없음')}`;
   return `<section class="card" data-testid="upcoming-rank">
-    <div class="card-head"><h2>순위</h2><span class="sub">공식 순위표 · ${esc((d.hst && d.hst.lg.season_label) || (d.ast && d.ast.lg.season_label) || '시즌 정보 없음')}</span></div>
+    <div class="card-head"><h2>순위</h2><span class="sub">${sub}</span></div>
     ${rowHtml(d.hst, d.h)}
     ${rowHtml(d.ast, d.a)}
   </section>`;
@@ -8152,6 +8331,8 @@ function matchInfoWeatherCardHtml(m) {
 
 function matchInfoInjuriesCardHtml(m) {
   const list = m.preview && Array.isArray(m.preview.injuries) ? m.preview.injuries.filter(Boolean) : [];
+  const ag = agencyInfoOf(m);
+  const news = !list.length && ag && Array.isArray(ag.injuriesNews) ? ag.injuriesNews.filter((x) => x && x.title) : [];
   const inner = list.length
     ? `<ul class="injury-list" data-testid="mi-injuries-list">${list
         .map(([tid, name, status, reason]) => `<li class="injury-row">
@@ -8159,18 +8340,25 @@ function matchInfoInjuriesCardHtml(m) {
           ${reason ? `<p class="inj-reason">${esc(reason)}</p>` : ''}
         </li>`)
         .join('')}</ul>`
-    : `<p class="mi-empty" data-testid="mi-injuries-empty">등록된 부상자 정보 없음</p>`;
+    : news.length
+      ? `<ul class="injury-list" data-testid="mi-injuries-list">${news
+          .map((x) => `<li class="injury-row">
+          <div class="inj-top"><span class="inj-tag doubt">뉴스</span><strong>${esc(x.title)}</strong>${x.publisher ? `<span class="inj-team">${esc(x.publisher)}</span>` : ''}</div>
+          <p class="inj-reason">${esc(x.date || '')}${x.link ? ` · <a class="inj-link" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">기사 보기</a>` : ''}</p>
+        </li>`)
+          .join('')}</ul>`
+      : `<p class="mi-empty" data-testid="mi-injuries-empty">등록된 부상자 정보 없음</p>`;
   return `<section class="card mi-card" data-testid="mi-card-injuries">
-    <div class="card-head"><h2><span class="mi-head-ico">${ico('medkit', 15)}</span>부상자</h2></div>
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('medkit', 15)}</span>부상자</h2>${news.length ? '<span class="sub">최근 뉴스 헤드라인 · 공식 명단 아님</span>' : ''}</div>
     ${inner}
   </section>`;
 }
 
-function matchInfoLineupTeamHtml(m, side, starters) {
+function matchInfoLineupTeamHtml(m, side, starters, formation) {
   const teamId = side === 'home' ? m.homeId : m.awayId;
   const team = TEAMS[teamId] || { name: '' };
   return `<div class="mi-lineup-team" data-side="${side}" data-testid="mi-lineup-${side}">
-    <div class="mi-lineup-head">${emblem(teamId, 20)}<strong>${esc(team.name || team.short || '')}</strong><span class="sub">선발 ${starters.length}명</span></div>
+    <div class="mi-lineup-head">${emblem(teamId, 20)}<strong>${esc(team.name || team.short || '')}</strong><span class="sub">선발 ${starters.length}명${formation ? ` · ${esc(formation)}` : ''}</span></div>
     <div class="mi-lineup-names">${starters.map((p) => `<span class="mi-lineup-name">${esc(p.name || '')}</span>`).join('')}</div>
   </div>`;
 }
@@ -8187,7 +8375,14 @@ function matchInfoLineupCardHtml(m) {
     if (hs.length || as.length) {
       inner = `<div class="mi-lineup-wrap" data-testid="mi-lineup-list">${hs.length ? matchInfoLineupTeamHtml(m, 'home', hs) : ''}${as.length ? matchInfoLineupTeamHtml(m, 'away', as) : ''}</div>`;
     } else if (st === 'upcoming') {
-      inner = `<p class="mi-empty" data-testid="mi-lineup-empty">예상 라인업 발표 전</p>`;
+      // v3.3.1 — 공개 경기 정보의 예상 선발 명단(있을 때만)
+      const ag = agencyInfoOf(m);
+      const al = ag && ag.lineups && typeof ag.lineups === 'object' ? ag.lineups : null;
+      const ah = al && al.home && Array.isArray(al.home.starters) ? al.home.starters.map((n) => ({ name: n })) : [];
+      const aa = al && al.away && Array.isArray(al.away.starters) ? al.away.starters.map((n) => ({ name: n })) : [];
+      inner = ah.length || aa.length
+        ? `<div class="mi-lineup-wrap" data-testid="mi-lineup-list">${ah.length ? matchInfoLineupTeamHtml(m, 'home', ah, al.home.formation) : ''}${aa.length ? matchInfoLineupTeamHtml(m, 'away', aa, al.away.formation) : ''}</div>`
+        : `<p class="mi-empty" data-testid="mi-lineup-empty">예상 라인업 발표 전</p>`;
     } else if (m.sport === 'basketball' && detailStateOf(m.id) === 'idle') {
       inner = `<p class="mi-empty" data-testid="mi-lineup-loading">라인업 정보를 불러오는 중…</p>`;
     } else {
@@ -11146,6 +11341,7 @@ applyAppearance();
 render();
 loadLiveNews();
 loadLiveMatches(); // v3.1.0 — API-Sports 실데이터(./data/live_matches.json), 실패 시 샘플 폴백
+loadAgencyInfo(); // v3.3.1 — 에이전시 v2 무과금 공개 경기 정보(예정 경기 프리뷰 빈칸 보강 · 외부 API 호출 0)
 loadArchives(); // v3.2.6 — 날짜별 아카이브(최근 7일 · Worker) — 어제 종료 경기 섹션·날짜 이동 바
 // v3.0.2 — 시작 시 내 예상 채점 · 팬가입 회원의 새 예상 알림 동기화 (끈 항목이면 생성 안 됨)
 syncMyGradeNotifications();

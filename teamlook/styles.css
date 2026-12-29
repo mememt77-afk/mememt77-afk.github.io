@@ -3651,3 +3651,32 @@ html[data-theme="dark"] .attend-day.today .attend-label { color: #C7D8F5; }
 html[data-theme="dark"] .pv-check-row { background: #1A2537; border-color: #263147; }
 html[data-theme="dark"] .h2h-side { background: #1A2537; }
 .live-pop-brand { white-space: nowrap; }
+
+/* ============================================================================
+   v3.3.1 — 순위표 스플릿 그룹 헤더(파이널 A / 파이널 B)
+   · K리그1처럼 group 별로 rank 가 다시 시작되는 리그에서 그룹 첫 행 앞에 붙는 한 줄 머리
+   · 기본 '순위' 정렬일 때만 표시(다른 열 정렬 시 그룹 헤더 숨김)
+   ============================================================================ */
+.stand-table .st-group-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px 7px 12px;
+  background: var(--st-head-bg);
+  border-top: 1px solid var(--st-grid-head);
+  border-bottom: 1px solid var(--st-grid-head);
+  box-shadow: inset 3px 0 0 var(--navy);
+}
+.stand-table .st-row.st-head + .st-group-head { border-top: none; }
+.stand-table .st-group-head .st-group-name { font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.stand-table .st-group-head .st-group-range { font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ============================================================================
+   v3.3.1 — 예정 경기 프리뷰 보강(공개 경기 정보: H2H 최근 5경기 · 순위 팀 수 · 부상 뉴스 링크)
+   ============================================================================ */
+.h2h-avg { margin: 8px 0 2px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); text-align: center; }
+.h2h-recent { margin-top: 6px; border-top: 1px solid var(--line); }
+.h2h-recent .h2h-row { padding: 7px 0; }
+.h2h-recent .h2h-date { font-size: calc(10.5px * var(--fs, 1)); }
+.h2h-recent .h2h-team { font-size: calc(12px * var(--fs, 1)); font-weight: 700; }
+.h2h-recent .h2h-score { font-size: calc(12.5px * var(--fs, 1)); padding: 0 2px; }
+.pv-rank-total { font-style: normal; font-size: 0.78em; font-weight: 700; color: var(--sub); }
+.inj-link { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
