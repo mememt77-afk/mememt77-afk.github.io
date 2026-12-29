@@ -1,4 +1,5 @@
-// TEAMLOOK SPORTS — v3.2.7 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.2.8 API-Sports 실데이터 어댑터
+// · v3.2.8 — 자동 업데이트: 정적 import 를 app.js 와 같은 버전 쿼리(?v=3.2.8)로 맞춘다. 데이터 어댑터 변경 없음.
 // · v3.2.7 — 백그라운드 Web Push 설정 추가: VAPID 공개키(/push/public-key) · 구독/해제/테스트 엔드포인트 상수.
 // · v3.2.6 — 날짜별 아카이브(최근 7일 · Worker KV) 어댑터 추가: /archives.json 색인 · /archive/{YYYY-MM-DD}.json 스냅샷.
 //   아카이브 JSON 은 live_matches.json 과 같은 스키마라 parseLiveMatchesPayload·buildAppMatch 를 그대로 쓴다(추가 API 호출 0).
@@ -15,7 +16,7 @@
 // · v3.1.3 — 팀 로고는 API-Sports CDN(https) 또는 여백 보정 자산(assets/logos/*.png) 경로를 그대로 옮긴다.
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
-import { teamKo } from './team_ko.js';
+import { teamKo } from './team_ko.js?v=3.2.8';
 
 // v3.1.5 — 기본: Cloudflare Worker(teamlook-live-sync · KV) / 폴백: GitHub Pages 스냅샷
 export const LIVE_MATCHES_WORKER_URL = 'https://teamlook-live-sync.mememt77.workers.dev/live_matches.json';

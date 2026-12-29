@@ -2,7 +2,10 @@
 // 다른 앱(GitHub Pages 루트 및 하위 앱들) 캐시와 섞이지 않도록
 // 자기 스코프 안의 GET 요청만 다룬다. 네트워크 우선 + 오프라인 폴백 캐시.
 // v3.2.7 — Web Push 수신(push) → 시스템 알림 표시, 알림 탭(notificationclick) → 열린 탭 포커스 + 해당 경기로 이동
-const CACHE_VERSION = 'teamlook-app-v3.2.7';
+// v3.2.8 — 자동 업데이트 보강: HTML·app.js·styles.css·manifest·version.json 은 HTTP 캐시까지 무시하는 네트워크 우선
+//          (fetch(req, { cache: 'no-store' }) → 실패 시에만 캐시 폴백) · install skipWaiting · activate 구버전 캐시 즉시 삭제 + clients.claim
+const CACHE_VERSION = 'teamlook-app-v3.2.8';
+const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
 const LIVE_MATCHES_PATH = 'data/live_matches.json';
@@ -19,6 +22,7 @@ const PRECACHE = [
   './live_data.js',
   './team_ko.js',
   './manifest.webmanifest',
+  './version.json',
   './data/live_news.json',
   './data/live_matches.json',
   './assets/stadium-bg.jpg',
@@ -78,6 +82,11 @@ self.addEventListener('message', (event) => {
   const data = event.data;
   if (data && (data.type === 'SKIP_WAITING' || data === 'SKIP_WAITING')) {
     self.skipWaiting();
+    return;
+  }
+  // v3.2.8 — 앱이 현재 활성 워커의 캐시 버전을 직접 물어볼 수 있게 한다(진단·QA용)
+  if (data && data.type === 'GET_VERSION' && event.source) {
+    try { event.source.postMessage({ type: 'VERSION', version: CACHE_VERSION }); } catch (err) { /* ignore */ }
   }
 });
 
@@ -127,6 +136,20 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
+// v3.2.8 — 자동 업데이트 대상: HTML · app.js · styles.css · manifest · version.json
+//   이 요청들은 항상 fetch(req, { cache: 'no-store' }) 로 네트워크에서 받고, 실패(오프라인)할 때만 캐시로 폴백한다.
+const NO_STORE_PATHS = [
+  '',
+  'index.html',
+  'app.js',
+  'styles.css',
+  'manifest.webmanifest',
+  VERSION_PATH,
+].map((p) => SCOPE_PATH + p);
+function isNoStoreAsset(pathname) {
+  return NO_STORE_PATHS.indexOf(pathname) !== -1;
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -134,7 +157,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // v3.1.5 — Cloudflare Worker(teamlook-live-sync) 요청은 SW 캐시를 거치지 않고 네트워크 직행(앱에서 cache: 'no-store')
   if (!url.pathname.startsWith(SCOPE_PATH)) return; // 다른 앱 경로는 건드리지 않는다
 
-  // 캐시 키에는 쿼리(?t=)를 넣지 않는다 — 같은 자산은 한 칸만 차지한다
+  // 캐시 키에는 쿼리(?t= · ?v=)를 넣지 않는다 — 같은 자산은 한 칸만 차지한다
   const cacheKey = url.origin + url.pathname;
 
   if (req.mode === 'navigate') {
@@ -148,6 +171,23 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // v3.2.8 — 앱 셸(HTML · app.js · styles.css · manifest · version.json)은 HTTP 캐시까지 무시하는 네트워크 우선.
+  //   실패(오프라인)할 때만 캐시 폴백. 버전 쿼리(?v=3.2.8)가 붙어도 캐시 키는 경로만으로 맞춘다.
+  if (isNoStoreAsset(url.pathname)) {
+    event.respondWith(
+      freshFetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(cacheKey, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(cacheKey, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
     );
     return;
   }

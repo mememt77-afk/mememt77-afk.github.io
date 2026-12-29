@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js';
+} from './data_source.js?v=3.2.8';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
-} from './relay_engine.js';
-import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js';
-import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js';
+} from './relay_engine.js?v=3.2.8';
+import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.2.8';
+import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.2.8';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.2.8';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -19,12 +19,12 @@ import {
   buildTopFanPicks,
   outcomeOfScore, gradePick, pickLabel, buildAnalysis,
   flowOptionsOf, flowTagOf,
-} from './v3_data.js';
+} from './v3_data.js?v=3.2.8';
 
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.7';
+const APP_VERSION = '3.2.8';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1984,6 +1984,11 @@ const PUSH = {
   lastSyncAt: 0,
   lastSubscribeAt: 0,
   lastTest: null,
+  // v3.2.8 — 브라우저 구독(pushManager.getSubscription()) 실제 상태
+  subState: 'unknown', // 'unknown' | 'subscribed' | 'none' | 'unsupported'
+  subEndpointTail: '',
+  subCheckError: '',
+  checkedAt: 0,
 };
 function pushSupported() {
   return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined';
@@ -1998,14 +2003,71 @@ function pushPermissionText() {
   const p = pushPermission();
   return p === 'granted' ? '허용됨' : p === 'denied' ? '차단됨' : p === 'default' ? '아직 안 물어봄' : '지원 안 함';
 }
+// v3.2.8 — 알림 연결 상태 한눈에 보기: 'connected' | 'needs-connect' | 'blocked' | 'off' | 'unsupported'
+function pushUiState() {
+  if (!pushSupported()) return 'unsupported';
+  const perm = pushPermission();
+  if (perm === 'denied') return 'blocked';
+  if (perm === 'granted') {
+    if (state.push && state.push.enabled === true && PUSH.subState !== 'none') return 'connected';
+    return 'needs-connect';
+  }
+  return 'off';
+}
+function pushStateLabel() {
+  const st = pushUiState();
+  if (st === 'connected') return '연결됨';
+  if (st === 'needs-connect') return PUSH.subState === 'subscribed' ? '미연결 · 기기 구독 있음' : '미연결';
+  if (st === 'blocked') return '권한 차단됨';
+  if (st === 'unsupported') return '지원 안 함';
+  return '미연결';
+}
 function pushStatusText() {
   if (!pushSupported()) return '이 브라우저는 백그라운드 알림을 지원하지 않아요';
   const perm = pushPermission();
-  if (state.push && state.push.enabled) {
-    if (perm === 'denied') return '알림 권한이 차단돼 있어요 · 브라우저 설정에서 허용해 주세요';
-    return `연결됨 · 알림 권한 ${pushPermissionText()}`;
+  if (perm === 'denied') return '권한 차단됨 · 브라우저 설정에서 알림을 허용해 주세요';
+  if (perm === 'granted') {
+    if (pushUiState() === 'connected') return '연결됨 · 알림 권한 허용됨';
+    if (PUSH.subState === 'none') return '미연결 · 알림 권한은 허용됐는데 서버 구독이 없어요';
+    if (PUSH.subState === 'subscribed') return '미연결 · 알림 권한 허용됨 · 이 기기 구독은 있지만 스위치가 꺼져 있어요';
+    if (PUSH.subState === 'unsupported') return '미연결 · 이 브라우저는 백그라운드 알림을 지원하지 않아요';
+    return '미연결 · 알림 권한은 허용됨 · 연결 상태 확인 중…';
   }
-  return `알림 권한: ${pushPermissionText()}`;
+  if (perm === 'default') return '미연결 · 아직 알림 권한을 허용하지 않았어요';
+  return '미연결 · 이 브라우저는 알림을 지원하지 않아요';
+}
+// v3.2.8 — 브라우저 구독(pushManager.getSubscription())을 실제로 확인해 상태를 갱신한다.
+//   권한 granted 인데 서버 구독이 없는 경우를 MY 알림 설정 화면에 '백그라운드 알림 연결하기' 로 띄우기 위함.
+//   상태가 바뀌었고 MY 화면이 열려 있으면 한 번만 다시 그린다(무한 렌더 없음).
+async function refreshPushSubscriptionState() {
+  if (!pushSupported()) {
+    PUSH.subState = 'unsupported';
+    return PUSH.subState;
+  }
+  const before = PUSH.subState;
+  let next = 'unknown';
+  try {
+    let reg = swReg || (await navigator.serviceWorker.getRegistration());
+    if (!reg) reg = await Promise.race([navigator.serviceWorker.ready, sleep(2500).then(() => null)]);
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    next = sub ? 'subscribed' : 'none';
+    PUSH.subEndpointTail = sub ? String(sub.endpoint || '').slice(-16) : '';
+    PUSH.subCheckError = '';
+  } catch (err) {
+    next = 'unknown';
+    PUSH.subCheckError = String(err && err.message ? err.message : err).slice(0, 80);
+  }
+  PUSH.subState = next;
+  PUSH.checkedAt = Date.now();
+  if (before !== next && ui.route && ui.route.name === 'my' && !ui.sheet) render();
+  return next;
+}
+// MY 화면을 그릴 때 구독 상태를 가볍게 다시 확인(4초에 한 번만)
+function kickPushSubCheck() {
+  if (!pushSupported()) return;
+  if (!(ui.route && ui.route.name === 'my')) return;
+  if (Date.now() - PUSH.checkedAt < 4000) return;
+  refreshPushSubscriptionState();
 }
 function pushErrorMessage(code) {
   const c = String(code || '');
@@ -2093,6 +2155,9 @@ async function pushSyncSubscription() {
     state.push.subscribedAt = state.push.subscribedAt || Date.now();
     PUSH.lastError = '';
     PUSH.lastSyncAt = Date.now();
+    PUSH.subState = 'subscribed';
+    PUSH.subEndpointTail = String(sub.endpoint || '').slice(-16);
+    PUSH.checkedAt = Date.now();
     saveState();
     return { ok: true, subscribers: data.subscribers };
   } catch (err) {
@@ -2107,16 +2172,25 @@ async function pushEnable() {
   if (!pushSupported()) return { ok: false, error: 'unsupported' };
   if (PUSH.busy) return { ok: false, error: 'busy' };
   PUSH.busy = true;
+  PUSH.lastError = '';
   try {
     let perm = pushPermission();
     if (perm === 'default') {
       try { perm = await Notification.requestPermission(); } catch (err) { perm = 'default'; }
     }
-    if (perm !== 'granted') return { ok: false, error: perm === 'denied' ? 'denied' : 'permission' };
+    if (perm !== 'granted') {
+      PUSH.lastError = perm === 'denied' ? 'denied' : 'permission';
+      return { ok: false, error: perm === 'denied' ? 'denied' : 'permission' };
+    }
     state.push.enabled = true;
     saveState();
     const r = await pushSyncSubscription();
-    if (!r.ok) { state.push.enabled = false; saveState(); return r; }
+    if (!r.ok) {
+      PUSH.lastError = String((r && r.error) || 'subscribe failed').slice(0, 120);
+      state.push.enabled = false;
+      saveState();
+      return r;
+    }
     return { ok: true };
   } catch (err) {
     state.push.enabled = false;
@@ -2141,6 +2215,10 @@ async function pushDisable() {
     }
   } catch (err) { /* ignore */ }
   state.push.endpoint = '';
+  PUSH.subState = 'none';
+  PUSH.subEndpointTail = '';
+  PUSH.lastError = '';
+  PUSH.checkedAt = Date.now();
   saveState();
   return { ok: true };
 }
@@ -2187,17 +2265,32 @@ async function pushSendTest() {
 }
 // 앱 시작 때: 켜 둔 백그라운드 알림이면 브라우저 구독을 확인하고 서버 구독 정보를 최신(관심 경기·항목)으로 맞춘다
 async function pushResumeOnLoad() {
-  if (!state.push || state.push.enabled !== true) return;
-  if (!pushSupported()) { state.push.enabled = false; saveState(); return; }
+  if (!pushSupported()) {
+    if (state.push) { state.push.enabled = false; saveState(); }
+    PUSH.subState = 'unsupported';
+    return;
+  }
+  if (!state.push || state.push.enabled !== true) {
+    // v3.2.8 — 꺼져 있어도 브라우저 구독 상태는 확인해 둔다(권한 허용 + 구독 없음 → 연결하기 안내)
+    if (swReg) refreshPushSubscriptionState();
+    else setTimeout(() => { if (!PUSH.checkedAt) refreshPushSubscriptionState(); }, 1200);
+    return;
+  }
   try {
     const reg = await pushGetRegistration();
     const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
     if (!sub) {
       state.push.enabled = false;
       state.push.endpoint = '';
+      PUSH.subState = 'none';
+      PUSH.checkedAt = Date.now();
       saveState();
+      if (ui.route && ui.route.name === 'my' && !ui.sheet) render();
       return;
     }
+    PUSH.subState = 'subscribed';
+    PUSH.subEndpointTail = String(sub.endpoint || '').slice(-16);
+    PUSH.checkedAt = Date.now();
     await pushSyncSubscription();
   } catch (err) { /* 조용히 유지 */ }
 }
@@ -4219,14 +4312,33 @@ function renderMy() {
   const fs = FONT_SCALE[state.fontSize] ? state.fontSize : 'normal';
   const theme = state.theme === 'light' ? 'light' : 'dark';
   const notifSupported = typeof Notification !== 'undefined';
-  // v3.2.7 — 폰 백그라운드 알림(Web Push) 패널 상태
+  // v3.2.8 — 폰 백그라운드 알림(Web Push) 패널 상태
   const pushOk = pushSupported();
   const pushOn = pushConfiguredOn();
   const pushSubCount = state.subscribedMatches.length;
   const pushNoteText = pushSubCount
     ? `관심 경기 ${pushSubCount}개 · 종 아이콘으로 추가한 경기의 시작·득점·종료를 잠금화면으로 보내드려요`
     : '경기 카드의 종 아이콘을 눌러 관심 경기를 추가하면 시작·득점·종료를 잠금화면으로 보내드려요';
-  const pushLastTest = state.push && state.push.lastTestAt ? ` · 마지막 테스트 ${fmtTime(new Date(state.push.lastTestAt).toISOString())}` : '';
+  const pushLastTest = state.push && state.push.lastTestAt
+    ? ` · 마지막 테스트 ${fmtTime(new Date(state.push.lastTestAt).toISOString())}${state.push.lastTestResult === 'fail' ? ' 실패' : ''}`
+    : '';
+  const pushStateKey = pushUiState();
+  const pushPermNow = pushPermission();
+  let pushCtaHtml = '';
+  if (pushStateKey === 'needs-connect') {
+    const ctaTitle = pushPermNow === 'granted' ? '알림 권한은 허용됐는데 백그라운드 연결이 안 돼 있어요' : '백그라운드 알림을 켜 보세요';
+    const ctaDesc = pushPermNow === 'granted' ? '한 번만 누르면 이 폰을 서버에 등록하고 잠금화면 알림을 받기 시작해요' : '알림 권한을 허용하면 앱을 닫아 둬도 잠금화면으로 알려드려요';
+    pushCtaHtml = `<div class="push-connect-cta" data-testid="push-connect-cta">
+      <div class="push-connect-text"><strong>${ctaTitle}</strong><span>${ctaDesc}</span></div>
+      <button class="btn navy push-connect-btn" type="button" data-act="push-connect" data-testid="push-connect">${ico('bell', 16)} 백그라운드 알림 연결하기</button>
+    </div>`;
+  } else if (pushStateKey === 'blocked') {
+    pushCtaHtml = `<div class="push-blocked" data-testid="push-blocked">${ico('info', 14)} 권한 차단됨 · 폰 설정(브라우저 주소창 자물쇠 → 알림)에서 TEAMLOOK 알림을 허용한 뒤 스위치를 켜 주세요</div>`;
+  }
+  const pushErrRaw = PUSH.lastError || PUSH.subCheckError;
+  const pushErrorHtml = pushErrRaw
+    ? `<p class="push-error" data-testid="push-error">${ico('info', 13)} 마지막 오류: ${esc(PUSH.lastError ? pushErrorMessage(PUSH.lastError) : PUSH.subCheckError)}</p>`
+    : '';
   const swRow = (key, title, desc, opt = {}) => {
     const on = opt.on != null ? !!opt.on : !!state.settings[key];
     const act = opt.act || 'toggle-setting';
@@ -4289,15 +4401,20 @@ function renderMy() {
       <div class="notif-sec" data-testid="notif-sec-match">
         <div class="notif-sec-head"><h3>경기 푸시 알림</h3><span class="notif-sec-tag">알림함 저장 안 함</span></div>
         <p class="notif-sec-note" data-testid="notif-match-note">${ico('info', 13)} 폰 푸시·알림음으로만 울리고 알림함에 저장하지 않아요</p>
-        <!-- v3.2.7 — 폰 백그라운드 알림(Web Push) -->
-        <div class="push-box" data-testid="push-box">
+        <!-- v3.2.8 — 폰 백그라운드 알림(Web Push): 상태 한눈에(연결됨/미연결/권한 차단됨) + 권한 허용 후 구독 없으면 '백그라운드 알림 연결하기' CTA -->
+        <div class="push-box" data-testid="push-box" data-push-state="${pushStateKey}">
           <div class="notif-sec-head"><h3>폰 백그라운드 알림</h3><span class="notif-sec-tag">앱을 닫아도 도착</span></div>
+          <div class="push-status-row">
+            <span class="push-state-pill is-${pushStateKey}" data-testid="push-state">${esc(pushStateLabel())}</span>
+            <span class="push-status-text" data-testid="push-status">${esc(pushStatusText())}${esc(pushLastTest)}</span>
+          </div>
+          ${pushCtaHtml}
+          ${pushErrorHtml}
           <p class="notif-sec-note" data-testid="push-note">${ico('info', 13)} ${esc(pushNoteText)}</p>
           ${swRow('push', '폰 백그라운드 알림 받기', '앱을 꺼 둬도 잠금화면에 알려드려요', { act: 'toggle-push', on: pushOn, testid: 'switch-push' })}
           ${swRow('pushAll', '전체 경기 알림 받기', '관심 경기 말고도 오늘 경기 변동을 알려드려요', { act: 'toggle-push-all', on: !!(state.push && state.push.allLive), testid: 'switch-push-all' })}
           <div class="notif-test-row push-test-row">
             <button class="btn navy" type="button" data-act="push-test" data-testid="push-test" ${pushOk ? '' : 'disabled aria-disabled="true"'} title="${pushOk ? '' : '이 브라우저는 백그라운드 알림을 지원하지 않아요'}">${ico('bell', 16)} 테스트 알림 보내기</button>
-            <span class="sub" data-testid="push-status">${esc(pushStatusText())}${esc(pushLastTest)}</span>
           </div>
         </div>
         <div class="notif-sec-head push-sub-head"><h3>알림 항목</h3><span class="notif-sec-tag">앱 안 · 잠금화면 공통</span></div>
@@ -4359,6 +4476,8 @@ function renderMy() {
       <div class="about-row"><span>데이터</span><b>${LIVE_MATCHES.loaded ? '오늘 경기 일정·스코어 실시간 연동' : '데모 데이터'}</b></div>
       <p class="about-note">오늘 경기 일정·스코어는 최신 상태로 유지되고, 국내 6개 리그 순위표와 실시간 응원톡이 함께 동작합니다.</p>
     </section>
+    <!-- v3.2.8 — MY 맨 아래 작은 현재 버전 표기: 눈으로 최신 여부 즉시 확인 -->
+    <p class="my-version-foot" data-testid="my-version-foot">TEAMLOOK SPORTS · v${esc(APP_VERSION)}</p>
   `;
 }
 
@@ -6314,6 +6433,7 @@ function render() {
   renderTabbar(route);
   viewEl.scrollTop = 0;
   afterRender(route);
+  if (route.name === 'my') kickPushSubCheck();
   shell.dataset.ready = '1';
   shell.dataset.route = route.name;
 }
@@ -9510,8 +9630,20 @@ const ACTIONS = {
         return;
       }
       const r = await pushEnable();
+      await refreshPushSubscriptionState();
       if (ui.route && ui.route.name === 'my') render();
       toast(r && r.ok ? '폰 백그라운드 알림을 켰어요 · 테스트 알림으로 확인해 보세요' : pushErrorMessage(r && r.error));
+    } catch (err) {
+      toast(pushErrorMessage(err && err.message));
+    }
+  },
+  // v3.2.8 — '백그라운드 알림 연결하기' CTA: 권한은 이미 허용됐는데 구독이 없을 때 한 번에 연결
+  'push-connect': async () => {
+    try {
+      const r = await pushEnable();
+      await refreshPushSubscriptionState();
+      if (ui.route && ui.route.name === 'my') render();
+      toast(r && r.ok ? '백그라운드 알림을 연결했어요 · 테스트 알림으로 확인해 보세요' : pushErrorMessage(r && r.error));
     } catch (err) {
       toast(pushErrorMessage(err && err.message));
     }
@@ -9526,6 +9658,7 @@ const ACTIONS = {
   'push-test': async () => {
     try {
       const r = await pushSendTest();
+      await refreshPushSubscriptionState();
       if (ui.route && ui.route.name === 'my') render();
       toast(r && r.ok ? '테스트 알림을 보냈어요 · 잠금화면을 확인해 보세요' : pushErrorMessage(r && r.error));
     } catch (err) {
@@ -10197,11 +10330,22 @@ const REFRESH = {
   swUpdated: false,
   purgedCaches: 0,
   swUpdateCalls: 0,
+  swSkipWaiting: 0, // v3.2.8 — SKIP_WAITING 전송 횟수
+  swVersionMismatch: 0, // v3.2.8 — 서버 version.json 과 앱 버전 불일치 감지 횟수
+  swVersionChecks: 0,
 };
-const SW_UPDATE_COOLDOWN_MS = 10000; // visibilitychange·online 자동 확인은 10초에 한 번만
+// v3.2.8 — 자동 업데이트 엔진
+//   · 앱 시작 직후 + visibilitychange(앱 복귀, 30초 쿨다운) + pageshow + 10분 주기로 reg.update()
+//   · updatefound → installing → installed 되면 대기 없이 SKIP_WAITING
+//   · controllerchange → sessionStorage 1회 리로드 가드로 즉시 최신 버전 반영(무한 리로드 0%)
+//   · 서버 version.json 과 APP_VERSION 이 다르면(구버전 탭) 강제 업데이트 + 1회 리로드
+const SW_UPDATE_COOLDOWN_MS = 30000; // visibilitychange·pageshow·online 자동 확인은 30초에 한 번만
+const SW_PERIODIC_MS = 10 * 60 * 1000; // 10분 주기 reg.update()
+const SW_VERSION_URL = './version.json';
 const SW_RELOAD_GUARD_KEY = 'teamlook.sw.reloadGuard';
 const SW_RELOAD_WINDOW_MS = 30000;
-const SW_RELOAD_MAX = 2; // 30초 안 자동 리로드는 최대 2회 (무한 리로드 방지)
+const SW_RELOAD_MAX = 1; // v3.2.8 — 30초 안 자동 리로드는 최대 1회 (무한 리로드 0% 보장)
+const SW_VERSION_RELOAD_DELAY_MS = 1500; // SKIP_WAITING → controllerchange 를 잠깐 기다린 뒤 1회 리로드
 // 최초 설치(컨트롤러 없음) 때는 controllerchange가 와도 리로드하지 않는다
 const SW_HAD_CONTROLLER = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
 let swReg = null;
@@ -10209,6 +10353,11 @@ let lastSwCheckAt = 0;
 let swReloading = false;
 let swReloadCount = 0;
 let swUpdatePendingDuringRefresh = false;
+let swUpdateWatcherReg = null; // updatefound 감시를 붙인 registration
+let swPeriodicTimer = null; // 10분 주기 타이머
+let swVersion = { server: '', mismatch: false, lastCheckAt: 0, lastError: '', applied: '' };
+let swVersionReloadTimer = null;
+let swHandleChecks = 0; // visibilitychange / pageshow / online / 시작 처리 횟수(진단용)
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -10234,42 +10383,154 @@ function markSwReload() {
     /* sessionStorage를 못 쓰는 환경은 메모리 가드만 사용 */
   }
 }
-function reloadForNewWorker() {
+// v3.2.8 — 새 워커로 한 번만 리로드(sessionStorage 1회 가드).
+//   allowWithoutController=true 는 version.json 불일치 안전장치용(SW 가 없거나 구버전이어도 새 파일을 한 번 받는다)
+function reloadOnce(allowWithoutController = false) {
   if (swReloading) return false;
-  if (!SW_HAD_CONTROLLER) return false; // 최초 설치에서는 리로드하지 않는다
-  if (!swReloadAllowed()) return false; // 무한 리로드 가드
+  if (!allowWithoutController && !SW_HAD_CONTROLLER) return false; // 최초 설치에서는 리로드하지 않는다
+  if (!swReloadAllowed()) return false; // 무한 리로드 가드(30초 안 최대 1회)
   swReloading = true;
   swReloadCount += 1;
   markSwReload();
   window.location.reload();
   return true;
 }
+function reloadForNewWorker() {
+  return reloadOnce(false);
+}
+// v3.2.8 — installing 워커가 installed 상태가 되면 기다리지 않고 SKIP_WAITING 전송
+function watchInstallingWorker(w) {
+  if (!w) return;
+  const sendSkip = () => {
+    if (w.state !== 'installed') return;
+    try {
+      w.postMessage({ type: 'SKIP_WAITING' });
+      REFRESH.swSkipWaiting += 1;
+    } catch (err) {
+      /* ignore */
+    }
+  };
+  if (w.state === 'installed') {
+    sendSkip();
+    return;
+  }
+  w.addEventListener('statechange', () => {
+    if (w.state === 'installed') sendSkip();
+  });
+}
+// v3.2.8 — 새 워커 발견(updatefound) → installing 감시 → installed 즉시 SKIP_WAITING
+function attachSwUpdateWatcher(reg) {
+  if (!reg) return;
+  if (swUpdateWatcherReg === reg) return;
+  swUpdateWatcherReg = reg;
+  try {
+    reg.addEventListener('updatefound', () => {
+      watchInstallingWorker(reg.installing);
+    });
+  } catch (err) {
+    /* ignore */
+  }
+  if (reg.installing) watchInstallingWorker(reg.installing);
+  if (reg.waiting) {
+    try {
+      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      REFRESH.swSkipWaiting += 1;
+    } catch (err) {
+      /* ignore */
+    }
+  }
+}
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return null;
   try {
     swReg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+    attachSwUpdateWatcher(swReg);
   } catch (err) {
     swReg = null;
   }
   return swReg;
 }
-// 앱 시작 · 포그라운드 복귀 · 온라인 복귀 시 새 버전 확인 (10초 쿨다운)
+// v3.2.8 — 버전 불일치 안전장치: 서버 version.json({ "version": "3.2.8" })과 지금 돌고 있는 APP_VERSION 비교.
+//   다르면(구버전 탭) SW 업데이트를 강제하고, controllerchange 가 없으면 1회만 리로드한다.
+async function checkVersionMismatch() {
+  if (typeof fetch !== 'function') return swVersion;
+  REFRESH.swVersionChecks += 1;
+  try {
+    const res = await fetch(`${SW_VERSION_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res || !res.ok) return swVersion;
+    const data = await res.json();
+    const server = String((data && data.version) || '').trim();
+    swVersion.server = server;
+    swVersion.lastCheckAt = Date.now();
+    swVersion.lastError = '';
+    swVersion.mismatch = !!server && server !== APP_VERSION;
+    if (!swVersion.mismatch) {
+      swVersion.applied = APP_VERSION;
+      return swVersion;
+    }
+    REFRESH.swVersionMismatch += 1;
+    try {
+      const reg = swReg || (await navigator.serviceWorker.getRegistration());
+      if (reg) {
+        attachSwUpdateWatcher(reg);
+        try { await reg.update(); } catch (err) { /* 오프라인 등 */ }
+        if (reg.waiting) {
+          try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (err) { /* ignore */ }
+        }
+      }
+    } catch (err) { /* ignore */ }
+    scheduleVersionReload();
+  } catch (err) {
+    swVersion.lastError = String(err && err.message ? err.message : err).slice(0, 80);
+  }
+  return swVersion;
+}
+// controllerchange 를 잠깐 기다렸다가, 그래도 안 바뀌면 sessionStorage 가드로 딱 1회 리로드
+function scheduleVersionReload() {
+  if (swReloading || swVersionReloadTimer) return;
+  swVersionReloadTimer = setTimeout(() => {
+    swVersionReloadTimer = null;
+    if (swReloading) return;
+    reloadOnce(true);
+  }, SW_VERSION_RELOAD_DELAY_MS);
+}
+// 앱 시작 · 포그라운드 복귀 · pageshow · 온라인 복귀 · 10분 주기마다 새 버전 확인 (30초 쿨다운)
 async function checkSwUpdate(force = false) {
   if (!('serviceWorker' in navigator)) return false;
   const now = Date.now();
   if (!force && now - lastSwCheckAt < SW_UPDATE_COOLDOWN_MS) return false;
   lastSwCheckAt = now;
   REFRESH.swUpdateCalls += 1;
+  let touched = false;
   try {
     let reg = swReg || (await navigator.serviceWorker.getRegistration());
     if (!reg) reg = await registerServiceWorker();
-    if (!reg) return false;
-    await reg.update();
-    if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-    return true;
+    if (reg) {
+      attachSwUpdateWatcher(reg);
+      await reg.update();
+      if (reg.waiting) {
+        try {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          REFRESH.swSkipWaiting += 1;
+        } catch (err) { /* ignore */ }
+      }
+      touched = true;
+    }
   } catch (err) {
-    return false;
+    /* 오프라인 등: 이미 설치된 워커로 계속 */
   }
+  // SW 가 없거나 update 가 막혀도 서버 version.json 으로 한 번 더 확인한다
+  const v = await checkVersionMismatch();
+  return touched || !!(v && v.mismatch);
+}
+// v3.2.8 — 앱 시작 직후 + 10분 주기 reg.update()
+function startSwAutoUpdate() {
+  if (!('serviceWorker' in navigator)) return;
+  if (swPeriodicTimer) return;
+  swPeriodicTimer = setInterval(() => {
+    checkSwUpdate();
+  }, SW_PERIODIC_MS);
+  checkSwUpdate(true);
 }
 // 수동 새로고침: reg.update() + 대기/새 워커가 있으면 SKIP_WAITING → controllerchange → 리로드
 async function refreshServiceWorker() {
@@ -10512,6 +10773,10 @@ if (viewEl) {
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swVersionReloadTimer) {
+      clearTimeout(swVersionReloadTimer);
+      swVersionReloadTimer = null;
+    }
     if (!SW_HAD_CONTROLLER) return; // 최초 설치: 리로드하지 않는다
     if (REFRESH.busy) {
       swUpdatePendingDuringRefresh = true; // 수동 새로고침이 토스트 후 리로드한다
@@ -10530,13 +10795,30 @@ if ('serviceWorker' in navigator) {
       location.hash = matchHref(id, 'home');
     }
   });
+  // v3.2.8 — 앱 복귀(visibilitychange) · 페이지 표시(pageshow) · online 복귀 시 reg.update() (30초 쿨다운)
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkSwUpdate();
+    if (document.visibilityState === 'visible') {
+      swHandleChecks += 1;
+      checkSwUpdate();
+    }
   });
-  window.addEventListener('online', () => checkSwUpdate());
-  window.addEventListener('load', () => {
-    registerServiceWorker().then(() => checkSwUpdate(true));
+  window.addEventListener('pageshow', () => {
+    swHandleChecks += 1;
+    checkSwUpdate();
   });
+  window.addEventListener('online', () => {
+    swHandleChecks += 1;
+    checkSwUpdate();
+  });
+  // v3.2.8 — 앱 시작 직후 등록 + 즉시 reg.update() + 10분 주기 자동 확인
+  const bootSw = () => {
+    registerServiceWorker().then(() => {
+      refreshPushSubscriptionState();
+    });
+  };
+  if (document.readyState === 'complete') bootSw();
+  else window.addEventListener('load', bootSw);
+  startSwAutoUpdate();
 }
 
 // -----------------------------------------------------------------------------
@@ -10688,12 +10970,19 @@ window.__teamlook = {
     purgedCaches: REFRESH.purgedCaches,
     swUpdateCalls: REFRESH.swUpdateCalls,
     swCooldownMs: SW_UPDATE_COOLDOWN_MS,
+    swPeriodicMs: SW_PERIODIC_MS,
+    swPeriodicTimerOn: !!swPeriodicTimer,
     swLastCheckAt: lastSwCheckAt,
     swHadController: SW_HAD_CONTROLLER,
     swReloading,
     swReloadCount,
     swReloadGuard: SW_RELOAD_GUARD_KEY,
+    swReloadMax: SW_RELOAD_MAX,
     swGuardOk: swReloadAllowed(),
+    swSkipWaiting: REFRESH.swSkipWaiting,
+    swVersionMismatch: REFRESH.swVersionMismatch,
+    swVersionChecks: REFRESH.swVersionChecks,
+    swHandleChecks,
     liveFetches: LIVE_NEWS.fetches,
     liveLastFetchT: LIVE_NEWS.lastFetchT,
     liveUpdatedAt: LIVE_NEWS.updatedAt,
@@ -10757,13 +11046,53 @@ window.__teamlook = {
     tr.animateEvent(sim, ev, { moves: ev.__moves || [] });
     return true;
   },
+  // v3.2.8 — 자동 업데이트 엔진 검증용
+  versionInfo: () => ({
+    app: APP_VERSION,
+    server: swVersion.server,
+    mismatch: !!swVersion.mismatch,
+    lastCheckAt: swVersion.lastCheckAt,
+    lastError: swVersion.lastError,
+    applied: swVersion.applied,
+    cooldownMs: SW_UPDATE_COOLDOWN_MS,
+    periodicMs: SW_PERIODIC_MS,
+    periodicTimerOn: !!swPeriodicTimer,
+    reloadMax: SW_RELOAD_MAX,
+    reloadWindowMs: SW_RELOAD_WINDOW_MS,
+    reloadCount: swReloadCount,
+    reloading: swReloading,
+    hadController: SW_HAD_CONTROLLER,
+    controllerNow: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+    versionReloadPending: !!swVersionReloadTimer,
+    updateCalls: REFRESH.swUpdateCalls,
+    versionChecks: REFRESH.swVersionChecks,
+    versionMismatchHits: REFRESH.swVersionMismatch,
+    skipWaitingSent: REFRESH.swSkipWaiting,
+    handleChecks: swHandleChecks,
+    guard: (() => { try { return JSON.parse(sessionStorage.getItem(SW_RELOAD_GUARD_KEY) || '[]'); } catch (err) { return []; } })(),
+    guardKey: SW_RELOAD_GUARD_KEY,
+    guardOk: swReloadAllowed(),
+    hadControllerFlag: SW_HAD_CONTROLLER,
+    loaderSrc: (document.querySelector('script[type="module"]') || {}).src || '',
+    cssHref: (document.querySelector('link[rel="stylesheet"]') || {}).href || '',
+    metaVersion: (document.querySelector('meta[name="app-version"]') || {}).content || '',
+  }),
+  // v3.2.8 — 푸시 연결 상태 강제 재확인(검증용)
+  refreshPushState: () => refreshPushSubscriptionState(),
   // v3.2.7 — 폰 백그라운드 알림(Web Push) 검증용
   pushInfo: () => ({
     supported: pushSupported(),
     permission: pushPermission(),
+    uiState: pushUiState(),
+    stateLabel: pushStateLabel(),
+    statusText: pushStatusText(),
     configured: pushConfiguredOn(),
     enabled: !!(state.push && state.push.enabled),
     allLive: !!(state.push && state.push.allLive),
+    subState: PUSH.subState,
+    subEndpointTail: PUSH.subEndpointTail,
+    subCheckError: PUSH.subCheckError,
+    checkedAt: PUSH.checkedAt,
     endpointTail: state.push && state.push.endpoint ? state.push.endpoint.slice(-16) : '',
     endpointSet: !!(state.push && state.push.endpoint),
     lastTestAt: state.push ? state.push.lastTestAt : 0,
