@@ -25,7 +25,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.dirname(BASE_DIR)  # .../teamlook
 OUT_JSON = os.path.join(BASE_DIR, 'team_ko.json')
 OUT_JS = os.path.join(APP_DIR, 'team_ko.js')
-VERSION = '2026-12-28'
+VERSION = '2026-12-29'
 
 # fmt: off
 TEAMS = [
@@ -563,6 +563,142 @@ TEAMS = [
     ('FC Anyang', '안양', '안양'),
     ('Incheon United', '인천 유나이티드', '인천'),
     ('Gyeongnam FC', '경남 FC', '경남'),
+    # ── v3.2.5 — 오늘(12-29) 새로 등장한 팀 (해외 축구·농구·배구·야구) ──────────
+    # 축구 · 포르투갈 프리메이라
+    ('FC Porto', 'FC 포르투', '포르투'),
+    ('Nacional', '나시오날', '나시오날'),
+    ('GIL Vicente', '질 비센트', '비센트'),
+    ('Arouca', '아로카', '아로카'),
+    ('Maritimo', '마리티무', '마리티무'),
+    ('SC Braga', '브라가', '브라가'),
+    # 축구 · 호주 A-리그
+    ('Melbourne Victory', '멜버른 빅토리', '멜버른'),
+    ('Wellington Phoenix', '웰링턴 피닉스', '웰링턴'),
+    # 축구 · 사우디 1·2부
+    ('Al Bukayriyah', '알부카이리야', '부카이리야'),
+    ('Al Najma', '알나즈마', '나즈마'),
+    ('Al-Kawkab', '알카우카브', '카우카브'),
+    ('Jerash', '제라시', '제라시'),
+    # 축구 · 자메이카 프리미어
+    ('Tru-Juice', '트루주스', '트루주스'),
+    ('Molynes United', '몰린스 유나이티드', '몰린스'),
+    ('Arnett Gardens', '아네트 가든스', '아네트'),
+    ('Cavalier', '캐벌리어', '캐벌리어'),
+    # 축구 · 이란 프로리그
+    ('Kheybar Khorramabad', '헤이바르 호라마바드', '헤이바르'),
+    ('Esteghlal FC', '에스테글랄', '에스테글랄'),
+    ('Esteghlal', '에스테글랄', '에스테글랄'),
+    # 축구 · 방글라데시 페더레이션컵
+    ('Bangladesh Police', '방글라데시 폴리스', '방글라데시'),
+    ('Arambagh', '아람바그', '아람바그'),
+    ('Bashundhara Kings', '바순다라 킹스', '바순다라'),
+    ('PWD Sports Club', 'PWD 스포츠 클럽', 'PWD 스포츠'),
+    ('City Club', '시티 클럽', '시티'),
+    ('Dhaka Wanderers', '다카 원더러스', '다카'),
+    # 축구 · 이스라엘 리가 알레프
+    ('Maccabi Ashdod', '마카비 아슈도드', '아슈도드'),
+    ('Hapoel Azor', '하포엘 아조르', '아조르'),
+    ('Maccabi Yavne', '마카비 야브네', '야브네'),
+    ('Hapoel Mahane Yehuda', '하포엘 마하네 예후다', '마하네'),
+    ('Ironi Nesher', '이로니 네셰르', '네셰르'),
+    ('Hapoel Beit Shean', '하포엘 베이트 셰안', '베이트셰안'),
+    # 축구 · 클럽 친선
+    ('Club Tijuana', '티후아나', '티후아나'),
+    ('Puebla', '푸에블라', '푸에블라'),
+    # 농구 · KBL
+    ('Anyang JungKwanJang', '안양 정관장 레드부스터스', '안양 정관장'),
+    ('Anyang JungKwanJang Red Boosters', '안양 정관장 레드부스터스', '안양 정관장'),
+    ('LG Sakers', '창원 LG 세이커스', '창원 LG'),
+    # 농구 · ABA 리그
+    ('Studentski Centar', '스투덴츠키 센타르', '스투덴츠키'),
+    ('Zadar', '자다르', '자다르'),
+    # 농구 · 아르헨티나 리가 A
+    ('Ferro', '페로 카릴 오에스테', '페로'),
+    ('San Lorenzo', '산 로렌소', '산 로렌소'),
+    # 농구 · NCAA 남자
+    ('Southern Univ.', '서던 대학교', '서던'),
+    ('Southern-New O.', '서던 뉴올리언스', '서던 뉴올리언스'),
+    ('Winthrop', '윈스럽', '윈스럽'),
+    ('Morris College', '모리스 칼리지', '모리스'),
+    ('Grambling St.', '그램블링 주립', '그램블링'),
+    ('CBS Ambassadors', 'CBS 앰배서더스', '앰배서더스'),
+    # 농구 · NCAA 여자
+    ('Georgia W', '조지아', '조지아'),
+    ('Georgia Southern W', '조지아 서던', '조지아 서던'),
+    ('Mississippi St. W', '미시시피 주립', '미시시피'),
+    ('Jackson State W', '잭슨 주립', '잭슨 주립'),
+    # 농구 · 독일 BBL
+    ('Bayern', '바이에른 뮌헨', '바이에른'),
+    # 농구 · 중국 CBA
+    ('Jiangsu Dragons', '장쑤 드래건스', '장쑤'),
+    ('Xinjiang', '신장 플라잉 타이거스', '신장'),
+    ('Shenzhen', '선전 레오파즈', '선전'),
+    ('Ningbo Rockets', '닝보 로케츠', '닝보'),
+    # 농구 · 튀르키예 BSL
+    ('Bursaspor', '부르사스포르', '부르사스포르'),
+    ('Petkim Spor', '펫킴 스포르', '펫킴'),
+    # 농구 · 프랑스 LNB
+    ('Chalon/Saone', '샬롱쉬르손', '샬롱'),
+    ('Lyon-Villeurbanne', '리옹-빌뢰르반', '빌뢰르반'),
+    # 배구 · 체코 엑스트랄리가
+    ('Liberec', '리베레츠', '리베레츠'),
+    ('Ceske Budejovice', '체스케 부데요비체', '부데요비체'),
+    ('Brno', '브르노', '브르노'),
+    ('Kladno', '클라드노', '클라드노'),
+    # 배구 · 스페인 슈퍼컵
+    ('Guaguas', '과과스', '과과스'),
+    ('Manacor', '마나코르', '마나코르'),
+    # 배구 · V리그
+    ('KAL Jumbos', '인천 대한항공 점보스', '대한항공'),
+    ('GS Caltex W', '서울 GS칼텍스', 'GS칼텍스'),
+    ('Hungkuk W', '인천 흥국생명', '흥국생명'),
+    ('Hungkuk', '인천 흥국생명', '흥국생명'),
+    # 배구 · 독일 분데스리가
+    ('Warnemunde', '바르네뮌데', '바르네뮌데'),
+    ('VCO Berlin', 'VCO 베를린', '베를린'),
+    ('Luneburg', '뤼네부르크', '뤼네부르크'),
+    ('Haching Munchen', '하힝 뮌헨', '하힝'),
+    # 야구 · 푸에르토리코 리그
+    ('Cangrejeros', '산투르세 칸그레헤로스', '산투르세'),
+    ('San Juan', '산후안', '산후안'),
+    ('Criollos Caguas', '카과스 크리오요스', '카과스'),
+    # ── v3.2.5 — 오늘(12-29) 오전 추가 등장 팀 ───────────────────────────────
+    # 농구 · NCAA 여자 (추가)
+    ('Virginia Cavaliers W', '버지니아 카벌리어스', '버지니아'),
+    ('Norfolk State W', '노퍽 주립', '노퍽'),
+    ('South Carolina W', '사우스캐롤라이나', '사우스캐롤라이나'),
+    ('Gardner Webb W', '가드너 웹', '가드너 웹'),
+    # 농구 · NCAA 남자 (추가)
+    ('Portland', '포틀랜드', '포틀랜드'),
+    ('Evergreen State', '에버그린 주립', '에버그린'),
+    ('NC Wilmington', '노스캐롤라이나 윌밍턴', '윌밍턴'),
+    ('Columbia College (SC)', '컬럼비아 칼리지', '컬럼비아'),
+    ('Longwood', '롱우드', '롱우드'),
+    ('Lynchburg', '린치버그', '린치버그'),
+    # 농구 · 브라질 NBB
+    ('Unifacisa', '유니파시사', '유니파시사'),
+    ('Cearense', '세아렌시', '세아렌시'),
+    # 축구 · 사우디 1·2부 (추가)
+    ('Al Okhdood', '알오흐두드', '오흐두드'),
+    ('Al Orubah', '알오루바', '오루바'),
+    ('Hetten FC', '헤텐', '헤텐'),
+    ('Mudhar Club', '무다르', '무다르'),
+    # 야구 · 콜롬비아 프로야구
+    ('Leones', '레오네스', '레오네스'),
+    ('Vaqueros', '몬테리아', '몬테리아'),
+    # ── v3.2.5 — 전일(12-28) 저장본·폴백에 남아 있던 팀 ─────────────────────
+    ('Ethiopian Medhin', '에티오피아 메드힌', '메드힌'),
+    ('Halaba Ketema', '할라바 케테마', '할라바'),
+    ('North District U22', '노스 디스트릭트 U22', '노스 디스트릭트'),
+    ('Tai Po U22', '타이포 U22', '타이포'),
+    ('Tianjin', '톈진', '톈진'),
+    ('Jilin', '지린', '지린'),
+    ('Zhejiang Guangsha', '저장 광샤', '저장 광샤'),
+    ('Qingdao', '칭다오', '칭다오'),
+    ('Hefei W', '허페이', '허페이'),
+    ('Sichuan W', '쓰촨', '쓰촨'),
+    ('Liaoning W', '랴오닝', '랴오닝'),
+    ('Shanghai W', '상하이', '상하이'),
 ]
 # fmt: on
 
@@ -608,18 +744,66 @@ def main():
     lines += [
         '};',
         '',
+        '// v3.2.5 — 대소문자·악센트·구두점·클럽 약칭(FC·SC 등)·여자/유스 표식(W·U19 등) 변형까지 잡는다.',
+        "const CLUB_NOISE = new Set(['fc', 'sc', 'cf', 'afc', 'ac', 'cd', 'ca', 'bk', 'bc', 'if', 'sk', 'sv', 'ss', 'cs', 'as', 'us', 'uc', 'rc', 'rcd', 'fk', 'nk', 'hnk', 'gnk', 'ik', 'kv', 'krc', 'rsc', 'kaa', 'sd', 'ec', 'se', 'aa']);",
+        "const MARKER_NOISE = new Set(['w', 'women', 'ladies', 'u16', 'u17', 'u18', 'u19', 'u20', 'u21', 'u23', 'b', 'ii', 'reserves']);",
         'function normTeamKey(s) {',
         "  let v = String(s == null ? '' : s);",
         "  v = v.replace(/&apos;/g, \"'\").replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&nbsp;/g, ' ');",
         "  if (v.normalize) v = v.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '');",
         "  return v.replace(/\\s+/g, ' ').trim().toLowerCase();",
         '}',
+        'function looseTeamKey(s) {',
+        "  return normTeamKey(s).replace(/[.'\u2019`]/g, '').replace(/[^a-z0-9\\uac00-\\ud7a3]+/g, ' ').replace(/\\s+/g, ' ').trim();",
+        '}',
+        'function compactTeamKey(s) { return looseTeamKey(s).replace(/[^a-z0-9\\uac00-\\ud7a3]/g, \'\'); }',
+        'let _teamIdx = null;',
+        'function teamIndex() {',
+        '  if (_teamIdx) return _teamIdx;',
+        '  const loose = Object.create(null);',
+        '  const compact = Object.create(null);',
+        '  for (const k of Object.keys(TEAM_KO)) {',
+        '    const lk = looseTeamKey(k); if (lk && !(lk in loose)) loose[lk] = k;',
+        '    const ck = compactTeamKey(k); if (ck && !(ck in compact)) compact[ck] = k;',
+        '  }',
+        '  _teamIdx = { loose, compact };',
+        '  return _teamIdx;',
+        '}',
+        'function lookupTeamExact(raw) {',
+        '  const k = normTeamKey(raw);',
+        '  if (TEAM_KO[k]) return TEAM_KO[k];',
+        '  const idx = teamIndex();',
+        '  const lk = looseTeamKey(raw);',
+        '  if (lk && idx.loose[lk]) return TEAM_KO[idx.loose[lk]];',
+        '  const ck = compactTeamKey(raw);',
+        '  if (ck && idx.compact[ck]) return TEAM_KO[idx.compact[ck]];',
+        '  if (lk) {',
+        "    const uni = lk.replace(/\\buniv\\b/g, 'university');",
+        '    if (uni !== lk && idx.loose[uni]) return TEAM_KO[idx.loose[uni]];',
+        '  }',
+        '  return null;',
+        '}',
         '',
         '// 영문 원문 → { name, short } | null',
         'export function teamKo(rawName) {',
         '  const k = normTeamKey(rawName);',
         '  if (!k || /[\\uac00-\\ud7a3]/.test(k)) return null; // 이미 한글이면 그대로 둔다',
-        '  const v = TEAM_KO[k];',
+        '  let v = lookupTeamExact(rawName);',
+        '  if (!v) {',
+        "    const toks = looseTeamKey(rawName).split(' ').filter(Boolean);",
+        '    const trimmed = toks.filter((t, i) => !(CLUB_NOISE.has(t) && (i === 0 || i === toks.length - 1)) && !(MARKER_NOISE.has(t) && i === toks.length - 1));',
+        "    if (trimmed.length && trimmed.length < toks.length) v = lookupTeamExact(trimmed.join(' '));",
+        '    if (!v && trimmed.length >= 2) {',
+        '      const idx = teamIndex();',
+        "      const tail = ' ' + looseTeamKey(trimmed.join(' '));",
+        '      let hit = null;',
+        '      let n = 0;',
+        '      for (const key of Object.keys(idx.loose)) {',
+        '        if (key.length > tail.length && key.endsWith(tail)) { hit = idx.loose[key]; n += 1; if (n > 1) break; }',
+        '      }',
+        '      if (n === 1) v = TEAM_KO[hit];',
+        '    }',
+        '  }',
         '  if (!v) return null;',
         '  return { name: v[0], short: v[1] || v[0] };',
         '}',

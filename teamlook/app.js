@@ -24,7 +24,7 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-const APP_VERSION = '3.2.4';
+const APP_VERSION = '3.2.5';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1932,10 +1932,14 @@ const SLIDE_ACCENT = {
 
 function slideAccent(m) {
   if (m && m.real) {
-    const parts = [];
-    if (m.leagueRaw && m.leagueRaw !== m.leagueName) parts.push(m.leagueRaw);
-    if (m.country) parts.push(m.country);
-    return parts.join(' · ') || m.leagueName || '';
+    // v3.2.5 — 영문 원문(leagueRaw)을 화면에 노출하지 않는다: 한글 리그명 (+국가 또는 라운드)
+    const lg = String(m.leagueName || '');
+    const cc = String(m.country || '');
+    const rd = String(m.round || '');
+    const parts = [lg];
+    if (cc && cc !== '월드' && !lg.includes(cc)) parts.push(cc);
+    else if (rd && rd !== lg) parts.push(rd);
+    return parts.filter(Boolean).join(' · ');
   }
   const d = [m.venue, m.round].filter((x) => x && String(x).trim()).join(' · ');
   return SLIDE_ACCENT[m.id] || d || m.leagueName || '';
@@ -2347,7 +2351,7 @@ function feedTalkLine(m) {
 // v3.1.0 — 실데이터 카드 2줄째: 점수표와 중복되지 않는 실제 정보만
 //   · 진행 중: 경기장·국가   · 예정: 라운드·날짜·시각   · 종료: 승자 한 줄(스코어는 점수판과 중복이라 뺌)
 function feedRealTalkLine(m, st) {
-  if (st === 'live') return [m.venue, m.country].filter(Boolean).join(' · ') || m.leagueRaw || '';
+  if (st === 'live') return [m.venue, m.country].filter(Boolean).join(' · ') || m.leagueName || '';
   if (st === 'upcoming') return `${m.round ? `${m.round} · ` : ''}${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}`;
   const sc = m.result ? m.result.score : null;
   if (!sc) return '';

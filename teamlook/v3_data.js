@@ -1,9 +1,9 @@
 // TEAMLOOK SPORTS — 데이터 엔진 (AI 경기 분석 · 승부 예상 · 회원 랭킹)
 // 순수 데이터·계산만 담당한다 (DOM·localStorage 접근 없음).
-// v3.2.4 — `일정` 메뉴 이름 → `일정·상세` (하단 탭바 라벨 · 일정 화면 상단 헤더) · 데이터 엔진 변경 없음.
+// v3.2.5 — 전 팀·리그·국가·라운드 한글화(team_ko.js 사전 보강 · live_data.js 런타임 매핑) · 데이터 엔진 계산 변경 없음.
 import { TEAMS } from './data_source.js';
 
-export const V3_VERSION = '3.2.4';
+export const V3_VERSION = '3.2.5';
 
 // 받침 유무 판별 (조사 '이/가' 등) — 숫자·영문 약자 포함
 function hasBatchim(word) {

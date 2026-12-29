@@ -91,6 +91,16 @@ COUNTRY_KO = {
     'Congo': '콩고', "Ivory-Coast": '코트디부아르', 'Ethiopia': '에티오피아', 'Gambia': '감비아',
     'Bahrain': '바레인', 'Hong-Kong': '홍콩', 'Albania': '알바니아', 'Antigua-And-Barbuda': '앤티가 바부다',
     'Trinidad-And-Tobago': '트리니다드 토바고', 'Northern-Ireland': '북아일랜드',
+    # v3.2.5 — API 가 하이픈으로 주는 표기·오늘 새로 나온 국가
+    'South-Korea': '대한민국', 'Bangladesh': '방글라데시', 'South-Africa': '남아프리카공화국',
+    'New-Zealand': '뉴질랜드', 'Costa-Rica': '코스타리카', 'El-Salvador': '엘살바도르',
+    'Guatemala': '과테말라', 'Honduras': '온두라스', 'Panama': '파나마', 'Peru': '페루',
+    'Paraguay': '파라과이', 'Uruguay': '우루과이', 'Ecuador': '에콰도르', 'Bolivia': '볼리비아',
+    'Iceland': '아이슬란드', 'Norway': '노르웨이', 'Switzerland': '스위스', 'Hungary': '헝가리',
+    'Romania': '루마니아', 'Bulgaria': '불가리아', 'Slovenia': '슬로베니아', 'Georgia': '조지아',
+    'Kazakhstan': '카자흐스탄', 'India': '인도', 'Malaysia': '말레이시아', 'Singapore': '싱가포르',
+    'Philippines': '필리핀', 'Vietnam': '베트남', 'Uzbekistan': '우즈베키스탄', 'Iraq': '이라크',
+    'Jordan': '요르단', 'Kuwait': '쿠웨이트', 'Oman': '오만', "UAE": '아랍에미리트',
 }
 
 
@@ -111,17 +121,50 @@ def norm_team_key(s):
     return re.sub(r'\s+', ' ', s).strip().lower()
 
 
+# v3.2.5 — team_ko.js 의 런타임 teamKo() 와 같은 보조 정규화(구두점·약칭·W/U19 표식)를 쓴다
+CLUB_NOISE = {
+    'fc', 'sc', 'cf', 'afc', 'ac', 'cd', 'ca', 'bk', 'bc', 'if', 'sk', 'sv', 'ss', 'cs',
+    'as', 'us', 'uc', 'rc', 'rcd', 'fk', 'nk', 'hnk', 'gnk', 'ik', 'kv', 'krc', 'rsc', 'kaa',
+    'sd', 'ec', 'se', 'aa',
+}
+MARKER_NOISE = {'w', 'women', 'ladies', 'u16', 'u17', 'u18', 'u19', 'u20', 'u21', 'u23', 'b', 'ii', 'reserves'}
+TEAM_KO_LOOSE = {}
+TEAM_KO_COMPACT = {}
+
+
+def loose_team_key(s):
+    k = norm_team_key(s)
+    k = re.sub(r"[.'\u2019`]", '', k)
+    k = re.sub(r'[^a-z0-9\uac00-\ud7a3]+', ' ', k)
+    return re.sub(r'\s+', ' ', k).strip()
+
+
+def compact_team_key(s):
+    return re.sub(r'[^a-z0-9\uac00-\ud7a3]', '', loose_team_key(s))
+
+
 def load_team_ko():
-    global TEAM_KO, TEAM_KO_VERSION
+    global TEAM_KO, TEAM_KO_VERSION, TEAM_KO_LOOSE, TEAM_KO_COMPACT
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'team_ko.json')
     try:
         with open(p, encoding='utf-8') as fh:
             d = json.load(fh)
         TEAM_KO = {norm_team_key(k): (str(v[0]), str(v[1] if len(v) > 1 and v[1] else v[0])) for k, v in (d.get('teams') or {}).items()}
+        TEAM_KO_LOOSE = {}
+        TEAM_KO_COMPACT = {}
+        for k2 in TEAM_KO:
+            lk = loose_team_key(k2)
+            if lk and lk not in TEAM_KO_LOOSE:
+                TEAM_KO_LOOSE[lk] = k2
+            ck = compact_team_key(k2)
+            if ck and ck not in TEAM_KO_COMPACT:
+                TEAM_KO_COMPACT[ck] = k2
         TEAM_KO_VERSION = str(d.get('version') or '')
         log(f'[teamlook-sync] team_ko.json loaded: {len(TEAM_KO)} teams (v{TEAM_KO_VERSION})')
     except Exception as e:  # noqa: BLE001
         TEAM_KO = {}
+        TEAM_KO_LOOSE = {}
+        TEAM_KO_COMPACT = {}
         TEAM_KO_VERSION = ''
         log(f'[teamlook-sync] team_ko.json load failed: {e}')
 
@@ -130,11 +173,44 @@ def has_hangul_str(s):
     return any('\uac00' <= ch <= '\ud7a3' for ch in str(s or ''))
 
 
+def _team_ko_exact(raw):
+    v = TEAM_KO.get(norm_team_key(raw))
+    if v:
+        return v
+    lk = loose_team_key(raw)
+    if lk and lk in TEAM_KO_LOOSE:
+        return TEAM_KO[TEAM_KO_LOOSE[lk]]
+    ck = compact_team_key(raw)
+    if ck and ck in TEAM_KO_COMPACT:
+        return TEAM_KO[TEAM_KO_COMPACT[ck]]
+    if lk:
+        uni = re.sub(r'\buniv\b', 'university', lk)
+        if uni != lk and uni in TEAM_KO_LOOSE:
+            return TEAM_KO[TEAM_KO_LOOSE[uni]]
+    return None
+
+
 def team_ko_lookup(raw_name):
     """영문 원문 → (정식 한글명, 짧은 표기). 사전에 없거나 이미 한글이면 None."""
     if has_hangul_str(raw_name):
         return None
-    v = TEAM_KO.get(norm_team_key(raw_name))
+    v = _team_ko_exact(raw_name)
+    if v:
+        return v
+    toks = [t for t in loose_team_key(raw_name).split(' ') if t]
+    if not toks:
+        return None
+    trimmed = [t for i, t in enumerate(toks)
+               if not (t in CLUB_NOISE and (i == 0 or i == len(toks) - 1))
+               and not (t in MARKER_NOISE and i == len(toks) - 1)]
+    if trimmed and len(trimmed) < len(toks):
+        v = _team_ko_exact(' '.join(trimmed))
+    if not v and len(trimmed) >= 2:
+        # "LG Sakers" ↔ "창원 LG 세이커스" 처럼 도시 접두가 붙은 키의 꼬리와 일치(2단어 이상·유일할 때만)
+        tail = ' ' + ' '.join(trimmed)
+        hits = [k for k in TEAM_KO_LOOSE if len(k) > len(tail) and k.endswith(tail)]
+        if len(hits) == 1:
+            v = TEAM_KO[TEAM_KO_LOOSE[hits[0]]]
     return v
 
 # 금지 용어 — 저장 전 자체 검사 (Google Play 심사 안전: 배당·토토·핸디·언오버·프로토·기준점)
@@ -181,6 +257,13 @@ LEAGUES = {
         425: (None, '시리아 프리미어', False),
         403: (None, '세네갈 리그 1', False),
         677: (None, '카타르 QSL컵', False),
+        # v3.2.5 — 오늘(12-29) 새로 나온 리그
+        667: (None, '클럽 친선경기', False),
+        811: (None, '방글라데시 페더레이션컵', False),
+        290: (None, '이란 프로리그', False),
+        309: (None, '사우디 2부 리그', False),
+        496: (None, '이스라엘 리가 알레프', False),
+        363: (None, '에티오피아 프리미어리그', False),
     },
     'basketball': {
         12: ('nba', 'NBA', True),
@@ -200,6 +283,11 @@ LEAGUES = {
         8: (None, '프랑스 프로 B', False),
         42: (None, '독일 프로 A', False),
         95: (None, '스페인 FEB', False),
+        # v3.2.5 — 오늘(12-29) 새로 나온 리그
+        18: (None, '아르헨티나 리가 A', False),
+        423: (None, '미국 NCAA 여자부', False),
+        26: (None, '브라질 NBB', False),
+        125: (None, '중국 WCBA', False),
     },
     'volleyball': {
         97: (None, '이탈리아 수페르레가', True),
@@ -212,6 +300,11 @@ LEAGUES = {
         133: (None, '러시아 여자 리그', False),
         173: (None, '튀르키예 1부 리그', False),
         57: (None, '핀란드 메스타루스리가', False),
+        # v3.2.5 — 오늘(12-29) 새로 나온 리그
+        38: (None, '체코 엑스트랄리가', False),
+        157: (None, '스페인 슈퍼컵', False),
+        151: (None, 'V리그 남자부', True),
+        152: (None, 'V리그 여자부', True),
     },
     'baseball': {
         6: (None, '호주 야구리그', True),
@@ -399,6 +492,21 @@ def norm_round(raw):
     m = re.match(r'Group Stage - (\d+)', s)
     if m:
         return f'조별리그 {m.group(1)}차전'
+    # v3.2.5 — 영문 라운드 표기 한글화
+    if s in ('Group Stage', 'Group stage'):
+        return '조별리그'
+    if s in ('Club Friendlies', 'Friendlies'):
+        return '클럽 친선경기'
+    m = re.match(r'Round of (\d+)', s)
+    if m:
+        return f'{m.group(1)}강'
+    m = re.match(r'^(North|South|East|West)\s*-\s*(\d+)$', s)
+    if m:
+        region = {'North': '북부', 'South': '남부', 'East': '동부', 'West': '서부'}[m.group(1)]
+        return f'{region} {m.group(2)}라운드'
+    m = re.match(r'League Phase\s*-\s*(\d+)', s)
+    if m:
+        return f'리그 페이즈 {m.group(1)}차전'
     return s
 
 
@@ -941,8 +1049,33 @@ def load_previous(path):
     return None
 
 
+# v3.2.5 — 리그 원문(영문) → 한글 표기(리그 id 가 없거나 새 id 일 때의 안전망)
+LEAGUE_RAW_KO = {
+    'friendlies clubs': '클럽 친선경기',
+    'federation cup': '방글라데시 페더레이션컵',
+    'persian gulf pro league': '이란 프로리그',
+    'division 2': '사우디 2부 리그',
+    'liga alef': '이스라엘 리가 알레프',
+    'liga a': '아르헨티나 리가 A',
+    'ncaa women': '미국 NCAA 여자부',
+    'extraliga': '체코 엑스트랄리가',
+    'super cup': '스페인 슈퍼컵',
+    'volleyball league': 'V리그 남자부',
+    'volleyball league women': 'V리그 여자부',
+}
+
+
+def league_ko_for(sport, league_id, raw_league):
+    m = re.match(r'^api-[a-z]+-l(\d+)$', str(league_id or ''))
+    if m:
+        meta = LEAGUES.get(sport, {}).get(int(m.group(1)))
+        if meta:
+            return meta[1]
+    return LEAGUE_RAW_KO.get(str(raw_league or '').strip().lower(), '')
+
+
 def relocalize_existing(path):
-    """기존 live_matches.json 의 home/away 팀명을 team_ko.json 사전으로 한글 변환한다(API 호출 0)."""
+    """기존 live_matches.json 의 팀·리그·국가·라운드 표기를 사전으로 한글 변환한다(API 호출 0)."""
     with open(path, encoding='utf-8') as fh:
         payload = json.load(fh)
     total = converted = changed = 0
@@ -950,6 +1083,19 @@ def relocalize_existing(path):
     remain = []
     for m in payload.get('matches') or []:
         sport = m.get('sport') or ''
+        # v3.2.5 — 리그명·국가명·라운드도 한글로 재적용
+        c_ko = country_ko(m.get('country_raw') or m.get('country'))
+        if c_ko and m.get('country') != c_ko:
+            m['country'] = c_ko
+            changed += 1
+        lg_ko = league_ko_for(sport, m.get('league_id'), m.get('league_raw') or m.get('league'))
+        if lg_ko and m.get('league') != lg_ko:
+            m['league'] = lg_ko
+            changed += 1
+        r_ko = norm_round(m.get('round'))
+        if r_ko and m.get('round') != r_ko:
+            m['round'] = r_ko
+            changed += 1
         for side in ('home', 'away'):
             t = m.get(side) or {}
             total += 1

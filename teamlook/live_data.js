@@ -1,4 +1,6 @@
-// TEAMLOOK SPORTS — v3.1.6 API-Sports 실데이터 어댑터
+// TEAMLOOK SPORTS — v3.2.5 API-Sports 실데이터 어댑터
+// · v3.2.5 — 리그명·국가명·라운드도 화면에서 100% 한글로 바꾼다(team_ko.js 사전 보강 + 여기 런타임 매핑).
+//   동기화 전 영문 스냅샷이 와도 앱에서 바로 한글 표기가 된다(추가 API 호출 0).
 // · v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·MVP) 를 Cloudflare Worker KV `/detail/{matchId}` 에서
 //   가져오는 URL·파서(liveDetailUrl · parseMatchDetail) 를 추가한다.
 // · v3.1.5 — 기본 소스를 Cloudflare Worker(teamlook-live-sync · KV · Cron */20)로 바꾸고,
@@ -64,6 +66,122 @@ const SPORTS = ['football', 'basketball', 'volleyball', 'baseball'];
 const STATUSES = ['live', 'upcoming', 'finished'];
 const PATTERNS = ['stripes', 'band', 'hoops', 'half', 'sash', 'chevron', 'diamond'];
 const BANNED_RE = /프로토|토토|배트맨|베트맨|배당|핸디|언오버|기준점|유료픽|리딩방|쪽지|귓말/;
+
+// ── v3.2.5 — 리그명·국가명·라운드 한글 매핑(동기화 스크립트 teamlook_sync.py 와 같은 표) ──────────
+const COUNTRY_KO = {
+  USA: '미국', 'United States': '미국', 'South Korea': '대한민국', 'South-Korea': '대한민국',
+  'United-Kingdom': '영국', 'Puerto-Rico': '푸에르토리코', 'Dominican-Republic': '도미니카 공화국',
+  Venezuela: '베네수엘라', Mexico: '멕시코', Colombia: '콜롬비아', Australia: '호주', England: '잉글랜드',
+  Scotland: '스코틀랜드', Belgium: '벨기에', Italy: '이탈리아', Spain: '스페인', Germany: '독일',
+  France: '프랑스', Portugal: '포르투갈', Netherlands: '네덜란드', Turkey: '튀르키예', Greece: '그리스',
+  Russia: '러시아', Poland: '폴란드', Finland: '핀란드', China: '중국', Croatia: '크로아티아',
+  Serbia: '세르비아', 'Bosnia-and-Herzegovina': '보스니아 헤르체고비나', 'Czech-Republic': '체코',
+  Slovakia: '슬로바키아', Sweden: '스웨덴', Denmark: '덴마크', Austria: '오스트리아', Argentina: '아르헨티나',
+  Brazil: '브라질', Chile: '칠레', Cyprus: '키프로스', Latvia: '라트비아', Lithuania: '리투아니아',
+  Estonia: '에스토니아', Israel: '이스라엘', Iran: '이란', Lebanon: '레바논', Kosovo: '코소보',
+  Montenegro: '몬테네그로', Europe: '유럽', World: '월드', 'Saudi-Arabia': '사우디아라비아',
+  'Saudi Arabia': '사우디아라비아', Egypt: '이집트', Morocco: '모로코', Indonesia: '인도네시아',
+  Japan: '일본', Thailand: '태국', Qatar: '카타르', Ghana: '가나', Jamaica: '자메이카', Senegal: '세네갈',
+  Sudan: '수단', Syria: '시리아', Uganda: '우간다', Rwanda: '르완다', Libya: '리비아', Mali: '말리',
+  Benin: '베냉', Cameroon: '카메룬', Congo: '콩고', 'Ivory-Coast': '코트디부아르', Ethiopia: '에티오피아',
+  Gambia: '감비아', Bahrain: '바레인', 'Hong-Kong': '홍콩', Albania: '알바니아',
+  'Antigua-And-Barbuda': '앤티가 바부다', 'Trinidad-And-Tobago': '트리니다드 토바고',
+  'Northern-Ireland': '북아일랜드', Bangladesh: '방글라데시', 'South-Africa': '남아프리카공화국',
+  'New-Zealand': '뉴질랜드', 'Costa-Rica': '코스타리카', 'El-Salvador': '엘살바도르',
+  Guatemala: '과테말라', Honduras: '온두라스', Panama: '파나마', Peru: '페루', Paraguay: '파라과이',
+  Uruguay: '우루과이', Ecuador: '에콰도르', Bolivia: '볼리비아', Iceland: '아이슬란드',
+  Norway: '노르웨이', Switzerland: '스위스', Hungary: '헝가리', Romania: '루마니아', Bulgaria: '불가리아',
+  Slovenia: '슬로베니아', Georgia: '조지아', Kazakhstan: '카자흐스탄', India: '인도',
+  Malaysia: '말레이시아', Singapore: '싱가포르', Philippines: '필리핀', Vietnam: '베트남',
+  Uzbekistan: '우즈베키스탄', Iraq: '이라크', Jordan: '요르단', Kuwait: '쿠웨이트', Oman: '오만', UAE: '아랍에미리트',
+};
+
+const LEAGUE_KO_BY_ID = {
+  'api-fbl-l667': '클럽 친선경기',
+  'api-fbl-l811': '방글라데시 페더레이션컵',
+  'api-fbl-l290': '이란 프로리그',
+  'api-fbl-l309': '사우디 2부 리그',
+  'api-fbl-l496': '이스라엘 리가 알레프',
+  'api-fbl-l363': '에티오피아 프리미어리그',
+  'api-bkb-l18': '아르헨티나 리가 A',
+  'api-bkb-l423': '미국 NCAA 여자부',
+  'api-bkb-l26': '브라질 NBB',
+  'api-bkb-l125': '중국 WCBA',
+  'api-vbl-l38': '체코 엑스트랄리가',
+  'api-vbl-l157': '스페인 슈퍼컵',
+  'api-vbl-l151': 'V리그 남자부',
+  'api-vbl-l152': 'V리그 여자부',
+};
+
+// 리그 원문(영문) 소문자 → [국가명 접두 여부, 한글명]
+const LEAGUE_KO_BY_RAW = {
+  'friendlies clubs': [false, '클럽 친선경기'],
+  'federation cup': [true, '페더레이션컵'],
+  'persian gulf pro league': [false, '이란 프로리그'],
+  'liga alef': [true, '리가 알레프'],
+  'liga a': [true, '리가 A'],
+  'ncaa women': [false, '미국 NCAA 여자부'],
+  'nbb': [true, 'NBB'],
+  'extraliga': [true, '엑스트랄리가'],
+  'super cup': [true, '슈퍼컵'],
+  'volleyball league': [false, 'V리그 남자부'],
+  'volleyball league women': [false, 'V리그 여자부'],
+};
+
+function hasHangulText(s) {
+  return /[\uac00-\ud7a3]/.test(String(s || ''));
+}
+function normLabel(s) {
+  return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+export function koCountryName(raw) {
+  const s = str(raw);
+  if (!s || hasHangulText(s)) return s;
+  if (COUNTRY_KO[s]) return COUNTRY_KO[s];
+  if (COUNTRY_KO[s.replace(/\s+/g, '-')]) return COUNTRY_KO[s.replace(/\s+/g, '-')];
+  if (COUNTRY_KO[s.replace(/-/g, ' ')]) return COUNTRY_KO[s.replace(/-/g, ' ')];
+  return s;
+}
+
+export function koRoundName(raw) {
+  const s = str(raw);
+  if (!s || hasHangulText(s)) return s;
+  if (s === 'Regular Season') return '';
+  let m = s.match(/^Regular Season - (\d+)$/);
+  if (m) return `${m[1]}라운드`;
+  if (s === 'Round of 16') return '16강';
+  if (s === 'Quarter-finals' || s === 'Quarterfinals') return '8강';
+  if (s === 'Semi-finals' || s === 'Semifinals') return '4강';
+  if (s === 'Final') return '결승';
+  m = s.match(/^Group Stage - (\d+)$/);
+  if (m) return `조별리그 ${m[1]}차전`;
+  if (/^Group Stage$/i.test(s)) return '조별리그';
+  if (/^(Club )?Friendlies$/i.test(s)) return '클럽 친선경기';
+  m = s.match(/^Round of (\d+)$/i);
+  if (m) return `${m[1]}강`;
+  m = s.match(/^(North|South|East|West)\s*-\s*(\d+)$/i);
+  if (m) {
+    const reg = { north: '북부', south: '남부', east: '동부', west: '서부' }[m[1].toLowerCase()];
+    return `${reg} ${m[2]}라운드`;
+  }
+  m = s.match(/League Phase\s*-\s*(\d+)/i);
+  if (m) return `리그 페이즈 ${m[1]}차전`;
+  return s;
+}
+
+export function koLeagueName(sport, leagueId, name, raw, country) {
+  const cur = str(name) || str(raw) || '리그';
+  if (hasHangulText(cur)) return cur;
+  const byId = LEAGUE_KO_BY_ID[str(leagueId)];
+  if (byId) return byId;
+  const hit = LEAGUE_KO_BY_RAW[normLabel(str(raw) || cur)];
+  const cc = hasHangulText(country) && country !== '월드' ? `${country} ` : '';
+  if (hit) return hit[0] ? `${cc}${hit[1]}` : hit[1];
+  const dm = normLabel(str(raw) || cur).match(/^division\s*(\d+)$/);
+  if (dm) return `${cc}${dm[1]}부 리그`;
+  return cur;
+}
 
 function str(v) {
   return v == null ? '' : String(v).trim();
@@ -165,7 +283,11 @@ export function buildAppMatch(r, updatedAt) {
   const sport = r.sport;
   const leagueId = str(r.league_id) || `api-${sport}-l0`;
   const leagueLogo = str(r.league_logo);
-  const league = { id: leagueId, name: str(r.league) || str(r.league_raw) || '리그', sport, logo: leagueLogo };
+  // v3.2.5 — 리그명·국가명·라운드도 한글로(영문 스냅샷이면 여기서 변환)
+  const country = koCountryName(r.country || r.country_raw);
+  const leagueName = koLeagueName(sport, leagueId, r.league || r.league_raw, r.league_raw || r.league, country);
+  const roundName = koRoundName(r.round);
+  const league = { id: leagueId, name: leagueName, sport, logo: leagueLogo };
   const homeKo = koTeam(sport, r.home || {});
   const awayKo = koTeam(sport, r.away || {});
   const teams = [
@@ -202,9 +324,9 @@ export function buildAppMatch(r, updatedAt) {
     leagueName: league.name,
     leagueRaw: str(r.league_raw),
     leagueLogo,
-    country: str(r.country),
+    country,
     countryFlag: str(r.country_flag),
-    round: str(r.round),
+    round: roundName,
     venue: str(r.venue),
     status: r.status,
     kickoff: r.kickoff,
