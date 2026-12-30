@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.19';
-import { teamKo } from './team_ko.js?v=3.3.19';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.20';
+import { teamKo } from './team_ko.js?v=3.3.20';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -27,7 +27,7 @@ import {
 // -----------------------------------------------------------------------------
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.19';
+const APP_VERSION = '3.3.20';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1310,7 +1310,8 @@ function loadState() {
     merged.theme = merged.theme === 'light' ? 'light' : 'dark';
     // v2.8.0 — 순위표: 예전 저장값 'nba'는 NBA 동부로, 모르는 표는 K리그1로 보정
     if (!STANDINGS_TAB_META[merged.ui.standingsLeague]) merged.ui.standingsLeague = merged.ui.standingsLeague === 'nba' ? 'nba_east' : 'kleague1';
-    merged.ui.standingsMode = merged.ui.standingsMode === 'detail' ? 'detail' : 'basic';
+    // v3.3.20 — 순위표는 항상 '기본' 보기로 열린다 (지난번 '상세' 저장값은 버림)
+    merged.ui.standingsMode = 'basic';
     const bySportDefault = { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo' };
     const savedBySport = parsed.ui && parsed.ui.standingsBySport && typeof parsed.ui.standingsBySport === 'object' ? parsed.ui.standingsBySport : {};
     merged.ui.standingsBySport = { ...bySportDefault };
@@ -7741,6 +7742,14 @@ function render() {
       }
     }
     ui.pendingMatchTab = null;
+  }
+  // v3.3.20 — 순위표에 들어올 때마다 항상 '기본' 보기(승·무·패 / 승·패 무스크롤)로 연다.
+  //   상세 보기를 보다 다른 화면으로 나갔다 다시 들어와도 '기본'으로 시작한다(같은 화면 안 재렌더는 유지).
+  if (route.name === 'standings' && (!prevRoute || prevRoute.name !== 'standings')) {
+    if (state.ui.standingsMode !== 'basic') {
+      state.ui.standingsMode = 'basic';
+      saveState();
+    }
   }
   // v3.3.5 — 뒤로가기 스크롤 복원 판정 (popstate/hashchange 도착 순서와 무관하게 동작)
   //   · ui.restoreHash === h : 브라우저/안드로이드 뒤로가기(popstate)·goBack fallback 으로 돌아온 경우 → 저장 위치 복원
