@@ -157,7 +157,8 @@ function detailStateOf(matchId) {
 function ensureMatchDetail(matchId) {
   // v3.3.4 — 농구(api-bkb-) + 배구(api-vbl- · KOVO 공식 선수·팀 기록) 상세를 받는다
   // v3.3.8 — 해외 5대 축구(api-fbl-) 한글 문자 중계 상세도 같은 Worker /detail/{id} 에서 받는다
-  if (!matchId || !(String(matchId).startsWith('api-bkb-') || String(matchId).startsWith('api-vbl-') || String(matchId).startsWith('api-fbl-'))) return;
+  // v3.3.14 — KBL·WKBL·KOVO 공식 id(kbl-·wkbl-·kovo-) · ESPN(espn-bkb-·espn-fbl-…) 상세도 받는다(Worker v2.1.0 0원 실시간 조립)
+  if (!matchId || !/^(?:api-(?:bkb|vbl|fbl)-|kbl-|wkbl-|kovo-|espn-(?:bkb|vbl|bsb|fbl)-)/.test(String(matchId))) return;
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
   if (e) {
