@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.10';
-import { teamKo } from './team_ko.js?v=3.3.10';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.11';
+import { teamKo } from './team_ko.js?v=3.3.11';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,8 +25,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.10 — KBL 10구단·WKBL·KOVO 공식 엠블럼 폴백 + NBA 경기장 한글명(모다 센터 등) · v3.3.9 15초/30초 실시간 유지
-const APP_VERSION = '3.3.10';
+// v3.3.11 — 인앱 알림음·상단 캡슐 팝업은 종(관심 경기)을 켠 경기(또는 '전체 경기 알림 받기' 스위치를 켠 경우)만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신
+const APP_VERSION = '3.3.11';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1514,7 +1514,8 @@ class LiveSim {
   }
 
   notifyScore(ev) {
-    if (!state.subscribedMatches.includes(this.match.id) || !state.settings.goal) return;
+    // v3.3.11 — 종 켠 경기(또는 '전체 경기 알림 받기' 스위치 ON)만 알림음·푸시 (종 안 붙인 경기 조용히 갱신)
+    if (!liveAlertTarget(this.match.id) || !state.settings.goal) return;
     const m = this.match;
     const ctx = this.ctx();
     const notice = sportNotice(this.clockType, ev, this.score, ctx) || '';
@@ -1526,7 +1527,7 @@ class LiveSim {
   }
 
   notifyEnd() {
-    if (!state.subscribedMatches.includes(this.match.id) || !state.settings.end) return;
+    if (!liveAlertTarget(this.match.id) || !state.settings.end) return;
     const m = this.match;
     // v3.0.2 — 경기 종료 알림도 알림함에 저장하지 않는다 (폰 푸시·알림음만)
     fireMatchPush('end', m, '경기 종료', `${TEAMS[m.homeId].name} ${this.score.home} : ${this.score.away} ${TEAMS[m.awayId].name}`);
@@ -2445,9 +2446,18 @@ const LIVE_WATCH = {
   visBound: false,
   events: 0,
   popups: 0,
+  suppressed: 0, // v3.3.11 — 종 안 켠 경기 변동(소리·팝업 없이 점수·시계만 갱신한 횟수)
   lastEvents: [],
 };
 const LIVE_POP_MAX = 3;
+// v3.3.11 — 알림 대상 판정: 종(관심 경기)을 켠 경기, 또는 MY → 알림 설정의 '전체 경기 알림 받기' 스위치(allLive)를 켠 경우만
+//   · 백그라운드 푸시(Worker: sub.allLive === true || sub.matchIds.includes(matchId))와 같은 기준
+//   · 종도 안 붙였고 전체 경기 알림도 끈 경기는 소리·팝업 없이 조용히 점수·시계만 갱신한다
+function liveAlertTarget(matchId) {
+  if (!matchId) return false;
+  if ((state.subscribedMatches || []).includes(matchId)) return true;
+  return !!(state.push && state.push.allLive === true);
+}
 const LIVE_POP_MS = 6500;
 function liveScoreNum(v) {
   const n = Number(v);
@@ -2497,11 +2507,14 @@ function handleLiveChanges(changes) {
   const soundOn = feedSoundOn();
   const subs = state.subscribedMatches || [];
   const picked = [];
+  let silenced = 0;
   for (const ev of changes) {
     if (state.settings[ev.key] === false) continue; // 경기 시작 / 득점·주요 이벤트 / 경기 종료 항목별 OFF
     const subscribed = subs.includes(ev.matchId);
-    if (subscribed || soundOn) picked.push({ ...ev, subscribed });
+    if (!liveAlertTarget(ev.matchId)) { silenced += 1; continue; } // v3.3.11 — 종 안 켠 경기는 조용히 점수·시계만 갱신(소리·팝업 0)
+    picked.push({ ...ev, subscribed });
   }
+  if (silenced) LIVE_WATCH.suppressed += silenced;
   picked.sort((a, b) => Number(b.subscribed) - Number(a.subscribed));
   const show = picked.slice(0, LIVE_POP_MAX);
   show.forEach((ev, i) => {
@@ -12200,6 +12213,7 @@ window.__teamlook = {
     snapshotCount: LIVE_WATCH.snapshot ? Object.keys(LIVE_WATCH.snapshot).length : 0,
     events: LIVE_WATCH.events,
     popups: LIVE_WATCH.popups,
+    suppressed: LIVE_WATCH.suppressed,
     lastEvents: LIVE_WATCH.lastEvents.slice(0, 10),
     activePopups: document.getElementById('livePops') ? document.getElementById('livePops').children.length : 0,
     soundOn: feedSoundOn(),
