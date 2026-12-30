@@ -3779,3 +3779,15 @@ html[data-theme="dark"] .flog-row.is-goal .slog-period { color: #FFC46B; }
 html[data-theme="dark"] .flog-row.is-yellow .flog-badge { background: #FFF2A8; border-color: #D9BC00; color: #4A3F00; }
 html[data-theme="dark"] .flog-row.is-red .flog-badge { background: #E5484D; border-color: #FF7B7F; color: #FFFFFF; }
 html[data-theme="dark"] .flog-row.is-neutral .flog-badge { background: #1C2738; border-color: #2C3A52; color: #AAB4C3; }
+
+/* ── v3.3.14 — 진행 중 농구·배구 카드: [큰 점수] [가운데 빨간 배지] [큰 점수] 한 줄 · 경기시작 30분전 팝업 색 ── */
+.feed-score-liveline { font-size: inherit; }
+.live-line { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.live-line-num { font-size: min(calc(27px * var(--fs, 1)), 30px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; color: var(--feed-ink); font-variant-numeric: tabular-nums; }
+.live-line-num.is-lead { color: #D92D20; }
+html[data-theme="dark"] .live-line-num.is-lead { color: #FF7B72; }
+.live-line-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 24px; padding: 0 9px; border-radius: 6px; background: #C81E1E; color: #FFFFFF; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html[data-theme="dark"] .live-line-badge { background: #E03A3A; }
+.feed-pill.vb-sets { background: transparent; border: 1px solid var(--line-strong); color: var(--sub); }
+html[data-theme="dark"] .feed-pill.vb-sets { background: transparent; color: var(--sub); }
+.live-pop-pre30 .live-pop-kicker { color: #FFD166; }

@@ -3447,6 +3447,22 @@ def _kbl_public_games(date_kst):
     return out, None, 1
 
 
+def _basketball_quarter_info(q):
+    """v3.5.0 — 'Q1'~'Q4'·'EQ1'/'OT' → (period, is_ot, 한글 라벨 '1쿼터'/'연장'). 알 수 없으면 (0, False, '')."""
+    u = str(q or '').strip().upper()
+    if not u or u == 'X':
+        return 0, False, ''
+    m = re.match(r'^(?:Q|QUARTER)?\s*(\d+)$', u)
+    if m:
+        n = int(m.group(1))
+        return n, n > 4, f'{n}쿼터'
+    m = re.match(r'^(?:EQ|OT|EXTRA)(\d*)$', u)
+    if m:
+        n = int(m.group(1) or '1') or 1
+        return 4 + n, True, ('연장' if n <= 1 else f'연장{n}')
+    return 0, False, ''
+
+
 def _hhmm_kickoff_iso(date_kst, hhmm):
     """'YYYY-MM-DD' + '1900' → '2026-12-30T19:00:00+09:00' (형식이 어긋나면 '')."""
     ds = str(date_kst or '')
@@ -3827,7 +3843,7 @@ def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
                     cur['periods'] = periods
             else:  # live — KBL 목록의 playingQuarter · WKBL 은 실시간 XML 의 현재 쿼터(시계 값은 공식 응답에 없음)
                 q = str(og.get('quarter') or '').strip()
-                period = to_int(q)
+                period, is_ot, qko = _basketball_quarter_info(q)
                 periods = og.get('periods') if isinstance(og.get('periods'), dict) else None
                 if not periods and lid == 'kbl' and og.get('gmkey'):
                     periods, perr, preq = _kbl_public_periods(og['gmkey'], sc)
@@ -3839,10 +3855,11 @@ def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
                         periods['cur'] = (period - 1) if 1 <= period <= 4 else 4
                 cur['status'] = 'live'
                 cur['status_long'] = '진행 중'
-                cur['status_short'] = 'OT' if (q.upper().startswith('OT') or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
+                cur['status_short'] = 'OT' if (is_ot or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
                 cur['score'] = {'home': sc['home'], 'away': sc['away']}
-                cur['clock'] = 'LIVE'
-                cur['clock_sec'] = int(og.get('clock_sec') or ((period - 1) * 720 if (period and 1 <= period <= 4) else 0))
+                # v3.5.0 — 'LIVE' 로 뭉개지 않고 현재 쿼터를 표기한다(Worker 오버레이가 남은 시간까지 보완: '1쿼터 5:16')
+                cur['clock'] = f'{qko} 진행' if qko else '진행 중'
+                cur['clock_sec'] = int(og.get('clock_sec') or (((period - 1) * 720) if (period and 1 <= period <= 4) else (4 * 720 if period and period > 4 else 0)))
                 cur['elapsed'] = None
                 if periods:
                     cur['periods'] = periods

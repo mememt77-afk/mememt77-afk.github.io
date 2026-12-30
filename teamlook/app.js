@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.12';
-import { teamKo } from './team_ko.js?v=3.3.12';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.14';
+import { teamKo } from './team_ko.js?v=3.3.14';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,8 +25,9 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
+// v3.3.14 — 관심 경기 경기시작 30분 전 알림(서버 푸시 cron */5 + 앱 열려 있으면 1회 팝업·골 팡파르) · 농구·배구 진행 중 카드 [큰 점수][배지][큰 점수] · 배구·농구 무 배지 금지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.12';
+const APP_VERSION = '3.3.14';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -570,8 +571,7 @@ function applyLiveMatches(payload) {
     if (parsed.dateKst !== today && parsed.dateKst !== yesterday) return false;
   }
   // v3.2.7 — 직전 스냅샷과 비교해 경기 시작·점수 변동·종료를 감지 (첫 로드땐 스냅샷만 저장)
-  const changes = detectLiveChanges(parsed.matches);
-  const realMatches = [];
+  const changes = detectLiveChanges(parsed.matches);  const realMatches = [];
   for (const r of parsed.matches) {
     const built = buildAppMatch(r, parsed.updatedAt);
     built.teams.forEach(registerRealTeam);
@@ -628,6 +628,8 @@ function applyLiveMatches(payload) {
   applyAgencyVenue(); // v3.3.1 — 공개 경기 정보가 있으면 경기장 한글명으로 보강
   // v3.2.7 — 변동이 있을 때만 인앱 슬라이드 팝업 + 알림음
   if (changes.length) handleLiveChanges(changes);
+  // v3.3.14 — 관심 경기 경기시작 30분 전 알림(앱 열려 있을 때 1회 팝업 + 골 팡파르 · 서버 푸시와 같은 잠금)
+  try { checkPre30Alerts(realMatches, Date.now()); } catch (err) { /* ignore */ }
   rescheduleLiveWatch(); // v3.3.9 — 진행 중 경기 유무가 바뀌면 15초/30초 주기를 바로 반영
   return true;
 }
@@ -1076,6 +1078,8 @@ function defaultState() {
     recentSearches: [],
     votes: {},
     subscribedMatches: [],
+    // v3.3.14 — 경기시작 30분 전 알림을 이미 울린 관심 경기(같은 경기 1회만)
+    pre30Seen: {},
     settings: { start: true, goal: true, end: true },
     // v3.0.2 — 알림함(notificationLog)에는 팬 · 활동 알림만. 경기 시작·득점·종료 알림은 저장하지 않는다.
     notificationLog: [],
@@ -1215,6 +1219,7 @@ function loadState() {
       reportedUsers: Array.isArray(parsed.reportedUsers) ? parsed.reportedUsers : [],
       likedIds: Array.isArray(parsed.likedIds) ? parsed.likedIds : [],
       subscribedMatches: Array.isArray(parsed.subscribedMatches) ? parsed.subscribedMatches : [],
+      pre30Seen: parsed.pre30Seen && typeof parsed.pre30Seen === 'object' && !Array.isArray(parsed.pre30Seen) ? parsed.pre30Seen : {},
       myChats: parsed.myChats && typeof parsed.myChats === 'object' ? parsed.myChats : {},
       standingsSort: parsed.standingsSort && typeof parsed.standingsSort === 'object' ? parsed.standingsSort : {},
       recentSearches: Array.isArray(parsed.recentSearches) ? parsed.recentSearches.filter((x) => typeof x === 'string').slice(0, 8) : [],
@@ -1886,6 +1891,23 @@ function liveClockText(sim) {
       return '';
   }
 }
+// v3.3.14 — 경기방 상단 스코어보드: 배구 진행 중이면 큰 숫자 = 현재 세트 점수 · 시계줄 = '1세트 · 세트 0 : 0'
+function liveBoardScoreTexts(sim) {
+  const m = (sim && sim.match) || {};
+  if (m.sport === 'volleyball' && !sim.finished) {
+    const s = sim.setInfo || { setNo: 1, home: 0, away: 0 };
+    return { home: String(s.home), away: String(s.away) };
+  }
+  return { home: String(sim.score.home), away: String(sim.score.away) };
+}
+function liveBoardClockText(sim) {
+  const m = (sim && sim.match) || {};
+  if (m.sport === 'volleyball' && !sim.finished) {
+    const s = sim.setInfo || { setNo: 1, home: 0, away: 0 };
+    return `${s.setNo}세트 · 세트 ${sim.score.home} : ${sim.score.away}`;
+  }
+  return liveClockText(sim);
+}
 
 function liveSnapshot(match) {
   const sim = simStore[match.id];
@@ -2450,6 +2472,7 @@ const LIVE_WATCH = {
   visBound: false,
   events: 0,
   popups: 0,
+  pre30: 0, // v3.3.14 — 경기시작 30분 전 알림(관심 경기) 울린 횟수
   suppressed: 0, // v3.3.11 — 종 안 켠 경기 변동(소리·팝업 없이 점수·시계만 갱신한 횟수)
   lastEvents: [],
 };
@@ -2488,8 +2511,9 @@ function detectLiveChanges(matches) {
       const shortHome = (m.home && (m.home.short || m.home.name)) || home;
       const shortAway = (m.away && (m.away.short || m.away.name)) || away;
       if ((ps === 'upcoming' || ps === 'live') && ns === 'finished') {
-        const res = nh > na ? '홈승' : nh < na ? '홈패' : '무';
-        out.push({ type: 'finish', key: 'end', matchId: m.id, sport: m.sport, title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: `경기 종료 · ${res}`, text: `${home} ${nh} : ${na} ${away} 경기 종료 (${res})`, icon: 'flag' });
+        // v3.3.14 — 배구·농구·야구는 무승부가 없다 → 동점 종료(예: 잘못된 0:0)에 '무'를 붙이지 않는다
+        const res = nh > na ? '홈승' : nh < na ? '홈패' : (m.sport === 'football' ? '무' : '');
+        out.push({ type: 'finish', key: 'end', matchId: m.id, sport: m.sport, title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: res ? `경기 종료 · ${res}` : '경기 종료', text: `${home} ${nh} : ${na} ${away} 경기 종료${res ? ` (${res})` : ''}`, icon: 'flag' });
       } else if (ps === 'upcoming' && ns === 'live') {
         out.push({ type: 'start', key: 'start', matchId: m.id, sport: m.sport, title: `${shortHome} vs ${shortAway}`, body: '경기가 시작됐어요', text: `${home} vs ${away} 경기가 시작됐어요`, icon: 'live' });
       } else if (ps === 'live' && ns === 'live' && (p.home !== nh || p.away !== na)) {
@@ -2538,7 +2562,7 @@ function showLivePopup(ev) {
   el.dataset.match = ev.matchId || '';
   el.dataset.type = ev.type || '';
   el.dataset.testid = 'live-pop';
-  const kicker = ev.type === 'score' ? '득점' : ev.type === 'start' ? '경기 시작' : '경기 종료';
+  const kicker = ev.type === 'pre30' ? '경기시작 30분전' : ev.type === 'score' ? '득점' : ev.type === 'start' ? '경기 시작' : '경기 종료';
   // v3.2.9 — 상단 중앙 다크 캡슐: 첫 줄 '팀룩'(+구분) · 둘째 줄 한 줄 요약(예: 덴버 82 : 90 미네소타 · 4Q 07:00) · 큰 아이콘 없음
   let rest = String(ev.body || '');
   if (ev.type === 'score') rest = rest.replace(/\s*·?\s*점수 변동\s*$/, '');
@@ -2564,6 +2588,56 @@ function dismissAllLivePopups() {
   Array.from(host.children).forEach((el) => dismissLivePopup(el));
 }
 // v3.3.9 — 적응형 폴링: 진행 중 경기·라이브 화면이면 15초 · 평소 30초 · document.hidden 이면 요청하지 않고 다음 주기로
+// -----------------------------------------------------------------------------
+// 5-d. v3.3.14 — 경기시작 30분 전 알림 (관심 경기 전용 · 서버 푸시와 같은 창·같은 문구)
+//   · Worker cron */5 와 같은 기준: 시작까지 20분~30분 45초 남은 upcoming 경기만
+//   · 종(관심 경기)을 켠 경기만(v3.3.12 잠금) · '경기 시작' 알림 항목 OFF 면 울리지 않는다 · 같은 경기 1회만(state.pre30Seen)
+// -----------------------------------------------------------------------------
+const PRE30_TITLE = '경기시작 30분전';
+const PRE30_MIN_LEAD_MS = 20 * 60 * 1000;
+const PRE30_MAX_LEAD_MS = (30 * 60 + 45) * 1000;
+function pre30BodyOfMatch(m) {
+  const league = String(m.leagueName || '').trim();
+  const h = TEAMS[m.homeId] ? TEAMS[m.homeId].name : '';
+  const a = TEAMS[m.awayId] ? TEAMS[m.awayId].name : '';
+  return `${league ? `[${league}] ` : ''}${h} vs ${a} · ${fmtTime(m.kickoff)} 시작`;
+}
+function checkPre30Alerts(matches, nowMs) {
+  const now = typeof nowMs === 'number' && Number.isFinite(nowMs) ? nowMs : Date.now();
+  if (!Array.isArray(matches) || !matches.length) return 0;
+  if (!(state.subscribedMatches || []).length) return 0;
+  if (state.settings && state.settings.start === false) return 0;
+  if (!state.pre30Seen || typeof state.pre30Seen !== 'object') state.pre30Seen = {};
+  for (const k of Object.keys(state.pre30Seen)) {
+    if (now - Number(state.pre30Seen[k] || 0) > 3 * 86400000) delete state.pre30Seen[k];
+  }
+  const picked = [];
+  for (const m of matches) {
+    if (!m || !m.id || m.status !== 'upcoming') continue;
+    if (!liveAlertTarget(m.id)) continue; // 관심 경기(종)만 — allLive 예외 없음(v3.3.12 잠금)
+    if (state.pre30Seen[m.id]) continue;
+    const ko = Date.parse(m.kickoff);
+    if (!Number.isFinite(ko)) continue;
+    const lead = ko - now;
+    if (lead < PRE30_MIN_LEAD_MS || lead > PRE30_MAX_LEAD_MS) continue;
+    picked.push(m);
+  }
+  if (!picked.length) return 0;
+  picked.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
+  const soundOn = feedSoundOn();
+  picked.slice(0, 3).forEach((m, i) => {
+    state.pre30Seen[m.id] = now;
+    const body = pre30BodyOfMatch(m);
+    const ev = { type: 'pre30', key: 'start', matchId: m.id, sport: m.sport, title: body, body: '', text: `${PRE30_TITLE} · ${body}`, icon: 'bell' };
+    setTimeout(() => {
+      showLivePopup(ev);
+      if (soundOn) { try { playFeedChime(); } catch (err) { /* ignore */ } }
+    }, i * 420);
+  });
+  saveState();
+  LIVE_WATCH.pre30 = (LIVE_WATCH.pre30 || 0) + Math.min(3, picked.length);
+  return picked.length;
+}
 function liveWatchHasLive() {
   return MATCHES.some((m) => m && m.real && m.status === 'live');
 }
@@ -3080,16 +3154,47 @@ function feedLeagueCollapsed(st, leagueId) {
   const list = state.ui && Array.isArray(state.ui.feedCollapsed) ? state.ui.feedCollapsed : [];
   return list.includes(feedLeagueKey(st, leagueId));
 }
-// v3.2.6 — 종료 경기 상태 배지: 축구는 홈승/무/홈패, 농구·배구·야구는 홈승/원정승(무승부가 나오면 무)
+// v3.2.6 — 종료 경기 상태 배지: 축구는 홈승/무/홈패, 농구·배구·야구는 홈승/원정승 (v3.3.14: 배구·농구·야구는 무승부가 없어 동점이어도 '무' 배지 금지)
 function feedResultBadge(m) {
   const sc = m.status === 'finished' && m.result ? m.result.score : liveSnapshot(m);
   if (!sc) return '';
   const hv = Number(sc.home);
   const av = Number(sc.away);
   if (!Number.isFinite(hv) || !Number.isFinite(av)) return '';
-  if (hv === av) return '무';
+  if (hv === av) return m.sport === 'football' ? '무' : '';
   if (m.sport === 'football') return hv > av ? '홈승' : '홈패';
   return hv > av ? '홈승' : '원정승';
+}
+// v3.3.14 — 진행 중(live) 농구·배구 카드: [큰 점수] [가운데 배지] [큰 점수] 한 줄
+//   · 배구: 큰 숫자 = 현재 세트 점수(live.anchorSet) · 배지 = '1세트' · 아래 줄 '세트 0 : 0'
+//   · 농구: 큰 숫자 = 점수 · 배지 = '1Q 2:42' (남은 시간 없으면 '1Q') · 앞서는 쪽 숫자 강조
+function liveSetInfoOf(m) {
+  const a = (m && m.live && m.live.anchorSet) || null;
+  if (!a) return { setNo: 1, home: 0, away: 0 };
+  return { setNo: Number(a.setNo) || 1, home: Number(a.home) || 0, away: Number(a.away) || 0 };
+}
+function basketballBadgeClock(m) {
+  let s = String((m && m.realClock) || '').trim();
+  if (!s) return '';
+  // '1쿼터 5:16' → '1Q 5:16' · '연장 3:20' → 'OT 3:20' · '1쿼터 진행' → '1Q'
+  s = s.replace(/^(\d+)\s*쿼터/, '$1Q').replace(/^연장\s*(\d+)/, 'OT$1').replace(/^연장/, 'OT');
+  s = s.replace(/\s*진행$/, '').trim();
+  return s;
+}
+function liveScoreBadgeText(m) {
+  if (m.sport === 'volleyball') return `${liveSetInfoOf(m).setNo}세트`;
+  if (m.sport === 'basketball') return basketballBadgeClock(m) || 'LIVE';
+  return '';
+}
+function liveBigScoreHtml(m, snap) {
+  const vb = m.sport === 'volleyball';
+  const info = vb ? liveSetInfoOf(m) : null;
+  const hv = Number(vb ? info.home : (snap && snap.home));
+  const av = Number(vb ? info.away : (snap && snap.away));
+  const leadH = hv > av;
+  const leadA = av > hv;
+  const badge = liveScoreBadgeText(m);
+  return `<span class="live-line" data-testid="live-line-${m.id}"><span class="live-line-num${leadH ? ' is-lead' : ''}" data-testid="live-num-home-${m.id}">${esc(hv)}</span><span class="live-line-badge" data-testid="live-badge-${m.id}">${esc(badge)}</span><span class="live-line-num${leadA ? ' is-lead' : ''}" data-testid="live-num-away-${m.id}">${esc(av)}</span></span>`;
 }
 // 날짜을 기준 풀(아카이브 날짜는 종료 기록만 정직하게 표시)
 function archivePool(dateKey) {
@@ -3367,7 +3472,8 @@ function feedPillInfo(m, st, snap) {
       return { cls: 'live', text: Number.isFinite(min) ? `LIVE ${min}'` : 'LIVE' };
     }
     if (m.sport === 'basketball') return { cls: 'live', text: (snap && snap.clock) || 'LIVE' };
-    if (m.sport === 'volleyball') return { cls: 'live', text: railClock(m, snap) || 'LIVE' };
+    // v3.3.14 — 배구: 큰 숫자(현재 세트 점수) 옆 아래 줄에 세트 스코어를 작게 ('세트 0 : 0')
+    if (m.sport === 'volleyball') return { cls: 'live vb-sets', text: `세트 ${snap ? snap.home : 0} : ${snap ? snap.away : 0}` };
     return { cls: 'live', text: `LIVE ${(snap && snap.clock) || ''}`.trim() };
   }
   if (st === 'upcoming') return { cls: 'up', text: '예정' };
@@ -3407,7 +3513,8 @@ function feedCardHtml(m) {
   let centerMain = '';
   let finHome = false;
   let finAway = false;
-  if (st === 'live') centerMain = `${esc(snap.home)}<span class="feed-colon">:</span>${esc(snap.away)}`;
+  const liveLineSport = st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball');
+  if (st === 'live') centerMain = liveLineSport ? liveBigScoreHtml(m, snap) : `${esc(snap.home)}<span class="feed-colon">:</span>${esc(snap.away)}`;
   else if (st === 'upcoming') centerMain = esc(fmtTime(m.kickoff));
   else {
     // v3.2.6 — 종료 카드: 승리 팀 점수 강조 + 가운데 상태 배지(홈승/무/홈패 · 농구·배구·야구는 홈승/원정승)
@@ -3415,9 +3522,11 @@ function feedCardHtml(m) {
     finHome = Number(sc.home) > Number(sc.away);
     finAway = Number(sc.away) > Number(sc.home);
     const rb = feedResultBadge(m);
-    centerMain = `<span class="feed-res-num${finHome ? ' is-win' : finAway ? ' is-lose' : ''}" data-testid="feed-score-home-${m.id}">${esc(sc.home)}</span><span class="feed-res-badge" data-testid="feed-res-badge-${m.id}">${esc(rb)}</span><span class="feed-res-num${finAway ? ' is-win' : finHome ? ' is-lose' : ''}" data-testid="feed-score-away-${m.id}">${esc(sc.away)}</span>`;
+    // v3.3.14 — 배지가 없는 종목(배구·농구 동점 등)은 빈 회색 박스를 만들지 않고 콜론만 둔다
+    centerMain = `<span class="feed-res-num${finHome ? ' is-win' : finAway ? ' is-lose' : ''}" data-testid="feed-score-home-${m.id}">${esc(sc.home)}</span>${rb ? `<span class="feed-res-badge" data-testid="feed-res-badge-${m.id}">${esc(rb)}</span>` : `<span class="feed-res-sep feed-colon" data-testid="feed-res-badge-${m.id}"></span>`}<span class="feed-res-num${finAway ? ' is-win' : finHome ? ' is-lose' : ''}" data-testid="feed-score-away-${m.id}">${esc(sc.away)}</span>`;
   }
   const pill = feedPillInfo(m, st, snap);
+  const hidePill = st === 'live' && m.sport === 'basketball'; // 가운데 배지가 시계를 담으므로 아래 pill 은 숨긴다(배구는 아래 줄 '세트 0 : 0')
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
@@ -3439,7 +3548,7 @@ function feedCardHtml(m) {
     ${talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : ''}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
-      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
+      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
       <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
     </a>
     <div class="feed-foot">${foot}</div>
@@ -3455,7 +3564,14 @@ function feedCompactCardHtml(m) {
   let mid = '';
   let midCls = '';
   if (st === 'live') {
-    mid = `${esc(snap.home)}<span class="fc-colon">:</span>${esc(snap.away)}`;
+    if (m.sport === 'volleyball') {
+      const si = liveSetInfoOf(m);
+      const hw = si.home > si.away;
+      const aw = si.away > si.home;
+      mid = `<span class="${hw ? 'is-win' : aw ? 'is-lose' : ''}">${esc(si.home)}</span><span class="fc-colon">:</span><span class="${aw ? 'is-win' : hw ? 'is-lose' : ''}">${esc(si.away)}</span>`;
+    } else {
+      mid = `${esc(snap.home)}<span class="fc-colon">:</span>${esc(snap.away)}`;
+    }
     midCls = ' is-live';
   } else if (st === 'upcoming') {
     mid = esc(fmtTime(m.kickoff));
@@ -3467,7 +3583,7 @@ function feedCompactCardHtml(m) {
     mid = `<span class="${hw ? 'is-win' : aw ? 'is-lose' : ''}">${esc(sc.home)}</span><span class="fc-colon">:</span><span class="${aw ? 'is-win' : hw ? 'is-lose' : ''}">${esc(sc.away)}</span>`;
     midCls = ' is-fin';
   }
-  const badge = st === 'finished' ? feedResultBadge(m) : '';
+  const badge = st === 'finished' ? feedResultBadge(m) : (st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball') ? liveScoreBadgeText(m) : '');
   return `<article class="feed-card feed-card-compact" data-real="${m.real ? '1' : '0'}" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-testid="feed-card-${m.id}">
     <a class="fc-line" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <span class="fc-side home"><span class="fc-emblem">${emblem(m.homeId, 22)}</span><strong class="${feedNameClass(h.short)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong></span>
@@ -4730,8 +4846,8 @@ function renderMy() {
   const pushOn = pushConfiguredOn();
   const pushSubCount = state.subscribedMatches.length;
   const pushNoteText = pushSubCount
-    ? `관심 경기 ${pushSubCount}개 · 종 아이콘으로 추가한 경기의 시작·득점·종료를 잠금화면으로 보내드려요`
-    : '경기 카드의 종 아이콘을 눌러 관심 경기를 추가하면 시작·득점·종료를 잠금화면으로 보내드려요';
+    ? `관심 경기 ${pushSubCount}개 · 종 아이콘으로 추가한 경기의 시작 30분 전·시작·득점·종료를 잠금화면으로 보내드려요`
+    : '경기 카드의 종 아이콘을 눌러 관심 경기를 추가하면 시작 30분 전·시작·득점·종료를 잠금화면으로 보내드려요';
   const pushLastTest = state.push && state.push.lastTestAt
     ? ` · 마지막 테스트 ${fmtTime(new Date(state.push.lastTestAt).toISOString())}${state.push.lastTestResult === 'fail' ? ' 실패' : ''}`
     : '';
@@ -4822,7 +4938,7 @@ function renderMy() {
           </div>
         </div>
         <div class="notif-sec-head push-sub-head"><h3>알림 항목</h3><span class="notif-sec-tag">앱 안 · 잠금화면 공통</span></div>
-        ${swRow('start', '경기 시작', '경기 시작 전에 알려드려요')}
+        ${swRow('start', '경기 시작', '경기시작 30분 전과 시작 시 알려드려요')}
         ${swRow('goal', '득점·주요 이벤트', '골·득점이 나오면 바로 알려드려요')}
         ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
         ${swRow('sound', '알림음', '득점·종료 때 골 팡파르로 울려요', { act: 'toggle-sound', on: feedSoundOn(), testid: 'switch-sound' })}
@@ -6982,8 +7098,8 @@ function liveScoreboardHtml(m, sim) {
     <div class="sb-row">
       <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 30)}</span><strong>${esc(h.short)}</strong>${hs ? `<em class="sb-rank" data-testid="sb-rank-home">${hs.rank}위</em>` : ''}</div>
       <div class="sb-center">
-        <div class="sb-score" id="liveScore" data-testid="live-score" aria-live="polite"><span class="sb-num home" id="liveScoreHome" data-side="home">${sim.score.home}</span> <span class="score-colon">:</span> <span class="sb-num away" id="liveScoreAway" data-side="away">${sim.score.away}</span></div>
-        <div class="sb-clock" id="liveClock" data-testid="live-clock">${esc(liveClockText(sim))}</div>
+        <div class="sb-score" id="liveScore" data-testid="live-score" aria-live="polite"><span class="sb-num home" id="liveScoreHome" data-side="home">${esc(liveBoardScoreTexts(sim).home)}</span> <span class="score-colon">:</span> <span class="sb-num away" id="liveScoreAway" data-side="away">${esc(liveBoardScoreTexts(sim).away)}</span></div>
+        <div class="sb-clock" id="liveClock" data-testid="live-clock">${esc(liveBoardClockText(sim))}</div>
       </div>
       <div class="sb-team"><span class="sb-emblem">${emblem(m.awayId, 30)}</span><strong>${esc(a.short)}</strong>${as ? `<em class="sb-rank" data-testid="sb-rank-away">${as.rank}위</em>` : ''}</div>
     </div>
@@ -7705,8 +7821,9 @@ function updateLiveDom(sim, meta = {}) {
   const scoreEl = $('liveScore');
   let changedHome = false;
   let changedAway = false;
-  const hTxt = String(sim.score.home);
-  const aTxt = String(sim.score.away);
+  const boardTxt = liveBoardScoreTexts(sim);
+  const hTxt = boardTxt.home;
+  const aTxt = boardTxt.away;
   if (scoreEl) {
     // v2.5.2 — 실제로 바뀐 팀 숫자에만 마이크로 팝(scale 1 → 1.14 → 1, 320ms)
     const hEl = $('liveScoreHome');
@@ -7728,7 +7845,7 @@ function updateLiveDom(sim, meta = {}) {
     }
   }
   const clockEl = $('liveClock');
-  if (clockEl) clockEl.textContent = liveClockText(sim);
+  if (clockEl) clockEl.textContent = liveBoardClockText(sim);
   const tickEl = $('liveTicker');
   if (tickEl) tickEl.textContent = sim.ticker || '';
   const updEl = $('liveUpdated');
@@ -12209,6 +12326,8 @@ window.__teamlook = {
     snapshotCount: LIVE_WATCH.snapshot ? Object.keys(LIVE_WATCH.snapshot).length : 0,
     events: LIVE_WATCH.events,
     popups: LIVE_WATCH.popups,
+    pre30: LIVE_WATCH.pre30 || 0,
+    pre30Seen: Object.keys(state.pre30Seen || {}),
     suppressed: LIVE_WATCH.suppressed,
     lastEvents: LIVE_WATCH.lastEvents.slice(0, 10),
     activePopups: document.getElementById('livePops') ? document.getElementById('livePops').children.length : 0,
@@ -12242,4 +12361,13 @@ window.__teamlook = {
   soundPlay: () => playFeedChime(),
   livePollNow: () => livePollNow(),
   clearLivePopups: () => dismissAllLivePopups(),
+  // v3.3.14 — 경기시작 30분 전 알림 검증용(알림 1회 기록 포함)
+  pre30Info: () => ({
+    title: PRE30_TITLE,
+    minLeadMs: PRE30_MIN_LEAD_MS,
+    maxLeadMs: PRE30_MAX_LEAD_MS,
+    seen: Object.assign({}, state.pre30Seen || {}),
+    count: LIVE_WATCH.pre30 || 0,
+    bodyOf: (id) => { const m = MATCH_MAP[id]; return m ? pre30BodyOfMatch(m) : ''; },
+  }),
 };
