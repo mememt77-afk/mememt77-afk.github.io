@@ -12370,5 +12370,6 @@ window.__teamlook = {
     seen: Object.assign({}, state.pre30Seen || {}),
     count: LIVE_WATCH.pre30 || 0,
     bodyOf: (id) => { const m = MATCH_MAP[id]; return m ? pre30BodyOfMatch(m) : ''; },
+    runNow: () => { try { return checkPre30Alerts(MATCHES, Date.now()); } catch (e) { return 'ERR ' + String((e && e.stack) || e); } },
   }),
 };
