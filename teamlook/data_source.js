@@ -1158,16 +1158,25 @@ export const STANDING_ZONES = {
   ],
 };
 
-// 기본(6열) 보기 — 종목별 핵심 4지표. 상세 보기는 리그의 전체 columns를 그대로 보여 준다.
-//   'wl' = 승-패 합친 표시(배구). 정렬·최고/최저 계산은 승(w) 기준.
+// 기본 보기 — 종목별 핵심 지표. 상세 보기는 리그의 전체 columns를 그대로 보여 준다.
+//   v3.3.12 — 360px/375px 폰 기본 뷰에서 가로 스크롤 없이 승·무·패가 한눈에 보이도록 우선 열 순서로 맞춘다.
+//   축구: 순위·팀·경기·승·무·패·승점 / 농구·야구: 순위·팀·경기·승·패·승률 / 배구: 순위·팀·경기·승·패·승점
+//   'wl' = 승-패 합친 표시(상세 보기·예전 저장 정렬 호환용). 정렬·최고/최저 계산은 승(w) 기준.
 export const STANDING_BASIC_COLS = {
-  football: ['p', 'pts', 'w', 'd'],
+  football: ['p', 'w', 'd', 'l', 'pts'],
   basketball: ['p', 'w', 'l', 'pct'],
-  volleyball: ['p', 'wl', 'pts', 'sr'],
+  volleyball: ['p', 'w', 'l', 'pts'],
   baseball: ['p', 'w', 'l', 'pct'],
 };
 export const STANDING_BASIC_EXTRA = {
   wl: { key: 'wl', label: '승-패' },
+  // v3.3.12 — 기본 보기에 개별 승·무·패가 들어가면 상세 열의 짧은 라벨을 그대로 쓴다
+  w: { key: 'w', label: '승' },
+  d: { key: 'd', label: '무' },
+  l: { key: 'l', label: '패' },
+  p: { key: 'p', label: '경기' },
+  pts: { key: 'pts', label: '승점' },
+  pct: { key: 'pct', label: '승률' },
 };
 
 // -----------------------------------------------------------------------------

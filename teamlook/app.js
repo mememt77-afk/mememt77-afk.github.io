@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.11';
-import { teamKo } from './team_ko.js?v=3.3.11';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.12';
+import { teamKo } from './team_ko.js?v=3.3.12';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,8 +25,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.11 — 인앱 알림음·상단 캡슐 팝업은 종(관심 경기)을 켠 경기(또는 '전체 경기 알림 받기' 스위치를 켠 경우)만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신
-const APP_VERSION = '3.3.11';
+// v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
+const APP_VERSION = '3.3.12';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1256,6 +1256,10 @@ function loadState() {
       const v = savedBySport[sp.sport];
       if (v && sp.leagues.includes(v)) merged.ui.standingsBySport[sp.sport] = v;
     }
+    // v3.3.12 — 예전 localStorage 에 남은 전체 경기 알림(allLive:true) 흔적은 즉시 제거해 저장 상태에서도 잠근다
+    if (parsed.push && parsed.push.allLive === true) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (err) { /* ignore */ }
+    }
     return merged;
   } catch (err) {
     return defaultState();
@@ -1514,7 +1518,7 @@ class LiveSim {
   }
 
   notifyScore(ev) {
-    // v3.3.11 — 종 켠 경기(또는 '전체 경기 알림 받기' 스위치 ON)만 알림음·푸시 (종 안 붙인 경기 조용히 갱신)
+    // v3.3.12 — 종(관심 경기) 켠 경기만 알림음·푸시 (종 안 붙인 경기 조용히 갱신)
     if (!liveAlertTarget(this.match.id) || !state.settings.goal) return;
     const m = this.match;
     const ctx = this.ctx();
@@ -2075,7 +2079,7 @@ function normalizePushState(raw, dflt) {
   const base = dflt && typeof dflt === 'object' ? dflt : { enabled: false, allLive: false, endpoint: '', subscribedAt: 0, lastTestAt: 0, lastTestResult: '' };
   return {
     enabled: r.enabled === true,
-    allLive: r.allLive === true,
+    allLive: false, // v3.3.12 — 전체 경기 알림(allLive) 완전 잠금: 저장값이 true 여도 항상 false 로 정규화
     endpoint: typeof r.endpoint === 'string' ? r.endpoint.slice(0, 1024) : base.endpoint || '',
     subscribedAt: Number(r.subscribedAt) || 0,
     lastTestAt: Number(r.lastTestAt) || 0,
@@ -2251,7 +2255,7 @@ function pushSyncSubscription() {
   pushSyncChain = pushSyncChain.then(run, run);
   return pushSyncChain;
 }
-// 서버(KV push_subs)에 구독 + 종 켠 경기(matchIds) + 항목별 ON/OFF(prefs) + 전체 경기(allLive)를 동기화
+// 서버(KV push_subs)에 구독 + 종 켠 경기(matchIds) + 항목별 ON/OFF(prefs)를 동기화 · allLive 는 v3.3.12 부터 항상 false
 async function pushSyncSubscriptionNow() {
   if (!state.push || state.push.enabled !== true) return { ok: false, skipped: true };
   if (!pushSupported()) return { ok: false, error: 'unsupported' };
@@ -2262,7 +2266,7 @@ async function pushSyncSubscriptionNow() {
       subscription: sub.toJSON(),
       matchIds: (state.subscribedMatches || []).slice(0, 500),
       prefs: pushPrefsPayload(),
-      allLive: !!state.push.allLive,
+      allLive: false, // v3.3.12 — 전체 경기 알림 완전 잠금(서버에도 항상 false)
     });
     state.push.endpoint = sub.endpoint;
     state.push.subscribedAt = state.push.subscribedAt || Date.now();
@@ -2450,13 +2454,11 @@ const LIVE_WATCH = {
   lastEvents: [],
 };
 const LIVE_POP_MAX = 3;
-// v3.3.11 — 알림 대상 판정: 종(관심 경기)을 켠 경기, 또는 MY → 알림 설정의 '전체 경기 알림 받기' 스위치(allLive)를 켠 경우만
-//   · 백그라운드 푸시(Worker: sub.allLive === true || sub.matchIds.includes(matchId))와 같은 기준
-//   · 종도 안 붙였고 전체 경기 알림도 끈 경기는 소리·팝업 없이 조용히 점수·시계만 갱신한다
+// v3.3.12 — 알림 대상 판정: 종(관심 경기 state.subscribedMatches)을 켠 경기만
+//   · 백그라운드 푸시(Worker: sub.matchIds.includes(matchId))와 같은 기준 · 전체 경기 알림(allLive) 예외는 완전히 제거
+//   · 종 안 붙인 경기는 소리·팝업 없이 조용히 점수·시계만 갱신한다
 function liveAlertTarget(matchId) {
-  if (!matchId) return false;
-  if ((state.subscribedMatches || []).includes(matchId)) return true;
-  return !!(state.push && state.push.allLive === true);
+  return !!matchId && (state.subscribedMatches || []).includes(matchId);
 }
 const LIVE_POP_MS = 6500;
 function liveScoreNum(v) {
@@ -2511,7 +2513,7 @@ function handleLiveChanges(changes) {
   for (const ev of changes) {
     if (state.settings[ev.key] === false) continue; // 경기 시작 / 득점·주요 이벤트 / 경기 종료 항목별 OFF
     const subscribed = subs.includes(ev.matchId);
-    if (!liveAlertTarget(ev.matchId)) { silenced += 1; continue; } // v3.3.11 — 종 안 켠 경기는 조용히 점수·시계만 갱신(소리·팝업 0)
+    if (!liveAlertTarget(ev.matchId)) { silenced += 1; continue; } // v3.3.12 — 종 안 켠 경기는 조용히 점수·시계만 갱신(소리·팝업 0)
     picked.push({ ...ev, subscribed });
   }
   if (silenced) LIVE_WATCH.suppressed += silenced;
@@ -4130,7 +4132,8 @@ function realStandingsTable(tabId) {
       registerRealTeam({ id: r.teamId, name: r.name || r.short || '', short: r.short || r.name || '', logo: r.logo || '', sport, leagueId: tabId });
     }
   }
-  const base = STANDINGS[tabId] || STANDINGS.kleague1;
+  // v3.3.12 — NBA 동·서부는 STANDINGS.nba 열(승률 라벨)을 쓰고, 없는 표는 같은 종목의 열 정의를 빌린다
+  const base = STANDINGS[tabId] || (tabId === 'nba_east' || tabId === 'nba_west' ? STANDINGS.nba : null) || Object.values(STANDINGS).find((x) => x && x.sport === sport) || STANDINGS.kleague1;
   const meta = STANDINGS_TAB_META[tabId] || { label: base.name || tabId };
   const season = String(lg.season_label || (lg.season != null ? `${lg.season} 시즌` : ''));
   const norm = normalizeRealStandingsRows(lg);
@@ -4191,9 +4194,9 @@ function standingsTable(tabId) {
   return { ...lg, id, name: STANDINGS_TAB_META[id] ? STANDINGS_TAB_META[id].label : lg.name };
 }
 
-// v2.8.0 — 기본(6열) 보기 / 상세(전체 열) 보기
-//   기본: 축구 순위·팀·경기·승점·승·무 / 농구 순위·팀·경기·승·패·승률
-//         배구 순위·팀·경기·승-패·승점·세트득실률 / 야구 순위·팀·경기·승·패·승률
+// v2.8.0 — 기본 보기 / 상세(전체 열) 보기
+//   v3.3.12 기본: 축구 순위·팀·경기·승·무·패·승점 / 농구·야구 순위·팀·경기·승·패·승률
+//         배구 순위·팀·경기·승·패·승점 · 360px/375px 폰에서 가로 스크롤 없이 전부 보인다
 function standingViewColumns(tbl, mode) {
   const all = tbl.columns || [];
   const byKey = Object.fromEntries(all.map((c) => [c.key, c]));
@@ -4813,7 +4816,7 @@ function renderMy() {
           ${pushErrorHtml}
           <p class="notif-sec-note" data-testid="push-note">${ico('info', 13)} ${esc(pushNoteText)}</p>
           ${swRow('push', '폰 백그라운드 알림 받기', '앱을 꺼 둬도 잠금화면에 알려드려요', { act: 'toggle-push', on: pushOn, testid: 'switch-push' })}
-          ${swRow('pushAll', '전체 경기 알림 받기', '관심 경기 말고도 오늘 경기 변동을 알려드려요', { act: 'toggle-push-all', on: !!(state.push && state.push.allLive), testid: 'switch-push-all' })}
+          <p class="notif-sec-note" data-testid="push-interest-only-note">${ico('info', 13)} 관심 경기(종)만 알림 · 종 아이콘을 켠 경기만 팝업·알림음·백그라운드 알림이 울려요</p>
           <div class="notif-test-row push-test-row">
             <button class="btn navy" type="button" data-act="push-test" data-testid="push-test" ${pushOk ? '' : 'disabled aria-disabled="true"'} title="${pushOk ? '' : '이 브라우저는 백그라운드 알림을 지원하지 않아요'}">${ico('bell', 16)} 테스트 알림 보내기</button>
           </div>
@@ -10695,13 +10698,6 @@ const ACTIONS = {
     } catch (err) {
       toast(pushErrorMessage(err && err.message));
     }
-  },
-  'toggle-push-all': () => {
-    state.push.allLive = !state.push.allLive;
-    saveState();
-    if (ui.route && ui.route.name === 'my') render();
-    toast(state.push.allLive ? '전체 경기 알림을 켰어요' : '관심 경기만 알려드려요');
-    if (state.push.enabled) pushSyncSubscription();
   },
   'push-test': async () => {
     try {
