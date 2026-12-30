@@ -3728,12 +3728,13 @@ def _kblwkbl_new_match(lid, og, date_kst):
         alogo = f'https://www.wkbl.or.kr/static/images/team/teamlogo_{ac}.png'
         round_name = ''
     q = str(og.get('quarter') or '').strip()
-    period = to_int(q)
+    period, is_ot, qko = _basketball_quarter_info(q)
     if status == 'live':
-        short = 'OT' if (q.upper().startswith('OT') or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
+        # v3.5.1 — 'LIVE' 로 뭉개지 않고 현재 쿼터 표기('1쿼터 진행' · 연장이면 '연장 진행') · Worker 오버레이가 남은 시간을 더한다('1쿼터 5:16')
+        short = 'OT' if (is_ot or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
         long_ = '진행 중'
-        clock = 'LIVE'
-        clock_sec = int(og.get('clock_sec') or ((period - 1) * 720 if (period and 1 <= period <= 4) else 0))
+        clock = f'{qko} 진행' if qko else '진행 중'
+        clock_sec = int(og.get('clock_sec') or (((period - 1) * 720) if (period and 1 <= period <= 4) else (4 * 720 if period and period > 4 else 0)))
     elif status == 'finished':
         ot = bool(og.get('periods') and len(og['periods'].get('labels') or []) > 4)
         short = 'AOT' if ot else 'FT'
