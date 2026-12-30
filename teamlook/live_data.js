@@ -30,6 +30,8 @@ export const LIVE_DETAIL_BASE_URL = LIVE_MATCHES_WORKER_URL.replace(/\/live_matc
 export const LIVE_DETAIL_SCHEMA = 'teamlook-match-detail-v1';
 // v3.2.0 — 캐시된 경기 상세 목록(팀명 매칭·firsts 보유 여부) — 예정 경기 AI 경기 프리뷰의 최근 기록 참고용
 export const LIVE_DETAIL_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/detail_index.json`;
+// v3.3.16 — 홈 진행 중 카드 실시간 해설 티커(최신 한글 문자 중계 1줄) — 0원 Worker /casts.json
+export const LIVE_CASTS_URL = `${LIVE_DETAIL_BASE_URL}/casts.json`;
 
 // v3.2.6 — 날짜별 아카이브(최근 7일 롤링 · 어제 종료 경기 기록)
 export const LIVE_ARCHIVES_INDEX_URL = `${LIVE_DETAIL_BASE_URL}/archives.json`;
@@ -480,7 +482,8 @@ export function normalizeLastCast(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const x = str(v.x).replace(/\s+/g, ' ').trim();
   if (!x || !/[\uac00-\ud7a3]/.test(x)) return null;
-  if (/[A-Za-z]{2,}/.test(x)) return null; // 영문 이름 잔존 금지
+  const probe = x.replace(/\b(?:AFC|FC)\b/g, ''); // 팀 약칭(AFC 본머스·FC …)은 한국어 팀명의 일부
+  if (/[A-Za-z]{2,}/.test(probe)) return null; // 영문 이름 잔존 금지
   if (BANNED_RE.test(x)) return null;
   const out = { t: str(v.t).trim().slice(0, 24), k: str(v.k).trim().slice(0, 16) || 'info', x: x.slice(0, 120), s: str(v.s) === 'home' || str(v.s) === 'away' ? str(v.s) : '' };
   return out;

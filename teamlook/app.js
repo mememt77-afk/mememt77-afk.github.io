@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.15';
-import { teamKo } from './team_ko.js?v=3.3.15';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast } from './live_data.js?v=3.3.16';
+import { teamKo } from './team_ko.js?v=3.3.16';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -27,7 +27,7 @@ import {
 // -----------------------------------------------------------------------------
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.15';
+const APP_VERSION = '3.3.16';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -78,6 +78,9 @@ const SPORT_NAME_EXT = { football: '축구', basketball: '농구', volleyball: '
 const LIVE_MATCHES = {
   url: LIVE_MATCHES_URL, // v3.1.5 — Cloudflare Worker 우선
   fallbackUrl: LIVE_MATCHES_FALLBACK_URL, // v3.1.5 — Worker 실패 시에만 GitHub Pages 스냅샷
+  castsUrl: LIVE_CASTS_URL, // v3.3.16 — 진행 중 카드 실시간 해설 티커(최신 한글 문자 중계 1줄)
+  casts: {}, // id → lastCast (최근 /casts.json 결과)
+  castsT: 0,
   sourceUsed: '',
   loaded: false,
   error: false,
@@ -577,6 +580,9 @@ function applyLiveMatches(payload) {
     const built = buildAppMatch(r, parsed.updatedAt);
     built.teams.forEach(registerRealTeam);
     registerRealLeague(built.league);
+    // v3.3.16 — /casts.json 으로 받아 둔 더 새로운 해설 1줄이 있으면 그것을 쓴다
+    const cc = LIVE_MATCHES.casts && LIVE_MATCHES.casts[built.match.id];
+    if (cc && cc.x) built.match.lastCast = cc;
     realMatches.push(built.match);
   }
   if (!realMatches.length) return false;
@@ -634,6 +640,39 @@ function applyLiveMatches(payload) {
   rescheduleLiveWatch(); // v3.3.9 — 진행 중 경기 유무가 바뀌면 15초/30초 주기를 바로 반영
   return true;
 }
+// v3.3.16 — 홈 진행 중 카드 실시간 해설 티커: Worker /casts.json 에서 최신 한글 문자 중계 1줄만 가볍게 받아 붙인다
+//   · /live_matches.json 은 subrequest 한도 때문에 캐시된 cast 만 싣는다 → 이 호출이 Cache API(30초)를 채운다
+//   · 실제 문자 중계에 있는 문구만(허구·AI 멘트 금지) · 바뀐 게 있을 때만 조용히 다시 그린다
+async function refreshLiveCasts() {
+  if (!LIVE_MATCHES.castsUrl) return false;
+  const live = MATCHES.filter((m) => m && m.real && effectiveStatus(m) === 'live' && /^espn-/.test(String(m.id || '')));
+  if (!live.length) return false;
+  const now = Date.now();
+  if (LIVE_MATCHES.castsT && now - LIVE_MATCHES.castsT < 12000) return false;
+  LIVE_MATCHES.castsT = now;
+  const ids = live.map((m) => m.id);
+  try {
+    const res = await fetch(`${LIVE_MATCHES.castsUrl}?ids=${encodeURIComponent(ids.join(','))}&t=${Math.floor(now / 10000)}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`http ${res.status}`);
+    const data = await res.json();
+    const casts = (data && typeof data.casts === 'object' && data.casts) || {};
+    let changed = false;
+    for (const m of live) {
+      const c = normalizeLastCast(casts[m.id]);
+      if (!c) continue;
+      if (JSON.stringify(m.lastCast || null) !== JSON.stringify(c)) { m.lastCast = c; changed = true; }
+      LIVE_MATCHES.casts[m.id] = c;
+    }
+    if (changed) {
+      const r = ui.route || parseRoute();
+      if (r.name === 'home' || r.name === 'schedule') rerenderAfterLiveData(true);
+    }
+    return changed;
+  } catch (err) {
+    return false;
+  }
+}
+
 function rerenderAfterLiveData(silent = false) {
   if (ui.sheet) return;
   const r = ui.route || parseRoute();
@@ -704,6 +743,7 @@ async function loadLiveMatches(force = false, opts = {}) {
     shell.dataset.liveSource = usedSource;
     LIVE_MATCHES.error = false;
     rerenderAfterLiveData(silent);
+    if (usedSource === 'worker') refreshLiveCasts();
     return true;
   } catch (err) {
     LIVE_MATCHES.error = true;
