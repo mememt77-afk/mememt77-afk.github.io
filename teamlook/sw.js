@@ -14,7 +14,8 @@
 // v3.3.11 — 인앱 알림음·캡슐 팝업은 종 켠 경기만(푸시 라우팅도 matchIds/allLive 스위치 기준 그대로) (캐시 버전 갱신)
 // v3.3.13 — 0원 경로 D+1~D+2 예정 수집 (캐시 버전 갱신)
 // v3.3.18 — 축구 라인업(ESPN rosters) · 종료 경기 라인업 · 퇴장 시각 · 홈 최상단 관심 경기 고정 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.18';
+// v3.3.19 — 축구 라인업 양쪽 대칭 2열(홈 | 원정) 개편 (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.19';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

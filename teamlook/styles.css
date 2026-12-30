@@ -3856,3 +3856,38 @@ html[data-theme="dark"] .feed-sec-band.feed-sec-pinned { color: #C7D8F5; }
 
 .feed-pin-lg { display: flex; align-items: center; gap: 6px; padding: 2px 2px 0; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 800; color: var(--feed-ink); letter-spacing: -0.01em; }
 .feed-pin-lg em { font-style: normal; font-weight: 600; color: var(--sub); }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.19 — 축구 라인업 양쪽 대칭 2열 (왼쪽 홈 | 오른쪽 원정)
+   · 상단 헤더: 로고 · 짧은 한글 팀명 · 포메이션 배지를 좌우 대칭으로
+   · 선발 11 · 교체 9: 한 행에 홈/원정을 나란히 놓아 같은 줄 높이를 맞춘 2열 그리드
+   · 홈은 [등번호][이름 / 포지션·배지] 좌정렬, 원정은 반대로 뒤집어 [이름][등번호] / [배지][포지션] 우정렬
+   ───────────────────────────────────────────────────────────────────────────── */
+.lineup-wrap.lineup-wrap-fbl { padding: 0; }
+.card.card-fbl-lineup { padding: 12px 8px 10px; }
+.card.card-fbl-lineup > .card-head { padding: 0 4px; }
+.fbl { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.fbl-heads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.fbl-head { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 8px 6px; background: #FAFBFC; }
+.fbl-head.is-away { flex-direction: row-reverse; }
+.fbl-logo { flex: 0 0 22px; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+.fbl-logo .emblem { max-width: 100%; max-height: 100%; }
+.fbl-team { flex: 0 1 auto; min-width: 0; font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }
+.fbl-head .fb-form { flex: 0 0 auto; margin-left: auto; height: 20px; padding: 0 5px; font-size: min(calc(10.5px * var(--fs, 1)), 11px); letter-spacing: 0; }
+.fbl-head.is-away .fb-form { margin-left: 0; margin-right: auto; }
+.fbl-sec + .fbl-sec { border-top: 1px solid var(--line); }
+.fbl-band { display: flex; align-items: center; gap: 8px; padding: 9px 10px 7px; background: var(--card); }
+.fbl-band::before, .fbl-band::after { content: ''; flex: 1 1 0; height: 1px; background: var(--line); }
+.fbl-band b { flex: 0 0 auto; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 800; color: var(--navy); letter-spacing: 0.01em; white-space: nowrap; }
+.fbl-band em { font-style: normal; font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; margin-left: 2px; }
+.fbl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.fbl-cell { display: flex; align-items: flex-start; gap: 5px; min-width: 0; padding: 7px 7px 8px; background: var(--card); }
+.fbl-cell.is-away { flex-direction: row-reverse; }
+.fbl-no { flex: 0 0 19px; width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--soft); color: var(--navy); font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin-top: 1px; }
+.fbl-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fbl-cell.is-away .fbl-body { align-items: flex-end; text-align: right; }
+.fbl-name { display: block; max-width: 100%; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 700; color: var(--ink); line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.fbl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; min-width: 0; max-width: 100%; }
+.fbl-cell.is-away .fbl-meta { justify-content: flex-end; }
+.fbl-pos { flex: 0 0 auto; font-style: normal; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 700; color: var(--sub); line-height: 1; white-space: nowrap; }
+html[data-theme="dark"] .fbl-head { background: #1A2537; }

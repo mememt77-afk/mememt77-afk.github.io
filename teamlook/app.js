@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.18';
-import { teamKo } from './team_ko.js?v=3.3.18';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.19';
+import { teamKo } from './team_ko.js?v=3.3.19';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -27,7 +27,7 @@ import {
 // -----------------------------------------------------------------------------
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.18';
+const APP_VERSION = '3.3.19';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -5469,32 +5469,57 @@ function footballBadgesHtml(p) {
   }
   return out.join('');
 }
-function footballPlayerRowHtml(p) {
-  const badges = footballBadgesHtml(p || {});
-  const pos = p && p.pos ? `<em class="fb-lpos">${esc(p.pos)}</em>` : '';
-  return `<div class="fb-lrow" data-player="${esc(p && p.name ? p.name : '')}" data-no="${esc(p && p.no ? p.no : '')}">
-      <span class="fb-lno">${esc(p && p.no ? p.no : '')}</span>
-      <span class="fb-lmain"><span class="fb-lname">${esc(p && p.name ? p.name : '')}${pos}</span>${badges ? `<span class="fb-lev">${badges}</span>` : ''}</span>
+// v3.3.19 — 양쪽 대칭 2열: 짧은 한글 포지션(골키퍼 / 수비 / 미드 / 공격), 교체 선수는 포지션 생략
+function footballShortPos(p) {
+  const pos = String((p && p.pos) || '').trim();
+  const raw = String((p && p.pos_raw) || '').toUpperCase().trim();
+  if (!pos || pos === '교체' || raw === 'SUB') return '';
+  if (/골키퍼/.test(pos) || raw === 'G' || raw === 'GK') return '골키퍼';
+  if (/수비|윙백/.test(pos) || /^(?:CD|CB|LB|RB|LWB|RWB|DF)/.test(raw)) return '수비';
+  if (/미드/.test(pos) || /^(?:DM|CM|LM|RM|AM|MF)/.test(raw)) return '미드';
+  if (/공격|스트라이커|윙/.test(pos) || /^(?:LW|RW|F|CF|ST|FW)/.test(raw)) return '공격';
+  return pos;
+}
+// 한 칸: 홈은 [등번호][이름 / 포지션·배지] 좌정렬, 원정은 반대로 뒤집어 우정렬
+function footballCellHtml(p, side, group) {
+  if (!p) return `<div class="fbl-cell is-empty is-${side}" aria-hidden="true"></div>`;
+  const badges = footballBadgesHtml(p);
+  const pos = footballShortPos(p);
+  const posHtml = pos ? `<em class="fbl-pos">${esc(pos)}</em>` : '';
+  const meta = side === 'away' ? `${badges}${posHtml}` : `${posHtml}${badges}`;
+  return `<div class="fbl-cell is-${side}" data-side="${side}" data-group="${esc(group)}" data-player="${esc(p.name || '')}" data-no="${esc(p.no || '')}">
+      <span class="fbl-no">${esc(p.no || '')}</span>
+      <span class="fbl-body">
+        <span class="fbl-name">${esc(p.name || '')}</span>
+        ${meta ? `<span class="fbl-meta">${meta}</span>` : ''}
+      </span>
     </div>`;
 }
-function footballTeamLineupHtml(m, side, ps) {
+function footballHeadHtml(m, side, ps) {
   const teamId = side === 'home' ? m.homeId : m.awayId;
-  const team = TEAMS[teamId] || { name: '' };
-  const starters = ps && Array.isArray(ps.starters) ? ps.starters : [];
-  const bench = ps && Array.isArray(ps.bench) ? ps.bench : [];
-  if (!starters.length && !bench.length) return '';
+  const team = TEAMS[teamId] || {};
   const formation = String((ps && ps.formation) || '').trim();
-  return `<div class="bs-team fb-lteam" data-side="${side}" data-testid="fbl-lineup-${side}">
-    <div class="lineup-head bs-head">${emblem(teamId, 20)}<strong>${esc(team.name || team.short || '')}</strong>${formation ? `<b class="fb-form" data-testid="fbl-formation-${side}">${esc(formation)}</b>` : ''}<span class="lineup-formation">선발 ${starters.length}명 · 교체 ${bench.length}명</span></div>
-    ${starters.length ? `<div class="bs-section" data-group="선발" data-testid="fbl-starters-${side}">
-      <div class="bs-sub">선발 <em>${starters.length}명</em></div>
-      ${starters.map(footballPlayerRowHtml).join('')}
-    </div>` : ''}
-    ${bench.length ? `<div class="bs-section" data-group="교체 명단" data-testid="fbl-bench-${side}">
-      <div class="bs-sub">교체 명단 <em>${bench.length}명</em></div>
-      ${bench.map(footballPlayerRowHtml).join('')}
-    </div>` : ''}
-  </div>`;
+  const shortName = team.short || team.name || '';
+  return `<div class="fbl-head is-${side}" data-side="${side}" data-testid="fbl-head-${side}">
+      <span class="fbl-logo">${emblem(teamId, 22)}</span>
+      <strong class="fbl-team" title="${esc(team.name || shortName)}">${esc(shortName)}</strong>
+      ${formation ? `<b class="fb-form" data-testid="fbl-formation-${side}">${esc(formation)}</b>` : ''}
+    </div>`;
+}
+function footballSectionHtml(group, label, em, homes, aways) {
+  if (!homes.length && !aways.length) return '';
+  const count = homes.length && aways.length ? (homes.length === aways.length ? String(homes.length) : `${homes.length}·${aways.length}`) : String(homes.length || aways.length);
+  // 같은 줄(1행~11행) 높이를 양쪽이 맞추도록 홈·원정 선수를 한 행에 나란히 놓는다
+  const rows = Math.max(homes.length, aways.length);
+  let cells = '';
+  for (let i = 0; i < rows; i++) {
+    cells += (homes[i] ? footballCellHtml(homes[i], 'home', group) : `<div class="fbl-cell is-empty is-home" aria-hidden="true"></div>`);
+    cells += (aways[i] ? footballCellHtml(aways[i], 'away', group) : `<div class="fbl-cell is-empty is-away" aria-hidden="true"></div>`);
+  }
+  return `<section class="fbl-sec" data-group="${esc(group)}" data-testid="fbl-${em}">
+      <div class="fbl-band"><b>${esc(label)} <em>${esc(count)}</em></b></div>
+      <div class="fbl-grid" data-side-grid="${em}">${cells}</div>
+    </section>`;
 }
 function footballLineupHtml(m) {
   const d = detailOf(m.id);
@@ -5503,11 +5528,20 @@ function footballLineupHtml(m) {
     return `<div class="empty-card real-no-stats" data-testid="lineup-no-detail">이 경기의 라인업 정보가 아직 없어요.</div>`;
   }
   const ps = d.players && typeof d.players === 'object' ? d.players : null;
-  const h = footballTeamLineupHtml(m, 'home', ps && ps.home ? ps.home : null);
-  const a = footballTeamLineupHtml(m, 'away', ps && ps.away ? ps.away : null);
-  if (!h && !a) return `<div class="empty-card real-no-stats" data-testid="lineup-no-detail">이 경기의 라인업 정보가 아직 없어요.</div>`;
-  const n = (s) => (ps && ps[s] ? (Array.isArray(ps[s].starters) ? ps[s].starters.length : 0) + (Array.isArray(ps[s].bench) ? ps[s].bench.length : 0) : 0);
-  return `<div class="bs-wrap fb-lwrap" data-testid="football-lineup" data-total-players="${n('home') + n('away')}">${h}${a}</div>`;
+  const sideOf = (s) => (ps && ps[s] && typeof ps[s] === 'object' ? ps[s] : {});
+  const home = sideOf('home');
+  const away = sideOf('away');
+  const hs = Array.isArray(home.starters) ? home.starters : [];
+  const as = Array.isArray(away.starters) ? away.starters : [];
+  const hb = Array.isArray(home.bench) ? home.bench : [];
+  const ab = Array.isArray(away.bench) ? away.bench : [];
+  const total = hs.length + as.length + hb.length + ab.length;
+  if (!total) return `<div class="empty-card real-no-stats" data-testid="lineup-no-detail">이 경기의 라인업 정보가 아직 없어요.</div>`;
+  return `<div class="fbl" data-testid="football-lineup" data-total-players="${total}">
+    <div class="fbl-heads" data-testid="fbl-heads">${footballHeadHtml(m, 'home', home)}${footballHeadHtml(m, 'away', away)}</div>
+    ${footballSectionHtml('선발', '선발', 'starters', hs, as)}
+    ${footballSectionHtml('교체 명단', '교체', 'bench', hb, ab)}
+  </div>`;
 }
 
 // v2.6.0 — 응원 투표(승리 팀 고르기) — 이 기기의 localStorage에 저장한다
@@ -7406,7 +7440,7 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = liveChatPanelHtml(m, sim);
   else if (tab === 'analysis') panel = homeTone ? matchInfoPanelHtml(m) + matchInfoLiveExtraHtml(m, sim) : (m.real ? realAnalysisPanelHtml(m, sim) : analysisPanelHtml(m, sim));
-  else panel = `<div class="lineup-wrap" id="lineupBody" data-testid="live-lineup">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : (m.real && m.sport === 'football' ? footballLineupHtml(m) : `${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 시나리오 기준 라인업입니다.'}</p>`)}</div>`;
+  else panel = `<div class="lineup-wrap${m.real && m.sport === 'football' ? ' lineup-wrap-fbl' : ''}" id="lineupBody" data-testid="live-lineup">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : (m.real && m.sport === 'football' ? footballLineupHtml(m) : `${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 시나리오 기준 라인업입니다.'}</p>`)}</div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   // v3.1.0 — 실데이터 경기는 시연 제어 대신 자동 갱신 안내를 붙인다
   const demoToggle = m.real
@@ -7477,9 +7511,9 @@ function renderFinished(m) {
     body = `<div class="room-panels room-panels-v3" data-tab="analysis"${homeTone ? ' data-tone="home"' : ''}>${homeTone ? matchInfoPanelHtml(m) : (m.real ? realAnalysisPanelHtml(m, null) : finishedAnalysisPanelHtml(m))}</div>`;
   } else if (ft === 'lineup') {
     body = `<div class="room-panels room-panels-v3" data-tab="lineup">
-    <section class="card" data-testid="finished-lineup">
+    <section class="card${m.real && m.sport === 'football' ? ' card-fbl-lineup' : ''}" data-testid="finished-lineup">
       <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
-      <div class="lineup-wrap" id="lineupBody">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : (m.real && m.sport === 'football' ? footballLineupHtml(m) : `${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 기준 라인업입니다.'}</p>`)}</div>
+      <div class="lineup-wrap${m.real && m.sport === 'football' ? ' lineup-wrap-fbl' : ''}" id="lineupBody">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : (m.real && m.sport === 'football' ? footballLineupHtml(m) : `${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 기준 라인업입니다.'}</p>`)}</div>
     </section></div>`;
   } else {
     body = `<div class="room-panels room-panels-v3" data-tab="summary">
