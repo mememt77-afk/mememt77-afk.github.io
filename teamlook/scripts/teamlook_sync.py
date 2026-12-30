@@ -1207,6 +1207,36 @@ KBL_TEAM_META = {
     '16': ('원주 DB 프로미', '원주 DB'), '06': ('수원 KT 소닉붐', '수원 KT'),
     '60': ('부산 KCC 이지스', '부산 KCC'), '10': ('울산 현대모비스 피버스', '현대모비스'),
 }
+# v3.3.10 — KBL 10개 구단 공식 엠블럼(KBL 공식 홈페이지 ico.css 자산 · 2026-12-30 HTTP 200 실측)
+KBL_TEAM_LOGOS = {
+    '70': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-kgc.svg',
+    '35': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-ss.svg',
+    '64': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-pega.svg',
+    '55': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-sk.svg',
+    '50': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-lg.svg',
+    '66': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-sono.svg',
+    '16': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-db.svg',
+    '06': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-kt.svg',
+    '60': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-kcc.svg',
+    '10': 'https://www.kbl.or.kr/assets/img/ico/logo/ic-hd.svg',
+}
+# v3.3.10 — KOVO 14개 구단 공식 엠블럼(KOVO 공식 CDN · 2026-12-30 HTTP 200 실측)
+KOVO_TEAM_LOGOS = {
+    '1001': 'https://cdn.kovo.co.kr/emblems/jumbos.svg',
+    '1002': 'https://cdn.kovo.co.kr/emblems/bluefangs.svg',
+    '1004': 'https://cdn.kovo.co.kr/emblems/stars.svg',
+    '1005': 'https://cdn.kovo.co.kr/emblems/skywalkers.svg',
+    '1006': 'https://cdn.kovo.co.kr/emblems/vixtorm.svg',
+    '1008': 'https://cdn.kovo.co.kr/emblems/okman.svg',
+    '1009': 'https://cdn.kovo.co.kr/emblems/wooriwon.svg',
+    '2001': 'https://cdn.kovo.co.kr/emblems/hillstate.svg',
+    '2002': 'https://cdn.kovo.co.kr/emblems/hipass.svg',
+    '2003': 'https://cdn.kovo.co.kr/emblems/redsparks.svg',
+    '2004': 'https://cdn.kovo.co.kr/emblems/pinkspiders.svg',
+    '2005': 'https://cdn.kovo.co.kr/emblems/kixx.svg',
+    '2006': 'https://cdn.kovo.co.kr/emblems/altos.svg',
+    '2008': 'https://cdn.kovo.co.kr/emblems/soopers.svg',
+}
 # WKBL 팀 코드(teamlogo_XX.png) → (정식 한글명, 짧은 표기)
 WKBL_TEAM_META = {
     '01': ('청주 KB 스타즈', '청주 KB'), '03': ('용인 삼성생명 블루밍스', '삼성생명'), '07': ('인천 신한은행 에스버드', '신한은행'),
@@ -2857,7 +2887,7 @@ def _fetch_kbl(reg):
         p = (w + l) if (w is not None and l is not None) else None
         rows.append({
             'rank': to_int(x.get('rank')) or (len(rows) + 1), 'teamId': (hit['teamId'] if hit else f'kbl-{code}'),
-            'name': name, 'short': short or name, 'logo': (hit['logo'] if hit else ''),
+            'name': name, 'short': short or name, 'logo': ((hit['logo'] if hit else '') or KBL_TEAM_LOGOS.get(code, '')),
             'p': p, 'w': w, 'l': l,
             'pct': round(w / (w + l), 3) if (w is not None and l is not None and (w + l) > 0) else None,
             'gb': None, 'gf': None, 'ga': None, 'gd': None,
@@ -2959,7 +2989,7 @@ def _fetch_kovo(reg):
             rows.append({
                 'rank': to_int(x.get('rank')) or (len(rows) + 1),
                 'teamId': (hit['teamId'] if hit else f'kovo-{code}'), 'name': name, 'short': short or name,
-                'logo': ((hit['logo'] if hit else '') or public_logo(x.get('emblemUrl'))),
+                'logo': ((hit['logo'] if hit else '') or KOVO_TEAM_LOGOS.get(code, '') or public_logo(x.get('emblemUrl'))),
                 'p': p, 'w': w, 'l': l,
                 'pct': round(w / (w + l), 3) if (w is not None and l is not None and (w + l) > 0) else None,
                 'pts': to_int(x.get('winp')),
@@ -3667,7 +3697,8 @@ def _kblwkbl_new_match(lid, og, date_kst):
         mid = f'kbl-{gmkey}'
         home_id, away_id = f'kbl-t{hc}', f'kbl-t{ac}'
         league, league_raw = 'KBL', 'KBL'
-        hlogo = alogo = ''
+        hlogo = KBL_TEAM_LOGOS.get(hc, '')
+        alogo = KBL_TEAM_LOGOS.get(ac, '')
         round_name = str(og.get('round') or '')
     else:
         hm, am = WKBL_TEAM_META[hc], WKBL_TEAM_META[ac]
