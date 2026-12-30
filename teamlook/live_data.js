@@ -515,13 +515,24 @@ export function koLiveClock(sport, clock, statusShort) {
 // v3.3.17 — 홈 카드 축구 경고·퇴장 딱지: {home:{y,r}, away:{y,r}} — 실제 ESPN 공식 집계만 통과
 //   · 둘 다 0이면 null(딱지 없음) · 음수·비수치는 0으로
 //   · 배구·야구·농구 레코드에는 카드가 없다
+// v3.3.18 — 퇴장 시각(redMins: ["20'", "53'"]) — ESPN summary.keyEvents 의 clock.displayValue 원문만 통과(허구 시각 금지)
 export function normalizeCards(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const mins = (s) => {
+    if (!Array.isArray(s.redMins)) return [];
+    const out = [];
+    for (const x of s.redMins) {
+      const t = String(x == null ? '' : x).trim().replace(/\u2032/g, "'");
+      if (/^\d+'(?:\+\d+')?$/.test(t) && !out.includes(t)) out.push(t);
+      if (out.length >= 8) break;
+    }
+    return out;
+  };
   const side = (s) => {
-    if (!s || typeof s !== 'object') return { y: 0, r: 0 };
+    if (!s || typeof s !== 'object') return { y: 0, r: 0, redMins: [] };
     const y = Math.max(0, Math.floor(Number(s.y) || 0));
     const r = Math.max(0, Math.floor(Number(s.r) || 0));
-    return { y, r };
+    return { y, r, redMins: r > 0 ? mins(s) : [] };
   };
   const home = side(v.home);
   const away = side(v.away);

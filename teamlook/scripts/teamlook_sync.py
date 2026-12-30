@@ -4736,8 +4736,134 @@ def _fb_entry_from_key_event(match, e):
     return _fb_translate_commentary(match, fake)
 
 
-def _espn_football_detail(match, doc, now_iso):
-    """ESPN 축구 summary → detail 1건 (한글 문자 중계 scoringLog)."""
+# v3.3.18 — ESPN 축구 포지션 약어 → 한글 (summary.rosters[].roster[].position.abbreviation)
+FB_POS_KO = {
+    'G': '골키퍼', 'GK': '골키퍼',
+    'CD': '중앙 수비', 'CD-L': '중앙 수비', 'CD-R': '중앙 수비', 'CB': '중앙 수비',
+    'LB': '왼쪽 수비', 'RB': '오른쪽 수비', 'LWB': '왼쪽 윙백', 'RWB': '오른쪽 윙백',
+    'DM': '수비형 미드필더', 'DM-L': '수비형 미드필더', 'DM-R': '수비형 미드필더', 'CDM': '수비형 미드필더',
+    'CM': '중앙 미드필더', 'CM-L': '중앙 미드필더', 'CM-R': '중앙 미드필더',
+    'LM': '왼쪽 미드필더', 'RM': '오른쪽 미드필더',
+    'AM': '공격형 미드필더', 'AM-L': '왼쪽 공격형 미드필더', 'AM-R': '오른쪽 공격형 미드필더',
+    'LW': '왼쪽 윙', 'RW': '오른쪽 윙',
+    'F': '공격수', 'CF': '공격수', 'ST': '공격수', 'CF-L': '왼쪽 공격수', 'CF-R': '오른쪽 공격수',
+    'SUB': '교체',
+}
+
+
+def _fb_pos_ko(abbr):
+    a = str(abbr or '').strip().upper()
+    if not a:
+        return ''
+    if a in FB_POS_KO:
+        return FB_POS_KO[a]
+    return a if re.search(r'[가-힣]', a) else ''
+
+
+def _fb_pos_order(abbr):
+    a = str(abbr or '').strip().upper()
+    if a in ('G', 'GK'):
+        return 0
+    if re.match(r'^(?:CD|CB|LB|RB|LWB|RWB|DF)', a):
+        return 1
+    if re.match(r'^(?:DM|CM|LM|RM|AM|LW|RW|MF)', a):
+        return 2
+    if re.match(r'^(?:F|CF|ST|FW)', a):
+        return 3
+    return 4
+
+
+def _fb_stat_int(p, name):
+    for s in (p.get('stats') if isinstance(p.get('stats'), list) else []):
+        if isinstance(s, dict) and str(s.get('name') or '') == name:
+            v = s.get('value') if s.get('value') is not None else s.get('displayValue')
+            n = to_int(v)
+            return 0 if n is None else max(0, n)
+    return 0
+
+
+def _fb_roster_row(p):
+    if not isinstance(p, dict):
+        return None
+    a = p.get('athlete') if isinstance(p.get('athlete'), dict) else {}
+    pos_abbr = str(((p.get('position') or {}).get('abbreviation')) or '').strip()
+    plays = p.get('plays') if isinstance(p.get('plays'), list) else []
+    goal_min, assist_min, yellow_min, red_min, sub_min = [], [], [], [], []
+
+    def push_clock(arr, pl):
+        c = str(((pl or {}).get('clock') or {}).get('displayValue') or '').strip()
+        if c and c not in arr:
+            arr.append(c)
+
+    for pl in plays:
+        if not isinstance(pl, dict):
+            continue
+        if pl.get('didScore'):
+            push_clock(goal_min, pl)
+        if pl.get('didAssist'):
+            push_clock(assist_min, pl)
+        if pl.get('yellowCard'):
+            push_clock(yellow_min, pl)
+        if pl.get('redCard'):
+            push_clock(red_min, pl)
+        if pl.get('substitution'):
+            push_clock(sub_min, pl)
+    name = _pn(a.get('displayName') or a.get('shortName') or a.get('fullName') or '')
+    if not name:
+        return None
+    return {
+        'id': str(a.get('id') or ''),
+        'name': name,
+        'no': str(p.get('jersey') if p.get('jersey') is not None else '').strip(),
+        'pos': _fb_pos_ko(pos_abbr),
+        'pos_raw': pos_abbr,
+        'place': to_int(p.get('formationPlace')) or 0,
+        'goals': _fb_stat_int(p, 'totalGoals'),
+        'assists': _fb_stat_int(p, 'goalAssists'),
+        'yellow': _fb_stat_int(p, 'yellowCards'),
+        'red': _fb_stat_int(p, 'redCards'),
+        'own_goals': _fb_stat_int(p, 'ownGoals'),
+        'sub_in': bool(p.get('subbedIn')) or _fb_stat_int(p, 'subIns') > 0,
+        'sub_out': bool(p.get('subbedOut')),
+        'goal_min': goal_min, 'assist_min': assist_min, 'yellow_min': yellow_min, 'red_min': red_min, 'sub_min': sub_min,
+    }
+
+
+def _espn_football_lineup(doc):
+    """ESPN 축구 summary.rosters → {home:{starters,bench,formation}, away:{…}} (없으면 None)."""
+    if not isinstance(doc, dict) or not isinstance(doc.get('rosters'), list):
+        return None
+    sides = {'home': {'starters': [], 'bench': [], 'formation': ''}, 'away': {'starters': [], 'bench': [], 'formation': ''}}
+    for t in doc.get('rosters') or []:
+        if not isinstance(t, dict):
+            continue
+        side = t.get('homeAway') if t.get('homeAway') in ('home', 'away') else ''
+        if not side:
+            continue
+        form = str(t.get('formation') or '').strip()
+        if form and not sides[side]['formation']:
+            sides[side]['formation'] = form
+        for p in (t.get('roster') if isinstance(t.get('roster'), list) else []):
+            row = _fb_roster_row(p)
+            if not row:
+                continue
+            if p.get('starter'):
+                sides[side]['starters'].append(row)
+            else:
+                sides[side]['bench'].append(row)
+    for side in ('home', 'away'):
+        sides[side]['starters'].sort(key=lambda r: (_fb_pos_order(r['pos_raw']), r['place'], to_int(r['no']) if to_int(r['no']) is not None else 99))
+        sides[side]['bench'].sort(key=lambda r: (to_int(r['no']) if to_int(r['no']) is not None else 99))
+        if not sides[side]['starters'] and not sides[side]['bench']:
+            del sides[side]['formation']
+    if not any(sides[s]['starters'] or sides[s]['bench'] for s in ('home', 'away')):
+        return None
+    return sides
+
+
+def _espn_football_detail(match, doc, now_iso, event_id=None):
+    """ESPN 축구 summary → detail 1건 (한글 문자 중계 scoringLog).
+    v3.3.18 — summary.rosters 파싱: 포메이션·선발 11명·교체 명단·득점/도움/경고/퇴장/교체 배지(한글 선수명·포지션) — worker.template.js buildEspnFootballDetail 와 동일."""
     if not isinstance(doc, dict):
         return None
     com = doc.get('commentary') if isinstance(doc.get('commentary'), list) else []
@@ -4753,7 +4879,8 @@ def _espn_football_detail(match, doc, now_iso):
             continue
         seen_keys.add(key)
         entries.append(ent)
-    if not entries:
+    lineup = _espn_football_lineup(doc)
+    if not entries and not lineup:
         return None
     # 시간순(sequence 순) 그대로 — 프론트에서 뒤집어 최신순으로 보여 준다
     entries = entries[:FB_MAX_LOG]
@@ -4772,8 +4899,14 @@ def _espn_football_detail(match, doc, now_iso):
         'score': match.get('score') if isinstance(match.get('score'), dict) else None,
         'scoringLog': entries,
         'team_stats': {'home': {}, 'away': {}},
-        'players': {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}},
+        'players': lineup or {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}},
     }
+    ev_id = str(event_id or '').strip()
+    if not ev_id:
+        m = re.match(r'^espn-fbl-(\d+)$', str(match.get('id') or ''))
+        ev_id = m.group(1) if m else ''
+    if ev_id:
+        detail['espn_event_id'] = ev_id
     if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
         return None
     return detail
@@ -5548,7 +5681,7 @@ def collect_official_details(matches, existing_details, index, date_kst, now, no
             if err or not isinstance(doc, dict):
                 fbmeta['errors'].append(f'{m.get("id")}: {str(err or "empty")[:60]}')
                 continue
-            det = _espn_football_detail(m, doc, now_iso)
+            det = _espn_football_detail(m, doc, now_iso, ev.get('id'))
             if det:
                 out[m['id']] = det
                 fbmeta['fetched'].append(m['id'])

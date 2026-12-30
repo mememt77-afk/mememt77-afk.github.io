@@ -3824,3 +3824,35 @@ html[data-theme="dark"] .feed-pill.vb-sets { background: transparent; color: var
 .feed-cast.is-goal .feed-cast-time { color: var(--amber); }
 .feed-cast.is-score { background: var(--navy-tint); }
 .feed-cast.is-score .feed-cast-dot { background: var(--navy); }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.18 — 축구 라인업(ESPN rosters) · 퇴장 시각(홈 카드) · 홈 최상단 관심 경기 고정 묶음
+   ───────────────────────────────────────────────────────────────────────────── */
+.fb-lwrap { gap: 12px; }
+.fb-form { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--navy-tint); color: var(--navy); font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 900; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.fb-lrow { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+.fb-lrow:last-child { border-bottom: none; }
+.fb-lno { flex: 0 0 24px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--soft); color: var(--navy); font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.fb-lmain { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fb-lname { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 700; color: var(--ink); line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.fb-lpos { font-style: normal; font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 600; color: var(--muted); }
+.fb-lev { display: flex; flex-wrap: wrap; gap: 4px; }
+.fb-bdg { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fb-bdg.is-goal { background: var(--navy-tint); color: var(--navy); }
+.fb-bdg.is-assist { background: var(--soft); color: var(--ink); }
+.fb-bdg.is-yellow { background: #FEF3C7; color: #92400E; }
+.fb-bdg.is-red { background: #FEE2E2; color: #B91C1C; }
+.fb-bdg.is-sub { background: var(--soft); color: var(--sub); }
+html[data-theme="dark"] .fb-bdg.is-goal { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
+html[data-theme="dark"] .fb-bdg.is-assist, html[data-theme="dark"] .fb-bdg.is-sub { background: #1F2B3D; color: #CBD5E1; }
+html[data-theme="dark"] .fb-bdg.is-yellow { background: #3B2F0B; color: #FDE047; }
+html[data-theme="dark"] .fb-bdg.is-red { background: #3A1616; color: #F87171; }
+html[data-theme="dark"] .fb-lno { background: #1F2B3D; color: #A9C6F5; }
+html[data-theme="dark"] .fb-form { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
+.feed-team-txt .team-cards .tcard-mins { display: inline-block; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; line-height: 1; color: #ef4444; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+html[data-theme="dark"] .feed-team-txt .team-cards .tcard-mins { color: #f87171; }
+.feed-sec-band.feed-sec-pinned { color: var(--navy); }
+html[data-theme="dark"] .feed-sec-band.feed-sec-pinned { color: #C7D8F5; }
+
+.feed-pin-lg { display: flex; align-items: center; gap: 6px; padding: 2px 2px 0; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 800; color: var(--feed-ink); letter-spacing: -0.01em; }
+.feed-pin-lg em { font-style: normal; font-weight: 600; color: var(--sub); }
