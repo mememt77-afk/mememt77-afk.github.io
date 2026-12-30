@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.9';
-import { teamKo } from './team_ko.js?v=3.3.9';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.10';
+import { teamKo } from './team_ko.js?v=3.3.10';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,8 +25,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.9 — 진행 중 경기 15초·평소 30초 적응형 폴링(탭 숨김이면 중단) + Cache API 15~30초 실시간(Worker v2.0.0) 연동
-const APP_VERSION = '3.3.9';
+// v3.3.10 — KBL 10구단·WKBL·KOVO 공식 엠블럼 폴백 + NBA 경기장 한글명(모다 센터 등) · v3.3.9 15초/30초 실시간 유지
+const APP_VERSION = '3.3.10';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1017,6 +1017,33 @@ function emblemSvg(t, uid) {
     ${inner}
     <text x="24" y="${textY}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="900" letter-spacing="${ls}" fill="${txtCol}" stroke="${halo}" stroke-width="1.7" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard, 'Noto Sans KR', sans-serif">${badge}</text>`;
 }
+// v3.3.10 — 구단 공식 엠블럼 폴백: 응답·옛 스냅샷에 팀 logo 가 비어 있어도 KBL 10구단 · WKBL 6구단 · KOVO 14구단은 공식 마크로 표시한다
+//   · KBL : www.kbl.or.kr 공식 홈페이지 ico.css 자산(ic-*.svg) · kbl-t10 / kbl-35 같은 두 id 형식 모두 대응
+//   · KOVO: cdn.kovo.co.kr/emblems/*.svg · WKBL: www.wkbl.or.kr/static/images/team/teamlogo_XX.png
+const KBL_OFFICIAL_EMBLEM = { '06': 'kt', '10': 'hd', '16': 'db', '35': 'ss', '50': 'lg', '55': 'sk', '60': 'kcc', '64': 'pega', '66': 'sono', '70': 'kgc' };
+const KOVO_OFFICIAL_EMBLEM = {
+  '1001': 'jumbos', '1002': 'bluefangs', '1004': 'stars', '1005': 'skywalkers', '1006': 'vixtorm',
+  '1008': 'okman', '1009': 'wooriwon', '2001': 'hillstate', '2002': 'hipass', '2003': 'redsparks',
+  '2004': 'pinkspiders', '2005': 'kixx', '2006': 'altos', '2008': 'soopers',
+};
+const WKBL_OFFICIAL_EMBLEM = new Set(['01', '03', '05', '07', '09', '11']);
+function officialEmblemUrl(teamId) {
+  const id = String(teamId == null ? '' : teamId);
+  let m = /^kbl-(?:t)?(\d{1,2})$/.exec(id);
+  if (m) {
+    const code = m[1].padStart(2, '0');
+    const c = KBL_OFFICIAL_EMBLEM[code];
+    if (c) return `https://www.kbl.or.kr/assets/img/ico/logo/ic-${c}.svg`;
+  }
+  m = /^kovo-(?:t)?(\d{4})$/.exec(id);
+  if (m) {
+    const c = KOVO_OFFICIAL_EMBLEM[m[1]];
+    if (c) return `https://cdn.kovo.co.kr/emblems/${c}.svg`;
+  }
+  m = /^wkbl-(?:t)?(\d{2})$/.exec(id);
+  if (m && WKBL_OFFICIAL_EMBLEM.has(m[1])) return `https://www.wkbl.or.kr/static/images/team/teamlogo_${m[1]}.png`;
+  return '';
+}
 function emblem(teamId, size = 40) {
   const t = TEAMS[teamId];
   if (!t) return '';
@@ -1024,9 +1051,11 @@ function emblem(teamId, size = 40) {
   const vbH = t.sport === 'football' ? 52 : 48;
   // v3.1.1 — API-Sports 팀 로고(team.logo) 우선 → 정적 실사 로고(TEAM_LOGOS) → 로드 실패 시 벡터 크레스트 폴백
   // v3.1.3 — API-Sports CDN(https) 또는 여백 보정 로컬 자산(assets/logos/*.png)을 실사 로고로 취급한다
+  // v3.3.10 — 로고가 비어 있으면 KBL·WKBL·KOVO 공식 엠블럼(officialEmblemUrl)을 마지막으로 채운다
   const apiLogo = t.logo && (/^https:\/\//.test(t.logo) || /^assets\/logos\/[A-Za-z0-9_]+\.png$/.test(t.logo)) ? t.logo : '';
   const staticLogo = !apiLogo && USE_REAL_LOGOS && TEAM_LOGOS[teamId] ? TEAM_LOGOS[teamId] : '';
-  const logoUrl = apiLogo || staticLogo;
+  const officialLogo = !apiLogo && !staticLogo ? officialEmblemUrl(teamId) : '';
+  const logoUrl = apiLogo || staticLogo || officialLogo;
   const crest = `<svg class="emblem${logoUrl ? ' emblem-fb' : ''}" width="${size}" height="${Math.round((size * vbH) / 48)}" viewBox="0 0 48 ${vbH}" aria-hidden="true">${emblemSvg(t, uid)}</svg>`;
   if (!logoUrl) return crest;
   return `<i class="emblem-real${apiLogo ? ' emblem-api' : ''}" data-logo="${esc(teamId)}" style="width:${size}px;height:${size}px"><img class="emblem-img" src="${esc(logoUrl)}" alt="${esc(t.name)} 로고" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()">${crest}</i>`;

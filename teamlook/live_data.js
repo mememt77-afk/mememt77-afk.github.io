@@ -16,7 +16,7 @@
 // · v3.1.3 — 팀 로고는 API-Sports CDN(https) 또는 여백 보정 자산(assets/logos/*.png) 경로를 그대로 옮긴다.
 // · 순수 변환만 담당한다(DOM·localStorage 접근 없음). 팀·리그 등록은 app.js 가 한다.
 // · 배당·핸디·언오버·기준점 같은 금지 필드/문구는 받지도 만들지도 않는다.
-import { teamKo } from './team_ko.js?v=3.3.9';
+import { teamKo } from './team_ko.js?v=3.3.10';
 
 // v3.1.5 — 기본: Cloudflare Worker(teamlook-live-sync · KV) / 폴백: GitHub Pages 스냅샷
 export const LIVE_MATCHES_WORKER_URL = 'https://teamlook-live-sync.mememt77.workers.dev/live_matches.json';
@@ -308,6 +308,25 @@ const VENUE_KO = {
   'Fortuna Arena': '포르투나 아레나',
   'Parken': '파르켄',
   'Jan Breydel Stadium': '얀 브레이델 스타디움',
+  // v3.3.10 — NBA 경기장 한글명(오늘 라이브·종료 카드에 보이는 영문 경기장명 포함)
+  'Moda Center': '모다 센터',
+  'State Farm Arena': '스테이트 팜 아레나',
+  'Spectrum Center': '스펙트럼 센터',
+  'Gainbridge Fieldhouse': '게인브리지 필드하우스',
+  'American Airlines Center': '아메리칸 에어라인스 센터',
+  'FedExForum': '페덱스포럼',
+  'Paycom Center': '페이콤 센터',
+  'Barclays Center': '바클레이스 센터',
+  'United Center': '유나이티드 센터',
+  'Rocket Mortgage FieldHouse': '로켓 모기지 필드하우스',
+  'Fiserv Forum': '파이서브 포럼',
+  'Target Center': '타깃 센터',
+  'Smoothie King Center': '스무디 킹 센터',
+  'Kia Center': '기아 센터',
+  'Wells Fargo Center': '웰스 파고 센터',
+  'Footprint Center': '풋프린트 센터',
+  'Delta Center': '델타 센터',
+  'Capital One Arena': '캐피털 원 아레나',
 };
 
 // v3.3.8 — 경기장 이름 정규화(소문자 · 악센트/마침표/따옴표 제거 · 앞 'the' 제거 · 공백 정리)
