@@ -5678,6 +5678,84 @@ def collect_football_sp_previews(matches, prev_payload, key, cache_dir, date_kst
     return {'schema': PREVIEWS_SCHEMA, 'updated_at': now_iso, 'remaining': remaining, 'meta': out_meta, 'items': items}
 
 
+FUTURE_FREE_OFFSETS = (1, 2)  # v3.4.1 — 내일(D+1)·모레(D+2) KST 예정 경기 (0원 공개 소스)
+
+
+def collect_future_free(date_kst, prev, now, now_iso):
+    """v3.4.1 — 0원 미래 일정: D+1·D+2 KST 예정 경기를 ESPN·KBL·WKBL·KOVO 공개 소스로 모은다.
+    · API-Sports / SportsAPI Pro 호출 0회 · 오늘 matches 와 분리(matches_future) · 허용 리그만.
+    · ESPN 은 KST d 경기가 ESPN 날짜 d-1·d 에 있으므로 두 날짜를 읽는다.
+    """
+    out = []
+    seen = set()
+    reg = build_standings_registry(prev or {})
+    blk = {'schema': FUTURE_SCHEMA, 'updated_at': now_iso, 'source': 'free-public',
+           'dates': {}, 'meta': {'source': 'free-public', 'calls': [], 'skipped': [], 'errors': [], 'requests': 0}}
+
+    def add(m, src):
+        if not m or m.get('status') != 'upcoming' or not m.get('kickoff'):
+            return False
+        if not is_allowed_match(m) or not safe_text(m):
+            return False
+        mid = str(m.get('id') or '')
+        if not mid or mid in seen:
+            return False
+        seen.add(mid)
+        out.append(m)
+        return True
+
+    # 1) ESPN 공개 스코어보드 (NBA · 5대 축구 · MLB)
+    for sport in ('basketball', 'football', 'baseball'):
+        for cfg in ESPN_SCOREBOARD.get(sport) or []:
+            for off in FUTURE_FREE_OFFSETS:
+                d = shift_date_kst(date_kst, off)
+                for ed in (shift_date_kst(d, -1), d):
+                    ed8 = ed.replace('-', '')
+                    url = f"{ESPN_SCOREBOARD_BASE}{cfg['path']}/scoreboard?dates={ed8}"
+                    doc, err = public_get_json(url)
+                    blk['meta']['requests'] += 1
+                    if err or not isinstance(doc, dict):
+                        blk['meta']['errors'].append({'league': cfg['league_id'], 'date': ed8, 'error': str(err or 'empty')[:120]})
+                        continue
+                    for ev in doc.get('events') or []:
+                        if not isinstance(ev, dict):
+                            continue
+                        if _kst_iso_from_espn_date(ev.get('date'))[:10] != d:
+                            continue
+                        m = _espn_event_to_match(cfg, ev, reg, sport, {})
+                        if add(m, 'espn'):
+                            blk['meta']['calls'].append({'source': 'espn', 'date': d, 'id': m['id']})
+    # 2) 국내 공식 (KBL · WKBL · KOVO)
+    for off in FUTURE_FREE_OFFSETS:
+        d = shift_date_kst(date_kst, off)
+        for lid, loader in (('kbl', _kbl_public_games), ('wkbl', _wkbl_public_games), ('kovo', _kovo_public_games)):
+            try:
+                games, err, reqs = loader(d)
+            except Exception as e:  # noqa: BLE001
+                games, err, reqs = [], f'{type(e).__name__}: {e}', 1
+            blk['meta']['requests'] += int(reqs or 0)
+            if err:
+                blk['meta']['errors'].append({'source': lid, 'date': d, 'error': str(err)[:120]})
+            for og in games or []:
+                if og.get('status') != 'upcoming':
+                    continue
+                if lid == 'kbl':
+                    m = _kblwkbl_new_match('kbl', og, d)
+                elif lid == 'wkbl':
+                    m = _kblwkbl_new_match('wkbl', og, d)
+                else:
+                    m = _kovo_new_match(og, d)
+                if add(m, lid):
+                    blk['meta']['calls'].append({'source': lid, 'date': d, 'id': m['id']})
+    out.sort(key=lambda m: m.get('kickoff') or '')
+    for off in FUTURE_FREE_OFFSETS:
+        d = shift_date_kst(date_kst, off)
+        ids = [m['id'] for m in out if str(m.get('kickoff') or '')[:10] == d]
+        blk['dates'].setdefault(d, {})['free'] = {'fetched_at': now_iso, 'ok': True, 'selected': len(ids), 'ids': ids}
+    blk['meta']['selected'] = len(out)
+    return out, blk
+
+
 def run_free_update(args, now):
     """v3.4.0 — 0원 구조 기본 경로. API-Sports / SportsAPI Pro 호출 0회.
     · 직전 스냅샷(Worker KV 우선)에서 0원 공개 데이터만 다시 계산한다:
@@ -5767,25 +5845,25 @@ def run_free_update(args, now):
     standings_block = collect_standings(prev.get('standings'), prev, '', date_kst, now, now_iso, force_tables=set(ft['tables']), trigger=trigger)
     counts = {s: sum(1 for m in matches if m.get('sport') == s) for s in SPORTS}
     counts['total'] = len(matches)
-    future_matches = prev.get('matches_future') if same_day else []
-    if not isinstance(future_matches, list):
-        future_matches = []
-        for _d in ((prev.get('future') or {}).get('dates') or {}).values():
-            for _ent in (_d or {}).values():
-                for _m in (_ent or {}).get('matches') or []:
-                    future_matches.append(_m)
+    # v3.4.1 — 0원 미래 일정(D+1~D+2) 수집: API-Sports future 수집(정지) 대신 ESPN·KBL·WKBL·KOVO 공개 소스
+    try:
+        future_matches, future_block = collect_future_free(date_kst, prev, now, now_iso)
+    except Exception as e:  # noqa: BLE001
+        future_matches, future_block = [], {'schema': FUTURE_SCHEMA, 'updated_at': now_iso, 'source': 'free-public',
+                                            'dates': {}, 'meta': {'errors': [f'{type(e).__name__}: {e}'], 'requests': 0}}
+        log(f'[teamlook-sync] free future failed: {type(e).__name__}: {e}')
     future_matches = [m for m in future_matches if is_allowed_match(m)]
     counts['future'] = len(future_matches)
+    log(f"[teamlook-sync] free future D+1~D+2: {len(future_matches)}경기 · requests={future_block.get('meta', {}).get('requests')} · errors={future_block.get('meta', {}).get('errors')[:2]}")
     quota = {s: {'remaining': None, 'limit': 100, 'calls_this_run': 0, 'api_sports_enabled': False} for s in SPORTS}
     payload = dict(prev)
     payload.pop('realtime', None)
     payload.pop('details', None)
     payload.update({'schema': SCHEMA, 'source': SOURCE, 'is_real': True, 'date_kst': date_kst, 'updated_at': now_iso,
                     'counts': counts, 'quota': quota, 'api_sports_enabled': False, 'sports': per_sport,
-                    'team_ko_version': TEAM_KO_VERSION,
+                    'team_ko_version': TEAM_KO_VERSION, 'future': future_block,
                     'standings': standings_block, 'matches': matches, 'matches_future': future_matches})
     if not same_day:
-        payload['future'] = {'schema': FUTURE_SCHEMA, 'dates': {}, 'meta': {'calls': [], 'skipped': ['date rollover'], 'errors': []}}
         payload.pop('sportpro', None)
     # v3.3.4 — 0원 공식 공개 API 상세(KBL · NBA ESPN · WKBL · KOVO · 해외 5대 축구) — API-Sports 호출 0회
     try:
