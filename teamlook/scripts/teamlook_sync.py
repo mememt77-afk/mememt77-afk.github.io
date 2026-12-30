@@ -5108,9 +5108,63 @@ def _kovo_official_detail(match, payload, now_iso):
     return detail
 
 
+def _kovo_set_done(hi, ai, idx):
+    """v3.5.0 — 배구 세트 완료 판정(1~4세트 25점·5세트 15점, 2점차). KOVO hs{i}point/as{i}point 는 진행 중 세트에도 현재 점수가 들어온다."""
+    hi, ai = to_int(hi) or 0, to_int(ai) or 0
+    target = 15 if idx == 4 else 25
+    return max(hi, ai) >= target and abs(hi - ai) >= 2
+
+
+def _kovo_parse_sets(g):
+    """v3.5.0 — KOVO game-schedule 1건 → (status, score, periods, set_no, cur_h, cur_a).
+
+    2026-12-30 19:04 실측: 진행 중 경기에도 KOVO 는 result('L')·score('0 : 1') 를 채워 주고 hspoint/aspoint 는 0,
+    현재 세트 점수는 hs1point/as1point(3:6)에 들어온다. 예전처럼 result/score 존재만으로 finished 로 판정하면
+    진행 중 V리그 경기가 finished 0:0 으로 덮였다(화면 '[중계 마감] 0 무 0').
+      · finished = 세트 승수가 3:x / x:3 으로 확정된 경우만(배구는 세트제라 무승부 없음)
+      · live = 그 외에 세트 점수·score/result 값이 하나라도 있으면(경기 시작 직후 0:0 포함)
+      · 진행 중 세트 승수는 hspoint/aspoint 가 0 이면 완료된 세트(25점·2점차) 수로 센다
+    """
+    hs = to_int(g.get('hspoint')) or 0
+    as_ = to_int(g.get('aspoint')) or 0
+    set_h = [to_int(g.get(f'hs{i}point')) or 0 for i in range(1, 6)]
+    set_a = [to_int(g.get(f'as{i}point')) or 0 for i in range(1, 6)]
+    played = max([i + 1 for i in range(5) if set_h[i] > 0 or set_a[i] > 0] or [0])
+    done_h = sum(1 for i in range(5) if _kovo_set_done(set_h[i], set_a[i], i) and set_h[i] > set_a[i])
+    done_a = sum(1 for i in range(5) if _kovo_set_done(set_h[i], set_a[i], i) and set_a[i] > set_h[i])
+    if hs > 0 or as_ > 0:
+        sets_h, sets_a = hs, as_
+    else:
+        sets_h, sets_a = done_h, done_a
+    final_h = sets_h == 3 and sets_a <= 2
+    final_a = sets_a == 3 and sets_h <= 2
+    ended = bool(final_h or final_a) and played >= 3
+    any_pt = (any(set_h) or any(set_a) or hs > 0 or as_ > 0
+              or bool(str(g.get('score') or '').strip()) or bool(str(g.get('result') or '').strip()))
+    status = 'finished' if ended else ('live' if any_pt else 'upcoming')
+    labels = ['1S', '2S', '3S', '4S', '5S']
+    score, periods = None, None
+    if status == 'finished':
+        score = {'home': sets_h, 'away': sets_a}
+        if played:
+            periods = {'labels': labels,
+                       'home': [set_h[i] if i < played else None for i in range(5)],
+                       'away': [set_a[i] if i < played else None for i in range(5)], 'cur': -1}
+    elif status == 'live':
+        score = {'home': sets_h, 'away': sets_a}
+        periods = {'labels': labels,
+                   'home': [set_h[i] if i < played else None for i in range(5)],
+                   'away': [set_a[i] if i < played else None for i in range(5)],
+                   'cur': max(0, played - 1)}
+    set_no = max(1, played) if status == 'live' else 0
+    cur_h = set_h[set_no - 1] if status == 'live' else 0
+    cur_a = set_a[set_no - 1] if status == 'live' else 0
+    return status, score, periods, set_no, cur_h or 0, cur_a or 0
+
+
 # ── v3.4.0 KOVO V리그 공식(0원) 스코어·상태 보완 ─────────────────────────────────────────────
 #   · user-api.kovo.co.kr/stat/game-schedule (시즌 정규리그 201) → 그 날짜 경기 세트 스코어·상태
-#   · 종료: getime/result/score 값이 있음 · 진행 중: 세트 점수가 하나라도 > 0 (실제 응답 값만)
+#   · v3.5.0: finished = 세트 승수 3:x / x:3 확정일 때만 · 진행 중이면 status live + 현재 세트(clock_anchor_set)
 #   · 기존 경기(api-vbl-l151/l152)는 팀 매칭으로 상태·스코어만 덮어쓰고, 없으면 kovo-{gnum} 로 추가한다.
 def _kovo_public_games(date_kst):
     """KOVO 공식 일정 → 그 날짜 V리그 경기. 반환 (games, err, requests)."""
@@ -5129,27 +5183,7 @@ def _kovo_public_games(date_kst):
         lid = 'api-vbl-l151' if gender == '1' else ('api-vbl-l152' if gender == '2' else '')
         if not lid:
             continue
-        hs, as_ = to_int(g.get('hspoint')) or 0, to_int(g.get('aspoint')) or 0
-        set_h = [to_int(g.get(f'hs{i}point')) or 0 for i in range(1, 6)]
-        set_a = [to_int(g.get(f'as{i}point')) or 0 for i in range(1, 6)]
-        ended = (bool(str(g.get('result') or '').strip()) or bool(str(g.get('getime') or '').strip())
-                 or bool(str(g.get('score') or '').strip()))
-        any_pt = any(set_h) or any(set_a) or hs > 0 or as_ > 0
-        status = 'finished' if ended else ('live' if any_pt else 'upcoming')
-        played = max([i + 1 for i in range(5) if set_h[i] > 0 or set_a[i] > 0] or [0])
-        score, periods = None, None
-        if status == 'finished':
-            score = {'home': hs, 'away': as_}
-            if played:
-                periods = {'labels': ['1S', '2S', '3S', '4S', '5S'],
-                           'home': [set_h[i] if i < played else None for i in range(5)],
-                           'away': [set_a[i] if i < played else None for i in range(5)], 'cur': -1}
-        elif status == 'live':
-            score = {'home': hs, 'away': as_}
-            periods = {'labels': ['1S', '2S', '3S', '4S', '5S'],
-                       'home': [set_h[i] if i < played else None for i in range(5)],
-                       'away': [set_a[i] if i < played else None for i in range(5)],
-                       'cur': max(0, played - 1)}
+        status, score, periods, set_no, cur_h, cur_a = _kovo_parse_sets(g)
         out.append({'league_id': lid, 'gnum': str(g.get('gnum')), 'home_code': hc, 'away_code': ac,
                     'home_name': KOVO_TEAM_META[hc][0], 'home_short': KOVO_TEAM_META[hc][1],
                     'away_name': KOVO_TEAM_META[ac][0], 'away_short': KOVO_TEAM_META[ac][1],
@@ -5159,7 +5193,7 @@ def _kovo_public_games(date_kst):
                     'kickoff': _hhmm_kickoff_iso(date_kst, str(g.get('gstime') or '').replace(':', '')),
                     'venue': str(g.get('place') or ''), 'round': str(g.get('roundName') or ''),
                     'gender': gender, 'score': score, 'status': status, 'periods': periods,
-                    'set_no': played if status == 'live' else 0})
+                    'set_no': set_no, 'cur_set': ({'setNo': set_no, 'home': cur_h, 'away': cur_a} if status == 'live' else None)})
     return out, err, reqs
 
 
@@ -5192,7 +5226,9 @@ def _kovo_new_match(og, date_kst):
         'away': {'id': f'kovo-t{ac}', 'name': am[0], 'short': am[1], 'badge': team_badge(am[1]),
                  'logo': og.get('away_logo') or '', 'name_raw': str(og.get('away_raw') or am[0])},
         'score': og.get('score') if status != 'upcoming' else None, 'elapsed': elapsed,
-        'clock': clock, 'clock_sec': clock_sec, 'periods': og.get('periods') or None, 'major': True,
+        'clock': clock, 'clock_sec': clock_sec,
+        'clock_anchor_set': (og.get('cur_set') if status == 'live' else None),
+        'periods': og.get('periods') or None, 'major': True,
     }
 
 
@@ -5239,7 +5275,13 @@ def collect_kovo_supplement(date_kst, prev, matches, now, now_iso):
         if target not in ('finished', 'live'):
             continue
         if str(cur.get('status') or '') == 'finished':
-            continue  # 종료 기록은 되돌리지 않는다
+            # v3.5.0 — 종료 기록은 되돌리지 않는다. 단 배구에서 세트 스코어가 3:x / x:3 이 아닌 finished(예: 0:0 ·
+            #   KOVO 진행 중 응답을 종료로 잘못 읽은 기록)는 잘못된 값이라 공식 소스가 live 면 복구한다.
+            csc = cur.get('score') if isinstance(cur.get('score'), dict) else {}
+            ch, ca = to_int(csc.get('home')) or 0, to_int(csc.get('away')) or 0
+            valid_final = (ch == 3 and ca <= 2) or (ca == 3 and ch <= 2)
+            if valid_final or target != 'live':
+                continue
         sc = og.get('score') or {}
         cur_sc = cur.get('score') if isinstance(cur.get('score'), dict) else {}
         same_score = cur_sc and to_int(cur_sc.get('home')) == sc.get('home') and to_int(cur_sc.get('away')) == sc.get('away')
@@ -5255,11 +5297,14 @@ def collect_kovo_supplement(date_kst, prev, matches, now, now_iso):
             cur['status_long'] = '종료'
             cur['clock'] = ''
             cur['clock_sec'] = 0
+            cur['clock_anchor_set'] = None
         else:
             cur['status_short'] = 'LIVE'
             cur['status_long'] = '진행 중'
             cur['clock'] = f"{og.get('set_no') or 1}세트"
             cur['clock_sec'] = 0
+            if og.get('cur_set'):
+                cur['clock_anchor_set'] = og['cur_set']
         if not str(cur.get('venue') or '').strip() and og.get('venue'):
             cur['venue'] = og['venue']
         meta['updated'] += 1
