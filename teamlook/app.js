@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.8';
-import { teamKo } from './team_ko.js?v=3.3.8';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.9';
+import { teamKo } from './team_ko.js?v=3.3.9';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,8 +25,8 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.8 — 해외 5대 축구 실시간 한글 문자 중계 + 허용 리그(Allowlist) 필터 + 해외 경기장 한글화
-const APP_VERSION = '3.3.8';
+// v3.3.9 — 진행 중 경기 15초·평소 30초 적응형 폴링(탭 숨김이면 중단) + Cache API 15~30초 실시간(Worker v2.0.0) 연동
+const APP_VERSION = '3.3.9';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2407,7 +2407,12 @@ const LIVE_WATCH = {
   snapshot: null,
   timer: 0,
   intervalMs: 30000,
+  liveIntervalMs: 15000,   // v3.3.9 — 진행 중 경기가 있으면 15초
+  quietIntervalMs: 30000,  // v3.3.9 — 진행 중 경기 없음 → 30초
   lastCheckAt: 0,
+  ticks: 0,
+  hiddenSkips: 0,
+  visBound: false,
   events: 0,
   popups: 0,
   lastEvents: [],
@@ -2513,17 +2518,54 @@ function dismissAllLivePopups() {
   if (!host) return;
   Array.from(host.children).forEach((el) => dismissLivePopup(el));
 }
-function startLiveWatch() {
-  if (LIVE_WATCH.timer) return;
-  LIVE_WATCH.timer = setInterval(() => {
-    if (document.visibilityState !== 'visible') return;
-    if (REFRESH.busy) return;
-    loadLiveMatches(true, { silent: true });
+// v3.3.9 — 적응형 폴링: 진행 중 경기·라이브 화면이면 15초 · 평소 30초 · document.hidden 이면 요청하지 않고 다음 주기로
+function liveWatchHasLive() {
+  return MATCHES.some((m) => m && m.real && m.status === 'live');
+}
+function liveWatchIntervalMs() {
+  const r = ui.route || parseRoute();
+  const onLiveView = r.name === 'home' || r.name === 'schedule' || r.name === 'match';
+  return (onLiveView && liveWatchHasLive()) ? LIVE_WATCH.liveIntervalMs : LIVE_WATCH.quietIntervalMs;
+}
+function scheduleLiveWatch() {
+  if (LIVE_WATCH.timer) clearTimeout(LIVE_WATCH.timer);
+  LIVE_WATCH.intervalMs = liveWatchIntervalMs();
+  LIVE_WATCH.timer = setTimeout(async () => {
+    LIVE_WATCH.timer = 0;
+    if (document.hidden || document.visibilityState !== 'visible') {
+      LIVE_WATCH.hiddenSkips += 1;
+      scheduleLiveWatch();
+      return;
+    }
+    if (!REFRESH.busy) {
+      LIVE_WATCH.ticks += 1;
+      LIVE_WATCH.lastCheckAt = Date.now();
+      try { await loadLiveMatches(true, { silent: true }); } catch (err) { /* 다음 주기에 재시도 */ }
+    }
+    scheduleLiveWatch();
   }, LIVE_WATCH.intervalMs);
+}
+function startLiveWatch() {
+  if (!LIVE_WATCH.visBound && typeof document !== 'undefined') {
+    LIVE_WATCH.visBound = true;
+    // 탭으로 돌아오면 기다리지 않고 1회 가볍게 갱신(숨김 동안 쌓인 지연 없음)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || document.visibilityState !== 'visible') return;
+      if (LIVE_WATCH.timer) { clearTimeout(LIVE_WATCH.timer); LIVE_WATCH.timer = 0; }
+      if (!REFRESH.busy) {
+        LIVE_WATCH.ticks += 1;
+        LIVE_WATCH.lastCheckAt = Date.now();
+        Promise.resolve(loadLiveMatches(true, { silent: true })).catch(() => {});
+      }
+      scheduleLiveWatch();
+    });
+  }
+  if (LIVE_WATCH.timer) return;
+  scheduleLiveWatch();
 }
 function stopLiveWatch() {
   if (LIVE_WATCH.timer) {
-    clearInterval(LIVE_WATCH.timer);
+    clearTimeout(LIVE_WATCH.timer);
     LIVE_WATCH.timer = 0;
   }
 }
@@ -12107,7 +12149,13 @@ window.__teamlook = {
   // v3.2.7 — 포그라운드 실시간 팝업·알림음 검증용
   liveWatchInfo: () => ({
     intervalMs: LIVE_WATCH.intervalMs,
+    liveIntervalMs: LIVE_WATCH.liveIntervalMs,
+    quietIntervalMs: LIVE_WATCH.quietIntervalMs,
     timerOn: !!LIVE_WATCH.timer,
+    ticks: LIVE_WATCH.ticks,
+    hiddenSkips: LIVE_WATCH.hiddenSkips,
+    hasLive: liveWatchHasLive(),
+    route: ui.route ? ui.route.name : '',
     snapshotCount: LIVE_WATCH.snapshot ? Object.keys(LIVE_WATCH.snapshot).length : 0,
     events: LIVE_WATCH.events,
     popups: LIVE_WATCH.popups,

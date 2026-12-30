@@ -66,6 +66,26 @@ DEFAULT_OUT = os.path.join(BASE_DIR, 'data', 'live_matches.json')
 SPORTS = ['football', 'basketball', 'volleyball', 'baseball']
 SPORT_CODE = {'football': 'fbl', 'basketball': 'bkb', 'volleyball': 'vbl', 'baseball': 'bsb'}
 
+
+# ── v3.4.0 (2026-12-30) 유료 API 게이트 — 기본 OFF(0원 소스만 사용) ─────────────────────────
+#   · API_SPORTS_ENABLED=true 일 때만 API-Sports 4종목 호출 (기본 false → 호출 0회 · 정지 재시도 0회)
+#   · SPORTSAPIPRO_LIVE_ENABLED=true 일 때만 SportsAPI Pro 호출 (출시/유료 전환용 플러그 · 기본 false)
+#   · --cache-dir 오프라인 픽스처(로컬 테스트)는 API-Sports 응답이 입력이므로 예외로 동작한다
+
+def env_flag(name, default=False):
+    v = str(os.environ.get(name, '')).strip().lower()
+    if not v:
+        return default
+    return v in ('1', 'true', 'yes', 'on')
+
+
+def api_sports_enabled():
+    return env_flag('API_SPORTS_ENABLED', False)
+
+
+def sportspipro_enabled():
+    return env_flag('SPORTSAPIPRO_LIVE_ENABLED', False)
+
 # v3.1.3 — 로고 여백 보정 자산 매핑 (scripts/logo_overrides.json · logo_trim.py 가 생성)
 LOGO_OVERRIDES_PATH = os.path.join(BASE_DIR, 'scripts', 'logo_overrides.json')
 LOGO_OVERRIDES_BY_URL = {}
@@ -3389,9 +3409,25 @@ def _kbl_public_games(date_kst):
         out.append({'league_id': 'kbl', 'gmkey': str(x.get('gmkey') or ''), 'home_code': hcode, 'away_code': acode,
                     'home_name': KBL_TEAM_META[hcode][0], 'home_short': KBL_TEAM_META[hcode][1],
                     'away_name': KBL_TEAM_META[acode][0], 'away_short': KBL_TEAM_META[acode][1],
+                    'home_raw': str(x.get('tnameH') or ''), 'away_raw': str(x.get('tnameA') or ''),
+                    'kickoff': _hhmm_kickoff_iso(date_kst, x.get('gameStart')),
+                    'venue': str(x.get('stadiumname') or ''), 'round': str(x.get('seasonCategoryName') or ''),
                     'score': {'home': hs, 'away': as_} if (status != 'upcoming' and hs is not None and as_ is not None) else None,
-                    'status': status, 'quarter': quarter})
+                    'status': status, 'quarter': quarter, 'periods': None})
     return out, None, 1
+
+
+def _hhmm_kickoff_iso(date_kst, hhmm):
+    """'YYYY-MM-DD' + '1900' → '2026-12-30T19:00:00+09:00' (형식이 어긋나면 '')."""
+    ds = str(date_kst or '')
+    s = re.sub(r'\D', '', str(hhmm or ''))
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', ds) or len(s) not in (3, 4):
+        return ''
+    s = s.zfill(4)
+    hh, mm = int(s[:2]), int(s[2:])
+    if hh > 23 or mm > 59:
+        return ''
+    return f'{ds}T{hh:02d}:{mm:02d}:00+09:00'
 
 
 def _kbl_public_periods(gmkey, score):
@@ -3422,8 +3458,130 @@ def _kbl_public_periods(gmkey, score):
     return {'labels': labels[:len(hq)], 'home': hq, 'away': aq, 'cur': -1}, None, 1
 
 
-def _wkbl_public_games(date_kst):
-    """WKBL 공식 모바일 일정·결과(0원) 파서. 반환 (games, err, requests)."""
+WKBL_PC_SCHEDULE_URL = 'https://www.wkbl.or.kr/game/sch/schedule1.asp'
+WKBL_PC_LIST_URL = 'https://www.wkbl.or.kr/game/sch/inc_list_1_new.asp'
+WKBL_LIVE_PLAYER_URL = 'https://www.wkbl.or.kr/live11/path_live_player.asp'
+WKBL_PC_HEADERS = {'Accept': 'text/html,*/*;q=0.8', 'Referer': 'https://www.wkbl.or.kr/game/sch/schedule1.asp',
+                   'X-Requested-With': 'XMLHttpRequest'}
+
+
+def _wkbl_live_cumulative(season_gu, game_type, game_no):
+    """WKBL 실시간 기록 XML(path_live_player) → (home 누적[1..8], away 누적[1..8], err, requests).
+    · 값은 '그 쿼터까지의 누적 점수'다 (예: 20,44,58,79 → 쿼터별 20·24·14·21). 0원 공개 XML."""
+    ckey = urllib.parse.quote(f'{season_gu}|{game_type}|{game_no}|', safe='')
+    txt, err = public_get_text(f'{WKBL_LIVE_PLAYER_URL}?ckey={ckey}', headers={
+        'Accept': '*/*', 'Referer': f'{WKBL_PC_BASE}/live11/realtime2.asp', 'X-Requested-With': 'XMLHttpRequest'})
+    if err or not txt:
+        return None, None, err or 'empty', 1
+    if '<home_qu1>' not in txt:
+        return None, None, 'unexpected xml', 1
+    h, a = [], []
+    for i in range(1, 9):
+        mh = re.search(rf'<home_qu{i}>\s*(\d+)\s*</home_qu{i}>', txt)
+        ma = re.search(rf'<away_qu{i}>\s*(\d+)\s*</away_qu{i}>', txt)
+        h.append(int(mh.group(1)) if mh else 0)
+        a.append(int(ma.group(1)) if ma else 0)
+    return h, a, None, 1
+
+
+def _wkbl_periods_from_cum(hcum, acum, status):
+    """누적 쿼터 점수 → teamlook periods(쿼터별 점수). 반환 (periods|None, played 쿼터 수)."""
+    played = 0
+    for i in range(8):
+        if (hcum[i] or 0) > 0 or (acum[i] or 0) > 0:
+            played = i + 1
+    if played == 0:
+        return None, 0
+    if status == 'finished':
+        played = max(4, played)
+    hp, ap = [], []
+    prev_h = prev_a = 0
+    for i in range(played):
+        hp.append((hcum[i] or 0) - prev_h)
+        ap.append((acum[i] or 0) - prev_a)
+        prev_h, prev_a = (hcum[i] or 0), (acum[i] or 0)
+    labels = ['1Q', '2Q', '3Q', '4Q'] + [('연장' if i == 0 else f'연장{i + 1}') for i in range(max(0, played - 4))]
+    cur = -1 if status == 'finished' else played - 1
+    return {'labels': labels, 'home': hp, 'away': ap, 'cur': cur}, played
+
+
+def _wkbl_public_games_pc(date_kst):
+    """WKBL PC 일정(inc_list · goLive game_no 포함) + 실시간 기록 XML(0원) 파서.
+    · 종료: 일정 행의 점수(공식) · 진행 중: path_live_player 누적 쿼터 점수 → 스코어·현재 쿼터
+    · 진행 전: upcoming · 실패·불일치 시 값 없음(가짜 값 0건). 반환 (games, err, requests)."""
+    ds = str(date_kst or '')
+    d = ds.replace('-', '')
+    ym = d[:6]
+    reqs = 0
+    txt, err = public_get_text(WKBL_PC_SCHEDULE_URL, headers={'Accept': 'text/html,*/*;q=0.8'})
+    reqs += 1
+    if err or not txt:
+        return [], err or 'empty', reqs
+    ms = re.search(r"season_gu\s*=\s*['\"]?(\d+)", txt)
+    if not ms:
+        return [], 'season_gu missing', reqs
+    sg = ms.group(1)
+    q = urllib.parse.urlencode({'season_gu': sg, 'ym': ym, 'viewType': '1', 'gun': '1'})
+    inc, err2 = public_get_text(f'{WKBL_PC_LIST_URL}?{q}', headers=WKBL_PC_HEADERS)
+    reqs += 1
+    if err2 or not inc:
+        return [], err2 or 'empty', reqs
+    out = []
+    for rm in re.finditer(r'<tr id="(\d{8})"[^>]*>(.*?)</tr>', inc, re.S):
+        if rm.group(1) != d:
+            continue
+        body = rm.group(2)
+        codes = re.findall(r'teamlogo_(\d+)\.png', body)
+        if len(codes) < 2:
+            continue
+        hcode, acode = codes[0], codes[1]
+        if hcode not in WKBL_TEAM_META or acode not in WKBL_TEAM_META:
+            continue
+        scores = [int(v) for v in re.findall(r'<em class="txt_score">\s*(\d+)\s*</em>', body)]
+        tm = re.search(r'<td>\s*(\d{1,2}:\d{2})\s*</td>', body)
+        vm = re.search(r'<td class="language"[^>]*data-kr="([^"]+)"', body)
+        gl = re.search(r"goLive\(\s*'(\d+)'\s*,\s*(\d+)\s*\)", body)
+        game_type, game_no = (gl.group(1), gl.group(2)) if gl else ('', '')
+        finished = ('/game/result.asp' in body) and len(scores) >= 2
+        kickoff = _hhmm_kickoff_iso(ds, tm.group(1).replace(':', '') if tm else '')
+        home_name, home_short = WKBL_TEAM_META[hcode][0], WKBL_TEAM_META[hcode][1]
+        away_name, away_short = WKBL_TEAM_META[acode][0], WKBL_TEAM_META[acode][1]
+        gmkey = f'{sg}-{game_type}-{game_no}' if (game_type and game_no) else ''
+        hcum = acum = None
+        status, score, periods, quarter = 'upcoming', None, None, ''
+        clock_sec = 0
+        if gmkey:
+            hcum, acum, lerr, lreq = _wkbl_live_cumulative(sg, game_type, game_no)
+            reqs += lreq
+            if lerr:
+                hcum = acum = None
+        if finished:
+            hs, as_ = scores[0], scores[1]
+            status, score = 'finished', {'home': hs, 'away': as_}
+            if hcum:
+                p, _played = _wkbl_periods_from_cum(hcum, acum, 'finished')
+                if p and sum(p['home']) == hs and sum(p['away']) == as_:
+                    periods = p
+        elif hcum and (sum(hcum) > 0 or sum(acum) > 0):
+            p, played = _wkbl_periods_from_cum(hcum, acum, 'live')
+            li = played - 1
+            hs, as_ = hcum[li], acum[li]
+            if hs > 0 or as_ > 0:
+                status, score, periods = 'live', {'home': hs, 'away': as_}, p
+                quarter = f'Q{li + 1}' if li < 4 else 'OT'
+                clock_sec = li * 720
+        out.append({'league_id': 'wkbl', 'gmkey': gmkey, 'season_gu': sg, 'game_type': game_type, 'game_no': game_no,
+                    'home_code': hcode, 'away_code': acode,
+                    'home_name': home_name, 'home_short': home_short,
+                    'away_name': away_name, 'away_short': away_short,
+                    'home_raw': home_name, 'away_raw': away_name,
+                    'kickoff': kickoff, 'venue': html.unescape(vm.group(1)).strip() if vm else '', 'round': '',
+                    'score': score, 'status': status, 'quarter': quarter, 'periods': periods, 'clock_sec': clock_sec})
+    return out, None, reqs
+
+
+def _wkbl_public_games_mobile(date_kst):
+    """WKBL 공식 모바일 일정·결과(0원) 파서 (PC 파서 실패 시 폴백). 반환 (games, err, requests)."""
     ym = str(date_kst or '')[:7].replace('-', '')
     txt, err = public_get_text(f"{WKBL_MOBILE_SCHEDULE_URL}?{urllib.parse.urlencode({'sch_ym': ym})}", headers=WKBL_PUBLIC_HEADERS)
     if err or not txt:
@@ -3456,9 +3614,25 @@ def _wkbl_public_games(date_kst):
         out.append({'league_id': 'wkbl', 'gmkey': '', 'home_code': hcode, 'away_code': acode,
                     'home_name': WKBL_TEAM_META[hcode][0], 'home_short': WKBL_TEAM_META[hcode][1],
                     'away_name': WKBL_TEAM_META[acode][0], 'away_short': WKBL_TEAM_META[acode][1],
+                    'home_raw': WKBL_TEAM_META[hcode][0], 'away_raw': WKBL_TEAM_META[acode][0],
+                    'kickoff': '', 'venue': '', 'round': '',
                     'score': {'home': hs, 'away': as_} if finished else None,
-                    'status': 'finished' if finished else 'upcoming', 'quarter': ''})
+                    'status': 'finished' if finished else 'upcoming', 'quarter': '', 'periods': None, 'clock_sec': 0})
     return out, None, 1
+
+
+def _wkbl_public_games(date_kst):
+    """WKBL 공식 경기 목록(0원) — PC 일정+실시간 XML 우선, 실패 시 모바일 일정 폴백."""
+    try:
+        games, err, reqs = _wkbl_public_games_pc(date_kst)
+    except Exception as e:  # noqa: BLE001
+        games, err, reqs = [], f'{type(e).__name__}: {e}', 1
+    if err is None:
+        return games, None, reqs
+    mobile, merr, mreqs = _wkbl_public_games_mobile(date_kst)
+    if mobile:
+        return mobile, None, reqs + mreqs
+    return [], err or merr, reqs + mreqs
 
 
 def _supp_team_hit(team, code, meta_map, aliases=None):
@@ -3474,15 +3648,82 @@ def _supp_team_hit(team, code, meta_map, aliases=None):
     return False
 
 
+def _kblwkbl_new_match(lid, og, date_kst):
+    """공식(KBL·WKBL) 0원 응답 → teamlook 경기 레코드 1건 (API-Sports 정지로 목록이 비었을 때 오늘 목록을 채운다).
+    · id: kbl-{gmkey} / wkbl-{season_gu}-{game_type}-{game_no}
+    · 실제 응답 값만 사용(가짜 값 0건) · kickoff 가 없으면 None."""
+    kick = str(og.get('kickoff') or '').strip()
+    if not kick:
+        return None
+    status = og.get('status')
+    if status not in ('upcoming', 'live', 'finished'):
+        return None
+    hc, ac = og['home_code'], og['away_code']
+    if lid == 'kbl':
+        hm, am = KBL_TEAM_META[hc], KBL_TEAM_META[ac]
+        gmkey = str(og.get('gmkey') or '').strip()
+        if not gmkey:
+            return None
+        mid = f'kbl-{gmkey}'
+        home_id, away_id = f'kbl-t{hc}', f'kbl-t{ac}'
+        league, league_raw = 'KBL', 'KBL'
+        hlogo = alogo = ''
+        round_name = str(og.get('round') or '')
+    else:
+        hm, am = WKBL_TEAM_META[hc], WKBL_TEAM_META[ac]
+        gmkey = str(og.get('gmkey') or '').strip()
+        if not gmkey:
+            return None
+        mid = f'wkbl-{gmkey}'
+        home_id, away_id = f'wkbl-t{hc}', f'wkbl-t{ac}'
+        league, league_raw = 'WKBL', 'WKBL'
+        hlogo = f'https://www.wkbl.or.kr/static/images/team/teamlogo_{hc}.png'
+        alogo = f'https://www.wkbl.or.kr/static/images/team/teamlogo_{ac}.png'
+        round_name = ''
+    q = str(og.get('quarter') or '').strip()
+    period = to_int(q)
+    if status == 'live':
+        short = 'OT' if (q.upper().startswith('OT') or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
+        long_ = '진행 중'
+        clock = 'LIVE'
+        clock_sec = int(og.get('clock_sec') or ((period - 1) * 720 if (period and 1 <= period <= 4) else 0))
+    elif status == 'finished':
+        ot = bool(og.get('periods') and len(og['periods'].get('labels') or []) > 4)
+        short = 'AOT' if ot else 'FT'
+        long_ = '종료'
+        clock = '연장 종료' if ot else '종료'
+        clock_sec = 0
+    else:
+        short, long_, clock, clock_sec = 'NS', '예정', '', 0
+    sc = og.get('score') if status != 'upcoming' else None
+    if status != 'upcoming' and not (isinstance(sc, dict) and sc.get('home') is not None and sc.get('away') is not None):
+        return None
+    return {
+        'id': mid, 'sport': 'basketball', 'api_id': None, 'league_id': lid, 'league': league, 'league_raw': league_raw,
+        'league_logo': '', 'country_flag': '', 'country': '대한민국', 'country_raw': 'South Korea',
+        'round': round_name, 'venue': str(og.get('venue') or ''), 'status': status, 'status_short': short,
+        'status_long': long_, 'kickoff': kick,
+        'home': {'id': home_id, 'name': hm[0], 'short': hm[1], 'badge': team_badge(hm[1]), 'logo': hlogo,
+                 'name_raw': str(og.get('home_raw') or hm[0])},
+        'away': {'id': away_id, 'name': am[0], 'short': am[1], 'badge': team_badge(am[1]), 'logo': alogo,
+                 'name_raw': str(og.get('away_raw') or am[0])},
+        'score': {'home': sc['home'], 'away': sc['away']} if sc else None,
+        'elapsed': None, 'clock': clock, 'clock_sec': clock_sec,
+        'periods': og.get('periods') or None, 'major': True,
+    }
+
+
 def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
-    """v3.3.3 — 농구 한도 정지(pausedSports) 보완: KBL·WKBL 공식 API(0원) 스코어·상태 반영.
-    · 같은 리그·같은 두 팀의 기존 경기만 id·팀 정보를 유지한 채 상태·스코어·쿼터점수만 덮어쓴다.
-    · 오늘(KST) 경기만 · 새 경기 추가 없음 · 실패/불일치 시 기존 값 유지(가짜 값 0건) · API-Sports / SportsAPI Pro 호출 0회.
+    """v3.3.3 / v3.4.0 — KBL·WKBL 공식 API(0원) 스코어·상태 반영.
+    · 같은 리그·같은 두 팀의 기존 경기는 id·팀 정보를 유지한 채 상태·스코어·쿼터점수만 덮어쓴다.
+    · v3.4.0 — 기존 경기가 없으면(API-Sports 정지) 오늘(KST) 공식 경기를 새 경기로 추가한다(kbl-… / wkbl-…).
+    · 오늘(KST) 경기만 · 실패/불일치 시 기존 값 유지(가짜 값 0건) · API-Sports / SportsAPI Pro 호출 0회.
     """
-    meta = {'source': 'kbl-wkbl-public', 'events': 0, 'matched': 0, 'updated': 0, 'updated_ids': [], 'skipped': [],
+    meta = {'source': 'kbl-wkbl-public', 'events': 0, 'matched': 0, 'updated': 0, 'added': 0, 'added_ids': [],
+            'updated_ids': [], 'skipped': [],
             'errors': [], 'requests': 0, 'api_calls': 0,
-            'leagues': {'kbl': {'events': 0, 'updated': 0, 'errors': [], 'requests': 0},
-                        'wkbl': {'events': 0, 'updated': 0, 'errors': [], 'requests': 0}}}
+            'leagues': {'kbl': {'events': 0, 'updated': 0, 'added': 0, 'errors': [], 'requests': 0},
+                        'wkbl': {'events': 0, 'updated': 0, 'added': 0, 'errors': [], 'requests': 0}}}
     merged = [dict(m) for m in (matches or []) if isinstance(m, dict)]
     if not date_kst:
         return merged, meta
@@ -3514,7 +3755,16 @@ def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
                     hit_idx = i
                     break
             if hit_idx is None:
-                meta['skipped'].append({'league': lid, 'home': og.get('home_short'), 'away': og.get('away_short'), 'why': 'no matching match'})
+                nm = _kblwkbl_new_match(lid, og, date_kst)
+                if nm:
+                    merged.append(nm)
+                    meta['matched'] += 1
+                    meta['added'] += 1
+                    meta['added_ids'].append(nm['id'])
+                    meta['leagues'][lid]['added'] += 1
+                else:
+                    meta['skipped'].append({'league': lid, 'home': og.get('home_short'), 'away': og.get('away_short'),
+                                            'why': 'no matching match'})
                 continue
             meta['matched'] += 1
             cur = merged[hit_idx]
@@ -3526,8 +3776,9 @@ def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
             if str(cur.get('status') or '') == og['status'] and same_score and og['status'] == 'finished':
                 continue
             if og['status'] == 'finished':
-                periods = None
-                if lid == 'kbl' and og.get('gmkey'):
+                periods = og.get('periods') if isinstance(og.get('periods'), dict) else None
+                preq = 0
+                if not periods and lid == 'kbl' and og.get('gmkey'):
                     periods, perr, preq = _kbl_public_periods(og['gmkey'], sc)
                     meta['requests'] += preq
                     meta['leagues'][lid]['requests'] += preq
@@ -3543,16 +3794,27 @@ def collect_kbl_wkbl_supplement(date_kst, prev, matches, now, now_iso):
                 cur['elapsed'] = None
                 if periods:
                     cur['periods'] = periods
-            else:  # live — KBL 목록의 playingQuarter 만 사용(시계 값은 공식 응답에 없음)
+            else:  # live — KBL 목록의 playingQuarter · WKBL 은 실시간 XML 의 현재 쿼터(시계 값은 공식 응답에 없음)
                 q = str(og.get('quarter') or '').strip()
                 period = to_int(q)
+                periods = og.get('periods') if isinstance(og.get('periods'), dict) else None
+                if not periods and lid == 'kbl' and og.get('gmkey'):
+                    periods, perr, preq = _kbl_public_periods(og['gmkey'], sc)
+                    meta['requests'] += preq
+                    meta['leagues'][lid]['requests'] += preq
+                    if perr:
+                        meta['leagues'][lid]['errors'].append({'gmkey': og['gmkey'], 'error': str(perr)[:120]})
+                    if periods and period:
+                        periods['cur'] = (period - 1) if 1 <= period <= 4 else 4
                 cur['status'] = 'live'
                 cur['status_long'] = '진행 중'
                 cur['status_short'] = 'OT' if (q.upper().startswith('OT') or (period and period > 4)) else (f'Q{period}' if period else 'LIVE')
                 cur['score'] = {'home': sc['home'], 'away': sc['away']}
                 cur['clock'] = 'LIVE'
-                cur['clock_sec'] = (period - 1) * 720 if (period and 1 <= period <= 4) else 0
+                cur['clock_sec'] = int(og.get('clock_sec') or ((period - 1) * 720 if (period and 1 <= period <= 4) else 0))
                 cur['elapsed'] = None
+                if periods:
+                    cur['periods'] = periods
             meta['updated'] += 1
             meta['leagues'][lid]['updated'] += 1
             meta['updated_ids'].append(cur.get('id'))
@@ -4464,11 +4726,26 @@ def _fb_find_event(m, events):
 
 # ── WKBL (www.wkbl.or.kr · 0원) ─────────────────────────────────────────────
 def _wkbl_schedule_rows(date_kst):
-    """WKBL 모바일 일정 페이지 → 그 날짜 경기의 결과 링크 파라미터·팀 코드. 반환 (rows, err, requests)."""
+    """WKBL 그 날짜 경기 행 — PC 일정(inc_list · 시즌·게임번호 포함, 0원) 우선 · 실패 시 모바일 일정 폴백."""
+    try:
+        games, err, reqs = _wkbl_public_games_pc(date_kst)
+    except Exception as e:  # noqa: BLE001
+        games, err, reqs = [], f'{type(e).__name__}: {e}', 1
     ym = str(date_kst or '')[:7].replace('-', '')
-    txt, err = public_get_text(f"{WKBL_MOBILE_SCHEDULE_URL}?{urllib.parse.urlencode({'sch_ym': ym})}", headers=WKBL_PUBLIC_HEADERS)
-    if err or not txt:
-        return [], err or 'empty', 1
+    if err is None and games:
+        rows = []
+        for g in games:
+            if not (g.get('season_gu') and g.get('game_type') and g.get('game_no')):
+                continue
+            rows.append({'home_code': g['home_code'], 'away_code': g['away_code'],
+                         'season_gu': g.get('season_gu') or '', 'game_type': g.get('game_type') or '',
+                         'game_no': g.get('game_no') or '', 'ym': ym})
+        if rows:
+            return rows, None, reqs
+    # ── 폴백: 모바일 일정(result.asp 링크 파라미터) ──
+    txt, err2 = public_get_text(f"{WKBL_MOBILE_SCHEDULE_URL}?{urllib.parse.urlencode({'sch_ym': ym})}", headers=WKBL_PUBLIC_HEADERS)
+    if err2 or not txt:
+        return [], err2 or 'empty', reqs + 1
     ds = str(date_kst or '')
     mmdd = f'{ds[5:7]}.{ds[8:10]}' if len(ds) >= 10 else ''
     rows = []
@@ -4489,7 +4766,7 @@ def _wkbl_schedule_rows(date_kst):
             'season_gu': (q.get('season_gu') or [''])[0], 'game_type': (q.get('game_type') or [''])[0],
             'game_no': (q.get('game_no') or [''])[0], 'ym': (q.get('ym') or [ym])[0],
         })
-    return rows, None, 1
+    return rows, None, reqs + 1
 
 
 def _strip_tags(s):
@@ -4798,6 +5075,165 @@ def _kovo_official_detail(match, payload, now_iso):
     if BANNED_RE.search(json.dumps(detail, ensure_ascii=False)):
         return None
     return detail
+
+
+# ── v3.4.0 KOVO V리그 공식(0원) 스코어·상태 보완 ─────────────────────────────────────────────
+#   · user-api.kovo.co.kr/stat/game-schedule (시즌 정규리그 201) → 그 날짜 경기 세트 스코어·상태
+#   · 종료: getime/result/score 값이 있음 · 진행 중: 세트 점수가 하나라도 > 0 (실제 응답 값만)
+#   · 기존 경기(api-vbl-l151/l152)는 팀 매칭으로 상태·스코어만 덮어쓰고, 없으면 kovo-{gnum} 로 추가한다.
+def _kovo_public_games(date_kst):
+    """KOVO 공식 일정 → 그 날짜 V리그 경기. 반환 (games, err, requests)."""
+    meta, kmeta = {'requests': 0}, {'errors': []}
+    games, _sc = _kovo_current_schedule(meta, kmeta)
+    reqs = meta.get('requests', 0)
+    err = (kmeta.get('errors') or [None])[0]
+    out = []
+    for _key, g in (games or {}).items():
+        if not isinstance(g, dict) or str(g.get('gdate') or '') != str(date_kst):
+            continue
+        hc, ac = str(g.get('hcode') or ''), str(g.get('acode') or '')
+        if hc not in KOVO_TEAM_META or ac not in KOVO_TEAM_META:
+            continue
+        gender = str(g.get('gender') or '')
+        lid = 'api-vbl-l151' if gender == '1' else ('api-vbl-l152' if gender == '2' else '')
+        if not lid:
+            continue
+        hs, as_ = to_int(g.get('hspoint')) or 0, to_int(g.get('aspoint')) or 0
+        set_h = [to_int(g.get(f'hs{i}point')) or 0 for i in range(1, 6)]
+        set_a = [to_int(g.get(f'as{i}point')) or 0 for i in range(1, 6)]
+        ended = (bool(str(g.get('result') or '').strip()) or bool(str(g.get('getime') or '').strip())
+                 or bool(str(g.get('score') or '').strip()))
+        any_pt = any(set_h) or any(set_a) or hs > 0 or as_ > 0
+        status = 'finished' if ended else ('live' if any_pt else 'upcoming')
+        played = max([i + 1 for i in range(5) if set_h[i] > 0 or set_a[i] > 0] or [0])
+        score, periods = None, None
+        if status == 'finished':
+            score = {'home': hs, 'away': as_}
+            if played:
+                periods = {'labels': ['1S', '2S', '3S', '4S', '5S'],
+                           'home': [set_h[i] if i < played else None for i in range(5)],
+                           'away': [set_a[i] if i < played else None for i in range(5)], 'cur': -1}
+        elif status == 'live':
+            score = {'home': hs, 'away': as_}
+            periods = {'labels': ['1S', '2S', '3S', '4S', '5S'],
+                       'home': [set_h[i] if i < played else None for i in range(5)],
+                       'away': [set_a[i] if i < played else None for i in range(5)],
+                       'cur': max(0, played - 1)}
+        out.append({'league_id': lid, 'gnum': str(g.get('gnum')), 'home_code': hc, 'away_code': ac,
+                    'home_name': KOVO_TEAM_META[hc][0], 'home_short': KOVO_TEAM_META[hc][1],
+                    'away_name': KOVO_TEAM_META[ac][0], 'away_short': KOVO_TEAM_META[ac][1],
+                    'home_raw': str(g.get('hname') or ''), 'away_raw': str(g.get('aname') or ''),
+                    'home_logo': public_logo(g.get('homeEmblemUrl') or ''),
+                    'away_logo': public_logo(g.get('awayEmblemUrl') or ''),
+                    'kickoff': _hhmm_kickoff_iso(date_kst, str(g.get('gstime') or '').replace(':', '')),
+                    'venue': str(g.get('place') or ''), 'round': str(g.get('roundName') or ''),
+                    'gender': gender, 'score': score, 'status': status, 'periods': periods,
+                    'set_no': played if status == 'live' else 0})
+    return out, err, reqs
+
+
+def _kovo_new_match(og, date_kst):
+    """KOVO 공식 게임 1건 → teamlook 배구 경기 레코드 (id: kovo-{gnum})."""
+    kick = str(og.get('kickoff') or '').strip()
+    gn = str(og.get('gnum') or '').strip()
+    if not kick or not gn or og.get('status') not in ('upcoming', 'live', 'finished'):
+        return None
+    status = og['status']
+    if status != 'upcoming' and not og.get('score'):
+        return None
+    if status == 'live':
+        short, long_, clock, clock_sec, elapsed = 'LIVE', '진행 중', f"{og.get('set_no') or 1}세트", 0, None
+    elif status == 'finished':
+        short, long_, clock, clock_sec, elapsed = 'FT', '종료', '', 0, None
+    else:
+        short, long_, clock, clock_sec, elapsed = 'NS', '예정', '', 0, None
+    lid = og['league_id']
+    league = 'V리그 남자부' if lid == 'api-vbl-l151' else 'V리그 여자부'
+    hc, ac = og['home_code'], og['away_code']
+    hm, am = KOVO_TEAM_META[hc], KOVO_TEAM_META[ac]
+    return {
+        'id': f'kovo-{gn}', 'sport': 'volleyball', 'api_id': None, 'league_id': lid, 'league': league,
+        'league_raw': 'V League', 'league_logo': '', 'country_flag': '', 'country': '대한민국', 'country_raw': 'South Korea',
+        'round': str(og.get('round') or ''), 'venue': str(og.get('venue') or ''), 'status': status,
+        'status_short': short, 'status_long': long_, 'kickoff': kick,
+        'home': {'id': f'kovo-t{hc}', 'name': hm[0], 'short': hm[1], 'badge': team_badge(hm[1]),
+                 'logo': og.get('home_logo') or '', 'name_raw': str(og.get('home_raw') or hm[0])},
+        'away': {'id': f'kovo-t{ac}', 'name': am[0], 'short': am[1], 'badge': team_badge(am[1]),
+                 'logo': og.get('away_logo') or '', 'name_raw': str(og.get('away_raw') or am[0])},
+        'score': og.get('score') if status != 'upcoming' else None, 'elapsed': elapsed,
+        'clock': clock, 'clock_sec': clock_sec, 'periods': og.get('periods') or None, 'major': True,
+    }
+
+
+def collect_kovo_supplement(date_kst, prev, matches, now, now_iso):
+    """v3.4.0 — KOVO 공식(0원)으로 V리그 남·여 경기 상태·세트 스코어를 보완(없으면 추가).
+    · 기존 경기는 id·팀 정보 유지 · 종료 기록은 되돌리지 않음 · 실패 시 기존 값 유지."""
+    meta = {'source': 'kovo-public', 'events': 0, 'matched': 0, 'updated': 0, 'added': 0, 'added_ids': [],
+            'updated_ids': [], 'skipped': [], 'errors': [], 'requests': 0, 'api_calls': 0}
+    merged = [dict(m) for m in (matches or []) if isinstance(m, dict)]
+    if not date_kst:
+        return merged, meta
+    try:
+        games, err, reqs = _kovo_public_games(date_kst)
+    except Exception as e:  # noqa: BLE001
+        games, err, reqs = [], f'{type(e).__name__}: {e}', 1
+    meta['requests'] += reqs
+    if err:
+        meta['errors'].append(str(err)[:120])
+    for og in games or []:
+        meta['events'] += 1
+        lid = og['league_id']
+        hit_idx = None
+        for i, m in enumerate(merged):
+            if m.get('sport') != 'volleyball' or str(m.get('league_id') or '') != lid:
+                continue
+            if (_supp_team_hit(m.get('home') or {}, og['home_code'], KOVO_TEAM_META, KOVO_TEAM_ALIASES)
+                    and _supp_team_hit(m.get('away') or {}, og['away_code'], KOVO_TEAM_META, KOVO_TEAM_ALIASES)):
+                hit_idx = i
+                break
+        if hit_idx is None:
+            nm = _kovo_new_match(og, date_kst)
+            if nm:
+                merged.append(nm)
+                meta['matched'] += 1
+                meta['added'] += 1
+                meta['added_ids'].append(nm['id'])
+            else:
+                meta['skipped'].append({'league': lid, 'home': og.get('home_short'), 'away': og.get('away_short'),
+                                        'why': 'no matching match'})
+            continue
+        meta['matched'] += 1
+        cur = merged[hit_idx]
+        target = og.get('status')
+        if target not in ('finished', 'live'):
+            continue
+        if str(cur.get('status') or '') == 'finished':
+            continue  # 종료 기록은 되돌리지 않는다
+        sc = og.get('score') or {}
+        cur_sc = cur.get('score') if isinstance(cur.get('score'), dict) else {}
+        same_score = cur_sc and to_int(cur_sc.get('home')) == sc.get('home') and to_int(cur_sc.get('away')) == sc.get('away')
+        same_periods = json.dumps(cur.get('periods') or None, ensure_ascii=False) == json.dumps(og.get('periods') or None, ensure_ascii=False)
+        if str(cur.get('status') or '') == target and same_score and same_periods:
+            continue
+        cur['status'] = target
+        cur['score'] = {'home': sc['home'], 'away': sc['away']}
+        cur['periods'] = og.get('periods') or cur.get('periods')
+        cur['elapsed'] = None
+        if target == 'finished':
+            cur['status_short'] = 'FT'
+            cur['status_long'] = '종료'
+            cur['clock'] = ''
+            cur['clock_sec'] = 0
+        else:
+            cur['status_short'] = 'LIVE'
+            cur['status_long'] = '진행 중'
+            cur['clock'] = f"{og.get('set_no') or 1}세트"
+            cur['clock_sec'] = 0
+        if not str(cur.get('venue') or '').strip() and og.get('venue'):
+            cur['venue'] = og['venue']
+        meta['updated'] += 1
+        meta['updated_ids'].append(cur.get('id'))
+    return merged, meta
 
 
 # ── 공통 수집기 ────────────────────────────────────────────────────────────
@@ -5212,8 +5648,12 @@ def collect_football_sp_previews(matches, prev_payload, key, cache_dir, date_kst
 
 
 def run_free_update(args, now):
-    """v3.3.2 — API-Sports / SportsAPI Pro 호출 0회. 직전 스냅샷에서 공개 순위표(0원)와
-    한도 정지 종목의 ESPN 0원 보완만 다시 계산해 저장한다. (--free-update)"""
+    """v3.4.0 — 0원 구조 기본 경로. API-Sports / SportsAPI Pro 호출 0회.
+    · 직전 스냅샷(Worker KV 우선)에서 0원 공개 데이터만 다시 계산한다:
+      ESPN 공개 스코어보드(해외 5대 축구·NBA·MLB) + KBL·WKBL 공식(국내 농구) + KOVO 공식(V리그) +
+      15개 리그 공식 순위표 + 한글 문자 중계(football ESPN) + 0원 공식 상세(KBL·NBA ESPN·WKBL·KOVO·해외 5대 축구).
+    · 날짜가 바뀌면(00:00 KST) 어제 경기를 버리고 오늘(KST) 경기만 새로 채운다.
+    · 오늘 KBL·WKBL 경기는 기존 목록에 없어도 공식 응답으로 추가한다(14경기 → 16경기)."""
     now_iso = now.replace(microsecond=0).isoformat()
     if args.in_path:
         try:
@@ -5227,49 +5667,67 @@ def run_free_update(args, now):
     if not isinstance(prev, dict) or not isinstance(prev.get('matches'), list):
         log('[teamlook-sync] free-update: 직전 스냅샷 없음 — 중단')
         return 1
-    date_kst = args.date or prev.get('date_kst') or now.strftime('%Y-%m-%d')
-    # v3.3.8 — 허용 리그(Allowlist)만 남긴다 (기존 스냅샷의 잡리그 정리)
-    matches = [dict(m) for m in prev.get('matches') or [] if is_allowed_match(m)]
-    per_sport = json.loads(json.dumps(prev.get('sports') or {}))
-    paused = []
+    prev = dict(prev)
+    prev.pop('realtime', None)  # Worker v2.0.0 실시간 오버레이(응답 전용) 는 저장하지 않는다
+    prev.pop('details', None)
+    date_kst = args.date or (prev.get('date_kst') if args.in_path else '') or now.strftime('%Y-%m-%d')
+    same_day = str(prev.get('date_kst') or '') == str(date_kst)
+    # v3.3.8 — 허용 리그(Allowlist)만 남긴다 (기존 스냅샷의 잡리그 정리 · 날짜가 다르면 어제 경기는 버린다)
+    matches = [dict(m) for m in prev.get('matches') or [] if is_allowed_match(m) and same_day]
+    if same_day:
+        # v3.4.0 — 이전 버전이 '한도 정지' 종목을 비워 둔 경우 그날 ESPN/공식 스코어보드로 다시 채운다
+        pass
+    per_sport = {}
     for sport in SPORTS:
-        info = per_sport.get(sport) if isinstance(per_sport.get(sport), dict) else {}
-        why = ''
-        if info.get('skipped_quota') or str(info.get('error') or '').startswith('quota guard'):
-            why = str(info.get('error') or 'quota guard')
-        elif info.get('ok') is False:
-            why = str(info.get('error') or 'fetch failed')
-        if why:
-            paused.append((sport, why))
-    for sport, why in paused:
-        sm = [m for m in matches if m.get('sport') == sport]
-        merged_sport, smeta = collect_espn_supplement(sport, date_kst, prev, sm, now, now_iso)
-        smeta['why'] = why
-        if sport == 'basketball':
-            merged_sport, kmeta = collect_kbl_wkbl_supplement(date_kst, prev, merged_sport, now, now_iso)
-            kmeta['why'] = why
-            per_sport.setdefault(sport, {})['supplement_kblwkbl'] = kmeta
-            log(f"[teamlook-sync] {sport}: kbl/wkbl supplement why={why} events={kmeta['events']} matched={kmeta['matched']} updated={kmeta['updated']} requests={kmeta['requests']} errors={kmeta['errors'][:2]}")
-        new_all, ins = [], False
-        for m in matches:
+        per_sport[sport] = {
+            'ok': False, 'disabled': True, 'selected': 0, 'results': 0, 'remaining': None,
+            'error': 'API-Sports disabled (API_SPORTS_ENABLED=false) — 0원 공개 소스 사용',
+        }
+    def _replace_sport(all_list, sport, new_list):
+        out_list, ins = [], False
+        for m in all_list:
             if m.get('sport') == sport:
                 if not ins:
-                    new_all.extend(merged_sport)
+                    out_list.extend(new_list)
                     ins = True
             else:
-                new_all.append(m)
+                out_list.append(m)
         if not ins:
-            new_all.extend(merged_sport)
-        matches = new_all
-        per_sport.setdefault(sport, {})['supplement'] = smeta
-        log(f"[teamlook-sync] {sport}: espn supplement why={why} events={smeta['events']} updated={smeta['updated']} added={smeta['added']} requests={smeta['requests']} errors={smeta['errors'][:2]}")
+            out_list.extend(new_list)
+        return out_list
+
+    for sport in SPORTS:
+        info = per_sport[sport]
+        why = info['error']
+        if ESPN_SCOREBOARD.get(sport):
+            sm = [m for m in matches if m.get('sport') == sport]
+            merged_sport, smeta = collect_espn_supplement(sport, date_kst, prev, sm, now, now_iso)
+            smeta['why'] = why
+            matches = _replace_sport(matches, sport, merged_sport)
+            info['supplement'] = smeta
+            log(f"[teamlook-sync] {sport}: espn supplement why={why} events={smeta['events']} updated={smeta['updated']} added={smeta['added']} requests={smeta['requests']} errors={smeta['errors'][:2]}")
+        if sport == 'basketball':
+            sm = [m for m in matches if m.get('sport') == sport]
+            merged_sport, kmeta = collect_kbl_wkbl_supplement(date_kst, prev, sm, now, now_iso)
+            kmeta['why'] = why
+            matches = _replace_sport(matches, sport, merged_sport)
+            info['supplement_kblwkbl'] = kmeta
+            log(f"[teamlook-sync] {sport}: kbl/wkbl supplement why={why} events={kmeta['events']} matched={kmeta['matched']} updated={kmeta['updated']} added={kmeta['added']} requests={kmeta['requests']} errors={kmeta['errors'][:2]}")
+        if sport == 'volleyball':
+            sm = [m for m in matches if m.get('sport') == sport]
+            merged_sport, vmeta = collect_kovo_supplement(date_kst, prev, sm, now, now_iso)
+            vmeta['why'] = why
+            matches = _replace_sport(matches, sport, merged_sport)
+            info['supplement_kovo'] = vmeta
+            log(f"[teamlook-sync] {sport}: kovo supplement why={why} events={vmeta['events']} matched={vmeta['matched']} updated={vmeta['updated']} added={vmeta['added']} requests={vmeta['requests']} errors={vmeta['errors'][:2]}")
+        info['selected'] = sum(1 for m in matches if m.get('sport') == sport)
     _reloc = 0
     for _m in matches:
         if apply_team_ko_to_match(_m):
             _reloc += 1
     if _reloc:
         log(f'[teamlook-sync] free-update team_ko re-applied(league override 포함): {_reloc} matches')
-    finished_now = newly_finished_transitions(prev, matches)
+    finished_now = newly_finished_transitions(prev if same_day else None, matches)
     ft = finish_trigger_tables(finished_now)
     trigger = None
     if ft['tables']:
@@ -5278,7 +5736,7 @@ def run_free_update(args, now):
     standings_block = collect_standings(prev.get('standings'), prev, '', date_kst, now, now_iso, force_tables=set(ft['tables']), trigger=trigger)
     counts = {s: sum(1 for m in matches if m.get('sport') == s) for s in SPORTS}
     counts['total'] = len(matches)
-    future_matches = prev.get('matches_future')
+    future_matches = prev.get('matches_future') if same_day else []
     if not isinstance(future_matches, list):
         future_matches = []
         for _d in ((prev.get('future') or {}).get('dates') or {}).values():
@@ -5287,11 +5745,18 @@ def run_free_update(args, now):
                     future_matches.append(_m)
     future_matches = [m for m in future_matches if is_allowed_match(m)]
     counts['future'] = len(future_matches)
+    quota = {s: {'remaining': None, 'limit': 100, 'calls_this_run': 0, 'api_sports_enabled': False} for s in SPORTS}
     payload = dict(prev)
+    payload.pop('realtime', None)
+    payload.pop('details', None)
     payload.update({'schema': SCHEMA, 'source': SOURCE, 'is_real': True, 'date_kst': date_kst, 'updated_at': now_iso,
-                    'counts': counts, 'sports': per_sport, 'team_ko_version': TEAM_KO_VERSION,
+                    'counts': counts, 'quota': quota, 'api_sports_enabled': False, 'sports': per_sport,
+                    'team_ko_version': TEAM_KO_VERSION,
                     'standings': standings_block, 'matches': matches, 'matches_future': future_matches})
-    # v3.3.4 — 0원 공식 공개 API 상세(KBL · NBA ESPN · WKBL · KOVO) — --free-update 에서도 채운다(API-Sports 호출 0회)
+    if not same_day:
+        payload['future'] = {'schema': FUTURE_SCHEMA, 'dates': {}, 'meta': {'calls': [], 'skipped': ['date rollover'], 'errors': []}}
+        payload.pop('sportpro', None)
+    # v3.3.4 — 0원 공식 공개 API 상세(KBL · NBA ESPN · WKBL · KOVO · 해외 5대 축구) — API-Sports 호출 0회
     try:
         _idx = fetch_detail_index(args.worker_url)
         off_details, off_meta = collect_official_details(matches, {}, _idx, date_kst, now, now_iso)
@@ -5318,7 +5783,7 @@ def run_free_update(args, now):
         os.chmod(args.out, 0o644)
     except OSError:
         pass
-    log(f"[teamlook-sync] free-update saved {args.out} · total={counts['total']} · updated_at={now_iso} · standings={list((standings_block.get('leagues') or {}).keys())}")
+    log(f"[teamlook-sync] free-update saved {args.out} · total={counts['total']} ({', '.join(f'{s}={counts[s]}' for s in SPORTS)}) · updated_at={now_iso} · standings={list((standings_block.get('leagues') or {}).keys())}")
     if not args.skip_agency:
         _ag = update_agency_info_if_possible()
         log(f'[teamlook-sync] agency_info hook: {_ag}')
@@ -5349,7 +5814,12 @@ def main():
     now = datetime.now(KST)
     date_kst = args.date or now.strftime('%Y-%m-%d')
     now_iso = now.replace(microsecond=0).isoformat()
-    if args.free_update:
+    use_api = bool(args.cache_dir) or api_sports_enabled()
+    use_sp = bool(args.cache_dir) or sportspipro_enabled()
+    log(f'[teamlook-sync] gates: API_SPORTS_ENABLED={"true" if use_api else "false"} (호출 {"가능" if use_api else "0회"}) · SPORTSAPIPRO_LIVE_ENABLED={"true" if use_sp else "false"} (호출 {"가능" if use_sp else "0회"})')
+    if args.free_update or not use_api:
+        if not args.free_update:
+            log('[teamlook-sync] API-Sports 기본 OFF → 0원 공개 소스(ESPN·KBL·WKBL·KOVO 공식·순위표·문자 중계) 경로로 실행')
         return run_free_update(args, now)
     key = os.environ.get('API_SPORTS_KEY', '')
     if not args.cache_dir and not key:
@@ -5501,9 +5971,11 @@ def main():
         worker_url = '' if args.cache_dir else args.worker_url
         index = fetch_detail_index(worker_url)
         detail_meta['index_size'] = len(index) if isinstance(index, dict) else 0
-        sp_key = os.environ.get('SPORTSAPIPRO_KEY', '')
+        sp_key = os.environ.get('SPORTSAPIPRO_KEY', '') if use_sp else ''
         if not args.no_firsts:
-            if not sp_key:
+            if not use_sp:
+                log('[teamlook-sync] SportsAPI Pro 플러그 OFF (SPORTSAPIPRO_LIVE_ENABLED=false) — 상세 수집 건너뜀(기존 데이터 유지)')
+            elif not sp_key:
                 log('[teamlook-sync] SPORTSAPIPRO_KEY missing — SportsAPI Pro 상세 수집 건너뜀(기존 데이터 유지)')
             else:
                 details, firsts_meta = collect_basketball_sp_details(all_matches, details, prev, worker_url, sp_key, args.cache_dir, date_kst, now, now_iso, index)
@@ -5550,7 +6022,7 @@ def main():
         _trigger = {'at': now_iso, 'tables': ft['tables'], 'finished': [{'id': m.get('id'), 'league_id': m.get('league_id'), 'sport': m.get('sport')} for m in finished_now][:20]}
         log(f"[teamlook-sync] finish trigger: 새로 끝난 경기 {len(finished_now)}건 → 즉시 순위표 재수집 {ft['tables']}")
     standings_block = collect_standings(prev_standings, prev, args.cache_dir, date_kst, now, now_iso, force_tables=set(ft['tables']), trigger=_trigger)
-    previews_block = collect_football_sp_previews(all_matches, prev, os.environ.get('SPORTSAPIPRO_KEY', ''), args.cache_dir, date_kst, now, now_iso)
+    previews_block = collect_football_sp_previews(all_matches, prev, (os.environ.get('SPORTSAPIPRO_KEY', '') if use_sp else ''), args.cache_dir, date_kst, now, now_iso)
     payload = {
         'schema': SCHEMA,
         'source': SOURCE,
