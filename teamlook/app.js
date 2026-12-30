@@ -628,6 +628,7 @@ function applyLiveMatches(payload) {
   applyAgencyVenue(); // v3.3.1 — 공개 경기 정보가 있으면 경기장 한글명으로 보강
   // v3.2.7 — 변동이 있을 때만 인앱 슬라이드 팝업 + 알림음
   if (changes.length) handleLiveChanges(changes);
+  rescheduleLiveWatch(); // v3.3.9 — 진행 중 경기 유무가 바뀌면 15초/30초 주기를 바로 반영
   return true;
 }
 function rerenderAfterLiveData(silent = false) {
@@ -2559,9 +2560,20 @@ function startLiveWatch() {
       }
       scheduleLiveWatch();
     });
+    // 화면(탭)을 옮기면 라이브 화면이면 15초 · 아니면 30초로 주기를 다시 계산한다
+    window.addEventListener('hashchange', rescheduleLiveWatch);
   }
   if (LIVE_WATCH.timer) return;
   scheduleLiveWatch();
+}
+function rescheduleLiveWatch() {
+  if (!LIVE_WATCH.timer) return;
+  const want = liveWatchIntervalMs();
+  if (want !== LIVE_WATCH.intervalMs) {
+    clearTimeout(LIVE_WATCH.timer);
+    LIVE_WATCH.timer = 0;
+    scheduleLiveWatch();
+  }
 }
 function stopLiveWatch() {
   if (LIVE_WATCH.timer) {
