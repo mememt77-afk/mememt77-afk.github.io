@@ -4204,6 +4204,7 @@ def _espn_nba_official_detail(match, doc, now_iso):
                 name = re.sub(r'\s+', ' ', str(ath.get('displayName') or '')).strip()
                 if not name:
                     continue
+                name = _pn(name)  # v3.3.15 — NBA 선수명 한글화(사전 + 음차 규칙)
                 player_names[str(ath.get('id') or '')] = name
                 if a.get('didNotPlay'):
                     continue
@@ -4304,6 +4305,15 @@ FB_DETAIL_LEAGUES = ('epl', 'laliga', 'bundesliga', 'seriea', 'ligue1')
 FB_ESPN_PATHS = {'epl': 'soccer/eng.1', 'laliga': 'soccer/esp.1', 'bundesliga': 'soccer/ger.1',
                  'seriea': 'soccer/ita.1', 'ligue1': 'soccer/fra.1'}
 FB_MAX_LOG = 180
+
+# v3.3.15 — 선수명 한글화 사전(player_ko.json) + 영어→한글 음차 규칙 엔진
+try:
+    from player_ko import player_ko as _pn
+except Exception:  # noqa: BLE001
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    from player_ko import player_ko as _pn
+
 
 
 def _fb_key(s):
@@ -4475,7 +4485,7 @@ def _fb_translate_commentary(match, c):
     m = re.match(r'^Delay in match because of an injury\s+(.+?)\s+\(([^()]+)\)\.?$', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(2), match)
-        out.update(k='delay', x=_fb_join([ko, f'{m.group(1).strip()} 부상']), s=_fb_side_of(m.group(2), match))
+        out.update(k='delay', x=_fb_join([ko, f'{_pn(m.group(1).strip())} 부상']), s=_fb_side_of(m.group(2), match))
         return out
     m = re.match(r'^Delay in match\s+\(([^()]+)\)\.?$', text, re.I)
     if m:
@@ -4512,7 +4522,7 @@ def _fb_translate_commentary(match, c):
     m = re.match(r'^GOAL OVERTURNED BY VAR:\s*(.+?)\s+\(([^()]+)\)', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(2), match)
-        out.update(k='var', x=_fb_join([ko, f"{m.group(1).strip()} 득점 취소"]), s=_fb_side_of(m.group(2), match))
+        out.update(k='var', x=_fb_join([ko, f"{_pn(m.group(1).strip())} 득점 취소"]), s=_fb_side_of(m.group(2), match))
         return out
     if low.startswith('var decision'):
         sl = re.search(r'(\d+)\s*[-:]\s*(\d+)', text)
@@ -4524,18 +4534,18 @@ def _fb_translate_commentary(match, c):
         ko = _fb_team_ko(m.group(2), match) or str(m.group(2) or '')
         sl = _fb_score_line(match, m.group(3)) if m.group(3) else None
         hs, as_ = (sl['hs'], sl['as']) if sl else (None, None)
-        out.update({'k': 'og', 'x': _fb_join([ko, m.group(1).strip()]), 's': _fb_side_of(m.group(2), match), 'hs': hs, 'as': as_})
+        out.update({'k': 'og', 'x': _fb_join([ko, _pn(m.group(1).strip())]), 's': _fb_side_of(m.group(2), match), 'hs': hs, 'as': as_})
         return out
     m = re.match(r'^Penalty conceded by\s+(.+?)\s+\(([^()]+)\)\s*(.*)$', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(2), match)
         why = '핸드볼' if 'handball' in m.group(3).lower() else ('파울' if 'foul' in m.group(3).lower() else '')
-        out.update(k='pen', x=_fb_join([ko, _fb_join([m.group(1).strip(), why])]), s=_fb_side_of(m.group(2), match))
+        out.update(k='pen', x=_fb_join([ko, _fb_join([_pn(m.group(1).strip()), why])]), s=_fb_side_of(m.group(2), match))
         return out
     m = re.match(r'^Penalty\s+(.+?)\.\s*(.+?)\s+draws a foul.*$', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
-        out.update(k='pen', x=_fb_join([ko, f"{m.group(2).strip()} 파울 유도"]), s=_fb_side_of(m.group(1), match))
+        out.update(k='pen', x=_fb_join([ko, f"{_pn(m.group(2).strip())} 파울 유도"]), s=_fb_side_of(m.group(1), match))
         return out
 
     # ── 득점 ──
@@ -4553,6 +4563,9 @@ def _fb_translate_commentary(match, c):
         if not method and typ.lower().endswith('header'):
             method = '헤더'
         assist = _fb_assist_ko(desc)
+        scorer = _pn(scorer)
+        if assist:
+            assist = _pn(assist)
         line = _fb_join([ko, f'{scorer} ({method})' if method else scorer])
         if assist:
             line = f'{line} · 도움 {assist}'
@@ -4564,51 +4577,65 @@ def _fb_translate_commentary(match, c):
     if m:
         ko = _fb_team_ko(m.group(2), match)
         why = ' — 경고 누적'
-        out.update(k='red', x=_fb_join([ko, m.group(1).strip()]) + why, s=_fb_side_of(m.group(2), match))
+        out.update(k='red', x=_fb_join([ko, _pn(m.group(1).strip())]) + why, s=_fb_side_of(m.group(2), match))
         return out
     m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+is shown the (yellow|red) card(.*)$', text, re.I)
     if m:
         kind = 'yellow' if m.group(3).lower() == 'yellow' else 'red'
         tail = m.group(4).lower()
         why = ' — 거친 파울' if 'bad foul' in tail else ''
-        out.update(k=kind, x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]) + why, s=_fb_side_of(m.group(2), match))
+        out.update(k=kind, x=_fb_join([_fb_team_ko(m.group(2), match), _pn(m.group(1).strip())]) + why, s=_fb_side_of(m.group(2), match))
         return out
     m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+is sent off(.*)$', text, re.I)
     if m:
-        out.update(k='red', x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]), s=_fb_side_of(m.group(2), match))
+        out.update(k='red', x=_fb_join([_fb_team_ko(m.group(2), match), _pn(m.group(1).strip())]), s=_fb_side_of(m.group(2), match))
         return out
 
     # ── 교체 ──
     m = re.match(r'^Substitution,\s*(.+?)\.\s*(.+?)\s+replaces\s+(.+?)\.?$', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
-        out.update(k='sub', x=f'{ko} — {m.group(2).strip()} 투입, {m.group(3).strip()} 아웃', s=_fb_side_of(m.group(1), match))
+        sub_in = m.group(2).strip()
+        sub_out = m.group(3).strip()
+        reason_ko = ''
+        rm = re.match(r'^(.+?)\s+because of\s+(?:an?\s+)?(.+?)\.?$', sub_out, re.I)
+        if rm:
+            sub_out = rm.group(1).strip()
+            rlow = rm.group(2).strip().lower()
+            if 'injur' in rlow:
+                reason_ko = '부상'
+            elif 'tactical' in rlow:
+                reason_ko = '전술 교체'
+        line = f'{ko} — {_pn(sub_in)} 투입, {_pn(sub_out)} 아웃'
+        if reason_ko:
+            line = f'{line} ({reason_ko})'
+        out.update(k='sub', x=line, s=_fb_side_of(m.group(1), match))
         return out
 
     # ── 코너킥 ──
     m = re.match(r'^Corner,\s*(.+?)\.\s*Conceded by\s+(.+?)\.?$', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
-        out.update(k='corner', x=_fb_join([ko, f'{m.group(2).strip()} 걷어냄']), s=_fb_side_of(m.group(1), match))
+        out.update(k='corner', x=_fb_join([ko, f'{_pn(m.group(2).strip())} 걷어냄']), s=_fb_side_of(m.group(1), match))
         return out
 
     # ── 오프사이드 ──
     m = re.match(r'^Offside,\s*(.+?)\.\s*(.+?)\s+is caught offside\.?$', text, re.I)
     if m:
         ko = _fb_team_ko(m.group(1), match) or str(m.group(1))
-        out.update(k='offside', x=_fb_join([ko, m.group(2).strip()]), s=_fb_side_of(m.group(1), match))
+        out.update(k='offside', x=_fb_join([ko, _pn(m.group(2).strip())]), s=_fb_side_of(m.group(1), match))
         return out
 
     # ── 핸드볼 ──
     m = re.match(r'^Handball by\s+(.+?)\s+\(([^()]+)\)\.?$', text, re.I)
     if m:
-        out.update(k='hand', x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]), s=_fb_side_of(m.group(2), match))
+        out.update(k='hand', x=_fb_join([_fb_team_ko(m.group(2), match), _pn(m.group(1).strip())]), s=_fb_side_of(m.group(2), match))
         return out
 
     # ── 파울 · 프리킥 · 시뮬레이션 ──
     m = re.match(r'^Foul by\s+(.+?)\s+\(([^()]+)\)\.?$', text, re.I)
     if m:
-        out.update(k='foul', x=_fb_join([_fb_team_ko(m.group(2), match), m.group(1).strip()]), s=_fb_side_of(m.group(2), match))
+        out.update(k='foul', x=_fb_join([_fb_team_ko(m.group(2), match), _pn(m.group(1).strip())]), s=_fb_side_of(m.group(2), match))
         return out
     m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+wins a free kick\s*(.*)$', text, re.I)
     if m:
@@ -4619,12 +4646,12 @@ def _fb_translate_commentary(match, c):
             if pat in areal:
                 loc = ko
                 break
-        out.update(k='free', x=_fb_join([_fb_team_ko(m.group(2), match), _fb_join([m.group(1).strip(), loc])]),
+        out.update(k='free', x=_fb_join([_fb_team_ko(m.group(2), match), _fb_join([_pn(m.group(1).strip()), loc])]),
                    s=_fb_side_of(m.group(2), match))
         return out
     m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+has gone down, but the referee deems it simulation\.?$', text, re.I)
     if m:
-        out.update(k='foul', x=_fb_join([_fb_team_ko(m.group(2), match), f'{m.group(1).strip()} — 시뮬레이션 판정']),
+        out.update(k='foul', x=_fb_join([_fb_team_ko(m.group(2), match), f'{_pn(m.group(1).strip())} — 시뮬레이션 판정']),
                    s=_fb_side_of(m.group(2), match))
         return out
 
@@ -4637,11 +4664,12 @@ def _fb_translate_commentary(match, c):
         method = _fb_method_ko(desc)
         loc = _fb_loc_ko(desc)
         assist = _fb_assist_ko(desc)
+        who = _pn(who)
         if res == 'saved':
             gk = ''
             g = re.search(r'by\s+(.+?)\s+\(([^()]+)\)', desc)
             if g:
-                gk = g.group(1).strip()
+                gk = _pn(g.group(1).strip())
             detail = _fb_join([method, loc])
             line = _fb_join([ko, f'{who} ({detail})' if detail else who])
             line = f'{line} · {gk} 선방' if gk else f'{line} · 선방'
@@ -4668,14 +4696,14 @@ def _fb_translate_commentary(match, c):
             miss = '왼쪽으로 빗나감'
         line = _fb_join([line, miss])
         if assist:
-            line = f'{line} · 도움 {assist}'
+            line = f'{line} · 도움 {_pn(assist)}'
         out.update(k='miss', x=line, s=side)
         return out
 
     # ── 골대 강타 ──
     m = re.match(r'^(.+?)\s+\(([^()]+)\)\s+hits the (bar|left post|right post|crossbar|post)\s+with a\s+(.*)$', text, re.I)
     if m:
-        who, team_raw, where, desc = m.group(1).strip(), m.group(2).strip(), m.group(3).lower(), m.group(4)
+        who, team_raw, where, desc = _pn(m.group(1).strip()), m.group(2).strip(), m.group(3).lower(), m.group(4)
         ko = _fb_team_ko(team_raw, match)
         method = _fb_method_ko(desc)
         loc = _fb_loc_ko(desc)

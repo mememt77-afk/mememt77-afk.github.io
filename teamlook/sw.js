@@ -13,8 +13,8 @@
 // v3.3.10 — KBL·WKBL·KOVO 공식 엠블럼 + NBA 경기장 한글명 (캐시 버전 갱신 · 15초/30초 실시간 유지)
 // v3.3.11 — 인앱 알림음·캡슐 팝업은 종 켠 경기만(푸시 라우팅도 matchIds/allLive 스위치 기준 그대로) (캐시 버전 갱신)
 // v3.3.13 — 0원 경로 D+1~D+2 예정 수집 (캐시 버전 갱신)
-// v3.3.14 — 경기시작 30분 전 알림(관심 경기 · 인앱 팝업/골 팡파르) · 농구·배구 진행 중 카드 [큰 점수][빨간 배지][큰 점수] · 무 배지 금지 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.14';
+// v3.3.15 — 문자 중계 선수명·영문 전체 한글화 · 홈 진행 중 카드 실시간 해설 티커(캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.15';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

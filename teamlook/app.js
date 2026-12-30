@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.14';
-import { teamKo } from './team_ko.js?v=3.3.14';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK } from './live_data.js?v=3.3.15';
+import { teamKo } from './team_ko.js?v=3.3.15';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,9 +25,9 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.14 — 관심 경기 경기시작 30분 전 알림(서버 푸시 cron */5 + 앱 열려 있으면 1회 팝업·골 팡파르) · 농구·배구 진행 중 카드 [큰 점수][배지][큰 점수] · 배구·농구 무 배지 금지
+// v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.14';
+const APP_VERSION = '3.3.15';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -3531,6 +3531,7 @@ function feedCardHtml(m) {
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
+  const castHtml = st === 'live' ? liveCastHtml(m) : '';
   const tag = feedStatusTag(st);
   const bellLabel = `${h.name} 대 ${a.name} 관심 경기 ${subbed ? '해제' : '추가'}`;
   const bell = `<button class="feed-bell ${subbed ? 'on' : ''}" type="button" data-act="feed-bell" data-match="${m.id}" aria-pressed="${subbed}" aria-label="${esc(bellLabel)}" data-testid="feed-bell-${m.id}">${ico(subbed ? 'bellFill' : 'bell', 19)}</button>`;
@@ -3546,7 +3547,7 @@ function feedCardHtml(m) {
   }
   return `<article class="feed-card" data-real="${m.real ? '1' : '0'}" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-interest="${interest}" data-testid="feed-card-${m.id}">
     <div class="feed-top"><span class="feed-top-left">${bell}${interest ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
-    ${talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : ''}
+    ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
@@ -3554,6 +3555,40 @@ function feedCardHtml(m) {
     </a>
     <div class="feed-foot">${foot}</div>
   </article>`;
+}
+
+// v3.3.15 — 홈 진행 중 스코어보드 카드의 실시간 해설 티커(실제 문자 중계 최신 1건 · 허구 문구 금지)
+//   · 점수판 위 텍스트 자리(기존 talk 줄)를 대신한다 — 1~2줄 클램프, 골/득점은 은은한 강조
+//   · lastCast 없는 진행 중 경기(WKBL·KOVO 등)는 줄 자체를 그리지 않는다
+const LIVE_CAST_GOAL_KINDS = { goal: 1, og: 1, pen: 1 };
+function liveCastTeamPrefixes(m) {
+  const h = TEAMS[m.homeId] || {};
+  const a = TEAMS[m.awayId] || {};
+  return [h.name, h.short, a.name, a.short]
+    .filter((x) => x && String(x).trim())
+    .map((x) => String(x).trim())
+    .concat([m.leagueName || ''])
+    .filter(Boolean);
+}
+function liveCastText(m, x) {
+  let t = String(x == null ? '' : x).replace(/\s+/g, ' ').trim();
+  // '맨체스터 유나이티드 · 마커스 래시퍼드 …' 처럼 앞의 팀명은 카드에 이미 있으므로 떼어 낸다
+  for (const p of liveCastTeamPrefixes(m)) {
+    if (t.startsWith(p + ' · ')) { t = t.slice(p.length + 3).trim(); break; }
+  }
+  return t;
+}
+function liveCastHtml(m) {
+  const c = m && m.lastCast;
+  if (!m || !c || !c.x) return '';
+  const k = String(c.k || 'info');
+  const goal = !!LIVE_CAST_GOAL_KINDS[k];
+  const scoreLike = k === 'score' || k === 'three';
+  const cls = goal ? ' is-goal' : (scoreLike ? ' is-score' : '');
+  const t = String(c.t || '').trim();
+  const text = liveCastText(m, c.x);
+  if (!text) return '';
+  return `<div class="feed-cast${cls}" data-testid="feed-cast-${esc(m.id)}" data-kind="${esc(k)}"><i class="feed-cast-dot" aria-hidden="true"></i>${t ? `<b class="feed-cast-time">${esc(t)}</b>` : ''}<span class="feed-cast-text">${esc(text)}</span></div>`;
 }
 
 // v3.2.6 — 간단 모드 카드: 한 줄 컴팩트(홈팀 · 점수/시간 · 원정팀) — 탭하면 경기방으로 이동

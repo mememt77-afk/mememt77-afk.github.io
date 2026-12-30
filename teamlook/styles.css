@@ -3791,3 +3791,24 @@ html[data-theme="dark"] .live-line-badge { background: #E03A3A; }
 .feed-pill.vb-sets { background: transparent; border: 1px solid var(--line-strong); color: var(--sub); }
 html[data-theme="dark"] .feed-pill.vb-sets { background: transparent; color: var(--sub); }
 .live-pop-pre30 .live-pop-kicker { color: #FFD166; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.15 — 홈 진행 중 스코어보드 카드: 실시간 해설 티커(실제 문자 중계 최신 1줄)
+   · 점수판 위 텍스트 자리(기존 talk 줄 대신) · 1~2줄 클램프 · 골/득점은 은은한 강조
+   ───────────────────────────────────────────────────────────────────────────── */
+.feed-cast {
+  position: relative; z-index: 2; pointer-events: none;
+  display: flex; align-items: flex-start; justify-content: center; gap: 5px;
+  margin: 4px 0 0; padding: 4px 9px; box-sizing: border-box; max-width: 100%; min-width: 0;
+  border-radius: 9px; background: var(--soft); color: var(--feed-ink);
+  font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em;
+  text-align: left;
+}
+.feed-cast-dot { flex: 0 0 auto; width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: var(--live); animation: livePulse 1.8s ease-in-out infinite; }
+.feed-cast-time { flex: 0 0 auto; font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feed-cast-text { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
+.feed-cast.is-goal { background: var(--amber-bg); color: var(--amber); }
+.feed-cast.is-goal .feed-cast-dot { background: var(--amber); }
+.feed-cast.is-goal .feed-cast-time { color: var(--amber); }
+.feed-cast.is-score { background: var(--navy-tint); }
+.feed-cast.is-score .feed-cast-dot { background: var(--navy); }

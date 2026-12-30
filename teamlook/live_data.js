@@ -475,6 +475,17 @@ export function isValidLiveMatch(m) {
   return true;
 }
 
+// v3.3.15 — 진행 중 홈 카드 실시간 해설 1줄: {t, k, x, s} — 한글 문장이 있고 금지어가 없을 때만 통과
+export function normalizeLastCast(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const x = str(v.x).replace(/\s+/g, ' ').trim();
+  if (!x || !/[\uac00-\ud7a3]/.test(x)) return null;
+  if (/[A-Za-z]{2,}/.test(x)) return null; // 영문 이름 잔존 금지
+  if (BANNED_RE.test(x)) return null;
+  const out = { t: str(v.t).trim().slice(0, 24), k: str(v.k).trim().slice(0, 16) || 'info', x: x.slice(0, 120), s: str(v.s) === 'home' || str(v.s) === 'away' ? str(v.s) : '' };
+  return out;
+}
+
 // live_matches.json → { updatedAt, dateKst, source, matches:[정규화된 레코드] }
 export function parseLiveMatchesPayload(data) {
   if (!data || typeof data !== 'object') return null;
@@ -619,6 +630,8 @@ export function buildAppMatch(r, updatedAt) {
     realStatusShort: str(r.status_short),
     realClock: str(r.clock),
     realMajor: !!r.major,
+    // v3.3.15 — 홈 진행 중 카드 실시간 해설 티커(실제 문자 중계 최신 1줄 · 서버가 붙여 주는 last_cast)
+    lastCast: normalizeLastCast(r.last_cast),
   };
 
   if (r.status === 'live' && score) {
