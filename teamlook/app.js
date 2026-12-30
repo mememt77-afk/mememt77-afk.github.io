@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast } from './live_data.js?v=3.3.16';
-import { teamKo } from './team_ko.js?v=3.3.16';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.17';
+import { teamKo } from './team_ko.js?v=3.3.17';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -27,7 +27,7 @@ import {
 // -----------------------------------------------------------------------------
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.16';
+const APP_VERSION = '3.3.17';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -80,6 +80,7 @@ const LIVE_MATCHES = {
   fallbackUrl: LIVE_MATCHES_FALLBACK_URL, // v3.1.5 — Worker 실패 시에만 GitHub Pages 스냅샷
   castsUrl: LIVE_CASTS_URL, // v3.3.16 — 진행 중 카드 실시간 해설 티커(최신 한글 문자 중계 1줄)
   casts: {}, // id → lastCast (최근 /casts.json 결과)
+  cards: {}, // v3.3.17 — id → {home:{y,r},away:{y,r}} 축구 경고·퇴장 딱지(/casts.json · ESPN 공식 집계)
   castsT: 0,
   sourceUsed: '',
   loaded: false,
@@ -583,6 +584,8 @@ function applyLiveMatches(payload) {
     // v3.3.16 — /casts.json 으로 받아 둔 더 새로운 해설 1줄이 있으면 그것을 쓴다
     const cc = LIVE_MATCHES.casts && LIVE_MATCHES.casts[built.match.id];
     if (cc && cc.x) built.match.lastCast = cc;
+    // v3.3.17 — /casts.json 이 받아 둔 경고·퇴장 딱지(축구) 유지
+    if (!built.match.cards && LIVE_MATCHES.cards && LIVE_MATCHES.cards[built.match.id]) built.match.cards = LIVE_MATCHES.cards[built.match.id];
     realMatches.push(built.match);
   }
   if (!realMatches.length) return false;
@@ -643,25 +646,38 @@ function applyLiveMatches(payload) {
 // v3.3.16 — 홈 진행 중 카드 실시간 해설 티커: Worker /casts.json 에서 최신 한글 문자 중계 1줄만 가볍게 받아 붙인다
 //   · /live_matches.json 은 subrequest 한도 때문에 캐시된 cast 만 싣는다 → 이 호출이 Cache API(30초)를 채운다
 //   · 실제 문자 중계에 있는 문구만(허구·AI 멘트 금지) · 바뀐 게 있을 때만 조용히 다시 그린다
+// v3.3.17 — 같은 호출에서 축구 경고·퇴장 딱지(cards: {home:{y,r},away:{y,r}})도 받아 진행 중·오늘 종료 경기에 붙인다
+//   · ids = 진행 중 ESPN 경기 + 오늘 종료한 ESPN 축구(종료 카드에도 딱지 표시) · 응답에 없으면 기존 값 유지(허구 금지)
 async function refreshLiveCasts() {
   if (!LIVE_MATCHES.castsUrl) return false;
   const live = MATCHES.filter((m) => m && m.real && effectiveStatus(m) === 'live' && /^espn-/.test(String(m.id || '')));
-  if (!live.length) return false;
+  const doneFbl = MATCHES.filter((m) => m && m.real && m.sport === 'football' && /^espn-fbl-/.test(String(m.id || '')) && effectiveStatus(m) === 'finished' && dayDiffOf(m.kickoff) === 0);
+  const targets = live.concat(doneFbl);
+  if (!targets.length) return false;
   const now = Date.now();
   if (LIVE_MATCHES.castsT && now - LIVE_MATCHES.castsT < 12000) return false;
   LIVE_MATCHES.castsT = now;
-  const ids = live.map((m) => m.id);
+  const ids = targets.map((m) => m.id).slice(0, 20);
   try {
     const res = await fetch(`${LIVE_MATCHES.castsUrl}?ids=${encodeURIComponent(ids.join(','))}&t=${Math.floor(now / 10000)}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`http ${res.status}`);
     const data = await res.json();
     const casts = (data && typeof data.casts === 'object' && data.casts) || {};
+    const cardsMap = (data && typeof data.cards === 'object' && data.cards) || {};
     let changed = false;
-    for (const m of live) {
+    for (const m of targets) {
       const c = normalizeLastCast(casts[m.id]);
-      if (!c) continue;
-      if (JSON.stringify(m.lastCast || null) !== JSON.stringify(c)) { m.lastCast = c; changed = true; }
-      LIVE_MATCHES.casts[m.id] = c;
+      if (c) {
+        if (JSON.stringify(m.lastCast || null) !== JSON.stringify(c)) { m.lastCast = c; changed = true; }
+        LIVE_MATCHES.casts[m.id] = c;
+      }
+      if (m.sport === 'football') {
+        const nc = normalizeCards(cardsMap[m.id]);
+        if (nc) {
+          if (JSON.stringify(m.cards || null) !== JSON.stringify(nc)) { m.cards = nc; changed = true; }
+          LIVE_MATCHES.cards[m.id] = nc;
+        }
+      }
     }
     if (changed) {
       const r = ui.route || parseRoute();
@@ -1903,18 +1919,36 @@ function flashSyncCells(pd, sideFlags) {
   }
 }
 
+// v3.3.17 — 하프타임 표기 통일: 축구·농구가 하프타임 휴식이면 시간 배지·상세 시계·간단 모드를 모두 '하프타임' 하나로
+//   · 근거: 서버 시계(realClock) · 상태 코드(realStatusShort=HT) · 스냅샷 시계(snap.clock)
+//   · 배구에는 하프타임이 없다
+const HALFTIME_LABEL = '하프타임';
+function isHalftimeMatch(m, snap) {
+  if (!m || m.sport === 'volleyball') return false;
+  if (isHalftimeClockText(m.realClock) || isHalftimeClockText(m.realStatusShort)) return true;
+  if (snap && isHalftimeClockText(snap.clock)) return true;
+  return false;
+}
 function liveClockText(sim) {
   switch (sim.clockType) {
     case 'football': {
+      // v3.3.17 — 실데이터 축구는 서버 시계(realClock: "77'" · "45'+9'" · 하프타임)를 그대로 쓴다
+      //   (전에는 clock_sec 로 '77:00' · 추가시간은 '00:00' 이 나오던 것을 바로잡음)
+      if (sim.real) {
+        const rc = String((sim.match && sim.match.realClock) || '').trim();
+        if (isHalftimeClockText(rc)) return HALFTIME_LABEL;
+        if (rc) return rc;
+      }
       const total = Math.max(0, Math.floor(sim.clock));
       return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
     }
     case 'basketball': {
       // v3.2.9 — 실데이터(LIVE)는 서버 표기(realClock: '4Q 07:00' · '연장 03:20' · '하프타임')를 그대로 쓴다.
       //   (기존 basketballClock 은 4쿼터까지만 표현해 연장·하프타임을 '4Q 12:00' 처럼 잘못 보여 줬다)
+      // v3.3.17 — 서버가 '2Q 0:00' 등으로 줘도 하프타임 휴식이면 '하프타임'
       if (sim.real) {
         const rc = sim.match && sim.match.realClock;
-        if (rc) return rc;
+        if (rc) return isHalftimeClockText(rc) ? HALFTIME_LABEL : rc;
       }
       if (sim.finished) return '경기 종료';
       return basketballClock(sim.clock);
@@ -1965,9 +1999,14 @@ function liveSnapshot(match) {
   const ls = match.live;
   let clock = '';
   if (ls.clockType === 'football') {
-    const t = Math.floor(ls.startClock);
-    clock = `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`;
-  } else if (ls.clockType === 'basketball') clock = match.realClock || basketballClock(ls.startClock);
+    // v3.3.17 — 축구는 서버 시계를 그대로: 하프타임 → '하프타임' · "77'" · "45'+9'" (전에는 '00:00' 이 나오던 추가시간)
+    if (match.real && isHalftimeClockText(match.realClock)) clock = HALFTIME_LABEL;
+    else if (match.real && match.realClock) clock = match.realClock;
+    else {
+      const t = Math.floor(ls.startClock);
+      clock = `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`;
+    }
+  } else if (ls.clockType === 'basketball') clock = match.realClock ? (isHalftimeClockText(match.realClock) ? HALFTIME_LABEL : match.realClock) : basketballClock(ls.startClock);
   else if (ls.clockType === 'volleyball') clock = `${ls.anchorSet.setNo}세트 · ${ls.anchorSet.home} : ${ls.anchorSet.away}`;
   else clock = ls.anchorInning || '';
   return { home: ls.anchorScore.home, away: ls.anchorScore.away, clock, finished: false, ticker: ls.ticker, chatCount: ls.baseChatCount };
@@ -2911,9 +2950,13 @@ function realUpdatedText(m) {
 }
 
 function livePillLabel(m, snap) {
+  // v3.3.17 — 히어로 카드 진행 배지: 하프타임이면 '하프타임'
+  if (isHalftimeMatch(m, snap)) return HALFTIME_LABEL;
   const clock = snap.clock || '';
   if (m.sport === 'football') {
-    const min = parseInt(clock, 10);
+    const c = String(clock).trim();
+    if (c && /'$/.test(c)) return `LIVE ${c}`; // "77'" · "45'+9'"
+    const min = parseInt(c, 10);
     return Number.isFinite(min) ? `LIVE ${min}'` : 'LIVE';
   }
   if (m.sport === 'volleyball') return `LIVE ${clock.split('·')[0].trim()}`;
@@ -3216,6 +3259,7 @@ function liveSetInfoOf(m) {
 }
 function basketballBadgeClock(m) {
   let s = String((m && m.realClock) || '').trim();
+  if (isHalftimeClockText(s)) return HALFTIME_LABEL; // v3.3.17 — 하프타임(하프타임 · HT · 2Q 0:00 · 2쿼터 종료)
   if (!s) return '';
   // '1쿼터 5:16' → '1Q 5:16' · '연장 3:20' → 'OT 3:20' · '1쿼터 진행' → '1Q'
   s = s.replace(/^(\d+)\s*쿼터/, '$1Q').replace(/^연장\s*(\d+)/, 'OT$1').replace(/^연장/, 'OT');
@@ -3226,6 +3270,14 @@ function liveScoreBadgeText(m) {
   if (m.sport === 'volleyball') return `${liveSetInfoOf(m).setNo}세트`;
   if (m.sport === 'basketball') return basketballBadgeClock(m) || 'LIVE';
   return '';
+}
+// v3.3.17 — 간단 모드 축구 진행 시간 배지: "64'" · "45'+6'" · 하프타임
+function footballClockBadge(m, snap) {
+  if (isHalftimeMatch(m, snap)) return HALFTIME_LABEL;
+  const rc = String((m && m.realClock) || '').trim();
+  if (rc) return rc;
+  const min = parseInt(String((snap && snap.clock) || ''), 10);
+  return Number.isFinite(min) ? `${min}'` : 'LIVE';
 }
 function liveBigScoreHtml(m, snap) {
   const vb = m.sport === 'volleyball';
@@ -3508,8 +3560,12 @@ function feedFinishLine(m) {
 // 상태 알약 — 진행 중: LIVE 64' / 4Q 02:14 / 4세트 18:16 / LIVE 7회말 · 예정: 예정 · 종료: 종료
 function feedPillInfo(m, st, snap) {
   if (st === 'live') {
+    // v3.3.17 — 하프타임이면 빨간 시간 배지에 '하프타임' (LIVE 45' 금지)
+    if (isHalftimeMatch(m, snap)) return { cls: 'live ht', text: HALFTIME_LABEL };
     if (m.sport === 'football') {
-      const min = parseInt((snap && snap.clock) || '', 10);
+      const c = String((snap && snap.clock) || '').trim();
+      if (c && /'$/.test(c)) return { cls: 'live', text: `LIVE ${c}` }; // "77'" · "45'+9'"
+      const min = parseInt(c, 10);
       return { cls: 'live', text: Number.isFinite(min) ? `LIVE ${min}'` : 'LIVE' };
     }
     if (m.sport === 'basketball') return { cls: 'live', text: (snap && snap.clock) || 'LIVE' };
@@ -3541,6 +3597,21 @@ function feedNameClass(name) {
   if (g <= 4) return '';
   if (g === 5) return 'is-long';
   return 'is-xlong';
+}
+
+// v3.3.17 — 홈 스코어보드 카드: 축구 경고(노랑)·퇴장(빨강) 딱지 — 해당 팀 이름/순위 바로 아래
+//   · 실제 ESPN 공식 집계(m.cards)만 · 0건인 쪽은 아무것도 그리지 않는다 · 딱지 1장이면 아이콘만, 2장 이상이면 아이콘+숫자
+function teamCardsHtml(m, side) {
+  if (!m || m.sport !== 'football') return '';
+  const c = m.cards && m.cards[side];
+  if (!c) return '';
+  const y = Math.max(0, Math.floor(Number(c.y) || 0));
+  const r = Math.max(0, Math.floor(Number(c.r) || 0));
+  if (!y && !r) return '';
+  const parts = [];
+  if (r > 0) parts.push(`<span class="tcard tcard-r" data-testid="tcard-red-${side}-${esc(m.id)}" data-count="${r}" aria-label="퇴장 ${r}명"><i class="tcard-ico" aria-hidden="true"></i>${r > 1 ? `<b>${r}</b>` : ''}</span>`);
+  if (y > 0) parts.push(`<span class="tcard tcard-y" data-testid="tcard-yellow-${side}-${esc(m.id)}" data-count="${y}" aria-label="경고 ${y}명"><i class="tcard-ico" aria-hidden="true"></i>${y > 1 ? `<b>${y}</b>` : ''}</span>`);
+  return `<span class="team-cards" data-testid="team-cards-${side}-${esc(m.id)}">${parts.join('')}</span>`;
 }
 
 function feedCardHtml(m) {
@@ -3577,6 +3648,8 @@ function feedCardHtml(m) {
   const bell = `<button class="feed-bell ${subbed ? 'on' : ''}" type="button" data-act="feed-bell" data-match="${m.id}" aria-pressed="${subbed}" aria-label="${esc(bellLabel)}" data-testid="feed-bell-${m.id}">${ico(subbed ? 'bellFill' : 'bell', 19)}</button>`;
   const homeNameCls = `${feedNameClass(h.short)}${st === 'finished' ? (finHome ? ' is-win' : finAway ? ' is-lose' : '') : ''}`;
   const awayNameCls = `${feedNameClass(a.short)}${st === 'finished' ? (finAway ? ' is-win' : finHome ? ' is-lose' : '') : ''}`;
+  const cardHome = teamCardsHtml(m, 'home');
+  const cardAway = teamCardsHtml(m, 'away');
   // v3.3.0 — 응원 투표 · 응원방 접속자 제거 → 경기 정보 / 실시간 중계 / 경기 결과 링크만
   let foot = '';
   if (st === 'finished') {
@@ -3589,9 +3662,9 @@ function feedCardHtml(m) {
     <div class="feed-top"><span class="feed-top-left">${bell}${interest ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
-      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}</div></div>
+      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
-      <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
+      <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
     </a>
     <div class="feed-foot">${foot}</div>
   </article>`;
@@ -3659,7 +3732,7 @@ function feedCompactCardHtml(m) {
     mid = `<span class="${hw ? 'is-win' : aw ? 'is-lose' : ''}">${esc(sc.home)}</span><span class="fc-colon">:</span><span class="${aw ? 'is-win' : hw ? 'is-lose' : ''}">${esc(sc.away)}</span>`;
     midCls = ' is-fin';
   }
-  const badge = st === 'finished' ? feedResultBadge(m) : (st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball') ? liveScoreBadgeText(m) : '');
+  const badge = st === 'finished' ? feedResultBadge(m) : (st === 'live' ? (m.sport === 'football' ? footballClockBadge(m, snap) : (m.sport === 'basketball' || m.sport === 'volleyball' ? liveScoreBadgeText(m) : '')) : '');
   return `<article class="feed-card feed-card-compact" data-real="${m.real ? '1' : '0'}" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-testid="feed-card-${m.id}">
     <a class="fc-line" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <span class="fc-side home"><span class="fc-emblem">${emblem(m.homeId, 22)}</span><strong class="${feedNameClass(h.short)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong></span>
@@ -7159,6 +7232,12 @@ function statsBodySig(m, sim) {
   return hashStr([periodSig(pd), sr, rr, stats.meta].join('#'));
 }
 
+// v3.3.17 — 경기 상세 상단 상태 알약: 하프타임 휴식이면 '하프타임' (LIVE 대신)
+function liveStateText(m, sim) {
+  if (sim && sim.finished) return '경기 종료';
+  if (isHalftimeMatch(m, null)) return HALFTIME_LABEL;
+  return 'LIVE';
+}
 function liveScoreboardHtml(m, sim) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
@@ -7169,7 +7248,7 @@ function liveScoreboardHtml(m, sim) {
     <div class="mh-live-top">
       <span class="match-hero-eyebrow">${leagueLabelHtml(m)}</span>
       <span class="sb-sync" id="liveSync" data-testid="live-sync" hidden></span>
-      <span class="mh-live-pill" id="livePill"><i class="dot"></i><span id="liveState">${sim.finished ? '경기 종료' : 'LIVE'}</span></span>
+      <span class="mh-live-pill" id="livePill"><i class="dot"></i><span id="liveState">${esc(liveStateText(m, sim))}</span></span>
     </div>
     <div class="sb-row">
       <div class="sb-team"><span class="sb-emblem">${emblem(m.homeId, 30)}</span><strong>${esc(h.short)}</strong>${hs ? `<em class="sb-rank" data-testid="sb-rank-home">${hs.rank}위</em>` : ''}</div>
@@ -7968,7 +8047,7 @@ function updateLiveDom(sim, meta = {}) {
     }
   }
   const stEl = $('liveState');
-  if (stEl) stEl.textContent = sim.finished ? '경기 종료' : 'LIVE';
+  if (stEl) stEl.textContent = liveStateText(m, sim);
   const dotEl = $('liveDot');
   if (dotEl) dotEl.classList.toggle('ended', !!sim.finished);
   const tr = trackers[m.id];

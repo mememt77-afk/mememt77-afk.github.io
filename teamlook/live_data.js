@@ -489,6 +489,46 @@ export function normalizeLastCast(v) {
   return out;
 }
 
+// v3.3.17 — 하프타임 판정: 서버가 주는 휴식 표기(하프타임 · HT · HALFTIME · Half Time · 전반 종료 · 2Q 종료 · 2Q 0:00)를 하나로 본다
+//   · 배구에는 하프타임이 없다 → 호출부에서 종목을 확인한다
+//   · '2Q'(진행 중) 는 하프타임이 아니고, 시계가 0:00 인 2쿼터(2Q 0:00 · 2쿼터 0:00)만 하프타임 휴식으로 본다
+export function isHalftimeClockText(v) {
+  const s = str(v).replace(/\s+/g, ' ').trim();
+  if (!s) return false;
+  if (/하프\s*타임/.test(s)) return true;
+  if (/^(?:HT|HALFTIME|HALF[\s-]?TIME)$/i.test(s)) return true;
+  if (/^(?:전반\s*종료|2\s*(?:Q|쿼터|Quarter)\s*(?:종료|끝))$/i.test(s)) return true;
+  if (/^2\s*(?:Q|쿼터|Quarter)\s*0?0:00$/i.test(s)) return true;
+  return false;
+}
+// v3.3.17 — 서버 시계 표기를 앱 표기로 통일: 하프타임이면 '하프타임' 하나로
+//   · 상태 코드(status_short)가 HT 이면 시계가 옛 값이어도 하프타임
+//   · 배구의 '2세트' 같은 값은 그대로 둔다
+//   · 축구 '45'+6'' 같은 추가시간 표기는 그대로(하프타임이 아님)
+export function koLiveClock(sport, clock, statusShort) {
+  const c = str(clock);
+  if (sport === 'volleyball') return c;
+  if (isHalftimeClockText(c) || isHalftimeClockText(statusShort)) return '하프타임';
+  return c;
+}
+
+// v3.3.17 — 홈 카드 축구 경고·퇴장 딱지: {home:{y,r}, away:{y,r}} — 실제 ESPN 공식 집계만 통과
+//   · 둘 다 0이면 null(딱지 없음) · 음수·비수치는 0으로
+//   · 배구·야구·농구 레코드에는 카드가 없다
+export function normalizeCards(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const side = (s) => {
+    if (!s || typeof s !== 'object') return { y: 0, r: 0 };
+    const y = Math.max(0, Math.floor(Number(s.y) || 0));
+    const r = Math.max(0, Math.floor(Number(s.r) || 0));
+    return { y, r };
+  };
+  const home = side(v.home);
+  const away = side(v.away);
+  if (!home.y && !home.r && !away.y && !away.r) return null;
+  return { home, away };
+}
+
 // live_matches.json → { updatedAt, dateKst, source, matches:[정규화된 레코드] }
 export function parseLiveMatchesPayload(data) {
   if (!data || typeof data !== 'object') return null;
@@ -631,7 +671,9 @@ export function buildAppMatch(r, updatedAt) {
     realUpdatedAt: updatedAt || null,
     realUpdatedLabel: hhmm(updatedAt || new Date().toISOString()),
     realStatusShort: str(r.status_short),
-    realClock: str(r.clock),
+    // v3.3.17 — 하프타임 표기 통일('하프타임') · 실제 ESPN 경고/퇴장 딱지(없으면 null)
+    realClock: koLiveClock(sport, str(r.clock), str(r.status_short)),
+    cards: sport === 'football' ? normalizeCards(r.cards) : null,
     realMajor: !!r.major,
     // v3.3.15 — 홈 진행 중 카드 실시간 해설 티커(실제 문자 중계 최신 1줄 · 서버가 붙여 주는 last_cast)
     lastCast: normalizeLastCast(r.last_cast),
