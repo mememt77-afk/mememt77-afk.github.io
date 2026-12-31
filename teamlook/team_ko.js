@@ -4,6 +4,10 @@
 // · 이 사전에 없는 마이너 팀은 영문 원문을 그대로 보여 준다(이상한 번역 금지).
 export const TEAM_KO_VERSION = '2026-12-31';
 export const TEAM_KO = {
+  "fleetwood town": ["플릿우드 타운", "플릿우드"],
+  "arosa": ["아로사", "아로사"],
+  "ce europa": ["CE 유로파", "유로파"],
+  "sd arosa": ["아로사", "아로사"],
   "1. fc heidenheim": ["하이덴하임", "하이덴하임"],
   "1. fc koln": ["쾰른", "쾰른"],
   "1. fc union berlin": ["우니온 베를린", "우니온"],

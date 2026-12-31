@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.28';
+} from './data_source.js?v=3.3.29';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.28';
-import { teamKo } from './team_ko.js?v=3.3.28';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.29';
+import { teamKo } from './team_ko.js?v=3.3.29';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -29,10 +29,11 @@ import {
 // v3.3.24 — 경기 정보 통합 카드: 경기장 · 날씨 · 부상자(결장) 3장 → 1장 `경기 환경 · 결장` (전 종목 · 세로 공간 절약 · 정보 손실 0)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
+// v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목): 현재 순위·시즌 성적 → 최근 5경기 흐름 → 올 시즌 맞대결 → 양 팀 핵심 기록 리더 → 경기 환경·결장 → 예상 라인업(A안) → 출처 1줄 · 100% 사실 데이터(예측·확률 0건) · Worker v2.5.0
 // v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 stroke-width 2.6 · 크기 20/18px · 밝은 톤으로 강화
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · 최종 통계 team_stats 전부 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 배열 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
-const APP_VERSION = '3.3.28';
+const APP_VERSION = '3.3.29';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -6412,16 +6413,260 @@ function upcomingRankCardHtml(m) {
     ${rowHtml(d.ast, d.a)}
   </section>`;
 }
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.3.29 — 예정 경기 `경기 정보` 탭 (승인 시안 그대로 · 100% 사실 데이터 · 예측 0건)
+//   카드 순서: ① 현재 순위 · 시즌 성적 ② 최근 5경기 흐름 ③ 올 시즌 맞대결
+//              ④ 양 팀 핵심 기록 리더 ⑤ 경기 환경 · 결장 ⑥ 예상 라인업 ⑦ 최하단 출처 1줄
+//   데이터: Worker v2.5.0 `/detail/{id}` → detail.upcomingInfo (ESPN 공개 API · KBL/WKBL/KOVO 공식 공개 · 0원)
+//   없는 항목은 빈 박스 대신 1줄 정직 표기 — 예측·확률·배당·핸디·언오버·자체 평점 0건
+// ─────────────────────────────────────────────────────────────────────────────
+function upcomingInfoOf(m) {
+  const d = detailOf(m.id);
+  return d && d.upcomingInfo && typeof d.upcomingInfo === 'object' ? d.upcomingInfo : null;
+}
+function upSourceLabelByInfo(info, m) {
+  const src = info && info.source;
+  if (src === 'kbl' || src === 'wkbl' || src === 'kovo') return src === 'kovo' ? 'KOVO' : src.toUpperCase();
+  if (src === 'espn') return 'ESPN';
+  const lid = String((m && m.leagueId) || '');
+  if (lid === 'kbl') return 'KBL';
+  if (lid === 'wkbl') return 'WKBL';
+  if (lid === 'kovo' || m.sport === 'volleyball') return 'KOVO';
+  return 'ESPN';
+}
+function upCardHead(iconName, title, sub) {
+  return `<div class="card-head"><h2><span class="mi-head-ico">${ico(iconName, 15)}</span>${esc(title)}</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>`;
+}
+function upEmptyLineCardHtml(iconName, title, line, testid) {
+  return `<section class="card mi-card up-card" data-testid="${esc(testid || 'up-card-empty')}">
+    ${upCardHead(iconName, title, '')}
+    <p class="mi-empty" data-testid="up-empty-line">${esc(line)}</p>
+  </section>`;
+}
+function upBarHtml(hn, an, neutral) {
+  const h = Math.max(0, Number(hn) || 0), a = Math.max(0, Number(an) || 0);
+  const mx = Math.max(h, a, 1e-9);
+  const hw = Math.round((h / mx) * 100), aw = Math.round((a / mx) * 100);
+  return `<div class="bars"><span class="bar-half home"><i class="bar-fill" style="width:${hw}%"></i></span><span class="bar-half away"><i class="bar-fill" style="width:${aw}%"></i></span></div>`;
+}
+// 카드 1 — 현재 순위 · 시즌 성적
+function upStandingsCardHtml(m, info) {
+  const st = info && info.standings;
+  if (!st || !Array.isArray(st.rows) || !st.rows.length) {
+    return upEmptyLineCardHtml('rank', '현재 순위 · 시즌 성적', '순위표 정보 미제공 (무료 원문 기준)', 'up-card-standings');
+  }
+  const rowsHtml = st.rows.map((r) => {
+    const cls = r.bar === 'neutral' ? ' is-neutral' : '';
+    const bars = r.bar && r.bar !== 'none' ? upBarHtml(r.hn, r.an, r.bar === 'neutral') : '';
+    const sub = r.subH || r.subA ? `<div class="stat-sub"><span>${esc(r.subH || '')}</span><span>${esc(r.subA || '')}</span></div>` : '';
+    const unit = r.unit || '';
+    return `<div class="stat-row${cls}" data-testid="up-stat-row" data-label="${esc(r.label)}">
+      <div class="stat-head"><span class="stat-val home">${esc(r.h || '')}${esc(unit)}</span><span class="stat-name">${esc(r.label || '')}</span><span class="stat-val away">${esc(r.a || '')}${esc(unit)}</span></div>
+      ${sub}${bars}
+    </div>`;
+  }).join('');
+  const sideOf = (s, cls) => {
+    const o = s || {};
+    return `<div class="rk-side${cls}"><span class="rk-pos"><b>${o.rank != null && o.rank !== '' ? esc(String(o.rank)) : '-'}</b>위</span><span class="rk-nm">${esc(o.name || '')}</span>${o.tiny ? `<span class="rk-tiny">${esc(o.tiny)}</span>` : ''}</div>`;
+  };
+  return `<section class="card mi-card up-card" data-testid="up-card-standings">
+    ${upCardHead('rank', '현재 순위 · 시즌 성적', st.sub || '')}
+    <div class="rk-top">${sideOf(st.home, '')}<span class="rk-mid">${esc(st.mid || '리그 순위')}</span>${sideOf(st.away, ' is-away')}</div>
+    ${rowsHtml}
+  </section>`;
+}
+// 카드 2 — 최근 5경기 흐름
+function upFormBlockHtml(side, f) {
+  if (!f || !Array.isArray(f.events) || !f.events.length) return '';
+  const ko = { W: '승', D: '무', L: '패' };
+  const badges = f.events.map((e) => `<i class="fb ${esc(String(e.res || '').toLowerCase())}">${ko[e.res] || '무'}</i>`).join('');
+  const rows = f.events.map((e) => {
+    const dt = String(e.date || '');
+    const dayTxt = dt.length >= 10 ? `${dt.slice(5, 7)}.${dt.slice(8, 10)}` : dt;
+    const cls = String(e.res || '').toLowerCase();
+    return `<li><span class="f5-d">${esc(dayTxt)}</span><span class="f5-op"><strong>${esc(e.opp || '')}</strong><em>${e.side === 'home' ? '홈' : '원정'}</em>${e.cup ? '<i class="f5-tag">컵</i>' : ''}</span><span class="f5-sc ${esc(cls)}">${esc(String(e.ts))}-${esc(String(e.os))}</span></li>`;
+  }).join('');
+  return `<div class="form-blk" data-testid="up-form-${side}">
+    <div class="form-blk-head">${f.logo ? `<img src="${esc(f.logo)}" alt="" loading="lazy">` : ''}<strong>${esc(f.name || '')}</strong><span class="rec">최근 5경기 <b>${esc(f.record || '')}</b></span></div>
+    <div class="fb-row">${badges}</div>
+    <ul class="f5">${rows}</ul>
+  </div>`;
+}
+function upFormCardHtml(m, info) {
+  const f = info && info.form;
+  if (!f || (!upFormBlockHtml('home', f.home) && !upFormBlockHtml('away', f.away))) {
+    return upEmptyLineCardHtml('poll', '최근 5경기 흐름', '최근 경기 결과 미제공 (무료 원문 기준)', 'up-card-form');
+  }
+  return `<section class="card mi-card up-card" data-testid="up-card-form">
+    ${upCardHead('poll', '최근 5경기 흐름', '최근 경기부터 · 공식 결과')}
+    ${upFormBlockHtml('home', f.home)}${upFormBlockHtml('away', f.away)}
+  </section>`;
+}
+// 카드 3 — 올 시즌 맞대결
+function upSeriesCardHtml(m, info) {
+  const s = info && info.series;
+  const h = TEAMS[m.homeId] || {};
+  const a = TEAMS[m.awayId] || {};
+  const title = (s && s.title) || '올 시즌 맞대결';
+  if (!s || s.mode === 'none' || !Array.isArray(s.events) || !s.events.length) {
+    return upEmptyLineCardHtml('swap', title, (s && s.note) ? String(s.note).replace(/^※\s*/, '') : '맞대결 정보 미제공 (무료 원문 기준)', 'up-card-series');
+  }
+  if (s.mode === 'season') {
+    const wd = ['일', '월', '화', '수', '목', '금', '토'];
+    const rows = s.events.map((e) => {
+      const dt = String(e.date || '');
+      const dObj = dt.length >= 10 ? new Date(`${dt}T00:00:00+09:00`) : null;
+      const doTxt = dObj && !Number.isNaN(dObj.getTime())
+        ? `${dt.slice(2, 4)}.${dt.slice(5, 7)}.${dt.slice(8, 10)} (${wd[dObj.getDay()]}) ${e.time || ''}`.trim()
+        : `${dt} ${e.time || ''}`.trim();
+      const right = e.state === 'post' && e.hs != null && e.as != null
+        ? `<span class="h2h-score">${esc(String(e.hs))} : ${esc(String(e.as))}</span>`
+        : (e.isThis ? '<em class="ss-tag now">이 경기</em>' : '<em class="ss-tag">예정</em>');
+      return `<li class="ss-row" data-testid="up-series-row"><span class="ss-no">${esc(e.no || '')}</span><span class="ss-mid"><span class="ss-do">${esc(doTxt)}</span><span class="ss-home">${esc(e.home || '')} 홈</span></span>${right}</li>`;
+    }).join('');
+    return `<section class="card mi-card up-card" data-testid="up-card-series" data-series-mode="season">
+      ${upCardHead('swap', title, s.sub || '')}
+      <div class="ss-first"><span class="ss-badge">${esc(s.badge || '정규시즌')}</span><b>${esc(s.headline || '')}</b><span class="ss-txt">${esc(s.tallySub || '')}</span></div>
+      <ul class="h2h-list">${rows}</ul>
+      <p class="h2h-cap">${esc(s.note || '')}</p>
+    </section>`;
+  }
+  const t = s.tally || { home: 0, draw: 0, away: 0 };
+  const rows = s.events.map((e) => {
+    const dt = String(e.date || '');
+    const dateTxt = dt.length >= 10 ? `${dt.slice(2, 4)}.${dt.slice(5, 7)}.${dt.slice(8, 10)}` : dt;
+    const win = (e.hs != null && e.as != null) ? (e.hs > e.as ? 'home' : (e.as > e.hs ? 'away' : 'draw')) : '';
+    return `<li class="h2h-row" data-testid="up-series-row"><span class="h2h-date">${esc(dateTxt)}</span><span class="h2h-team l${win === 'home' ? ' win' : ''}">${esc(e.home || '')}</span><span class="h2h-score">${esc(String(e.hs))} : ${esc(String(e.as))}</span><span class="h2h-team r${win === 'away' ? ' win' : ''}">${esc(e.away || '')}</span></li>`;
+  }).join('');
+  return `<section class="card mi-card up-card" data-testid="up-card-series" data-series-mode="h2h">
+    ${upCardHead('swap', title, s.sub || '')}
+    <div class="h2h-split">
+      <div class="h2h-side home"><span>${esc(h.short || h.name || '홈')} 승</span><b>${esc(String(t.home || 0))}</b></div>
+      <div class="h2h-side draw"><span>무승부</span><b>${esc(String(t.draw || 0))}</b></div>
+      <div class="h2h-side away"><span>${esc(a.short || a.name || '원정')} 승</span><b>${esc(String(t.away || 0))}</b></div>
+    </div>
+    <ul class="h2h-list">${rows}</ul>
+    <p class="h2h-cap">${esc(s.note || '')}</p>
+  </section>`;
+}
+// 카드 4 — 양 팀 핵심 기록 리더
+function upLeadersCardHtml(m, info) {
+  const L = info && info.leaders;
+  const src = upSourceLabelByInfo(info, m);
+  if (!L || !L.home || !Array.isArray(L.home.rows) || !L.home.rows.length || !L.away || !Array.isArray(L.away.rows)) {
+    return upEmptyLineCardHtml('crown', '양 팀 핵심 기록 리더', `공식 시즌 리더 정보 미제공 (무료 ${src} 원문 기준)`, 'up-card-leaders');
+  }
+  const rows = L.home.rows.map((h, i) => {
+    const a = L.away.rows[i] || {};
+    const sub = h.sub || a.sub ? `<div class="ldr-sub"><span>${esc(h.sub || '')}</span><span>${esc(a.sub || '')}</span></div>` : '';
+    return `<div class="ldr-row" data-testid="up-leader-row" data-label="${esc(h.label || '')}">
+      <div class="ldr-head"><span class="ldr-val home">${esc(h.val || '')}</span><span class="ldr-cat">${esc(h.label || '')}</span><span class="ldr-val away">${esc(a.val || '')}</span></div>
+      <div class="ldr-names"><span>${esc(h.player || '')}</span><span>${esc(a.player || '')}</span></div>
+      ${sub}${upBarHtml(h.num, a.num, false)}
+    </div>`;
+  }).join('');
+  return `<section class="card mi-card up-card" data-testid="up-card-leaders">
+    ${upCardHead('crown', '양 팀 핵심 기록 리더', `${src} 공식 시즌 기록 1위`)}
+    ${rows}
+  </section>`;
+}
+// 카드 5 — 경기 환경 · 결장 (승인 시안: 구장 · 중계/날씨 캡션 · 부상자/결장 2열)
+function upEnvInjRowHtml(x) {
+  const cls = x.cls === 'susp' ? 'out' : (x.cls || (x.status === '결장' ? 'out' : 'doubt'));
+  const meta = [x.pos || '', x.no ? `#${x.no}` : ''].filter(Boolean).join(' · ');
+  return `<li class="inj-row" data-testid="up-inj-row"><div class="inj-top"><span class="inj-tag ${esc(cls)}">${esc(x.status || '결장')}</span><strong>${esc(x.name || '')}</strong></div>${meta ? `<span class="inj-meta">${esc(meta)}</span>` : ''}</li>`;
+}
+function upcomingEnvCardHtml(m, info) {
+  const e = info && info.env;
+  if (!e) return matchInfoEnvCardHtml(m);
+  const h = TEAMS[m.homeId] || {};
+  const a = TEAMS[m.awayId] || {};
+  const logos = (info && info.logos) || {};
+  const venue = e.venue ? koVenue(String(e.venue)) : '';
+  const region = koStateName(String(e.state || '')) || koCountryName(String(e.country || ''));
+  const venueSub = [e.homeShort || h.short || '', region].filter(Boolean).join(' · ');
+  const sportTxt = SPORT_NAME[m.sport] || '';
+  const weatherTxt = e.indoor ? `실내 경기장${sportTxt ? ` (${sportTxt})` : ''}` : '정보 미제공 (실외)';
+  const bcasts = Array.isArray(e.broadcasts) ? e.broadcasts.filter(Boolean) : [];
+  const bcLine = bcasts.length ? `<b>중계</b> ${esc(bcasts.join('·'))}${e.broadcastRegion ? ` (${esc(String(e.broadcastRegion))})` : ''} · ` : '';
+  const inj = e.injuries || { home: [], away: [] };
+  const nH = Array.isArray(inj.home) ? inj.home.length : 0;
+  const nA = Array.isArray(inj.away) ? inj.away.length : 0;
+  const total = nH + nA;
+  const col = (side, team, list, logo) => `<div class="inj-col is-${side}" data-testid="up-inj-col-${side}">
+      <div class="inj-colhead">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy">` : ''}<strong>${esc(team.short || team.name || '')}</strong><em>${list.length}명</em></div>
+      ${list.length ? `<ul>${list.map(upEnvInjRowHtml).join('')}</ul>` : `<p class="mi-env-none up-inj-none" data-testid="up-inj-none-${side}">확인된 결장자 없음</p>`}
+    </div>`;
+  const injInner = total
+    ? `<div class="inj-grid" data-testid="up-injuries-list">${col('home', h, inj.home || [], logos.home || '')}${col('away', a, inj.away || [], logos.away || '')}</div>`
+    : `<p class="mi-empty" data-testid="up-injuries-empty">${esc(e.injNote || '공식 부상자 정보 미제공 (무료 ESPN 원문 기준)')}</p>`;
+  const sub = total ? `공식 명단 ${total}명` : '';
+  return `<section class="card mi-card up-card" data-testid="up-card-env">
+    ${upCardHead('flag', '경기 환경 · 결장', sub)}
+    <div class="env-venue">
+      <div class="env-k"><span class="mi-ico">${ico('flag', 13)}</span><span>경기장</span></div>
+      ${venue ? `<p class="env-v" data-testid="up-venue"><strong>${esc(venue)}</strong>${venueSub ? `<span>${esc(venueSub)}</span>` : ''}</p>` : '<p class="mi-empty" data-testid="up-venue-empty">경기장 정보 미제공</p>'}
+    </div>
+    <p class="env-cap" data-testid="up-env-cap">${bcLine}<b>날씨</b> ${esc(weatherTxt)}</p>
+    <div class="env-inj">
+      <div class="env-inj-head"><div class="env-k"><span class="mi-ico">${ico('medkit', 13)}</span><span>부상자 · 결장</span></div>${total ? '<span class="sub">공식 명단 · 상태 원문 그대로</span>' : ''}</div>
+      ${injInner}
+    </div>
+  </section>`;
+}
+// 카드 6 — 예상 라인업 규칙 안내 (결장/징계 자동 반영 · 확정 1시간 전)
+function upLineupHasPlayers(m) {
+  const d = detailOf(m.id);
+  if (!d || !d.players) return false;
+  for (const side of ['home', 'away']) {
+    const ps = d.players[side];
+    if (ps && ((Array.isArray(ps.starters) && ps.starters.length) || (Array.isArray(ps.bench) && ps.bench.length))) return true;
+  }
+  return false;
+}
+function upLineupSubOf(m, info) {
+  if (!upLineupHasPlayers(m)) return '확정 라인업은 경기 시작 약 1시간 전 공개';
+  if (m.sport === 'football') return '직전 공식 경기 선발 11명 · A안';
+  if (m.sport === 'hockey') return '확정 라인업 발표 전 · 직전 경기 선발 6명';
+  return '확정 라인업 발표 전 · 직전 경기 선발 5명';
+}
+function upcomingLineupRuleHtml(m, info) {
+  if (!upLineupHasPlayers(m)) return '';
+  const n = m.sport === 'football' ? 11 : (m.sport === 'hockey' ? 6 : 5);
+  const src = upSourceLabelByInfo(info, m);
+  return `<div class="lu-rule" data-testid="lineup-rule"><span class="mi-ico">${ico('info', 14)}</span><div><b>직전 공식 경기 선발 · 결장/징계 자동 반영</b><span class="lu-txt">직전 공식 경기 선발 ${n}명을 그대로 A안으로 배치 · 결장·징계가 확정되면 교체 1순위로 자동 대체 · 확정 라인업은 경기 시작 약 1시간 전 공개 (무료 ${esc(src)} 원문 기준)</span></div></div>`;
+}
+// ⑦ 최하단 출처 1줄
+function upSourceFootHtml(m, info) {
+  return `<footer class="src-foot" data-testid="up-source-foot">데이터 출처: ESPN 공개 API · KBL/WKBL/KOVO 공식 공개 (0원) · 예측/배당/확률 미포함</footer>`;
+}
 // v3.3.0 — 예정 경기 '경기 정보' 탭: 10항목 프리뷰 + H2H · 최근 폼 · 순위 · 경기장 · 날씨 · 부상자 · 예상 라인업
 function upcomingPreviewPanelHtml(m) {
   if (m.real) {
+    requestMatchDetail(m);
+    const info = upcomingInfoOf(m);
+    if (info) {
+      // v3.3.29 — 승인 시안 그대로: 사실 카드 6장 + 출처 1줄 (스페셜 빈 카드 숨김 · 예측/확률 카드 없음)
+      return `${upStandingsCardHtml(m, info)}
+        ${upFormCardHtml(m, info)}
+        ${upSeriesCardHtml(m, info)}
+        ${upLeadersCardHtml(m, info)}
+        ${upcomingEnvCardHtml(m, info)}
+        ${matchInfoLineupCardHtml(m)}
+        ${upSourceFootHtml(m, info)}`;
+    }
+    const loading = detailStateOf(m.id) === 'idle';
+    if (loading) {
+      return `${upEmptyLineCardHtml('info', '경기 정보', '경기 정보를 불러오는 중…', 'up-card-loading')}
+        ${matchInfoEnvCardHtml(m)}
+        ${matchInfoLineupCardHtml(m)}`;
+    }
+    // 폴백: 상세에 upcomingInfo 가 없을 때만 기존 사실 카드(맞대결·최근 폼·순위·환경·라인업)로 최소 표시
     if (m.sport === 'basketball') ensurePreviewDetails(m);
-    return `${cleanPreviewCardHtml(m)}
-      ${upcomingH2hCardHtml(m)}
+    return `${upcomingH2hCardHtml(m)}
       ${upcomingFormCardHtml(m)}
       ${upcomingRankCardHtml(m)}
       ${matchInfoEnvCardHtml(m)}
-      ${matchInfoSpecialCardHtml(m)}
       ${matchInfoLineupCardHtml(m)}`;
   }
   // 데모 데이터(실데이터 로드 실패 시에만): 기존 분석 카드 유지 (승부 예상 · 응원톡 없음)
@@ -10515,14 +10760,21 @@ function matchInfoLineupBodyHtml(m) {
     return m.sport === 'football' ? demoLineupHtml(m, kind) : demoCourtLineupHtml(m, kind);
   }
   const st = effectiveStatus(m);
+  requestMatchDetail(m);
+  if (st === 'upcoming') {
+    // v3.3.29 — 예정 경기: 상세는 왔는데 선발 데이터가 없으면 빈 코트 대신 1줄 정직 표기 (빈 박스 0건)
+    const d = detailOf(m.id);
+    if (d && !upLineupHasPlayers(m)) {
+      const src = upSourceLabelByInfo(upcomingInfoOf(m), m);
+      return `<p class="mi-empty up-lineup-empty" data-testid="lineup-empty">예상 라인업 정보 미제공 (무료 ${esc(src)} 원문 기준) · 확정 라인업은 경기 시작 약 1시간 전 공개</p>`;
+    }
+  }
   if (m.sport === 'football') {
     if (FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) {
-      requestMatchDetail(m);
       return footballLineupHtml(m);
     }
     return st === 'upcoming' ? upcomingSymLineupHtml(m) : symEmptyLineupHtml(m, 'nodetail');
   }
-  requestMatchDetail(m);
   return courtLineupHtml(m, st === 'upcoming' ? 'upcoming' : 'nodetail');
 }
 function matchInfoLineupCardHtml(m) {
@@ -10530,9 +10782,14 @@ function matchInfoLineupCardHtml(m) {
   const a = TEAMS[m.awayId] || {};
   const confirmed = matchInfoLineupConfirmed(m);
   const title = confirmed ? '확정 라인업' : '예상 라인업';
+  const upcoming = m.real && effectiveStatus(m) === 'upcoming';
+  const info = upcoming ? upcomingInfoOf(m) : null;
   const inner = matchInfoLineupBodyHtml(m);
-  return `<section class="card card-fbl-lineup mi-card mi-card-lineup" data-testid="mi-card-lineup" data-lineup-title="${esc(title)}" data-lineup-state="${confirmed ? 'confirmed' : 'expected'}">
-    <div class="card-head"><h2><span class="mi-head-ico">${ico('users', 15)}</span>${esc(title)}</h2><span class="sub">${esc(h.short || h.name || '')} · ${esc(a.short || a.name || '')}</span></div>
+  const sub = upcoming ? upLineupSubOf(m, info) : `${h.short || h.name || ''} · ${a.short || a.name || ''}`;
+  const rule = upcoming ? upcomingLineupRuleHtml(m, info) : '';
+  return `<section class="card card-fbl-lineup mi-card mi-card-lineup${upcoming ? ' up-card' : ''}" data-testid="mi-card-lineup" data-lineup-title="${esc(title)}" data-lineup-state="${confirmed ? 'confirmed' : 'expected'}">
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('users', 15)}</span>${esc(title)}</h2><span class="sub">${esc(sub)}</span></div>
+    ${rule}
     <div class="lineup-wrap lineup-wrap-fbl" id="lineupBody" data-testid="mi-lineup-body">${inner}</div>
   </section>`;
 }

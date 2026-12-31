@@ -228,6 +228,7 @@ const VENUE_KO = {
   'Vitality Stadium': '바이탈리티 스타디움',
   'Gtech Community Stadium': '지테크 커뮤니티 스타디움',
   'Elland Road': '엘런드 로드',
+  'Unipol Domus': '우니폴 도무스',
   'Stadium of Light': '스타디움 오브 라이트',
   'Portman Road': '포트먼 로드',
   'Coventry Building Society Arena': '코번트리 빌딩 소사이어티 아레나',
@@ -447,6 +448,26 @@ function hasHangulText(s) {
 }
 function normLabel(s) {
   return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+// v3.3.29 — 미국 주·캐나다 주 한글 표기 (예정 경기 경기장 캡션 · ESPN gameInfo.venue.address.state)
+const STATE_KO = {
+  NC: '노스캐롤라이나', TX: '텍사스', CA: '캘리포니아', FL: '플로리다', NY: '뉴욕', IL: '일리노이', OH: '오하이오',
+  PA: '펜실베이니아', MA: '매사추세츠', GA: '조지아', TN: '테네시', CO: '콜로라도', UT: '유타', AZ: '애리조나',
+  OR: '오리건', WA: '워싱턴', WI: '위스콘신', MN: '미네소타', MI: '미시간', IN: '인디애나', KY: '켄터키',
+  MO: '미주리', LA: '루이지애나', OK: '오클라호마', NV: '네바다', VA: '버지니아', DC: '컬럼비아특별구',
+  MD: '메릴랜드', NJ: '뉴저지', CT: '코네티컷', NH: '뉴햄프셔', RI: '로드아일랜드', NE: '네브래스카',
+  KS: '캔자스', IA: '아이오와', ID: '아이다호', NM: '뉴멕시코', AL: '앨라배마', AR: '아칸소', MS: '미시시피',
+  SC: '사우스캐롤라이나', WV: '웨스트버지니아', DE: '델라웨어', HI: '하와이', AK: '알래스카',
+  Ontario: '온타리오', Quebec: '퀘벡', Alberta: '앨버타', 'British Columbia': '브리티시컬럼비아', Manitoba: '매니토바',
+  Saskatchewan: '서스캐처원', 'Nova Scotia': '노바스코샤', 'New Brunswick': '뉴브런즈윅',
+  'Newfoundland and Labrador': '뉴펀들랜드 래브라도', 'Prince Edward Island': '프린스에드워드아일랜드',
+};
+export function koStateName(raw) {
+  const s = str(raw).trim();
+  if (!s) return '';
+  if (/[\uac00-\ud7a3]/.test(s)) return s;
+  return STATE_KO[s] || STATE_KO[s.replace(/-/g, ' ')] || '';
 }
 
 export function koCountryName(raw) {
