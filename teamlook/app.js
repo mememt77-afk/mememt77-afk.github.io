@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.22';
-import { teamKo } from './team_ko.js?v=3.3.22';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.23';
+import { teamKo } from './team_ko.js?v=3.3.23';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,10 +25,10 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.22 — 전 종목 라인업 양쪽 대칭 2열 통일(농구 NBA·KBL·WKBL · 배구 KOVO · 야구 · 데모 / 경기 정보 탭 예상 라인업도 대칭) · 축구 피치·대칭 표는 그대로
+// v3.3.23 — 종목별 코트/경기장 전술판: 농구 나무 마루 코트(5 vs 5) · 배구 실내 코트(6 vs 6, 네트) · 야구 다이아몬드(9포지션) + [코트 | 대칭 표] 토글 · A안(예정·진행 중)/B안(종료·득점 배지)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.22';
+const APP_VERSION = '3.3.23';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -6465,9 +6465,11 @@ function previewLineupPanelHtml(m) {
       <div class="lineup-wrap lineup-wrap-fbl" id="lineupBody" data-testid="upcoming-lineup">${footballLineupHtml(m)}</div>
     </section>`;
   }
-  // v3.3.22 — 전 종목 대칭 2열: 예정 농구·배구·야구도 대칭 팀 헤더 + (상세가 있으면) 대칭 선발 명단
+  // v3.3.23 — 예정 농구·배구·야구: 종목별 코트/그라운드 전술판(A안) · 축구(비 5대 리그)는 대칭 표 유지
   if (m.real && m.sport !== 'football') requestMatchDetail(m);
-  const inner = m.real ? upcomingSymLineupHtml(m) : demoLineupHtml(m, 'preview');
+  const inner = m.real
+    ? (m.sport === 'football' ? upcomingSymLineupHtml(m) : courtLineupHtml(m, 'upcoming'))
+    : (m.sport === 'football' ? demoLineupHtml(m, 'preview') : demoCourtLineupHtml(m, 'preview'));
   return `<section class="card card-fbl-lineup" data-testid="preview-lineup">
       <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
       <div class="lineup-wrap lineup-wrap-fbl" id="lineupBody" data-testid="upcoming-lineup">${inner}</div>
@@ -7046,6 +7048,471 @@ function upcomingSymLineupHtml(m) {
   }
   const loading = detailStateOf(m.id) === 'idle' && (m.sport === 'basketball' || m.sport === 'volleyball');
   return symEmptyLineupHtml(m, loading ? 'loading' : 'upcoming');
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.3.23 — 종목별 코트/경기장 전술판 (농구 · 배구 · 야구)
+//   · 농구: 나무 마루 코트 — 홈 5명(위) · 원정 5명(아래) 2-1-2 미러링 · 하프라인·센터서클·3점 아크·페인트존·자유투 서클
+//   · 배구: 실내 배구 코트(오렌지/블루) — 홈 6명(위) · 원정 6명(아래) 3×2 전위·후위 미러링 · 네트·어택 라인 3m
+//   · 야구: 다이아몬드 그라운드 — 수비 9포지션(P/C/1B/2B/3B/SS/LF/CF/RF) 템플릿
+//   · 상태: 예정·진행 중 → A안(평점 배지 없음 · 등번호·이름) · 종료 → B안(공식 득점 배지 + 기준 안내)
+//   · [코트 | 대칭 표] 토글(기본 코트) — 대칭 표는 v3.3.22 그대로
+//   · 값은 상세 원문만 사용한다 — 등번호·포지션·득점·팀 컬러가 응답에 없으면 지어내지 않는다
+// ─────────────────────────────────────────────────────────────────────────────
+const COURT_W = 366;
+const COURT_GEOM = {
+  basketball: { A: { H: 540, off: 15 }, B: { H: 620, off: 33 } },
+  volleyball: { A: { H: 600, off: 15 }, B: { H: 640, off: 33 } },
+  baseball: { A: { H: 600, off: 15 }, B: { H: 640, off: 33 } },
+};
+// 좌%와 반높이 비율(fy = 홈 코트 기준 · 야구는 전체 높이 기준)
+const COURT_BKB_SLOTS = [
+  { id: 'tl', x: 22, fy: 0.32 },
+  { id: 'tr', x: 78, fy: 0.32 },
+  { id: 'c', x: 50, fy: 0.555 },
+  { id: 'bl', x: 22, fy: 0.779 },
+  { id: 'br', x: 78, fy: 0.779 },
+];
+const COURT_VBL_SLOTS = [
+  { id: 'fl', x: 20, fy: 0.773 },
+  { id: 'fc', x: 50, fy: 0.773 },
+  { id: 'fr', x: 80, fy: 0.773 },
+  { id: 'bl', x: 20, fy: 0.387 },
+  { id: 'bc', x: 50, fy: 0.387 },
+  { id: 'br', x: 80, fy: 0.387 },
+];
+const COURT_BSB_SLOTS = [
+  { id: 'cf', x: 50, fy: 0.135 },
+  { id: 'lf', x: 17, fy: 0.27 },
+  { id: 'rf', x: 83, fy: 0.27 },
+  { id: 'ss', x: 35, fy: 0.45 },
+  { id: '2b', x: 65, fy: 0.45 },
+  { id: '3b', x: 17, fy: 0.60 },
+  { id: '1b', x: 83, fy: 0.60 },
+  { id: 'p', x: 50, fy: 0.735 },
+  { id: 'c', x: 50, fy: 0.92 },
+];
+const COURT_PT_TIERS = {
+  basketball: [['30+', '#1d4ed8', 30], ['20+', '#2563eb', 20], ['15+', '#16a34a', 15], ['10+', '#a87708', 10], ['10 미만', '#64748b', 0]],
+  volleyball: [['25+', '#1d4ed8', 25], ['20+', '#2563eb', 20], ['15+', '#16a34a', 15], ['10+', '#a87708', 10], ['10 미만', '#64748b', 0]],
+  baseball: [['2+', '#2563eb', 2], ['1', '#16a34a', 1], ['0', '#64748b', 0]],
+};
+const COURT_NOTE_A = '※ 무료 원문에 선수 사진이 없어 팀 컬러 배지와 한글 이름만으로 표시합니다';
+const COURT_NOTE_B = '※ 공식 기록의 실제 득점으로 표시합니다 (지어낸 평점 없음)';
+const COURT_NOTE_BASEBALL = '※ 다이아몬드에는 수비 포지션(홈) 9명을, 아래 명단에는 원정 라인업을 표시합니다';
+function courtSportOf(m) {
+  if (m && m.sport === 'volleyball') return 'volleyball';
+  if (m && m.sport === 'baseball') return 'baseball';
+  return 'basketball';
+}
+function courtGroupOf(sport, p) {
+  const raw = String((p && (p.pos_raw || p.pos || p.position)) || '').toUpperCase().trim();
+  if (!raw) return '';
+  if (sport === 'volleyball') {
+    if (raw === 'L' || raw === 'LI' || raw === 'LIBERO' || raw === '리베로') return 'L';
+    if (raw === 'S' || raw === 'ST' || raw === 'SETTER' || raw === '세터') return 'S';
+    if (raw === 'OH' || raw === 'WS' || raw === '아웃사이드 히터') return 'OH';
+    if (raw === 'MB' || raw === '미들 블로커') return 'MB';
+    if (raw === 'OP' || raw === 'RS' || raw === '아포짓 스파이커') return 'OP';
+    return '';
+  }
+  if (sport === 'basketball') {
+    if (/^(G|PG|SG|GD)/.test(raw)) return 'G';
+    if (/^(F|SF|PF|FD)/.test(raw)) return 'F';
+    if (/^(C|CD|CE)$/.test(raw)) return 'C';
+    return '';
+  }
+  return raw;
+}
+// 짧은 한글 이름: '다니스 젱킨스' → '젱킨스' · 마지막 토막이 1글자('이세이애 조')면 앞 토막을 쓴다
+function courtShortName(name) {
+  const n = String(name || '').replace(/\s+/g, ' ').trim();
+  if (!n) return '';
+  const t = n.split(' ');
+  if (t.length === 1) return n;
+  const last = t[t.length - 1];
+  if (last.length >= 2) return last;
+  return t[0].length <= 5 ? t[0] : last;
+}
+// 원형 배지: 등번호 → (없으면) 포지션 약어 → (그것도 없으면) 이름 첫 글자
+function courtBadgeOf(sport, p) {
+  const no = String(p && p.no != null ? p.no : '').trim();
+  if (no) return { kind: 'no', text: no, title: `등번호 ${no}` };
+  const pos = courtGroupOf(sport, p);
+  if (pos) return { kind: 'pos', text: pos, title: `포지션 ${pos}` };
+  const nm = String((p && p.name) || '').trim();
+  return { kind: 'ini', text: nm ? nm.slice(0, 1) : '', title: '등번호 정보 없음' };
+}
+function courtPtsColor(sport, pts) {
+  const tiers = COURT_PT_TIERS[sport] || COURT_PT_TIERS.basketball;
+  for (const [, color, min] of tiers) if (Number(pts) >= min) return color;
+  return '#64748b';
+}
+function courtSlotY(sport, slot, H) {
+  return sport === 'baseball' ? slot.fy * H : slot.fy * (H / 2);
+}
+function courtTeamOf(m, d, side) {
+  const id = side === 'home' ? m.homeId : m.awayId;
+  const t = TEAMS[id] || {};
+  const dt = (d && d[side]) || {};
+  const color = (dt && dt.color) || t.color || (side === 'home' ? '#1B3B6F' : '#C8102E');
+  return { id, name: dt.name || t.name || '', short: t.short || dt.short || dt.name || t.name || '', color };
+}
+// ── 코트 그림(SVG) ──────────────────────────────────────────────────────────
+function courtBasketballHalfSvg(H) {
+  const W = COURT_W, cx = W / 2;
+  const st = 'stroke="rgba(255,255,255,.66)" stroke-width="1.2" fill="none"';
+  const top = 10;
+  const fh = H - 20;
+  const m = fh / 28;
+  const f = (n) => Number(n).toFixed(1);
+  const keyW = (W - 20) * (4.9 / 15);
+  const keyD = m * 5.8;
+  const ftY = top + keyD;
+  const boardY = top + m * 1.2;
+  const rimY = top + m * 1.575;
+  const cornerX = top + (W - 20) * (0.9 / 15);
+  const R = cx - cornerX;
+  const parts = [];
+  parts.push(`<rect x="${f(cx - keyW / 2)}" y="${top}" width="${f(keyW)}" height="${f(keyD)}" fill="rgba(150,90,36,.16)" ${st}/>`);
+  parts.push(`<circle cx="${cx}" cy="${f(ftY)}" r="19" ${st}/>`);
+  parts.push(`<line x1="${f(cornerX)}" y1="${top}" x2="${f(cornerX)}" y2="${f(rimY)}" ${st}/>`);
+  parts.push(`<line x1="${f(W - cornerX)}" y1="${top}" x2="${f(W - cornerX)}" y2="${f(rimY)}" ${st}/>`);
+  parts.push(`<path d="M ${f(cornerX)} ${f(rimY)} A ${f(R)} ${f(R)} 0 0 0 ${f(W - cornerX)} ${f(rimY)}" ${st}/>`);
+  parts.push(`<line x1="${f(cx - 17)}" y1="${f(boardY)}" x2="${f(cx + 17)}" y2="${f(boardY)}" stroke="rgba(255,255,255,.9)" stroke-width="2.2"/>`);
+  parts.push(`<circle cx="${cx}" cy="${f(rimY)}" r="5.5" ${st}/>`);
+  parts.push(`<line x1="${cx}" y1="${f(boardY)}" x2="${cx}" y2="${f(rimY - 5.5)}" stroke="rgba(255,255,255,.66)" stroke-width="1.2"/>`);
+  return parts.join('');
+}
+function courtBasketballSvg(H) {
+  const W = COURT_W, cx = W / 2;
+  const st = 'stroke="rgba(255,255,255,.66)" stroke-width="1.2" fill="none"';
+  const half = courtBasketballHalfSvg(H);
+  return `<rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="2" ${st}/>
+    <line x1="10" y1="${H / 2}" x2="${W - 10}" y2="${H / 2}" ${st}/>
+    <circle cx="${cx}" cy="${H / 2}" r="42" ${st}/>
+    <circle cx="${cx}" cy="${H / 2}" r="2.2" fill="rgba(255,255,255,.7)"/>
+    <g>${half}</g>
+    <g transform="translate(0,${H}) scale(1,-1)">${half}</g>`;
+}
+function courtVolleyballSvg(H) {
+  const W = COURT_W, cx = W / 2;
+  const st = 'stroke="rgba(255,255,255,.72)" stroke-width="1.2" fill="none"';
+  const m = 22;
+  const bx0 = m, bx1 = W - m, by0 = m, by1 = H - m;
+  const fh = by1 - by0;
+  const att = fh * (3 / 18);
+  const f = (n) => Number(n).toFixed(1);
+  const parts = [];
+  parts.push(`<rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${fh}" fill="#E07E2E" fill-opacity=".93" ${st}/>`);
+  parts.push(`<line x1="${bx0}" y1="${f(H / 2 - att)}" x2="${bx1}" y2="${f(H / 2 - att)}" ${st}/>`);
+  parts.push(`<line x1="${bx0}" y1="${f(H / 2 + att)}" x2="${bx1}" y2="${f(H / 2 + att)}" ${st}/>`);
+  parts.push(`<line x1="${bx0}" y1="${H / 2}" x2="${bx1}" y2="${H / 2}" stroke="rgba(255,255,255,.9)" stroke-width="1.4"/>`);
+  parts.push(`<rect x="4" y="${H / 2 - 5}" width="${W - 8}" height="10" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.85)" stroke-width="1"/>`);
+  parts.push(`<line x1="4" y1="${H / 2}" x2="${W - 4}" y2="${H / 2}" stroke="rgba(255,255,255,.55)" stroke-width=".8" stroke-dasharray="3 3"/>`);
+  parts.push(`<circle cx="4" cy="${H / 2}" r="3.2" fill="rgba(255,255,255,.9)"/><circle cx="${W - 4}" cy="${H / 2}" r="3.2" fill="rgba(255,255,255,.9)"/>`);
+  return parts.join('');
+}
+function courtBaseballSvg(H) {
+  const W = COURT_W, cx = W / 2;
+  const f = (n) => Number(n).toFixed(1);
+  const homeY = H - 58;
+  const base = 118;
+  const firstY = homeY - base;
+  const secondY = homeY - base * 2;
+  const parts = [];
+  parts.push(`<path d="M 10 ${f(homeY)} L 10 ${f(secondY - 60)} Q ${cx} ${f(secondY - 140)} ${W - 10} ${f(secondY - 60)} L ${W - 10} ${f(homeY)}" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="rgba(255,255,255,.05)"/>`);
+  parts.push(`<circle cx="${cx}" cy="${f(firstY)}" r="${f(base * 1.18)}" fill="#C99B5C" fill-opacity=".95"/>`);
+  parts.push(`<circle cx="${cx}" cy="${f(homeY - base * 0.52)}" r="20" fill="#D8AE74"/>`);
+  parts.push(`<path d="M ${cx} ${f(homeY)} L ${cx + base} ${f(firstY)} L ${cx} ${f(secondY)} L ${cx - base} ${f(firstY)} Z" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.3" stroke-dasharray="5 4"/>`);
+  const sq = (x, y) => `<rect x="${f(x - 5)}" y="${f(y - 5)}" width="10" height="10" transform="rotate(45 ${f(x)} ${f(y)})" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`;
+  parts.push(sq(cx + base, firstY), sq(cx, secondY), sq(cx - base, firstY));
+  parts.push(`<path d="M ${cx - 6} ${f(homeY - 3)} H ${cx + 6} L ${cx + 6} ${f(homeY + 4)} L ${cx} ${f(homeY + 9)} L ${cx - 6} ${f(homeY + 4)} Z" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`);
+  return parts.join('');
+}
+function courtSvgOf(sport, H) {
+  if (sport === 'volleyball') return courtVolleyballSvg(H);
+  if (sport === 'baseball') return courtBaseballSvg(H);
+  return courtBasketballSvg(H);
+}
+// ── 자리 배치 ────────────────────────────────────────────────────────────────
+// 농구: 가드 2명 위 · 센터 가운데 · 포워드 2명 양측 (2-1-2). 포지션이 없으면 명단 순서대로
+function courtBasketballAssign(list) {
+  const slots = [null, null, null, null, null];
+  const pref = { G: [0, 1], C: [2], F: [3, 4] };
+  const used = [];
+  for (const p of list) {
+    const arr = pref[courtGroupOf('basketball', p)];
+    if (!arr) continue;
+    const idx = arr.find((i) => !slots[i]);
+    if (idx === undefined) continue;
+    slots[idx] = p;
+    used.push(p);
+  }
+  for (const p of list) {
+    if (used.indexOf(p) !== -1) continue;
+    const idx = slots.findIndex((s) => !s);
+    if (idx < 0) break;
+    slots[idx] = p;
+    used.push(p);
+  }
+  return slots.map((p, i) => (p ? { p, slot: COURT_BKB_SLOTS[i] } : null)).filter(Boolean);
+}
+// 배구: S·OH2·MB2·OP 6명(리베로가 있으면 후위 블로커 자리) → 3×2 전위·후위
+function courtVolleyballAssign(list) {
+  const groups = { S: [], OH: [], MB: [], OP: [], L: [], X: [] };
+  for (const p of list) groups[courtGroupOf('volleyball', p) || 'X'].push(p);
+  const take = (g, n) => {
+    const out = [];
+    while (out.length < n && groups[g].length) out.push(groups[g].shift());
+    return out;
+  };
+  const oh = take('OH', 2);
+  const mb = take('MB', 2);
+  const op = take('OP', 1);
+  const se = take('S', 1);
+  let six = oh.concat(mb, op, se);
+  if (groups.L.length) {
+    const lib = groups.L.shift();
+    if (mb.length > 1) six = six.filter((p) => p !== mb[mb.length - 1]);
+    six.push(lib);
+  }
+  const leftover = [];
+  for (const g of ['L', 'OH', 'MB', 'OP', 'S', 'X']) leftover.push(...groups[g]);
+  while (six.length < 6 && leftover.length) six.push(leftover.shift());
+  const xg = { S: [], OH: [], MB: [], OP: [], L: [], X: [] };
+  for (const p of six) xg[courtGroupOf('volleyball', p) || 'X'].push(p);
+  const slots = [null, null, null, null, null, null];
+  const put = (i, p) => { if (p && !slots[i]) { slots[i] = p; return true; } return false; };
+  put(0, xg.OH[0]);
+  put(3, xg.OH[1]);
+  put(1, xg.MB[0]);
+  put(4, xg.L[0] || xg.MB[1]);
+  put(2, xg.OP[0]);
+  put(5, xg.S[0]);
+  for (const p of six) {
+    if (slots.indexOf(p) !== -1) continue;
+    const i = slots.findIndex((s) => !s);
+    if (i < 0) break;
+    slots[i] = p;
+  }
+  const onCourt = slots.filter(Boolean);
+  const rest = list.filter((p) => onCourt.indexOf(p) === -1);
+  return { slots: slots.map((p, i) => (p ? { p, slot: COURT_VBL_SLOTS[i] } : null)).filter(Boolean), rest };
+}
+// 야구: 수비 9포지션(P/C/1B/2B/3B/SS/LF/CF/RF)
+function courtBaseballAssign(list) {
+  const slots = COURT_BSB_SLOTS.map(() => null);
+  const used = [];
+  for (const p of list) {
+    const g = courtGroupOf('baseball', p);
+    const i = COURT_BSB_SLOTS.findIndex((s, k) => s.id === String(g || '').toLowerCase() && !slots[k]);
+    if (i < 0) continue;
+    slots[i] = p;
+    used.push(p);
+  }
+  for (const p of list) {
+    if (used.indexOf(p) !== -1) continue;
+    const i = slots.findIndex((s) => !s);
+    if (i < 0) break;
+    slots[i] = p;
+    used.push(p);
+  }
+  const onCourt = slots.filter(Boolean);
+  return { slots: slots.map((p, i) => (p ? { p, slot: COURT_BSB_SLOTS[i] } : null)).filter(Boolean), rest: list.filter((p) => onCourt.indexOf(p) === -1) };
+}
+function courtSlotsFor(sport, list) {
+  if (sport === 'basketball') {
+    const on = list.slice(0, 5);
+    return { slots: courtBasketballAssign(on), rest: list.slice(5) };
+  }
+  if (sport === 'volleyball') return courtVolleyballAssign(list);
+  return courtBaseballAssign(list);
+}
+// 상세 원문 → 한쪽 팀 명단(선발이 없으면 출전 시간·득점 상위 순)
+function courtSideList(sport, s) {
+  const st = Array.isArray(s && s.starters) ? s.starters : [];
+  const bn = Array.isArray(s && s.bench) ? s.bench : [];
+  if (st.length) return { list: st.concat(bn), top5: false };
+  if (sport === 'basketball') return { list: bn.slice().sort((a, b) => (Number(b.min_sec) || 0) - (Number(a.min_sec) || 0) || String(a.name).localeCompare(String(b.name))), top5: true };
+  if (sport === 'volleyball') return { list: bn.slice().sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0) || String(a.name).localeCompare(String(b.name))), top5: true };
+  return { list: bn.slice(), top5: true };
+}
+function courtModelBuild(m, d, variant, homeList, awayList, top5) {
+  const sport = courtSportOf(m);
+  const base = {
+    sport, variant, d, geom: COURT_GEOM[sport][variant],
+    home: courtTeamOf(m, d, 'home'), away: courtTeamOf(m, d, 'away'),
+    top5: !!top5, total: homeList.length + awayList.length,
+    source: String((d && d.detail_source) || ''),
+    benchLabel: sport === 'baseball' ? '교체' : '벤치',
+    awayBenchLabel: '',
+  };
+  if (sport === 'baseball') {
+    // 야구는 다이아몬드 하나에 수비 9포지션(홈 수비)만 깐다 — 원정 라인업은 아래 명단에 그대로
+    const hs = courtBaseballAssign(homeList);
+    return Object.assign(base, { homeSlots: hs.slots, awaySlots: [], homeBench: hs.rest, awayBench: awayList.slice(), awayBenchLabel: '라인업' });
+  }
+  const hs = courtSlotsFor(sport, homeList);
+  const as = courtSlotsFor(sport, awayList);
+  return Object.assign(base, { homeSlots: hs.slots, awaySlots: as.slots, homeBench: hs.rest, awayBench: as.rest });
+}
+function courtModelOf(m, d) {
+  const sport = courtSportOf(m);
+  const variant = effectiveStatus(m) === 'finished' ? 'B' : 'A';
+  const ps = (d && d.players && typeof d.players === 'object') ? d.players : {};
+  const sideOf = (s) => (ps && ps[s] && typeof ps[s] === 'object' ? ps[s] : {});
+  const h = courtSideList(sport, sideOf('home'));
+  const a = courtSideList(sport, sideOf('away'));
+  return courtModelBuild(m, d, variant, h.list, a.list, h.top5 || a.top5);
+}
+// ── 선수 노드 · 팀 칩 · 스코어 ────────────────────────────────────────────────
+function courtNodeHtml(sport, p, side, slot, geom, color, variant) {
+  const y = courtSlotY(sport, slot, geom.H);
+  const cy = side === 'home' ? y : geom.H - y;
+  const top = cy - geom.off;
+  const b = courtBadgeOf(sport, p);
+  const pos = courtGroupOf(sport, p);
+  const ptsRaw = p ? p.points : null;
+  const hasPts = variant === 'B' && ptsRaw !== undefined && ptsRaw !== null && ptsRaw !== '' && Number.isFinite(Number(ptsRaw));
+  const noStr = String(p && p.no != null ? p.no : '');
+  const badge = hasPts
+    ? `<span class="pt-rate ct-pts" data-testid="court-points" style="background:${courtPtsColor(sport, ptsRaw)}">${esc(String(ptsRaw))}<i>점</i></span>`
+    : '';
+  return `<div class="pt-node ct-node${variant === 'B' ? ' is-b' : ''}" data-testid="court-player" data-side="${side}" data-slot="${esc(slot.id)}" data-name="${esc((p && p.name) || '')}" data-no="${esc(noStr)}" data-pos="${esc(pos)}"${hasPts ? ` data-points="${esc(String(ptsRaw))}"` : ''} style="left:${slot.x}%;top:${top.toFixed(1)}px;">${badge}<span class="pt-jersey ct-badge is-${b.kind}" style="${footballPitchJerseyStyle(color)}" title="${esc(b.title)}">${esc(b.text)}</span><span class="pt-nm">${esc(courtShortName(p && p.name))}</span></div>`;
+}
+function courtChipHtml(m, model, side) {
+  const t = side === 'home' ? model.home : model.away;
+  const corner = model.sport === 'baseball' ? ' is-corner' : '';
+  return `<div class="pt-tchip ct-tchip is-${side}${corner}" data-testid="court-team-${side}"><span class="pt-tlogo">${emblem(t.id, 18)}</span><span class="pt-tn">${esc(t.name || t.short || '')}</span></div>`;
+}
+function courtScoreHtml(m, d, variant) {
+  const st = effectiveStatus(m);
+  if (st === 'upcoming') {
+    return `<div class="pt-score ct-score" data-testid="court-score"><span class="pt-pill">VS</span><span class="pt-st">${esc(fmtDate(m.kickoff))} ${esc(fmtTime(m.kickoff))}</span></div>`;
+  }
+  const sc = (d && d.score && typeof d.score === 'object' ? d.score : null) || (m.score && typeof m.score === 'object' ? m.score : null) || (m.result && m.result.score) || (m.live && m.live.anchorScore) || null;
+  const hsTxt = sc && sc.home != null ? sc.home : '-';
+  const asTxt = sc && sc.away != null ? sc.away : '-';
+  let stTxt = '경기 종료';
+  if (st === 'live') {
+    if (m.sport === 'basketball') { const c = basketballBadgeClock(m); stTxt = `진행 중${c ? ` · ${c}` : ''}`; }
+    else if (m.sport === 'volleyball') { const s = liveSetInfoOf(m); stTxt = `${s.setNo}세트 진행 중`; }
+    else stTxt = '진행 중';
+  }
+  return `<div class="pt-score ct-score" data-testid="court-score"><span class="pt-pill">${esc(String(hsTxt))}<i>:</i>${esc(String(asTxt))}</span><span class="pt-st">${esc(stTxt)}</span></div>`;
+}
+function courtWmHtml(model, side) {
+  const t = side === 'home' ? model.home : model.away;
+  if (!t || (!t.id && !t.short)) return '';
+  const y = courtSlotY(model.sport, { fy: 0.32 }, model.geom.H);
+  const top = side === 'home' ? y : model.geom.H - y;
+  return `<div class="ct-wm is-${side}" style="top:${top.toFixed(1)}px" aria-hidden="true"><span class="ct-wm-logo">${emblem(t.id, 40)}</span><span class="ct-wm-nm">${esc(t.short || t.name || '')}</span></div>`;
+}
+function courtBenchHtml(model) {
+  if (!model.homeBench.length && !model.awayBench.length) return '';
+  const cell = (p) => {
+    const no = String(p && p.no != null ? p.no : '').trim() || courtGroupOf(model.sport, p);
+    return `<li>${no ? `<i>${esc(no)}</i>` : ''}<span>${esc((p && p.name) || '')}</span></li>`;
+  };
+  const col = (side, list) => `<div class="pt-bench-col is-${side}" data-testid="court-bench-${side}"><b>${side === 'home' ? '홈' : '원정'} ${esc(side === 'away' && model.awayBenchLabel ? model.awayBenchLabel : model.benchLabel)} <em>${list.length}</em></b><ul>${list.map(cell).join('')}</ul></div>`;
+  return `<div class="pt-bench" data-testid="court-bench">${col('home', model.homeBench)}${col('away', model.awayBench)}</div>`;
+}
+function courtBoardHtml(m, model) {
+  const sport = model.sport;
+  const variant = model.variant;
+  const geom = model.geom;
+  const W = COURT_W;
+  const nodes = [];
+  for (const side of ['home', 'away']) {
+    const t = side === 'home' ? model.home : model.away;
+    for (const it of (side === 'home' ? model.homeSlots : model.awaySlots)) nodes.push(courtNodeHtml(sport, it.p, side, it.slot, geom, t.color, variant));
+  }
+  const wm = sport === 'basketball' ? `${courtWmHtml(model, 'home')}${courtWmHtml(model, 'away')}` : '';
+  const tiers = variant === 'B'
+    ? `<div class="pt-tiers ct-tiers" data-testid="court-tiers">${(COURT_PT_TIERS[sport] || []).map(([lab, c]) => `<span class="pt-tier"><i style="background:${c}"></i>${esc(lab)}</span>`).join('')}<span class="pt-tier ct-tier-lab">득점</span></div>`
+    : '';
+  const note = sport === 'baseball' ? COURT_NOTE_BASEBALL : (variant === 'B' ? COURT_NOTE_B : COURT_NOTE_A);
+  return `<div class="pt-board ct-board" data-testid="court-board" data-sport="${esc(sport)}" data-variant="${variant}" data-detail-source="${esc(model.source)}" data-total-oncourt="${model.homeSlots.length + model.awaySlots.length}">
+    <div class="pt-pitch ct-pitch is-${esc(sport)}" data-testid="court-surface" style="height:${geom.H}px">
+      <svg class="pt-lines" viewBox="0 0 ${W} ${geom.H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${courtSvgOf(sport, geom.H)}</svg>
+      ${courtChipHtml(m, model, 'home')}${courtChipHtml(m, model, 'away')}${wm}${courtScoreHtml(m, model.d, variant)}${nodes.join('')}
+    </div>
+    <div class="pt-foot">${tiers}<p class="pt-note ct-note" data-testid="court-note">${esc(note)}</p></div>
+    ${courtBenchHtml(model)}
+  </div>`;
+}
+function courtStateBadge(m, model) {
+  if (model.variant === 'B') {
+    if (model.top5) return { cls: 'is-rating', text: '출전 TOP 5 · 득점 배지', sub: '선발 명단이 공식 원문에 없어 출전 시간 상위 5명으로 배치 · 경기 종료 · 공식 기록 기준' };
+    return { cls: 'is-rating', text: '경기 기록 · 득점 배지', sub: '경기 종료 · 공식 기록 기준' };
+  }
+  if (model.top5) return { cls: 'is-confirmed', text: '출전 TOP 5', sub: '선발 명단이 공식 원문에 없어 출전 시간 상위 5명으로 표시합니다' };
+  if (effectiveStatus(m) === 'upcoming') return { cls: 'is-expected', text: '예상 라인업', sub: '확정 라인업이 나오면 자동으로 바뀝니다' };
+  return { cls: 'is-confirmed', text: '확정 라인업', sub: '공식 기록을 실시간으로 반영합니다' };
+}
+// 상세가 없거나 불러오는 중: 코트/그라운드만 깔고 가운데 안내
+function courtEmptyHtml(m, state) {
+  const sport = courtSportOf(m);
+  const variant = effectiveStatus(m) === 'finished' ? 'B' : 'A';
+  const geom = COURT_GEOM[sport][variant];
+  const W = COURT_W;
+  const d = detailOf(m.id);
+  const home = courtTeamOf(m, d, 'home');
+  const away = courtTeamOf(m, d, 'away');
+  const isBsb = sport === 'baseball';
+  const text = isBsb ? '시즌 개막 후 선발 라인업이 표시됩니다'
+    : state === 'loading' ? '라인업 정보를 불러오는 중…'
+      : state === 'upcoming' ? '선발 라인업 정보가 아직 없어요.' : '이 경기의 선수 라인업 정보가 없어요.';
+  const testid = state === 'loading' ? 'lineup-no-detail-loading' : 'lineup-no-detail';
+  const chip = (side) => {
+    const t = side === 'home' ? home : away;
+    return `<div class="pt-tchip ct-tchip is-${side}${isBsb ? ' is-corner' : ''}" data-testid="court-team-${side}"><span class="pt-tlogo">${emblem(t.id, 18)}</span><span class="pt-tn">${esc(t.name || t.short || '')}</span></div>`;
+  };
+  return `<div class="pt-view" data-view="court" data-testid="court-lineup" data-sport="${esc(sport)}" data-empty="${esc(state)}" data-lineup-view="court">
+    <div class="pt-board ct-board" data-testid="court-board" data-sport="${esc(sport)}" data-variant="${variant}" data-empty="${esc(state)}">
+      <div class="pt-pitch ct-pitch is-${esc(sport)}" data-testid="court-surface" style="height:${geom.H}px">
+        <svg class="pt-lines" viewBox="0 0 ${W} ${geom.H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${courtSvgOf(sport, geom.H)}</svg>
+        ${chip('home')}${chip('away')}${courtScoreHtml(m, null, variant)}
+        <div class="ct-empty" data-testid="${testid}">${esc(text)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+// 라인업 탭 — 실데이터 농구·배구·야구 코트/그라운드(진행 중·종료·예정). 상세가 없으면 코트 + 안내
+function courtLineupHtml(m, fallbackState) {
+  const d = detailOf(m.id);
+  if (d && d.players) {
+    const model = courtModelOf(m, d);
+    if (model.total) {
+      const view = footballLineupViewOf(m.id);
+      const badge = courtStateBadge(m, model);
+      const toggleLabel = model.sport === 'baseball' ? '그라운드' : '코트';
+      const toggle = `<div class="pt-tabs" role="tablist" aria-label="라인업 보기"><button type="button" class="pt-tab ${view === 'pitch' ? 'active' : ''}" role="tab" aria-selected="${view === 'pitch'}" data-act="lineup-view" data-view="pitch" data-match="${esc(m.id)}" data-testid="lineup-view-pitch">${toggleLabel}</button><button type="button" class="pt-tab ${view === 'table' ? 'active' : ''}" role="tab" aria-selected="${view === 'table'}" data-act="lineup-view" data-view="table" data-match="${esc(m.id)}" data-testid="lineup-view-table">대칭 표</button></div>`;
+      const bar = `<div class="pt-bar"><div class="pt-state"><span class="pt-badge ${badge.cls}" data-testid="pitch-badge">${esc(badge.text)}</span>${badge.sub ? `<span class="pt-badge-sub" data-testid="pitch-badge-sub">${esc(badge.sub)}</span>` : ''}</div>${toggle}</div>`;
+      if (view === 'table') {
+        // v3.3.22 대칭 2열 그대로
+        const tableHtml = symDetailLineupHtml(m, d) || '';
+        return `<div class="pt-view" data-view="table" data-testid="court-lineup" data-sport="${esc(model.sport)}" data-total-players="${model.total}" data-lineup-view="table">${bar}${tableHtml}</div>`;
+      }
+      return `<div class="pt-view" data-view="court" data-testid="court-lineup" data-sport="${esc(model.sport)}" data-total-players="${model.total}" data-lineup-view="court" data-variant="${model.variant}">${bar}${courtBoardHtml(m, model)}</div>`;
+    }
+  }
+  const loading = detailStateOf(m.id) === 'idle' && (m.sport === 'basketball' || m.sport === 'volleyball');
+  return courtEmptyHtml(m, loading ? 'loading' : (fallbackState || 'nodetail'));
+}
+// 데모(실데이터 로드 실패 시에만): 자동 생성 로스터도 같은 코트로
+function demoCourtLineupHtml(m, kind) {
+  const hr = ROSTERS[m.homeId] || [];
+  const ar = ROSTERS[m.awayId] || [];
+  if (!hr.length && !ar.length) return courtEmptyHtml(m, 'upcoming');
+  const sport = courtSportOf(m);
+  // 데모 로스터에는 득점 기록이 없어 항상 A안(평점 배지 없음)으로 깐다
+  const variant = 'A';
+  const model = courtModelBuild(m, null, variant, hr.slice(), ar.slice(), false);
+  const note = kind === 'finished' ? '* 데모 기준 라인업입니다.' : kind === 'live' ? '* 데모 시나리오 기준 라인업입니다.' : '* 데모 시나리오 기준 예상 라인업입니다.';
+  return `<div class="pt-view" data-view="court" data-testid="court-lineup" data-sport="${esc(sport)}" data-demo="1" data-total-players="${hr.length + ar.length}">${courtBoardHtml(m, model)}<p class="lineup-note">${esc(note)}</p></div>`;
 }
 
 function realStatsRows(m) {
@@ -7774,8 +8241,8 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = liveChatPanelHtml(m, sim);
   else if (tab === 'analysis') panel = homeTone ? matchInfoPanelHtml(m) + matchInfoLiveExtraHtml(m, sim) : (m.real ? realAnalysisPanelHtml(m, sim) : analysisPanelHtml(m, sim));
-  // v3.3.22 — 전 종목 대칭 2열: 축구 피치/대칭 표는 그대로, 농구·배구·야구는 대칭 표, 데모도 대칭 2열
-  else panel = `<div class="lineup-wrap${m.real ? ' lineup-wrap-fbl' : ''}" id="lineupBody" data-testid="live-lineup">${m.real ? (m.sport === 'football' ? footballLineupHtml(m) : boxScoreHtml(m)) : demoLineupHtml(m, 'live')}</div>`;
+  // v3.3.23 — 축구 피치/대칭 표는 그대로, 농구·배구·야구는 종목별 코트/그라운드, 데모도 코트
+  else panel = `<div class="lineup-wrap${m.real ? ' lineup-wrap-fbl' : ''}" id="lineupBody" data-testid="live-lineup">${m.real ? (m.sport === 'football' ? footballLineupHtml(m) : courtLineupHtml(m, 'nodetail')) : (m.sport === 'football' ? demoLineupHtml(m, 'live') : demoCourtLineupHtml(m, 'live'))}</div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   // v3.1.0 — 실데이터 경기는 시연 제어 대신 자동 갱신 안내를 붙인다
   const demoToggle = m.real
@@ -7848,7 +8315,7 @@ function renderFinished(m) {
     body = `<div class="room-panels room-panels-v3" data-tab="lineup">
     <section class="card${m.real ? ' card-fbl-lineup' : ''}" data-testid="finished-lineup">
       <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
-      <div class="lineup-wrap${m.real ? ' lineup-wrap-fbl' : ''}" id="lineupBody">${m.real ? (m.sport === 'football' ? footballLineupHtml(m) : boxScoreHtml(m)) : demoLineupHtml(m, 'finished')}</div>
+      <div class="lineup-wrap${m.real ? ' lineup-wrap-fbl' : ''}" id="lineupBody">${m.real ? (m.sport === 'football' ? footballLineupHtml(m) : courtLineupHtml(m, 'nodetail')) : (m.sport === 'football' ? demoLineupHtml(m, 'finished') : demoCourtLineupHtml(m, 'finished'))}</div>
     </section></div>`;
   } else {
     body = `<div class="room-panels room-panels-v3" data-tab="summary">

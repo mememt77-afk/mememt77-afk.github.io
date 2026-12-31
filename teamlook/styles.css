@@ -3994,3 +3994,47 @@ html[data-theme="dark"] .spt-st b { color: #E2EAF6; }
 .spt-title { display: flex; align-items: baseline; gap: 4px; min-width: 0; max-width: 100%; }
 .fbl-cell.is-away .spt-title { justify-content: flex-end; }
 .spt-title .fbl-name { min-width: 0; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.23 — 종목별 코트/경기장 전술판 (농구 · 배구 · 야구)
+   · 농구: 나무 마루 코트(세로 결 + 광택) · 배구: 실내 오렌지/블루 코트 + 네트 · 야구: 잔디 그라운드 + 다이아몬드
+   · 선수 노드·등번호 배지·이름 칩·득점 배지·팀 칩은 v3.3.21 피치(.pt-*) 토큰을 그대로 쓴다
+   ───────────────────────────────────────────────────────────────────────────── */
+.ct-board { background: #0D1424; }
+.ct-pitch { position: relative; width: 100%; overflow: hidden; }
+.ct-pitch.is-basketball {
+  background:
+    radial-gradient(120% 30% at 50% 0%, rgba(255, 255, 255, 0.2), transparent 70%),
+    radial-gradient(120% 30% at 50% 100%, rgba(110, 62, 18, 0.22), transparent 70%),
+    radial-gradient(80% 42% at 50% 50%, rgba(255, 255, 255, 0.12), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(128, 82, 34, 0.11) 0px, rgba(128, 82, 34, 0.11) 1.5px, transparent 1.5px, transparent 30px),
+    repeating-linear-gradient(90deg, #ECCC9F 0px, #E9C796 30px, #F0D4AB 30px, #E5BF8B 60px),
+    #E7C594;
+}
+.ct-pitch.is-volleyball {
+  background:
+    radial-gradient(120% 55% at 50% 50%, rgba(255, 255, 255, 0.08), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1.5px, transparent 1.5px, transparent 42px),
+    linear-gradient(180deg, #1B4E92, #0F3366);
+}
+.ct-pitch.is-baseball {
+  background:
+    radial-gradient(120% 60% at 50% 6%, rgba(255, 255, 255, 0.1), transparent 70%),
+    repeating-linear-gradient(180deg, #2F8E52 0px, #2F8E52 34px, #2A834B 34px, #2A834B 68px);
+}
+.ct-node .pt-jersey.ct-badge { font-size: 12.5px; }
+.ct-node .pt-jersey.ct-badge.is-pos { font-size: 10.5px; letter-spacing: 0.1px; }
+.ct-node .pt-jersey.ct-badge.is-ini { font-size: 13.5px; }
+.ct-pts { display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; padding: 0 6px; }
+.ct-pts i { font-style: normal; font-size: 8px; font-weight: 700; opacity: 0.92; margin-left: 1px; }
+.ct-wm { position: absolute; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.3; pointer-events: none; z-index: 1; max-width: 34%; }
+.ct-wm-logo { width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 42px; }
+.ct-wm-logo .emblem, .ct-wm-logo .emblem-real { width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; }
+.ct-wm-logo .emblem-real img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ct-wm-nm { font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; color: #5E3712; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ct-tchip.is-corner.is-home { left: 8px; transform: none; top: 8px; }
+.ct-tchip.is-corner.is-away { left: auto; right: 8px; transform: none; top: 8px; }
+.ct-tiers .ct-tier-lab { color: #93A6C5; font-weight: 700; }
+.ct-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 36px); z-index: 5; max-width: 84%; padding: 8px 12px; border-radius: 10px; background: rgba(8, 14, 27, 0.8); border: 1px solid rgba(255, 255, 255, 0.14); color: #E8EEFC; font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 700; text-align: center; line-height: 1.4; word-break: keep-all; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.ct-score .pt-st { white-space: nowrap; }
