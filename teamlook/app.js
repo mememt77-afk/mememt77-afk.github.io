@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.27';
+} from './data_source.js?v=3.3.28';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.27';
-import { teamKo } from './team_ko.js?v=3.3.27';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.28';
+import { teamKo } from './team_ko.js?v=3.3.28';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -29,9 +29,10 @@ import {
 // v3.3.24 — 경기 정보 통합 카드: 경기장 · 날씨 · 부상자(결장) 3장 → 1장 `경기 환경 · 결장` (전 종목 · 세로 공간 절약 · 정보 손실 0)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
+// v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 stroke-width 2.6 · 크기 20/18px · 밝은 톤으로 강화
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · 최종 통계 team_stats 전부 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 배열 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
-const APP_VERSION = '3.3.27';
+const APP_VERSION = '3.3.28';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -990,10 +991,11 @@ const ICONS = {
   medkit: '<rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M12 11v5M9.5 13.5h5"/>',
   users: '<circle cx="9" cy="8.5" r="3"/><path d="M3 20c.6-3 2.8-4.5 6-4.5s5.4 1.5 6 4.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 15.2c2.4.2 4 1.5 4.5 4.3"/>',
 };
-function ico(name, size = 20, cls = '') {
+function ico(name, size = 20, cls = '', strokeW = '') {
   const p = ICONS[name] || ICONS.dot;
   // v3.3.27 — 스티어링: 종목 단색 라인 아이콘 5개(축구·농구·배구·야구·하키)는 1.8 → 2.2 로 조금 더 굵게 통일 (16px에서도 또렷)
-  const sw = /^sport-/.test(name) ? '2.2' : '1.8';
+  // v3.3.28 — 리그 헤더 접기/펼치기 chevron·맨 위로 화살표는 strokeW 로 2.6 지정(더 두껍고 또렷하게)
+  const sw = strokeW || (/^sport-/.test(name) ? '2.2' : '1.8');
   return `<svg class="ico ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
 function sportIcon(sportId, size = 22) {
@@ -4047,7 +4049,8 @@ function feedSportHeadHtml(sg, st) {
     </div>`;
 }
 
-// v3.2.6 — 리그 접기/펴기 헤더: [리그로고/국기] 리그명 (N) [종목아이콘] [⌃/⌄] + 우측 ↑(맨 위로)
+// v3.2.6 — 리그 접기/펴기 헤더: [리그로고/국기] 리그명 (N) [⌃/⌄] + 우측 ↑(맨 위로)
+// v3.3.28 — 오른쪽 화살표 옆 중복 종목 아이콘 제거 · 화살표(⌃/⌄·↑) 굵기 2.6 · 크기 20/18px 로 강화
 function feedLeagueHeadHtml(g, st, sport) {
   const key = feedLeagueKey(st, g.leagueId);
   const collapsed = feedLeagueCollapsed(st, g.leagueId);
@@ -4060,9 +4063,9 @@ function feedLeagueHeadHtml(g, st, sport) {
   return `<div class="feed-lg-head${collapsed ? ' is-collapsed' : ''}" data-testid="feed-lg-head-${esc(st)}-${esc(g.leagueId)}" data-league="${esc(g.leagueId)}" data-status="${esc(st)}" data-n="${g.matches.length}" data-collapsed="${collapsed ? '1' : '0'}">
       <button class="feed-lg-toggle" type="button" data-act="feed-lg-toggle" data-key="${esc(key)}" aria-expanded="${collapsed ? 'false' : 'true'}" aria-label="${esc(g.name)} ${g.matches.length}경기 ${collapsed ? '펼치기' : '접기'}" data-testid="feed-lg-toggle-${esc(st)}-${esc(g.leagueId)}">
         <span class="feed-lg-title">${logo}<span class="feed-lg-name">${esc(g.name)}</span><em class="feed-lg-n" data-testid="feed-lg-n-${esc(st)}-${esc(g.leagueId)}">(${g.matches.length})</em></span>
-        <span class="feed-lg-side">${sportIcon(sport, 15)}${ico('chevron', 14, collapsed ? 'feed-lg-chev' : 'feed-lg-chev is-open')}</span>
+        <span class="feed-lg-side">${ico('chevron', 20, collapsed ? 'feed-lg-chev' : 'feed-lg-chev is-open', '2.6')}</span>
       </button>
-      <button class="feed-lg-top" type="button" data-act="scroll-top" aria-label="맨 위로" data-testid="feed-lg-top-${esc(st)}-${esc(g.leagueId)}">${ico('arrowUp', 14)}</button>
+      <button class="feed-lg-top" type="button" data-act="scroll-top" aria-label="맨 위로" data-testid="feed-lg-top-${esc(st)}-${esc(g.leagueId)}">${ico('arrowUp', 18, '', '2.6')}</button>
     </div>`;
 }
 

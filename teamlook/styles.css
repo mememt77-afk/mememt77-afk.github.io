@@ -3505,22 +3505,21 @@ html[data-theme="dark"] .fd-today.is-today { background: #1B2A44; border-color: 
 html[data-theme="dark"] .fd-simple { border-color: #8AB0F0; color: #8AB0F0; }
 html[data-theme="dark"] .fd-simple.on { background: #8AB0F0; border-color: #8AB0F0; color: #0E1420; }
 
-/* 2) 리그 접기/펴기 헤더 — [로고/국기] 리그명 (N) [종목아이콘] [⌃/⌄]  + 우측 [↑] */
+/* 2) 리그 접기/펴기 헤더 — [로고/국기] 리그명 (N) [⌃/⌄]  + 우측 [↑] (v3.3.28 — 중복 종목 아이콘 제거 · 화살표 굵기 2.6·20/18px·밝은 톤) */
 .feed-lg-head { display: flex; align-items: center; gap: 6px; margin: 2px 0 -1px; padding: 4px 0 0; border-top: 1px solid var(--feed-line); }
 .feed-sport-head + .feed-group .feed-lg-head { border-top: none; padding-top: 0; margin-top: 0; }
 .feed-lg-toggle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 2px 2px; border: none; background: transparent; color: inherit; text-align: left; border-radius: 8px; }
 .feed-lg-toggle:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
-.feed-lg-side { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--sub); }
-.feed-lg-side .ico { width: 14px; height: 14px; }
-.feed-lg-side .fd-sport-ico { color: var(--sub); opacity: 0.9; }
-.feed-lg-chev { transform: rotate(90deg); transition: transform 0.15s ease; color: var(--sub); }
+.feed-lg-side { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--feed-ink); }
+.feed-lg-side .ico { width: 20px; height: 20px; stroke-width: 2.6; }
+.feed-lg-chev { transform: rotate(90deg); transition: transform 0.15s ease; color: var(--feed-ink); stroke-width: 2.6; }
 .feed-lg-chev.is-open { transform: rotate(-90deg); }
 .feed-lg-n { flex: 0 0 auto; margin-left: 0; padding: 0; border: none; background: transparent; border-radius: 0; font-style: normal; font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; color: var(--sub); font-variant-numeric: tabular-nums; line-height: 1.3; }
 html[data-theme="dark"] .feed-lg-n { background: transparent; }
-.feed-lg-top { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--feed-line); background: var(--card); color: var(--sub); }
-.feed-lg-top .ico { width: 14px; height: 14px; }
+.feed-lg-top { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 999px; border: 1.5px solid var(--line-strong, #D7DCE2); background: var(--card); color: var(--feed-ink); }
+.feed-lg-top .ico { width: 18px; height: 18px; stroke-width: 2.6; }
 .feed-lg-top:active { background: var(--soft); }
-html[data-theme="dark"] .feed-lg-top { background: #16202F; border-color: #2A3650; }
+html[data-theme="dark"] .feed-lg-top { background: #1B2A44; border-color: #3E5275; color: #E6EDF8; }
 .feed-group.is-collapsed { padding-bottom: 2px; }
 
 /* 3) 종료 카드 — 승리 팀 점수 강조 + 가운데 상태 배지(홈승/무/홈패 · 농구·배구·야구는 홈승/원정승) */
@@ -3566,6 +3565,8 @@ html[data-theme="dark"] .fc-badge { background: #5B6676; color: #F4F7FB; }
 /* 6) 우측 하단 플로팅 ↑ 버튼(스크롤 내려갔을 때만) — 탭바 바로 위 · 작고 방해 안 되게 */
 .scroll-top-fab { position: fixed; z-index: 38; right: calc(max(0px, (100vw - var(--tl-shell-w, 520px)) / 2) + 14px); bottom: calc(var(--tl-tabbar-h, 58px) + env(safe-area-inset-bottom, 0px) + 14px); width: 38px; height: 38px; padding: 0; border-radius: 999px; border: 1px solid var(--feed-line, var(--line)); background: var(--card); color: var(--feed-ink, var(--ink)); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(16, 33, 58, 0.18); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; }
 .scroll-top-fab.show { opacity: 0.94; transform: translateY(0); pointer-events: auto; }
+/* v3.3.28 — 플로팅 맨 위로 화살표도 더 두껍고 크게(2.6 · 20px) */
+.scroll-top-fab .ico { width: 20px; height: 20px; stroke-width: 2.6; }
 body[data-view="match"] .scroll-top-fab, body[data-view="search"] .scroll-top-fab { display: none; }
 html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E3D57; color: #E6EDF8; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
 

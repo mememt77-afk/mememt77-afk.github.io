@@ -1,4 +1,4 @@
-<!-- TEAMLOOK SPORTS v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽 -->
+<!-- TEAMLOOK SPORTS v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 굵기 2.6 · 20/18px 밝은 톤 -->
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -30,7 +30,7 @@
       syncVh();
     })();
   </script>
-  <meta name="app-version" content="3.3.27">
+  <meta name="app-version" content="3.3.28">
   <meta name="description" content="TEAMLOOK SPORTS — 국내 4대 종목 일정, 실시간 스코어·문자중계, 예정 경기 프리뷰와 공식 순위표">
   <title>TEAMLOOK SPORTS</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -38,7 +38,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="preload" href="./fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=3.3.27">
+  <link rel="stylesheet" href="./styles.css?v=3.3.28">
 </head>
 <body data-view="home" data-route="home">
   <div class="app-shell" id="appShell" data-ready="0">
@@ -51,7 +51,7 @@
     </div>
     <main class="view" id="view" tabindex="-1"></main>
     <!-- v3.2.6 — 우측 하단 플로팅 ↑ (스크롤 내려갔을 때만 표시 · app.js updateScrollTopFab) -->
-    <button class="scroll-top-fab" id="scrollTopFab" type="button" data-act="scroll-top" aria-label="맨 위로" aria-hidden="true" tabindex="-1" data-testid="scroll-top-fab"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <button class="scroll-top-fab" id="scrollTopFab" type="button" data-act="scroll-top" aria-label="맨 위로" aria-hidden="true" tabindex="-1" data-testid="scroll-top-fab"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <nav class="tabbar" id="tabbar" aria-label="주요 메뉴"></nav>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <div class="sheet-backdrop" id="sheetBackdrop" hidden>
@@ -59,6 +59,6 @@
     </div>
   </div>
   <noscript>TEAMLOOK SPORTS는 자바스크립트가 필요합니다.</noscript>
-  <script type="module" src="./app.js?v=3.3.27"></script>
+  <script type="module" src="./app.js?v=3.3.28"></script>
 </body>
 </html>
