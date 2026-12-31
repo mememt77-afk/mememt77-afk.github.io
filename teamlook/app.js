@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.23';
-import { teamKo } from './team_ko.js?v=3.3.23';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.24';
+import { teamKo } from './team_ko.js?v=3.3.24';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,10 +25,10 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
-// v3.3.23 — 종목별 코트/경기장 전술판: 농구 나무 마루 코트(5 vs 5) · 배구 실내 코트(6 vs 6, 네트) · 야구 다이아몬드(9포지션) + [코트 | 대칭 표] 토글 · A안(예정·진행 중)/B안(종료·득점 배지)
+// v3.3.24 — 경기 정보 통합 카드: 경기장 · 날씨 · 부상자(결장) 3장 → 1장 `경기 환경 · 결장` (전 종목 · 세로 공간 절약 · 정보 손실 0)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.23';
+const APP_VERSION = '3.3.24';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -6369,9 +6369,7 @@ function upcomingPreviewPanelHtml(m) {
       ${upcomingH2hCardHtml(m)}
       ${upcomingFormCardHtml(m)}
       ${upcomingRankCardHtml(m)}
-      ${matchInfoVenueCardHtml(m)}
-      ${matchInfoWeatherCardHtml(m)}
-      ${matchInfoInjuriesCardHtml(m)}
+      ${matchInfoEnvCardHtml(m)}
       ${matchInfoLineupCardHtml(m)}`;
   }
   // 데모 데이터(실데이터 로드 실패 시에만): 기존 분석 카드 유지 (승부 예상 · 응원톡 없음)
@@ -6395,12 +6393,7 @@ function upcomingPreviewPanelHtml(m) {
         .map(([date, hid, aid, hs, as]) => `<li class="h2h-row"><span class="h2h-date">${esc(String(date).slice(2).replace(/-/g, '.'))}</span><span class="h2h-team l ${hs > as ? 'win' : ''}">${esc(TEAMS[hid].short)}</span><span class="h2h-score">${hs} : ${as}</span><span class="h2h-team r ${as > hs ? 'win' : ''}">${esc(TEAMS[aid].short)}</span></li>`)
         .join('')}</ul>
     </section>
-    <section class="card" data-testid="preview-injuries">
-      <div class="card-head"><h2>부상 · 결장 · 출장정지</h2><span class="sub">최신 소식</span></div>
-      <ul class="injury-list">${pv.injuries
-        .map(([tid, name, status, reason, source, date]) => `<li class="injury-row"><div class="inj-top"><span class="inj-tag ${injuryClass(status)}">${esc(status)}</span><strong>${esc(name)}</strong><span class="inj-team">${esc(TEAMS[tid].short)}</span></div><p class="inj-reason">${esc(reason)}</p><p class="inj-src">출처 · ${esc(source)} <span>(${esc(date)})</span></p></li>`)
-        .join('')}</ul>
-    </section>`;
+    ${matchInfoEnvCardHtml(m)}`;
 }
 
 // v3.0.8 — 예정 경기방: 분석 / 승부 예상 / 라인업 / 응원톡 4탭
@@ -10064,63 +10057,90 @@ function realAnalysisPanelHtml(m, sim) {
 // v3.2.3 — 홈 경유 경기 상세 `경기 정보` 탭
 //   · 경기장 · 날씨 · 부상자 · 예상 라인업을 깔끔하게 표시한다 (AI 프리뷰·예측 문구 없음)
 //   · v3.2.7 — 진행 중·종료 경기에 detail.firsts(첫 득점·첫 3점·첫 자유투)가 있으면 맨 위에 `경기 첫 기록` 카드를 먼저 보여 준다 (없으면 숨김)
+//   · v3.3.24 — 경기장 · 날씨 · 부상자(결장) 3장 카드를 1장(`경기 환경 · 결장`)으로 통합 (전 종목 · 세로 공간 절약 · 정보 손실 0)
 //   · 실데이터가 없거나 아직 발표 전인 항목은 지어내지 않고 그대로 안내한다
 // ─────────────────────────────────────────────────────────────────────────────
-function matchInfoVenueCardHtml(m) {
+// v3.3.24 — 경기장 · 날씨 · 부상자(결장)를 1개의 컴팩트 통합 카드로 묶는다 (세로 공간 절약 · 기존 정보 손실 0)
+//   · 상단 2열: 경기장(구장명·국가) | 날씨(실내 종목은 '실내 경기장' · 실외는 실제 날씨 또는 미제공)
+//   · 구분선 아래: 부상자 · 결장 (등록 명단은 홈 | 원정 대칭 2열 · 없으면 최근 뉴스 헤드라인 · 없으면 '확인된 결장자 없음' 한 줄)
+function matchInfoEnvCardHtml(m) {
   const venue = m && m.venue ? String(m.venue).trim() : '';
-  const sub = m && m.country && m.country !== '월드' ? String(m.country) : '';
-  return `<section class="card mi-card" data-testid="mi-card-venue">
-    <div class="card-head"><h2><span class="mi-head-ico">${ico('flag', 15)}</span>경기장</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>
-    ${venue
-      ? `<p class="mi-value" data-testid="mi-venue-name"><span class="mi-ico">${ico('flag', 16)}</span><strong>${esc(venue)}</strong></p>`
-      : `<p class="mi-empty" data-testid="mi-venue-empty">경기장 정보 미제공</p>`}
-  </section>`;
-}
-
-function matchInfoWeatherCardHtml(m) {
-  // 실내 종목(농구·배구)은 실내 경기장으로 명시 · 실외 종목(축구·야구)은 실제 날씨 데이터가 있을 때만 표시
+  const country = m && m.country && m.country !== '월드' ? String(m.country) : '';
   const indoor = m.sport === 'basketball' || m.sport === 'volleyball';
   const sportTxt = SPORT_NAME[m.sport] || '';
-  if (indoor) {
-    return `<section class="card mi-card" data-testid="mi-card-weather">
-      <div class="card-head"><h2><span class="mi-head-ico">${ico('sun', 15)}</span>날씨</h2><span class="sub">${esc(sportTxt)} · 실내</span></div>
-      <p class="mi-value" data-testid="mi-weather-indoor"><span class="mi-ico">${ico('sun', 16)}</span><strong>실내 경기장</strong></p>
-    </section>`;
-  }
-  const w = m.weather && typeof m.weather === 'object' ? m.weather : null;
-  const wText = w
-    ? [w.text, w.temp != null ? `${fmtNum(w.temp)}°` : ''].filter(Boolean).join(' · ')
-    : (m.weatherText ? String(m.weatherText) : '');
-  return `<section class="card mi-card" data-testid="mi-card-weather">
-    <div class="card-head"><h2><span class="mi-head-ico">${ico('sun', 15)}</span>날씨</h2><span class="sub">${esc(sportTxt)} · 실외</span></div>
-    ${wText
-      ? `<p class="mi-value" data-testid="mi-weather-value"><span class="mi-ico">${ico('sun', 16)}</span><strong>${esc(wText)}</strong></p>`
-      : `<p class="mi-empty" data-testid="mi-weather-empty">날씨 정보 미제공</p>`}
-  </section>`;
-}
+  const weatherSub = `${sportTxt ? `${sportTxt} · ` : ''}${indoor ? '실내' : '실외'}`;
+  const weatherVal = indoor
+    ? `<p class="mi-env-val" data-testid="mi-weather-indoor"><strong>실내 경기장</strong></p>`
+    : (() => {
+        const w = m.weather && typeof m.weather === 'object' ? m.weather : null;
+        const wText = w
+          ? [w.text, w.temp != null ? `${fmtNum(w.temp)}°` : ''].filter(Boolean).join(' · ')
+          : (m.weatherText ? String(m.weatherText) : '');
+        return wText
+          ? `<p class="mi-env-val" data-testid="mi-weather-value"><strong>${esc(wText)}</strong></p>`
+          : `<p class="mi-env-val is-empty" data-testid="mi-weather-empty">날씨 정보 미제공</p>`;
+      })();
 
-function matchInfoInjuriesCardHtml(m) {
+  // 부상자 · 결장: 등록 명단(홈 | 원정 대칭 2열) → 최근 뉴스 헤드라인 → 한 줄 안내
   const list = m.preview && Array.isArray(m.preview.injuries) ? m.preview.injuries.filter(Boolean) : [];
   const ag = agencyInfoOf(m);
   const news = !list.length && ag && Array.isArray(ag.injuriesNews) ? ag.injuriesNews.filter((x) => x && x.title) : [];
-  const inner = list.length
-    ? `<ul class="injury-list" data-testid="mi-injuries-list">${list
-        .map(([tid, name, status, reason]) => `<li class="injury-row">
-          <div class="inj-top"><span class="inj-tag ${injuryClass(status)}">${esc(status)}</span><strong>${esc(name)}</strong>${TEAMS[tid] ? `<span class="inj-team">${esc(TEAMS[tid].short)}</span>` : ''}</div>
-          ${reason ? `<p class="inj-reason">${esc(reason)}</p>` : ''}
-        </li>`)
-        .join('')}</ul>`
-    : news.length
-      ? `<ul class="injury-list" data-testid="mi-injuries-list">${news
-          .map((x) => `<li class="injury-row">
+  const injRow = ([tid, name, status, reason, source, date], withTeam) => `<li class="injury-row">
+        <div class="inj-top"><span class="inj-tag ${injuryClass(status)}">${esc(status)}</span><strong>${esc(name)}</strong>${withTeam && TEAMS[tid] ? `<span class="inj-team">${esc(TEAMS[tid].short)}</span>` : ''}</div>
+        ${reason ? `<p class="inj-reason">${esc(reason)}</p>` : ''}
+        ${source || date ? `<p class="inj-src">출처 · ${esc(source || '')}${date ? ` (${esc(date)})` : ''}</p>` : ''}
+      </li>`;
+  let injSub = '';
+  let injInner = '';
+  if (list.length) {
+    const homeRows = list.filter((x) => x[0] === m.homeId);
+    const awayRows = list.filter((x) => x[0] === m.awayId);
+    const otherRows = list.filter((x) => x[0] !== m.homeId && x[0] !== m.awayId);
+    if (homeRows.length || awayRows.length) {
+      const ht = TEAMS[m.homeId] || {};
+      const at = TEAMS[m.awayId] || {};
+      const col = (side, team, rows) => `<div class="mi-inj-col is-${side}" data-testid="mi-inj-${side}">
+          <div class="mi-inj-colhead"><span>${esc(team.short || team.name || '')}</span></div>
+          ${rows.length
+            ? `<ul class="injury-list">${rows.map((r) => injRow(r, false)).join('')}</ul>`
+            : `<p class="mi-env-none" data-testid="mi-inj-${side}-none">확인된 결장자 없음</p>`}
+        </div>`;
+      injInner = `<div class="mi-inj-grid" data-testid="mi-injuries-list">${col('home', ht, homeRows)}${col('away', at, awayRows)}</div>${otherRows.length ? `<ul class="injury-list mi-inj-other">${otherRows.map((r) => injRow(r, true)).join('')}</ul>` : ''}`;
+    } else {
+      injInner = `<ul class="injury-list" data-testid="mi-injuries-list">${otherRows.map((r) => injRow(r, true)).join('')}</ul>`;
+    }
+  } else if (news.length) {
+    injSub = '최근 뉴스 헤드라인 · 공식 명단 아님';
+    injInner = `<ul class="injury-list" data-testid="mi-injuries-list">${news
+      .map((x) => `<li class="injury-row">
           <div class="inj-top"><span class="inj-tag doubt">뉴스</span><strong>${esc(x.title)}</strong>${x.publisher ? `<span class="inj-team">${esc(x.publisher)}</span>` : ''}</div>
           <p class="inj-reason">${esc(x.date || '')}${x.link ? ` · <a class="inj-link" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">기사 보기</a>` : ''}</p>
         </li>`)
-          .join('')}</ul>`
-      : `<p class="mi-empty" data-testid="mi-injuries-empty">등록된 부상자 정보 없음</p>`;
-  return `<section class="card mi-card" data-testid="mi-card-injuries">
-    <div class="card-head"><h2><span class="mi-head-ico">${ico('medkit', 15)}</span>부상자</h2>${news.length ? '<span class="sub">최근 뉴스 헤드라인 · 공식 명단 아님</span>' : ''}</div>
-    ${inner}
+      .join('')}</ul>`;
+  } else {
+    injInner = `<p class="mi-empty" data-testid="mi-injuries-empty">확인된 결장자 없음</p>`;
+  }
+
+  return `<section class="card mi-card mi-card-env" data-testid="mi-card-env">
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('flag', 15)}</span>경기 환경 · 결장</h2></div>
+    <div class="mi-env-top">
+      <div class="mi-env-item is-venue" data-testid="mi-env-venue">
+        <div class="mi-env-k"><span class="mi-ico">${ico('flag', 13)}</span><span>경기장</span></div>
+        ${venue
+          ? `<p class="mi-env-val" data-testid="mi-venue-name"><strong>${esc(venue)}</strong></p>`
+          : `<p class="mi-env-val is-empty" data-testid="mi-venue-empty">경기장 정보 미제공</p>`}
+        ${country ? `<div class="mi-env-sub" data-testid="mi-venue-country">${esc(country)}</div>` : ''}
+      </div>
+      <div class="mi-env-item is-weather" data-testid="mi-env-weather">
+        <div class="mi-env-k"><span class="mi-ico">${ico('sun', 13)}</span><span>날씨</span></div>
+        ${weatherVal}
+        <div class="mi-env-sub" data-testid="mi-weather-sub">${esc(weatherSub)}</div>
+      </div>
+    </div>
+    <div class="mi-env-inj" data-testid="mi-env-injuries">
+      <div class="mi-env-inj-head"><div class="mi-env-k"><span class="mi-ico">${ico('medkit', 13)}</span><span>부상자 · 결장</span></div>${injSub ? `<span class="sub">${esc(injSub)}</span>` : ''}</div>
+      ${injInner}
+    </div>
   </section>`;
 }
 
@@ -10191,7 +10211,7 @@ function matchInfoPanelHtml(m) {
   if (effectiveStatus(m) !== 'upcoming') requestMatchDetail(m);
   // v3.2.7 — 홈 경기 정보 탭 맨 위에 실제 '경기 첫 기록'(첫 득점·첫 3점·첫 자유투) — 진행 중·종료 농구에 detail.firsts 가 있을 때만, 없으면 카드 숨김
   const firsts = effectiveStatus(m) !== 'upcoming' ? detailFirstsCardHtml(m) : '';
-  return `${firsts}${matchInfoVenueCardHtml(m)}${matchInfoWeatherCardHtml(m)}${matchInfoInjuriesCardHtml(m)}${matchInfoLineupCardHtml(m)}`;
+  return `${firsts}${matchInfoEnvCardHtml(m)}${matchInfoLineupCardHtml(m)}`;
 }
 
 // v3.2.3 — LIVE 경기의 실제 팀 통계·주요 기록이 있을 때만 경기 정보 아래에 덧붙인다 (없으면 아무것도 표시하지 않음)
