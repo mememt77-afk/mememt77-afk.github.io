@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T19:48:24Z",
+ "updatedAt": "2026-12-31T00:46:54Z",
  "sources": {
   "news": "Google News KR RSS",
   "highlight": "YouTube 공식 채널 RSS",
@@ -9,8 +9,8 @@
   "news": 40,
   "highlight": 12,
   "total": 52,
-  "newsWithImage": 36,
-  "newsFallbackImage": 4,
+  "newsWithImage": 37,
+  "newsFallbackImage": 3,
   "bySport": {
    "football": {
     "news": 8,
@@ -36,92 +36,92 @@
  },
  "items": [
   {
-   "id": "news-7975f5d51b",
+   "id": "news-fcc3d25c0f",
    "sport": "football",
    "type": "news",
-   "title": "K리그2 파주, ‘임금 체불’로 한 시즌만에 퇴출",
-   "source": "동아일보",
-   "publishedAt": "2026-12-30T19:30:00Z",
-   "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5hbTRHSzFOZzJnSkpWbEtYc2hCTEcyNUVneElGZ3ZrR1VDUFBBc0J5eWRvTEwwYm1XN0ZjdXNnOG9JTVFOY3RjQW9vYzZieFBqYWQ0MV9QUWR3ZS16X0U5SEMyYzRxbFhpcWxB0gFmQVVfeXFMT19DMnRnOTRPeEVUcHEwVmNMUUVfZ1pxY3dVcFdpMk9oZFpXdlo2MXE1M1pEdHNsS25yOC1BUnZadHlTTmd5dDNLeVBxYm1iM0wzVkFUOXdNRTFiYVo3M3dhemt2ZXF3?oc=5",
+   "title": "[프로축구] 이승우, 17억6000만원으로 K리그1 '연봉킹'...외국인 1위는 세징야",
+   "source": "뉴스핌",
+   "publishedAt": "2026-12-31T00:43:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBuMW5MNXVBbUE5SVdjdjl5eWdCVGNZd2pEZkdlQ0hTN0QwTEtSakp1dTI5UGppTjFKVGhYYU1rTFJhVWJrU2p4UmMyQWZyeUFLSmNJS3FrRUtQS0c4?oc=5",
    "summary": "",
-   "image": "https://dimg.donga.com/wps/NEWS/IMAGE/2026/12/31/135295606.1.jpg"
+   "image": "https://img.newspim.com/news/2026/12/31/2612310942443271_737_tc.jpg"
   },
   {
-   "id": "news-a34df19750",
+   "id": "news-d909e8ce4e",
    "sport": "football",
    "type": "news",
-   "title": "K리그 첫 퇴출에 연봉 축소도 시끌…내실 부족 드러난 프로스포츠",
-   "source": "서울신문",
-   "publishedAt": "2026-12-30T18:23:50Z",
-   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1BcTR5YVhLOFJnS3lwODVOaGRjaE9Ib2puYVBXekY5c0xTcjg0LXhzZFo5b2RxU3ZGZEhPR0NaOEU4cHZubVB1ckVycW1KTXIzNHRCdmNLeHBlVDlwYl9ubzZOZHFYaEEycnJ1UA?oc=5",
+   "title": "파주 프런티어, 창단 첫 프로시즌 만에 K리그 퇴출…김포FC는 조건부 생존",
+   "source": "글로벌이코노믹",
+   "publishedAt": "2026-12-31T00:37:53Z",
+   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOU2tOYkRsWHdQM3N2N1RhY2ZrSFBWYjZ1MGVReV9pRi1ZVXB6Y2h0ZnVtanJGa190Zk95dDR3di13OVpETElad1Rxa0RZNVBrN0o3b3ZBeklxVlVDWFhuTlo5TExLZ0xycmRVNHlfOU5GcjRLZVZTTk1aRGtDOWpVWXRidw?oc=5",
    "summary": "",
-   "image": "https://img.seoul.co.kr//img/upload/2026/12/30/SSC_20261230233144_O2.jpg"
+   "image": "https://nimage.g-enews.com/phpwas/restmb_allidxmake.php?idx=5&simg=202612310937140281020ae620e8610625224987.jpg"
   },
   {
-   "id": "news-215d110a71",
+   "id": "news-873ce1a195",
    "sport": "football",
    "type": "news",
-   "title": "‘임금 체불’ 파주, 내년 K리그 못 뛴다",
-   "source": "국민일보",
-   "publishedAt": "2026-12-30T16:06:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1NWmdoazB1UDF5Nk5PZ0llb2FXQXI5N3pTdFU3cGNFN1JhU0FQTjFRUmNtbS1rNjRJRkFNR05iYVdaQWNwYjV0a2loSGo2UFdyY1h3anBtX3M?oc=5",
+   "title": "[축구] 기성용, 계약 끝난 K리그1 포항과 결별",
+   "source": "천지일보",
+   "publishedAt": "2026-12-31T00:34:39Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBfNmpPaHJ0QjA4S0cyNFNKenFRNWZPdHdreFItTEFjbUJ5THlZYm9QQU1nSmxhRjRxZlAyRHJ6eVJFTXpFZ3RZX0ZQS1ZiMlJiUWw4YXIzUEQxNkFmdHZEWXI2NlBXR2NuSGc?oc=5",
    "summary": "",
-   "image": "https://3f3bm4nnaefgwrtq8izg16625.edge.naverncp.com/data2/content/image/2026/12/30/.cache/512/20261230500706.jpg"
+   "image": "https://cdn.newscj.com/news/thumbnail/202612/3462250_3595625_2726_v150.jpg"
   },
   {
-   "id": "news-2cf1abdca8",
+   "id": "news-73069ec48c",
    "sport": "football",
    "type": "news",
-   "title": "[IN PRESS] ‘선수단 임금 8억 4000만원 체불’ 파주, K리그 라이선스 박탈…연맹은 “7일 이내 재심 가능”(일문일답)",
-   "source": "인터풋볼",
-   "publishedAt": "2026-12-30T15:25:00Z",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE84S2N1cWJCeDhnV0EyVG1tWXF1aTItbkNCTVlXYy1MMDB4eC1QNEpzTFcxdEVBendNd1VCQ182Mlp1ejVGUFZNUnVoQ0tiN3AyUzRVX1BwQXhvc0RycUxzQlpqOWlhWTJObGdpbC1Cb3dpTHNE?oc=5",
+   "title": "서울, 대전보다 66억 덜 쓰고 K리그 제패…국내 연봉 1위 이승우",
+   "source": "연합뉴스",
+   "publishedAt": "2026-12-31T00:30:08Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBTTmJuUjRaMFdlbHJGUGduRzByYUtwdEFYajBOUThuZGJUaFdSajREbkJTaWlXM25mM1FLbzFNS1hMU0pLZkFCV0NXMG1WNWJMQTBXZTgxbFNlYm_SAWBBVV95cUxOY0NRemZMQ0lNaVRwX2JGTERvNGZUNFZHc3B5V1p3dkpOLWJqbFh0SDZLbjJpbWdWa3kxVlJsM3dYWnBaUXh1clBfaEE4QlZxQjY2MmFubUlzdGlQb2UtWGg?oc=5",
    "summary": "",
-   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202612/701827_839023_320_v150.jpg"
+   "image": "https://img9.yna.co.kr/photo/yna/YH/2026/11/28/PYH2026112803900001300_P4.jpg"
   },
   {
-   "id": "news-914af84520",
+   "id": "news-dc9009c4d6",
    "sport": "football",
    "type": "news",
-   "title": "8억 체불 파주, 1년 만에 프로 퇴출…K리그 사상 첫 라이선스 취소",
-   "source": "노컷뉴스",
-   "publishedAt": "2026-12-30T15:10:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1QUlhEUi1rM2swZV9zeDNmaXFjME5mU3o5eUQ0aEwwNW5BM0RRZ2xabC0xMzVYdGFhOG1STko2dDJaZ3V3LWNTR09nVFFoUjdDa2s3aDRRdG1rMmFRZjY3MVZ3?oc=5",
+   "title": "이승우, 17억6000만원 K리그 연봉킹…외국인 1위는 세징야 20억원",
+   "source": "뉴시스",
+   "publishedAt": "2026-12-31T00:27:23Z",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBLVHhHQi0xQjExcW1ZbnFBYUtEVmFmUjEzTUY5UDRzN1dmdlVPU0p0bmdFLTJ2OE85R1ZyV0R2VG9oajRwUWUzeDUtamhhYlpXNVVXZ3hISWk4RmRWVF9kdNIBeEFVX3lxTE1PSUlFOUtGMTM4V0xhdUlhZHZBQy10VHJnNVZ4Nk01TDhjMXVfNGVMd2lrejE4TWRUS3h6cEllMFFlZVhMa00yU3BMOFZLQjZQaHpXYllobVQ5b0o4bnRITmJOekVhS0NPVU9IbHBWY3Zwc3VKNktrdg?oc=5",
    "summary": "",
-   "image": "https://file2.nocutnews.co.kr/newsroom/image/2026/12/30/202612302300457882_0.jpg"
+   "image": "https://img1.newsis.com/2026/11/25/NISI20261125_0002302576_web.jpg"
   },
   {
-   "id": "news-de00f5e2a6",
+   "id": "news-126026aa66",
    "sport": "football",
    "type": "news",
-   "title": "골이 안 됐는데 4000만 원이 모였다...K리그의 아름다운 '역발상' [박순규의 창]",
-   "source": "더팩트",
-   "publishedAt": "2026-12-30T15:00:03Z",
-   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB1MDNqNjRmRmdSbXU3Wkt0b3ZTdDhkR0F1a0RRVVFsNDhFN1ZxSlQzNHROSnRPYnY1RVFyTWxaYTRaN29oVVJhc3Z2czZwb09Cc1RiMVZLcGLSAVNBVV95cUxNUUMwaHRWa2dwUHI2ZERNZFBDR0gwWWFXUHJaN2NERzZRYUFJdjl6aU1uMkktN05aMlVrd3NoYk9jN0ZKUzVVZHlZWkVpUFNNSy1ESQ?oc=5",
+   "title": "K리그 선수 ‘연봉 1위’ 공개됐다… 17억 원 넘게 받은 전북 이승우, K리그1 연봉킹 등극→ K리그2는 20억 5,000만 원 세징야",
+   "source": "베스트일레븐",
+   "publishedAt": "2026-12-31T00:23:58Z",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFA1THJieTFJUF94UWhpdzh4eDVhTnloZ01PM2MtOVhWLWNIaHNDYVdsQlZjQ09FWU9vX3Fmem92MDZIcVFZM2tjV2FWTlFjZzNHYTV5N1JMMkp4N2ZVQldpcTV0QlBDeGFoWDRsRlBB?oc=5",
    "summary": "",
-   "image": "https://img.tf.co.kr/article/home/2026/12/30/20265685179859979100.jpg"
+   "image": "https://cdn.besteleven.com/news/photo/202612/315357_248397_2318.jpg"
   },
   {
-   "id": "news-37fb5a7cdc",
+   "id": "news-c6f64de07a",
    "sport": "football",
    "type": "news",
-   "title": "'임금 체불' 파주FC, 2027시즌 K리그 라이선스 취소",
-   "source": "아시아뉴스통신",
-   "publishedAt": "2026-12-30T15:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE0xUnVDdWhhNzN0c1BlRzhhcUxkVlp0V1o3T0M4TG8zUEp6SXRGNWhzZDVTNl9NcGdFVGRFSkFtOFdFcTZDZjhQdWFHc0hvMU54ekgyb0NCWUZjYlJM?oc=5",
+   "title": "K리그1 우승 차지한 서울, 연봉 순위에서는 4위… 대전보다 66억원 덜 썼다",
+   "source": "문화일보",
+   "publishedAt": "2026-12-31T00:20:12Z",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5XT29nU3ZMbXBpS01MZ1ltREtiaW54a2g0YzhieXZKY0drNWFkeUFGaWJwbnlHWUNIX3RJYV9Da1VZcUQxUU0yYTZLNGNES0Fl?oc=5",
    "summary": "",
-   "image": "https://www.anewsa.com/news_images/2026/12/18/mark/20261218205737.jpg"
+   "image": "https://wimg.munhwa.com/news/cms/2026/12/31/news-p.v1.20261231.01df819cf5554eb7b0ad62bca2376f88_R.jpg"
   },
   {
-   "id": "news-dbc3163dda",
+   "id": "news-fb3b7980d0",
    "sport": "football",
    "type": "news",
-   "title": "’임금 체불’ 파주FC K리그2 퇴출…김포FC는 ’조건부 생존’",
-   "source": "연합뉴스TV",
-   "publishedAt": "2026-12-30T14:35:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE4tc040TW43YURibkF1RTRVb3BFNGFPanZ2Y3owZGRvM3A5YWxrQjNPQ3lva2J4VE9YR0NPeC0tSFhDYkNNYWV1MDVxdG1rSUd6VDhYRVVheFh1WG92MjY0UlZtNkdQSWc?oc=5",
+   "title": "[공식발표] '17억 6천' 이승우, 2년 연속 K리그 연봉킹! 2026시즌 K리그 연봉 현황... 외인 1위 세징야",
+   "source": "풋볼리스트",
+   "publishedAt": "2026-12-31T00:14:40Z",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAzUmprZW1ibEUwbTJkbVJ6YkJXdG9lUkVSSFZxLVdqTGo4LTMzRktpUFZRN29DOUg5dklkTjhmM0FkcjMybjFCYVI2bVotcF9NM2ZodUQtWG9VTEhhOW1Vc0dFSmFwNXFpY250eV9hdVJqdw?oc=5",
    "summary": "",
-   "image": "https://media.yonhapnewstv.co.kr/article/MYH/20261230/MYH20261230233507IGy.jpg"
+   "image": "https://cdn.footballist.co.kr/news/thumbnail/202612/218362_185042_134_v150.jpg"
   },
   {
    "id": "hl-FidO4tU92a4",
@@ -152,6 +152,28 @@
    "publishedAt": "2026-12-09T14:00:17Z",
    "url": "https://www.youtube.com/watch?v=WugZAt0F4Yw",
    "thumb": "https://i.ytimg.com/vi/WugZAt0F4Yw/hqdefault.jpg"
+  },
+  {
+   "id": "news-a1cefcdd30",
+   "sport": "basketball",
+   "type": "news",
+   "title": "이디야커피, 농구 팬들과 '새해 카운트다운'",
+   "source": "신아일보",
+   "publishedAt": "2026-12-30T23:47:04Z",
+   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE8xWm9jbjloMDZkX0xnVjd6OThrYk96ZF9yU01pODBlRGNHNlJCSVVfWFN0MlZZWjFjVDJpSFpNY2ZWcmw1bHZsZEh0QklWTlZHWl8xRHFUQWNCRUVKTlpWbjdCcnV3QURUQ09iVndQUUI?oc=5",
+   "summary": "",
+   "image": "https://cdn.shinailbo.co.kr/news/photo/202612/5101263_2098108_4349.jpg"
+  },
+  {
+   "id": "news-021a461b6a",
+   "sport": "basketball",
+   "type": "news",
+   "title": "이디야커피, KBL '농구영신' 참여…스포츠 마케팅 강화",
+   "source": "컨슈머타임스",
+   "publishedAt": "2026-12-30T23:28:34Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5GeUhEQjJ0aWdMZHJPLXBKcDBUbjE3NVluSjRCRFNFamtZVzdLNWVTMXM2SmJJcDZJamhFR2JpRThnb2QwMUxwN2ROOXlCdVF5djZzTWoyV2UzUVEzNFYwc2JZRHZKYms5bEE?oc=5",
+   "summary": "",
+   "image": "https://www.cstimes.com/news/photo/202612/733957_656045_2826.jpg"
   },
   {
    "id": "news-c83e72b991",
@@ -218,28 +240,6 @@
    "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1zSFVjb082cnNDQnhvZDNHZlA2MURnRWZfOXlBbnpXVU9ZYWVfSENLMWVaQkRNMUx0UDByWU0tcHplXzB5M2VvYzZ3WGozSTdMRnFodUh0NWxuUlh6U3l0eDFaUQ?oc=5",
    "summary": "",
    "image": ""
-  },
-  {
-   "id": "news-45adee0880",
-   "sport": "basketball",
-   "type": "news",
-   "title": "[프로농구] \"대구 농구 열기 뜨겁네\" 한국가스공사 새해 경기 모두 매진...'슈퍼루키' 이주영 올스타전 출전",
-   "source": "경북도민일보",
-   "publishedAt": "2026-12-30T06:27:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE80cDNFeEFPQW9VZ0NMVmljdDl3Y0R4ZDZDNVpIdDF4UXJLdHBteGVEWTU1Yk1qVUJ1WkFsNWJsbnRBa04zOFFhSTdRdDllc0Fyd2FsT1RBUzBMVlp5VkJDSmMteU1YNVZtWGc?oc=5",
-   "summary": "",
-   "image": "https://cdn.hidomin.com/news/photo/202612/736094_440115_2721.jpg"
-  },
-  {
-   "id": "news-d836a469e4",
-   "sport": "basketball",
-   "type": "news",
-   "title": "WKBL 올스타전 티켓 예매 31일 시작…청주서 팀 무스-팀 베니 격돌",
-   "source": "스포츠조선",
-   "publishedAt": "2026-12-30T05:42:02Z",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNZlQ4UnVXVnVxd3F6QmZGMC1LSzh0bm9zLW5QM2JJUmp5N3Jfb00zQ2YxbTVkTlVYbWhMa3UwNlJZejBoV19taVFsV2xOaEh3aldyUEt5QmJwX19jMXZKM0t1ZHRsUzZubDBvTHpiVk55djFueENJV0NfalFmZ1JsRQ?oc=5",
-   "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2026/12/30/2026123001001738200129511_w.jpg"
   },
   {
    "id": "hl-3ka1LrNxBSs",
@@ -327,6 +327,17 @@
    "image": "https://image.ajunews.com/content/image/2026/12/30/20261230171211698966.jpg"
   },
   {
+   "id": "news-ca64e07753",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "관중 더 오는데... V리그 구단들은 왜 주말 경기 확대 반대하나",
+   "source": "한국일보",
+   "publishedAt": "2026-12-30T07:36:00Z",
+   "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1aam5aQWV5cktpUXRxTkFJSkNWOVU2Vi1WZ0FQQ21GNTRHYXlFbTVDNGNLNnVFZkgtX0Q0X2FmazBqc2JTYlFVTktnblhzaVVQYV9fTXhNV0U0S2lfMnQxX2Q1ZTAzaEtYT3NLUTlB0gFzQVVfeXFMUG1UcmFoaC1TLWo1Y0V4aTlpUHF3WW5EUmdjWjZVbGVBVDZOZzU3eE1zOTFkeFhGTW4xNWNCYnJRRW9PN05hYmNGS1liaS1aMUVTZkRCbWdFRlYxcUxSOTN1c1NKUEpJRjR6ZTd5emdtMkMyaw?oc=5",
+   "summary": "",
+   "image": "https://newsimg.hankookilbo.com/2026/12/30/988ac0da-e8b0-45fd-b7b3-22299bfcea75.jpg"
+  },
+  {
    "id": "news-4d32eb0bb1",
    "sport": "volleyball",
    "type": "news",
@@ -347,17 +358,6 @@
    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxObU9ZTWF1UmdvODZQajF0a1NVOFJwTV9Fc2diT3hfOEJsWENDLWJuRjkyWEt5WHRlVmV4TjZWVWd1YUpHVnh0bE1BdU1OOXQ2bzh4SjB1UTFnQTN1b3ZrekVKcWtqdEFGdm5FMm41dFFyV1kxZGNuRUNTLS1ZT0ZMUg?oc=5",
    "summary": "",
    "image": "https://image.edaily.co.kr/images/Photo/files/NP/S/2026/12/PS26123001003686100386281.jpg"
-  },
-  {
-   "id": "news-ea27043c4e",
-   "sport": "volleyball",
-   "type": "news",
-   "title": "[SW인터뷰] “은퇴를 하더라도…” 몸 갈아 넣는 황택의, 그가 원팀을 만드는 법",
-   "source": "스포츠월드",
-   "publishedAt": "2026-12-30T01:56:06Z",
-   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBCWmNyOEFHT1laaFB6UC1XRm42UWtCSG1rOV9MSjZvU0ZLZ2Jtdlg4U2lCVU9YajdibmpQeDFacEQ4LV9rZkVnRDZiZXJXN1ZKcDNLeFVNUy01dzM0TXJnQkRn?oc=5",
-   "summary": "",
-   "image": "https://www.sportsworldi.com/content/image/2026/12/30/20261230506916.jpg"
   },
   {
    "id": "hl-9z2tqOS0YTU",
@@ -390,92 +390,92 @@
    "thumb": "https://i.ytimg.com/vi/-xFiU5aqqMM/hqdefault.jpg"
   },
   {
-   "id": "news-41d4f711c9",
+   "id": "news-545431c34e",
    "sport": "baseball",
    "type": "news",
-   "title": "한화 떠난 오웬 화이트, 대만 푸방行?… 'MLB 3시즌·KBO 경력' 힌트에 대만 술렁→두산 잭 로그라는 설도",
-   "source": "스포츠조선",
-   "publishedAt": "2026-12-30T16:22:16Z",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBZWkl3MHZTNjBnb0JmVFR1a0tXbDIwdEZpeWhJdkxCOUJzcjd4dkhEc2hqMG1US2RZQVpjaHVydHFGdldHLVZvNlZiRURjTzdpY0VmQ29udl9KY2gtbWJJcXR1N2lYN1JHcjlCMDFCUkZtSk14ZlU0clVrX0ZTQQ?oc=5",
+   "title": "프로야구 ‘홈런 삼국지’, 베리 본즈, 왕정치 그리고 최정 이야기",
+   "source": "뉴시안",
+   "publishedAt": "2026-12-31T00:24:24Z",
+   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9DUHZpejFSM0JLdjN4dXBvTjFXV01UV0ZrRFBBZWMybGlNa045cmRGUS1CeWhOLUtVUHluVDQ3SkxXRHhSR0NIS2ZyRWUzbXVkYWx4SFhlV3BONUpCWmFGMlBDVlNuQU03YTNSWg?oc=5",
    "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2026/12/31/2026123101001775100131722_w.jpg"
+   "image": "https://cdn.newsian.co.kr/news/photo/202612/104220_105553_2113.jpg"
   },
   {
-   "id": "news-11c3a52d42",
+   "id": "news-bebd935a57",
    "sport": "baseball",
    "type": "news",
-   "title": "'와 어떻게 아직도 뛰어?' KBO에서 실패했는데, 8년째 재계약 초대박",
-   "source": "조선일보",
-   "publishedAt": "2026-12-30T16:14:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPbXJPeEloU1V1V1pKQy1lS0F3YTI5bklIY09kMTdKak1LY2ZObmdkQUZybHcxaVRSSDltQlU4WTlveklHcmxsQWZOLTlQTHhyRHRjMVZ4MEo3aHlPQWRZQ05UbjBLMGloSmxBQ05sQWxUTThINDhHRTFSTUoxZlVxdjhCN3d2ZGlSZ3JV?oc=5",
+   "title": "9회 말 투아웃 이후 ‘역전 만루 홈런’의 짜릿한 순간",
+   "source": "뉴시안",
+   "publishedAt": "2026-12-31T00:21:46Z",
+   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9La2F5YndOcElsb0dyTXA4NWRsSTJJUjE3dzB6NTNxU1ZMWC1lQzlkaFpYTHNvR3o4UnFrU2kzdnE2TDBIWTJhVVRjSDVwa3hJbElkNXA2dUhBdzNYaWN4UktIeEdYN0sySzE5LQ?oc=5",
    "summary": "",
-   "image": "https://www.chosun.com/resizer/v2/MZSTIODEGJRDAYZRMY3GIZTGGE.jpg?auth=a77815cf9fc6dae2237c35e217b83fc7f5c980a8292bbce760065386e2ec02cf&width=650&height=341&smart=true"
+   "image": "https://cdn.newsian.co.kr/news/photo/202612/104219_105550_1754.jpg"
   },
   {
-   "id": "news-2e06617f84",
+   "id": "news-b789a6065b",
    "sport": "baseball",
    "type": "news",
-   "title": "삼성 우승부터 1,200만 관중, 300억 계약까지...뜨거웠던 2026 프로야구",
-   "source": "YTN",
-   "publishedAt": "2026-12-30T16:01:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBJOTR2R0Z0WFB1UENyajNmZUdNTkpBV0FTQjFOZWd3NUV0LTdxM0JLMkhDZFl0VDIwdnFqUEpVQVlWV3FvYWlCTnlaOFpLQ2d1N0F4bHhMRmVSQzdMSEE?oc=5",
-   "summary": "",
-   "image": "https://image.ytn.co.kr/general/jpg/2026/1231/202612310101408173_t.jpg"
-  },
-  {
-   "id": "news-9ba2ad73c8",
-   "sport": "baseball",
-   "type": "news",
-   "title": "김도영·힐리어드·최원준도 아니었다…美매체가 줄 세운 KBO타자 1위는→4년차에 OPS 1.062 리그 1위",
-   "source": "스포츠조선",
-   "publishedAt": "2026-12-30T15:57:16Z",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1GZ1JzQ1dWcUFXZXFxY2Y0UG5JTkZMVTdLWDAyV3Rldll6VVZkNHZYdGRna2JHYXk1MzRuakJiS1owNWVhS3FjZU5lQmJPTGlGRG02blJETkhrb2tsbGJhRkFJWUVhX21odm9CS2RjTmctY2J0ZW9iRldhd29zUQ?oc=5",
-   "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2026/12/31/2026123101001774900131681_w.jpg"
-  },
-  {
-   "id": "news-14ef2ed98d",
-   "sport": "baseball",
-   "type": "news",
-   "title": "연예대상 초대받은 구자욱, 박재현은 1박2일...콘텐츠 파워 입증한 프로야구",
-   "source": "일간스포츠",
-   "publishedAt": "2026-12-30T15:05:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBwUjNCbFlCWDdqOWNEZkNGbUI3YndVamtCek5Jei1aYS10alRoOGs5V0kxdGZPYkV6aktoNkYtaVlpOGxYUkM3d2Nra2sxd3R0ekNqaG1Pc1A2N0E?oc=5",
-   "summary": "",
-   "image": "https://isplus.com/data/isp/image/2026/12/30/isp20261230000178.800x.0.jpg"
-  },
-  {
-   "id": "news-3b81b9a46e",
-   "sport": "baseball",
-   "type": "news",
-   "title": "김도영 압도했던 대만 사이드암, 한국행 포기 재조명…\"韓 킬러, KBO 아쿼 대신 CPBL 드래프트 목표\"",
-   "source": "www.xportsnews.com",
-   "publishedAt": "2026-12-30T13:17:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE03OVBHQmxVel9sR1JGZkMtc1RLbWJnYm1wMzNYME43T2kxYVZ5MFUyWFRzdGdhWHc0Q0RJMzg4WE5lUFFHVWJ2T1NMQ2NabEFqeFUyTQ?oc=5",
+   "title": "KBO리그 2026 판타지 최고 타자는 오스틴 딘",
+   "source": "재경일보",
+   "publishedAt": "2026-12-31T00:19:28Z",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBTX0IwSFExZHdrS0thdkZrb01wS3Rpa3E2dEpXYi1maGhUWnNNX0lCbDdCZ0hzOEF0SlU0V2hORTMwdUZSWGRic29zTQ?oc=5",
    "summary": "",
    "image": ""
   },
   {
-   "id": "news-ef46bc330e",
+   "id": "news-fe7f579151",
    "sport": "baseball",
    "type": "news",
-   "title": "KBOP 괴롭힘 주도 대표이사, 사직서 냈지만 반려되고 해임…팀장은 정직 6개월",
-   "source": "위키트리",
-   "publishedAt": "2026-12-30T12:32:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ROEFHLXpXdUx3a3h2YVVISnNfbURXWmEwYjVsdVZFNU1OeW16OXU3dkpHb3ZNRjFmLTBPQmNHaGVJTEtCdjdaVTFPX3BNRVViUFl5Wl9B?oc=5",
+   "title": "'붉은 양의 해' 프로야구, 김도영 등 2003년생 황금세대가 빛낸다",
+   "source": "뉴시스",
+   "publishedAt": "2026-12-30T22:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB4VDBTbUZnV1VveUUwQ2lfUDBKZkZGcFhVRHpOMTl1V1UycHktYnd4b3pIeDJ4SjJVT0tlWVNhelJ4Mm1lNUsycXdDWjBNUnowSFdiM0Z0ZjdtYWs4MVpaadIBeEFVX3lxTE1xWnRxa2UybXN6Nm45UV82MWFZbkpFeHRBbktET0J1NElHNnNrTnVZbjRFclZSaHlTUHVoaTIzVF95aGxxSERsVE1BcldyRzVINnBzN01MdGd3UXc5dWE5aGkyTHdWT0VlV05IcVc3T0VTVjJQWXVsbQ?oc=5",
    "summary": "",
-   "image": "https://cdnweb01.wikitree.co.kr/webdata/editor/202612/30/img_20261230213748_d60c3a42.jpeg"
+   "image": "https://img1.newsis.com/2026/11/26/NISI20261126_0021546710_web.jpg"
   },
   {
-   "id": "news-0922c8ca88",
+   "id": "news-4ee94ef27e",
    "sport": "baseball",
    "type": "news",
-   "title": "[프로야구] '4년 60억' NC 박건우 \"구단에서 보여준 믿음이 자부심 되도록 활약 보여줄 것\"",
-   "source": "뉴스핌",
-   "publishedAt": "2026-12-30T12:21:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFByc3Q0bFJPcFBoMy1vMGFTZlQ0bUJ3TG1LY1piNmd0emhiV0pTbzE1akxzc1AyRGVoa2RnRnREdXo0RGZ5VW1iVFlCX1Y5RHZ4UDJlWENlemlZajdT?oc=5",
+   "title": "'한화 외야수' 문현빈 모교로 향했다! \"한 3년은 해야지\" KBO 대표 수비 달인이 '22세 국대' 성장 위해 나선 이유는",
+   "source": "스타뉴스",
+   "publishedAt": "2026-12-30T20:53:00Z",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE45czF5anhBQkt0cWpCYThMdW9GZmNXQklld1Z5am1oR3dRTUw1SENPeS1fd3Ywc2hvU0t3SlRUc0pjV2R0LXFZRXQ2eU5HVUVELVZjMXdHMXBCb1BtX0ZxUkluTWxlMHgtQmUycjNMN2hqT1lUQXc?oc=5",
    "summary": "",
-   "image": "https://img.newspim.com/news/2026/09/23/2609231604120921_827_tc.jpg"
+   "image": "https://image.starnewskorea.com/i/og169/21/2026/12/2026122602165068471_1.jpg"
+  },
+  {
+   "id": "news-755be8a2ed",
+   "sport": "baseball",
+   "type": "news",
+   "title": "[프로야구] FA 영입으로 생존 경쟁에 뛰어드는 두산 윤준호·KIA 박정우",
+   "source": "뉴스핌",
+   "publishedAt": "2026-12-30T20:17:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5FeGY3NEEwYWlURFMtQXdNR2VGWVlwUjM2UzFsRVNkN2NUOE8xLVJEM3duOU9hLVRMc0tscWU1NGl2MFB3RzlsRTFrZTBPOTZURmR6YmFYTUVfRExf?oc=5",
+   "summary": "",
+   "image": "https://img.newspim.com/news/2026/12/30/2612302315390030_247_tc.jpg"
+  },
+  {
+   "id": "news-5af3b62b85",
+   "sport": "baseball",
+   "type": "news",
+   "title": "KBO 출신 외인, 대만행 러시 이어진다! '前 한화' 화이트도 푸방행 가능성 제기",
+   "source": "머니투데이",
+   "publishedAt": "2026-12-30T20:15:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9BTVZhNi1FVjhfZXZlRVdsNGpCTU9oMXlCQmFQQ2hUbm1QLTJ4M0VMMk1WQ0UtQkRRY0QtcWQzOFhmTDhRZy15alpTVzBPWWt5VEk3NExhTTdHYkNrWGdYQ2N4Q3h2M2gteVHSAW9BVV95cUxNSVh2Zmx5RmJoQXRBOFJiZVNYSXRLYlhPc0lGeGhfRzRWNGVuSnNKRi1iOXpkTWg2ZWhDN2s5QmFRQVFIeEgyUXMxZTVpWWJiMTZNVU42eWFHSk1ZUVVCUTczSmFkV05Qb3NvMmRZdnM?oc=5",
+   "summary": "",
+   "image": "https://thumb.mt.co.kr/cdn-cgi/image/f=avif/21/2026/12/2026123023180649308_1.jpg"
+  },
+  {
+   "id": "news-9b7826d504",
+   "sport": "baseball",
+   "type": "news",
+   "title": "'구자욱 308억-원태인 195억' 위험한 KBO 거품, 日보다 더 줬다?... 진짜 원인은 '이것'이었다 [이종성의 스포츠 문화&산업]",
+   "source": "머니투데이",
+   "publishedAt": "2026-12-30T19:49:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1jd2xlSjhuLUZ3SkZxblVRVEVZOUtVcTVfN0d0UlZaekVHUXNZQTMwblhKRFFRTnpWdjQwcUJWZUV0cmYxSHBkVUxfWEVCanZISVEwTjZOYVA2U0tjTm5fcTA1TFpkeFJCOFHSAW9BVV95cUxOUUNqSkZ6TjJhbEQ3QnFtbTBzX2dUeDNhQ094YWR5aXhldHBzMmRzVFNlWm9VSWh0NUdzR3V0TExWdm14bDVIa1dLS2ZZSk9FVW9RSHVBSnk3T2w4bE5rMG1oRHpUVUw0SUJ6cUxGblE?oc=5",
+   "summary": "",
+   "image": "https://thumb.mt.co.kr/cdn-cgi/image/f=avif/21/2026/12/2026123000563284172_1.jpg"
   },
   {
    "id": "hl-6PnlHsy-kDI",
@@ -508,92 +508,92 @@
    "thumb": "https://i.ytimg.com/vi/bjlKMSnzKbU/hqdefault.jpg"
   },
   {
-   "id": "news-9b19d4ce62",
+   "id": "news-a1eeef284b",
    "sport": "world",
    "type": "news",
-   "title": "韓 축구 새해부터 대박 터지나!…황희찬, 샬케 데뷔골로 분데스리가 ‘올해의 골’ 투표 선두 질주→득표율 23%",
-   "source": "www.fourfourtwo.co.kr",
-   "publishedAt": "2026-12-30T19:35:00Z",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBQSnNUZkgyVjBSN09aUHB6dlNEaXlrYXlqaTd0R2l2d2NZS0Q4RzV3QU5XdWFkNEJjWkxkMUt1YTVDc2RUdmY1WWtETUFObUFObGhoUHMyQmtzck1oLXNfYUJZeTJuU2RjamlyQ1BlSDFNdw?oc=5",
+   "title": "2026 한국 스포츠, 최가온이 열고 안세영이 빛냈다…이강인으로 대미 장식",
+   "source": "뉴시안",
+   "publishedAt": "2026-12-31T00:23:29Z",
+   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1peU9JM3FSOG84eVpEbl9qQmdNbWQweE5ibFRDTXJNcUJvbmhmUDgwZmNXUlgyM0swbkY0UVJOWHRMNXFFZWlZaDIzR2VBc1FOSFFvWmIzUV9CT2hwcVJHaURiV1lsWlJMZE5VQQ?oc=5",
    "summary": "",
-   "image": "https://cdn.fourfourtwo.co.kr/news/thumbnail/202612/103065_284635_5820_v150.jpg"
+   "image": "https://cdn.newsian.co.kr/news/photo/202612/104215_105547_1341.jpg"
   },
   {
-   "id": "news-a7dd84c33f",
+   "id": "news-5d665ab081",
    "sport": "world",
    "type": "news",
-   "title": "'굿바이 강인' 현실화 되나...이강인 '새 스승' 후보 공개! '아틀레티코+스페인 전설' 시메오네 후임 거론, \"내부 사정 잘 알고 소속감 강해\"",
-   "source": "마이데일리",
-   "publishedAt": "2026-12-30T18:28:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1IWFV4Umo5N0NJVnlidDVQUkJuNFlOOTZNTUJ6ZkV2R0tZamJkWkJzSS1UVjRXeVNETG9icFhlaVRLRDBqZGhwN0pDM1ZGaTN3eWlteFAyNVd3Zkp4N0h6cE1uNS1idw?oc=5",
+   "title": "쿠퍼 플래그, 2년 차 징크스가 뭔데? [NBA]",
+   "source": "www.newsq.co.kr",
+   "publishedAt": "2026-12-31T00:20:02Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9sZklnNVE3WUhfWTdHTVY5aDcxb0tZZm4wWklxaDlmRDRjd3hmeWdDQVNDSW5XS2I3TWxlRUc4dHI5ajYxRDJ1SDhNV3lRSGg0Y0h4UzhlOFpyQV9NMllWVWc0UXNFRFNoN2c?oc=5",
    "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2026/12/18/2026121813433090339_x.png"
+   "image": "https://cdn.newsq.co.kr/news/photo/202612/501566_581572_1512.jpg"
   },
   {
-   "id": "news-6ca82ae092",
+   "id": "news-904a22a3ef",
    "sport": "world",
    "type": "news",
-   "title": "스완지 감독 '오피셜' 폭탄 발언, '손흥민 후계자' 엄지성 빅리그 진출 완벽 차단...\"어디에도 가지 않을 것\" EPL 승격 도전 핵심 인정",
-   "source": "스포츠조선",
-   "publishedAt": "2026-12-30T18:24:32Z",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9BQUtsU2pPd3NhQXI1X3UyTlhBekREbkl5QmE0S2JibWtrOFNndmlSNy1pUVlpaDRMU1N5Y1EtU09tZnJkT0Z1MkVLbGk2WXNMcmZEdzNiRE1zMlJhLTJGVzFmdGxBblJjMkhvVHJXaDN0Y2xnVVlCTV9BZjhVZw?oc=5",
+   "title": "‘내가 중재해 볼게’…하원의원 된 양키스 레전드, MLB 노사 협상에 뛰어든다",
+   "source": "문화일보",
+   "publishedAt": "2026-12-30T23:54:54Z",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1BNVZLd0R0UlRnUG16ZTd6eXRCNFFKZEl3bFljMEFqRDdFUGIzUkZSSkhBVUEtVW1nSV9uZHhVcjJxMmlnTHk2akNHLXIzQVAx?oc=5",
    "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2026/12/31/2026123101001774300131611_w.jpg"
+   "image": "https://wimg.munhwa.com/news/cms/2026/12/31/news-p.v1.20261231.05aa254a6525412eabed4c643741bd59_R.jpg"
   },
   {
-   "id": "news-95a78aee4d",
+   "id": "news-6ea798f824",
    "sport": "world",
    "type": "news",
-   "title": "김민재(30, 맨체스터 유나이티드) 韓 16호 프리미어리거 등극 꿈 아니다! 맨유 1월 영입 가능성 문의→구단 내부 지표서 '유럽 최고 수비수' 평가",
-   "source": "MHN스포츠",
-   "publishedAt": "2026-12-30T18:14:50Z",
-   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5MNk9LTFRubkZGbHdXVXpzRk1vbVU4UU5mZmZzV3Vpam9mWWRPejV5eWlEcmx0Y3paMjJJTVlrMnZoVWloTE84MkltWHM4UVBTMmtRdjNDYVd6dHB3VjBzbHlzaw?oc=5",
+   "title": "‘맨유 이적설 일축’ 뮌헨, 김민재와 재계약 협상 준비",
+   "source": "파이트타임즈",
+   "publishedAt": "2026-12-30T23:46:42Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5Bc3UtamxySlVPLVpIenJkVy1nZy1HUDAwclZ1aVlHQ2FNa2hydkp1dlpFUUhXYk5tZmpYcTRIbGM0TDZsVWFuSDhLUGFranF2akQ3NUVWZDRqTkt1UzhHQnJiRGdlUQ?oc=5",
    "summary": "",
-   "image": ""
+   "image": "https://www.ftimes.kr/news/thumbnail/202612/41984_51203_4631_v150.jpg"
   },
   {
-   "id": "news-173cdcc02b",
+   "id": "news-212b128ea0",
    "sport": "world",
    "type": "news",
-   "title": "2020년 1275억이었는데! 손흥민 대굴욕...韓 몸값 4위까지 추락→2026시즌 부진 반영, 새 가치는 141억",
-   "source": "인터풋볼",
-   "publishedAt": "2026-12-30T17:35:00Z",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE84XzY2d1ItRXlVWDJmNWR5c1hFR1JkNVhyTkVZRHNRaWJPQ0pndmZyYUQwV2dsaGJFMm5ydWY3OVg4dF9kQ2llalYyYkV4SHFnMWVSa3dfVERRcGNXM3VOdkFGaG9GQVhWU044U3hpUFk5S1dl?oc=5",
+   "title": "[EPL] '래시포드 1골 1도움' 맨유, 시즌 첫 2연승…최하위서 15위로 도약",
+   "source": "뉴스핌",
+   "publishedAt": "2026-12-30T23:20:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9uVGtPYTIzTmVzLW9LQzRqT2hudWQzSUcxT3RTMXRISy1sZDVZWG90ZVpyaVAzQkdqOTdTMFdNVzBLQjZvczUtWFZ5TXRxYm5CVGVWSWNPS0RMRmxM?oc=5",
    "summary": "",
-   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202612/701830_839028_354_v150.jpg"
+   "image": "https://img.newspim.com/news/2026/12/31/2612310818533581_978_tc.jpg"
   },
   {
-   "id": "news-186d663013",
+   "id": "news-5a82ce2f9d",
    "sport": "world",
    "type": "news",
-   "title": "‘39점 트리플더블+0실책’ 플래그의 역사적인 하루…조던도 르브론도 못한 NBA 최초 “이제 20세인데?”",
-   "source": "점프볼",
-   "publishedAt": "2026-12-30T17:21:00Z",
-   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9oOXdCV3pmZ2k5bF9DSE1vOFBfeWx1TzdrTmtMbzRMN3hzZUNtcGsxRjdaaEgwOFh4VkdyY0RORDU2YTZjRmNrVzZhb2VUSDBwRDBFMG5yU2dNem8wQjdMRHh6LU82RGlZSUdPcmJ4aHZ3Rld2WU9R?oc=5",
-   "summary": "",
-   "image": "https://jumpball.co.kr/news/data/20261230/p1065593243255694_377_thum.png"
-  },
-  {
-   "id": "news-fd0bea9c4f",
-   "sport": "world",
-   "type": "news",
-   "title": "`축구계 역사상 최고 대우 제시`…이강인 영입한 시메오네, 알 힐랄이 파격 제안",
-   "source": "마이데일리",
-   "publishedAt": "2026-12-30T17:10:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE0wTjRrV0ZWdHduU1RxQWtlbEVPeWpBV3JxU0ZYSm9JQVZMVzRkUGFXUURBZEU3alVybEtQbWxPdjlPYUFvcjcxYkp6ZVhUcjFBX0VnTUk4bTVjYVh2Q0V1Vw?oc=5",
-   "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2026/10/11/2026101109091873966_x.jpg"
-  },
-  {
-   "id": "news-9432a499b5",
-   "sport": "world",
-   "type": "news",
-   "title": "손흥민, 토트넘 전격 컴백? \"SON, 어떤 역할이라도 맡고 싶어 해\"…\"은퇴 후 축구 일 안 하겠다\" 발언 번복하나",
+   "title": "'韓 EPL 16호' 탄생하나…스완지 감독, 엄지성 거취 공식 입장→\"월드클래스처럼 뛰고 있어, 어디에도 안 간다\"",
    "source": "www.xportsnews.com",
-   "publishedAt": "2026-12-30T17:01:41Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBVUldISmxkWTdyU0wtaEF4Nk03TGQzel9razhXTUM3OVFQQzM2NEc5NTBXbjFiZE9GQkY3cU4wSkJLaDliWkM2TTlNbUNOcHdLOFB6MQ?oc=5",
+   "publishedAt": "2026-12-30T23:11:43Z",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBoLWJVQ0JyN1dnc2xpemlFMjlkWU0wYVY1eE5UX3ltZDcteHBpZmRTdDdGUjFOR1FUNWJTbnUyWjRFTC1uekd3Z1JtNk5XdzdJUmlrQg?oc=5",
    "summary": "",
    "image": ""
+  },
+  {
+   "id": "news-f07b23ef09",
+   "sport": "world",
+   "type": "news",
+   "title": "‘韓 축구 충격!’ 메시 1위, 손흥민은 4위···포디움 입성 실패, 2026시즌 미국 MLS ‘최고의 선수’ ...",
+   "source": "스포츠경향",
+   "publishedAt": "2026-12-30T23:08:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE52M2xyQ0dhdkpGWnJfYjBJcnJtdDg3c0NLZjk4U1lzdDB6M05yUV9VRlNvOXZtUTFxRWwyc3MwcmNtbzZCWVprNllyTExkcW9WcUdyQ3BaeHRxSXQ4SGfSAWNBVV95cUxNSk9TbjRyOTA5U3ozdm5XZU55T2lxUEg0NlhmcXRVSVVWeG03MXh1UURzbDFxdnAwNlpSbDd2MlE0elRTTE12T1lmUEhGbUc4TmxsQWdsaDE5ZWN5YUNGSWhpMkk?oc=5",
+   "summary": "",
+   "image": "https://images.khan.co.kr/article/2026/12/31/news-p.v1.20261231.57a1341a04da4dbe8bc6acd4f2d8b19a_P1.jpg"
+  },
+  {
+   "id": "news-af74bd4ebb",
+   "sport": "world",
+   "type": "news",
+   "title": "EPL 맨유, 선덜랜드 꺾고 2연승…리버풀·아스널·첼시도 승리(종합)",
+   "source": "뉴시스",
+   "publishedAt": "2026-12-30T23:02:45Z",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9XM3JkYjV2ZVUtUVphOHUzM2k0QzZfQ2xmNF9qRUlzQVFuaXNzSVRKLU5JNGZQWXJPcTdIa3k2b1pWZDM1TEpvcTRqeGQ5QWdEUnQ0TEpVN2dPOUNlVWVhQdIBeEFVX3lxTE1uTGlNNGZELVlJVXVTNFdvOENqbWJxYlhCckpURjc5T0g2MGpyejdSY25uSlRCdTZfcllqdFoxVW5tQ1N0Z2llREdJMzZOSV84QkNmOWREeWpJZ0FTX0ItTzN3VDYzb0lSeDBSRmtZRWdsNXVyQVJXUQ?oc=5",
+   "summary": "",
+   "image": "https://img1.newsis.com/2026/12/31/NISI20261231_0001853219_web.jpg"
   }
  ]
 }
