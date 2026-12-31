@@ -8526,7 +8526,11 @@ function renderLiveRoom(m) {
 function footballMinLabel(t) {
   const str = String(t == null ? '' : t).trim();
   const mm = str.match(/^(\d+)\s*분$/);
-  return mm ? `${mm[1]}'` : str;
+  if (mm) return `${mm[1]}'`;
+  // '전반 추가 5분' → 45+5' · '후반 추가 8분' → 90+8' (축구 표준 추가시간 표기 · 좁은 화면에서 시간 칸이 넘치지 않게)
+  const ad = str.match(/^(전반|후반)\s*추가\s*(\d+)\s*분$/);
+  if (ad) return `${ad[1] === '전반' ? 45 : 90}+${ad[2]}'`;
+  return str;
 }
 function footballTimelineRowHtml(m, d, r, idx) {
   const kind = String(r.k || 'goal');

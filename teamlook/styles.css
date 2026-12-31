@@ -4126,7 +4126,7 @@ html[data-theme="dark"] .mi-card-env .injury-row { border-color: #263147; }
 .ftl-list { display: flex; flex-direction: column; margin-top: 10px; }
 .ftl-row {
   display: grid;
-  grid-template-columns: 46px 22px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(44px, auto) 22px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 8px;
   padding: 9px 0 9px 9px;
