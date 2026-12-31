@@ -3961,3 +3961,36 @@ html[data-theme="dark"] .pt-badge.is-rating { color: #C4B5FD; }
 .pt-bench-col li i { font-style: normal; flex: 0 0 auto; min-width: 17px; height: 15px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: rgba(255, 255, 255, 0.1); color: #DBE7FF; font-size: 9px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pt-bench-col li span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .room-panels > .lineup-wrap.lineup-wrap-fbl { padding: 12px 14px 16px; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.22 — 전 종목 라인업 양쪽 대칭 2열 (농구 · 배구 · 야구 + 데모)
+   · 축구 v3.3.19 대칭 표(.fbl)를 그대로 쓰고, 스탯 칩(.spt-st) · 득점 배지(.spt-pts) · 빈 안내(.fbl-empty)만 더한다
+   ───────────────────────────────────────────────────────────────────────────── */
+.spt-pts { flex: 0 0 auto; display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; min-width: 27px; height: 19px; padding: 0 4px; border-radius: 6px; background: var(--navy-tint); color: var(--navy); font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; margin-top: 1px; white-space: nowrap; }
+.spt-pts i { font-style: normal; font-size: 8.5px; font-weight: 700; opacity: 0.82; }
+.spt-cell .fbl-meta { gap: 3px; }
+.spt-st { display: inline-flex; align-items: baseline; gap: 2px; padding: 2px 4px; border-radius: 5px; background: var(--soft); font-size: min(calc(10px * var(--fs, 1)), 10.5px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spt-st em { font-style: normal; font-weight: 600; color: var(--sub); font-size: min(calc(9px * var(--fs, 1)), 9.5px); }
+.spt-st b { font-weight: 800; color: var(--ink); }
+html[data-theme="dark"] .spt-pts { background: rgba(59, 130, 246, 0.18); color: #9CC2FF; }
+html[data-theme="dark"] .spt-st { background: #1F2B3D; }
+html[data-theme="dark"] .spt-st em { color: #93A7C4; }
+html[data-theme="dark"] .spt-st b { color: #E2EAF6; }
+.fbl-empty { padding: 22px 12px 24px; text-align: center; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+
+/* 경기 정보 탭 '예상 라인업' 카드 — 양쪽 대칭 2열 (v3.3.22) */
+.mi-lineup-wrap.mi-sym { display: block; }
+.mi-sym-heads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 9px; }
+.mi-sym-heads .mi-lineup-head { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 0; min-width: 0; }
+.mi-sym-heads .mi-lineup-head.is-away { align-items: flex-end; text-align: right; }
+.mi-sym-heads .mi-lh-top { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
+.mi-sym-heads .mi-lineup-head.is-away .mi-lh-top { flex-direction: row-reverse; }
+.mi-sym-heads .mi-lineup-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-sym-heads .mi-lineup-head .sub { flex: 0 0 auto; margin-left: 0; }
+.mi-sym-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: stretch; }
+.mi-sym-grid .mi-lineup-name { justify-self: start; justify-content: flex-start; max-width: 100%; min-width: 0; text-align: left; }
+.mi-sym-grid .mi-lineup-name.is-away { justify-self: end; justify-content: flex-end; text-align: right; }
+.mi-sym-grid .mi-lineup-name.is-empty { visibility: hidden; }
+.spt-title { display: flex; align-items: baseline; gap: 4px; min-width: 0; max-width: 100%; }
+.fbl-cell.is-away .spt-title { justify-content: flex-end; }
+.spt-title .fbl-name { min-width: 0; }

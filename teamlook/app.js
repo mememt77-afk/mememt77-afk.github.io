@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.21';
-import { teamKo } from './team_ko.js?v=3.3.21';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.22';
+import { teamKo } from './team_ko.js?v=3.3.22';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -25,9 +25,10 @@ import {
 // -----------------------------------------------------------------------------
 // 0. 상수 & 데이터
 // -----------------------------------------------------------------------------
+// v3.3.22 — 전 종목 라인업 양쪽 대칭 2열 통일(농구 NBA·KBL·WKBL · 배구 KOVO · 야구 · 데모 / 경기 정보 탭 예상 라인업도 대칭) · 축구 피치·대칭 표는 그대로
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.21';
+const APP_VERSION = '3.3.22';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -5420,32 +5421,6 @@ function injuryClass(status) {
   return 'doubt';
 }
 
-function lineupBlock(team, mode) {
-  const roster = ROSTERS[team.id] || [];
-  const isBase = mode === 'baseball';
-  const draftLabel = mode === 'basketball' ? '선발 5인' : mode === 'volleyball' ? '선발 6인 + 리베로' : isBase ? '선발 라인업' : '예상 선발';
-  // v3.1.0 — 실데이터 팀(선수 정보 없음)은 빈 그리드 대신 안내
-  if (!roster.length && !team.formation) {
-    return `<div class="lineup-team" data-testid="lineup-empty-${esc(team.id)}">
-      <div class="lineup-head">${emblem(team.id, 20)}<strong>${esc(team.name)}</strong><span class="lineup-formation">${esc(draftLabel)}</span></div>
-      <p class="lineup-note">이 팀의 선수 라인업 정보는 아직 없어요.</p>
-    </div>`;
-  }
-  const fmt = team.formation ? `${team.formation}` : mode === 'basketball' ? '선발 5인' : mode === 'volleyball' ? '선발 6인 + 리베로' : isBase ? '선발 라인업' : '예상 선발';
-  // v2.7.0 — 2열을 세로 방향(column)으로 채워 타순·등번호 순서가 1→2→3… 지그재그 없이 읽히게 한다
-  const rows = Math.max(1, Math.ceil(roster.length / 2));
-  const cells = roster
-    .map((p, i) => `<div class="lineup-player">${isBase ? `<span class="lineup-ord" title="타순" aria-label="타순 ${i + 1}">${i + 1}</span>` : ''}<span class="lineup-no" title="등번호 ${p.no}">${p.no}</span><span class="lineup-name">${esc(p.name)}</span><span class="lineup-pos">${esc(p.pos)}</span></div>`)
-    .join('');
-  const filler = roster.length % 2 === 1 ? '<div class="lineup-filler" aria-hidden="true"></div>' : '';
-  const key = `<div class="lineup-key">${isBase ? '<span>타순</span>' : ''}<span>등번호</span><span>이름</span><span>포지션</span></div>`;
-  return `<div class="lineup-team">
-    <div class="lineup-head">${emblem(team.id, 20)}<strong>${esc(team.name)}</strong><span class="lineup-formation">${esc(fmt)}</span></div>
-    ${key}
-    <div class="lineup-grid" style="--lp-rows:${rows};">${cells}${filler}</div>
-  </div>`;
-}
-
 // v3.3.18 — 축구 라인업(ESPN summary.rosters): 포메이션 배지 · 선발 11명 · 교체 명단 · 등번호 · 한글 포지션 · 득점/도움/경고/퇴장/교체 배지
 function footballBadgesHtml(p) {
   const out = [];
@@ -6490,10 +6465,12 @@ function previewLineupPanelHtml(m) {
       <div class="lineup-wrap lineup-wrap-fbl" id="lineupBody" data-testid="upcoming-lineup">${footballLineupHtml(m)}</div>
     </section>`;
   }
-  return `<section class="card" data-testid="preview-lineup">
-      <div class="card-head"><h2>예상 라인업</h2><span class="sub">주요 선수</span></div>
-      ${lineupBlock(h, m.sport)}
-      ${lineupBlock(a, m.sport)}
+  // v3.3.22 — 전 종목 대칭 2열: 예정 농구·배구·야구도 대칭 팀 헤더 + (상세가 있으면) 대칭 선발 명단
+  if (m.real && m.sport !== 'football') requestMatchDetail(m);
+  const inner = m.real ? upcomingSymLineupHtml(m) : demoLineupHtml(m, 'preview');
+  return `<section class="card card-fbl-lineup" data-testid="preview-lineup">
+      <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
+      <div class="lineup-wrap lineup-wrap-fbl" id="lineupBody" data-testid="upcoming-lineup">${inner}</div>
     </section>`;
 }
 
@@ -6928,99 +6905,147 @@ function detailLeadersHtml(m) {
   </div>`;
 }
 
-// 라인업 탭 — 양팀 선수 박스스코어(선발 5명 / 벤치) · 출전·득점·3점·리바·어시
-function boxScoreTableHtml(list, label, testid) {
-  if (!Array.isArray(list) || !list.length) return '';
-  const rows = list
-    .map((p) => {
-      const tp = p.tp || { made: 0, att: 0 };
-      return `<div class="bs-row" data-player="${esc(p.name)}">
-        <span class="bs-name">${esc(p.name)}</span>
-        <span class="bs-n">${esc(p.minutes || '-')}</span>
-        <span class="bs-n bs-pts">${Number(p.points) || 0}</span>
-        <span class="bs-n">${Number(tp.made) || 0}/${Number(tp.att) || 0}</span>
-        <span class="bs-n">${Number(p.rebounds) || 0}</span>
-        <span class="bs-n">${Number(p.assists) || 0}</span>
-      </div>`;
-    })
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.3.22 — 전 종목 라인업 양쪽 대칭 2열 (농구 · 배구 · 야구 + 데모)
+//   · 축구 v3.3.19 대칭 표(.fbl)의 클래스·디자인 토큰을 그대로 재사용해 전 종목 톤을 통일한다
+//   · 상단 헤더 [홈 로고·팀명] | [원정 팀명·로고] · 선발/출전 · 벤치/교체 섹션 각각 한 줄씩 마주 보는 2열
+//   · 홈 좌정렬([득점 배지][이름 / 스탯]) · 원정 우정렬(뒤집어 [스탯 / 이름][득점 배지]) · 같은 행 높이 자동 일치
+//   · 값은 상세 원문만 사용한다(지어낸 등번호·포지션 0)
+// ─────────────────────────────────────────────────────────────────────────────
+function symStatPairs(sport, p) {
+  const out = [];
+  const add = (label, v) => {
+    if (v === undefined || v === null || v === '') return;
+    out.push([label, String(v)]);
+  };
+  const num = (v) => (v === undefined || v === null || v === '' ? null : String(v));
+  const pair = (o) => (o && (o.made != null || o.att != null) ? `${Number(o.made) || 0}/${Number(o.att) || 0}` : null);
+  if (sport === 'volleyball') {
+    add('공격', pair(p.attack));
+    add('블로킹', num(p.block));
+    add('서브', num(p.serve));
+    add('디그', num(p.dig));
+    add('세트', num(p.set));
+    add('리시브', num(p.receive));
+  } else if (sport === 'baseball') {
+    add('타율', num(p.avg));
+    add('안타', num(p.hits));
+    add('홈런', num(p.hr));
+    add('타점', num(p.rbi));
+  } else {
+    add('3점', pair(p.tp));
+    add('리바', num(p.rebounds));
+    add('어시', num(p.assists));
+    add('출전', num(p.minutes));
+  }
+  return out;
+}
+// 한 칸: 홈은 [득점/등번호 배지][이름 / 스탯·포지션] 좌정렬, 원정은 반대로 뒤집어 우정렬
+function symCellHtml(p, side, group, sport) {
+  if (!p) return `<div class="fbl-cell is-empty is-${side}" aria-hidden="true"></div>`;
+  const hasPts = sport !== 'baseball' && p.points !== undefined && p.points !== null && p.points !== '';
+  const pts = hasPts ? String(p.points) : '';
+  const noVal = sport === 'baseball' ? (p.order !== undefined && p.order !== null ? p.order : p.no) : p.no;
+  const hasNo = noVal !== undefined && noVal !== null && noVal !== '';
+  const badge = hasPts
+    ? `<span class="spt-pts" title="득점 ${esc(pts)}">${esc(pts)}<i>점</i></span>`
+    : (hasNo ? `<span class="fbl-no" title="${sport === 'baseball' ? '타순' : '등번호'} ${esc(String(noVal))}">${esc(String(noVal))}</span>` : '');
+  const pos = String(p.position || p.pos || '').trim();
+  const chips = symStatPairs(sport, p)
+    .map(([k, v]) => `<span class="spt-st"><em>${esc(k)}</em><b>${esc(v)}</b></span>`)
     .join('');
-  return `<div class="bs-section" data-group="${esc(label)}" data-testid="${esc(testid)}">
-    <div class="bs-sub">${esc(label)} <em>${list.length}명</em></div>
-    <div class="bs-head-row"><span class="bs-name">선수</span><span class="bs-n">출전</span><span class="bs-n bs-pts">득점</span><span class="bs-n">3점</span><span class="bs-n">리바</span><span class="bs-n">어시</span></div>
-    ${rows}
+  // 포지션(배구 OP/OH/MB/L/S · 야구 · 데모)은 이름 옆에 붙이고, 스탯 칩만 아래 줄에 둔다
+  return `<div class="fbl-cell spt-cell is-${side}" data-side="${side}" data-group="${esc(group)}" data-player="${esc(p.name || '')}"${hasPts ? ` data-points="${esc(pts)}"` : ''}>
+      ${badge}
+      <span class="fbl-body">
+        <span class="spt-title"><span class="fbl-name">${esc(p.name || '')}</span>${pos ? `<em class="fbl-pos">${esc(pos)}</em>` : ''}</span>
+        ${chips ? `<span class="fbl-meta">${chips}</span>` : ''}
+      </span>
+    </div>`;
+}
+function symSectionHtml(sport, group, label, em, homes, aways) {
+  if (!homes.length && !aways.length) return '';
+  const count = homes.length && aways.length ? (homes.length === aways.length ? String(homes.length) : `${homes.length}·${aways.length}`) : String(homes.length || aways.length);
+  const rows = Math.max(homes.length, aways.length);
+  let cells = '';
+  for (let i = 0; i < rows; i++) {
+    cells += homes[i] ? symCellHtml(homes[i], 'home', group, sport) : `<div class="fbl-cell is-empty is-home" aria-hidden="true"></div>`;
+    cells += aways[i] ? symCellHtml(aways[i], 'away', group, sport) : `<div class="fbl-cell is-empty is-away" aria-hidden="true"></div>`;
+  }
+  return `<section class="fbl-sec" data-group="${esc(group)}" data-testid="fbl-${em}">
+      <div class="fbl-band"><b>${esc(label)} <em>${esc(count)}</em></b></div>
+      <div class="fbl-grid" data-side-grid="${em}">${cells}</div>
+    </section>`;
+}
+function symHeadsHtml(m, homePs, awayPs) {
+  return `<div class="fbl-heads" data-testid="fbl-heads">${footballHeadHtml(m, 'home', homePs || {})}${footballHeadHtml(m, 'away', awayPs || {})}</div>`;
+}
+function symDetailLineupHtml(m, d) {
+  const ps = d && d.players && typeof d.players === 'object' ? d.players : null;
+  const sideOf = (s) => (ps && ps[s] && typeof ps[s] === 'object' ? ps[s] : {});
+  const home = sideOf('home');
+  const away = sideOf('away');
+  const hs = Array.isArray(home.starters) ? home.starters : [];
+  const as = Array.isArray(away.starters) ? away.starters : [];
+  const hb = Array.isArray(home.bench) ? home.bench : [];
+  const ab = Array.isArray(away.bench) ? away.bench : [];
+  const total = hs.length + as.length + hb.length + ab.length;
+  if (!total) return '';
+  const sport = m.sport;
+  // v3.3.4 — 선발 명단이 공식 응답에 없는 리그(WKBL)는 선발/벤치를 나누지 않고 '출전' 한 섹션으로
+  const noStarters = !hs.length && !as.length;
+  const benchLabel = sport === 'baseball' ? '교체' : '벤치';
+  const secs = noStarters
+    ? symSectionHtml(sport, '출전', '출전', 'starters', hb, ab)
+    : `${symSectionHtml(sport, '선발', '선발', 'starters', hs, as)}${symSectionHtml(sport, benchLabel, benchLabel, 'bench', hb, ab)}`;
+  if (!secs) return '';
+  return `<div class="fbl spt" data-testid="box-score" data-sport="${esc(sport)}" data-sym="1" data-total-players="${total}">
+    ${symHeadsHtml(m, home, away)}
+    ${secs}
   </div>`;
 }
-
+// 상세가 없거나 예정 경기: 대칭 팀 헤더를 그대로 두고 가운데 안내 한 줄
+function symEmptyLineupHtml(m, state) {
+  const d = detailOf(m.id);
+  const ps = (d && d.players) || {};
+  const text = state === 'loading' ? '라인업 정보를 불러오는 중…' : state === 'upcoming' ? '선발 라인업 정보가 아직 없어요.' : '이 경기의 선수 라인업 정보가 없어요.';
+  const testid = state === 'loading' ? 'lineup-no-detail-loading' : 'lineup-no-detail';
+  return `<div class="fbl spt is-empty" data-testid="box-score" data-sport="${esc(m.sport)}" data-sym="1" data-empty="${state}">
+    ${symHeadsHtml(m, (ps && ps.home) || {}, (ps && ps.away) || {})}
+    <div class="fbl-empty" data-testid="${testid}">${esc(text)}</div>
+  </div>`;
+}
+// 데모(실데이터 로드 실패 시에만): 자동 생성 로스터도 같은 대칭 2열로
+function demoLineupHtml(m, kind) {
+  const hr = ROSTERS[m.homeId] || [];
+  const ar = ROSTERS[m.awayId] || [];
+  if (!hr.length && !ar.length) return symEmptyLineupHtml(m, 'upcoming');
+  const sport = m.sport;
+  const note = kind === 'finished' ? '* 데모 기준 라인업입니다.' : kind === 'live' ? '* 데모 시나리오 기준 라인업입니다.' : '* 데모 시나리오 기준 예상 라인업입니다.';
+  return `<div class="fbl spt" data-testid="box-score" data-sport="${esc(sport)}" data-sym="1" data-demo="1" data-total-players="${hr.length + ar.length}">
+    ${symHeadsHtml(m, null, null)}
+    ${symSectionHtml(sport, '선발', '선발', 'starters', hr, ar)}
+  </div><p class="lineup-note">${esc(note)}</p>`;
+}
+// 라인업 탭 — 실데이터 농구·배구·야구 대칭 2열(진행 중·종료). 상세가 없으면 대칭 헤더 + 안내
 function boxScoreHtml(m) {
   const d = detailOf(m.id);
-  if (!d || !d.players) return realDetailNoteHtml(m, 'lineup-no-detail');
-  if (d.sport === 'volleyball') return volleyBoxScoreHtml(m, d);
-  const parts = ['home', 'away']
-    .map((side) => {
-      const teamId = side === 'home' ? m.homeId : m.awayId;
-      const team = TEAMS[teamId];
-      const ps = d.players[side] || { starters: [], bench: [] };
-      const starters = Array.isArray(ps.starters) ? ps.starters : [];
-      const bench = Array.isArray(ps.bench) ? ps.bench : [];
-      if (!starters.length && !bench.length) return '';
-      // v3.3.4 — 선발 명단이 공식 응답에 없는 리그(WKBL)는 선발/벤치를 나누지 않고 '출전 선수'로 표시한다
-      const noStarters = !starters.length;
-      const formation = noStarters ? `출전 ${bench.length}명` : `선발 ${starters.length}명 · 벤치 ${bench.length}명`;
-      return `<div class="bs-team" data-side="${side}">
-        <div class="lineup-head bs-head">${emblem(teamId, 20)}<strong>${esc(team.name)}</strong><span class="lineup-formation">${formation}</span></div>
-        ${boxScoreTableHtml(starters, '선발', `box-${side}-starters`)}
-        ${boxScoreTableHtml(bench, noStarters ? '출전 선수' : '벤치', `box-${side}-bench`)}
-      </div>`;
-    })
-    .join('');
-  if (!parts) return realDetailNoteHtml(m, 'lineup-no-detail');
-  return `<div class="bs-wrap" data-testid="box-score" data-total-players="${['home', 'away'].reduce((n, s) => n + ((d.players[s] && d.players[s].starters ? d.players[s].starters.length : 0) + (d.players[s] && d.players[s].bench ? d.players[s].bench.length : 0)), 0)}">${parts}</div>`;
+  if (d && d.players) {
+    const html = symDetailLineupHtml(m, d);
+    if (html) return html;
+  }
+  const loading = detailStateOf(m.id) === 'idle' && (m.sport === 'basketball' || m.sport === 'volleyball');
+  return symEmptyLineupHtml(m, loading ? 'loading' : 'nodetail');
 }
-
-// v3.3.4 — 배구 선수 박스스코어(KOVO 공식): 선수 · 포지션 · 득점 · 공격 · 블로킹 · 서브 · 디그 · 세트 · 리시브
-function volleyTableHtml(list, label, testid) {
-  if (!Array.isArray(list) || !list.length) return '';
-  const rows = list
-    .map((p) => {
-      const atk = p.attack || { made: 0, att: 0 };
-      return `<div class="bs-row vb-row" data-player="${esc(p.name)}">
-        <span class="bs-name">${esc(p.name)}${p.position ? ` <em class="vb-pos">${esc(p.position)}</em>` : ''}</span>
-        <span class="bs-n bs-pts">${Number(p.points) || 0}</span>
-        <span class="bs-n">${Number(atk.made) || 0}/${Number(atk.att) || 0}</span>
-        <span class="bs-n">${Number(p.block) || 0}</span>
-        <span class="bs-n">${Number(p.serve) || 0}</span>
-        <span class="bs-n">${Number(p.dig) || 0}</span>
-        <span class="bs-n">${Number(p.set) || 0}</span>
-        <span class="bs-n">${Number(p.receive) || 0}</span>
-      </div>`;
-    })
-    .join('');
-  return `<div class="bs-section" data-group="${esc(label)}" data-testid="${esc(testid)}">
-    <div class="bs-sub">${esc(label)} <em>${list.length}명</em></div>
-    <div class="bs-head-row vb-head"><span class="bs-name">선수</span><span class="bs-n bs-pts">득점</span><span class="bs-n">공격</span><span class="bs-n">블로킹</span><span class="bs-n">서브</span><span class="bs-n">디그</span><span class="bs-n">세트</span><span class="bs-n">리시브</span></div>
-    ${rows}
-  </div>`;
-}
-
-function volleyBoxScoreHtml(m, d) {
-  const parts = ['home', 'away']
-    .map((side) => {
-      const teamId = side === 'home' ? m.homeId : m.awayId;
-      const team = TEAMS[teamId];
-      const ps = d.players[side] || { starters: [], bench: [] };
-      const starters = Array.isArray(ps.starters) ? ps.starters : [];
-      const bench = Array.isArray(ps.bench) ? ps.bench : [];
-      if (!starters.length && !bench.length) return '';
-      return `<div class="bs-team" data-side="${side}">
-        <div class="lineup-head bs-head">${emblem(teamId, 20)}<strong>${esc(team.name)}</strong><span class="lineup-formation">선발 ${starters.length}명 · 벤치 ${bench.length}명</span></div>
-        ${volleyTableHtml(starters, '선발', `vbox-${side}-starters`)}
-        ${volleyTableHtml(bench, '벤치', `vbox-${side}-bench`)}
-      </div>`;
-    })
-    .join('');
-  if (!parts) return realDetailNoteHtml(m, 'lineup-no-detail');
-  const total = ['home', 'away'].reduce((n, s) => n + ((d.players[s] && d.players[s].starters ? d.players[s].starters.length : 0) + (d.players[s] && d.players[s].bench ? d.players[s].bench.length : 0)), 0);
-  return `<div class="bs-wrap vb-wrap" data-testid="box-score" data-total-players="${total}">${parts}</div>`;
+// 예정 경기 라인업 탭 — 상세가 있으면 선발/명단 대칭 표, 없으면 대칭 헤더 + 안내
+function upcomingSymLineupHtml(m) {
+  const d = detailOf(m.id);
+  if (d && d.players) {
+    const html = symDetailLineupHtml(m, d);
+    if (html) return html;
+  }
+  const loading = detailStateOf(m.id) === 'idle' && (m.sport === 'basketball' || m.sport === 'volleyball');
+  return symEmptyLineupHtml(m, loading ? 'loading' : 'upcoming');
 }
 
 function realStatsRows(m) {
@@ -7749,7 +7774,8 @@ function renderLiveRoom(m) {
   let panel = '';
   if (tab === 'chat') panel = liveChatPanelHtml(m, sim);
   else if (tab === 'analysis') panel = homeTone ? matchInfoPanelHtml(m) + matchInfoLiveExtraHtml(m, sim) : (m.real ? realAnalysisPanelHtml(m, sim) : analysisPanelHtml(m, sim));
-  else panel = `<div class="lineup-wrap${m.real && m.sport === 'football' ? ' lineup-wrap-fbl' : ''}" id="lineupBody" data-testid="live-lineup">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : (m.real && m.sport === 'football' ? footballLineupHtml(m) : `${lineupBlock(TEAMS[m.homeId], m.sport)}${lineupBlock(TEAMS[m.awayId], m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 시나리오 기준 라인업입니다.'}</p>`)}</div>`;
+  // v3.3.22 — 전 종목 대칭 2열: 축구 피치/대칭 표는 그대로, 농구·배구·야구는 대칭 표, 데모도 대칭 2열
+  else panel = `<div class="lineup-wrap${m.real ? ' lineup-wrap-fbl' : ''}" id="lineupBody" data-testid="live-lineup">${m.real ? (m.sport === 'football' ? footballLineupHtml(m) : boxScoreHtml(m)) : demoLineupHtml(m, 'live')}</div>`;
   const demoOpen = !!ui.demoOpen[m.id];
   // v3.1.0 — 실데이터 경기는 시연 제어 대신 자동 갱신 안내를 붙인다
   const demoToggle = m.real
@@ -7820,9 +7846,9 @@ function renderFinished(m) {
     body = `<div class="room-panels room-panels-v3" data-tab="analysis"${homeTone ? ' data-tone="home"' : ''}>${homeTone ? matchInfoPanelHtml(m) : (m.real ? realAnalysisPanelHtml(m, null) : finishedAnalysisPanelHtml(m))}</div>`;
   } else if (ft === 'lineup') {
     body = `<div class="room-panels room-panels-v3" data-tab="lineup">
-    <section class="card${m.real && m.sport === 'football' ? ' card-fbl-lineup' : ''}" data-testid="finished-lineup">
+    <section class="card${m.real ? ' card-fbl-lineup' : ''}" data-testid="finished-lineup">
       <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
-      <div class="lineup-wrap${m.real && m.sport === 'football' ? ' lineup-wrap-fbl' : ''}" id="lineupBody">${m.real && (m.sport === 'basketball' || m.sport === 'volleyball') ? boxScoreHtml(m) : (m.real && m.sport === 'football' ? footballLineupHtml(m) : `${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}<p class="lineup-note">${m.real ? '상세 기록이 없는 경기예요.' : '* 데모 기준 라인업입니다.'}</p>`)}</div>
+      <div class="lineup-wrap${m.real ? ' lineup-wrap-fbl' : ''}" id="lineupBody">${m.real ? (m.sport === 'football' ? footballLineupHtml(m) : boxScoreHtml(m)) : demoLineupHtml(m, 'finished')}</div>
     </section></div>`;
   } else {
     body = `<div class="room-panels room-panels-v3" data-tab="summary">
@@ -9631,13 +9657,30 @@ function matchInfoInjuriesCardHtml(m) {
   </section>`;
 }
 
-function matchInfoLineupTeamHtml(m, side, starters, formation) {
-  const teamId = side === 'home' ? m.homeId : m.awayId;
-  const team = TEAMS[teamId] || { name: '' };
-  return `<div class="mi-lineup-team" data-side="${side}" data-testid="mi-lineup-${side}">
-    <div class="mi-lineup-head">${emblem(teamId, 20)}<strong>${esc(team.name || team.short || '')}</strong><span class="sub">선발 ${starters.length}명${formation ? ` · ${esc(formation)}` : ''}</span></div>
-    <div class="mi-lineup-names">${starters.map((p) => `<span class="mi-lineup-name">${esc(p.name || '')}</span>`).join('')}</div>
-  </div>`;
+// v3.3.22 — 경기 정보 탭 '예상 라인업'도 양쪽 대칭 2열: 상단 [홈 팀]|[원정 팀] 헤더 · 선발 이름을 한 줄씩 마주 보게
+function matchInfoSymLineupHtml(m, hs, as, hf, af) {
+  const home = Array.isArray(hs) ? hs : [];
+  const away = Array.isArray(as) ? as : [];
+  const rows = Math.max(home.length, away.length);
+  const head = (side, count, formation) => {
+    const teamId = side === 'home' ? m.homeId : m.awayId;
+    const team = TEAMS[teamId] || { name: '' };
+    return `<div class="mi-lineup-head is-${side}" data-side="${side}" data-testid="mi-lineup-${side}">
+      <div class="mi-lh-top">${emblem(teamId, 20)}<strong>${esc(team.name || team.short || '')}</strong></div>
+      <span class="sub">선발 ${count}명${formation ? ` · ${esc(formation)}` : ''}</span>
+    </div>`;
+  };
+  let cells = '';
+  for (let i = 0; i < rows; i++) {
+    const h = home[i] && home[i].name ? String(home[i].name) : '';
+    const a = away[i] && away[i].name ? String(away[i].name) : '';
+    cells += h ? `<span class="mi-lineup-name is-home">${esc(h)}</span>` : '<span class="mi-lineup-name is-empty is-home" aria-hidden="true"></span>';
+    cells += a ? `<span class="mi-lineup-name is-away">${esc(a)}</span>` : '<span class="mi-lineup-name is-empty is-away" aria-hidden="true"></span>';
+  }
+  return `<div class="mi-lineup-wrap mi-sym" data-testid="mi-lineup-list">
+      <div class="mi-sym-heads">${head('home', home.length, hf)}${head('away', away.length, af)}</div>
+      <div class="mi-sym-grid">${cells}</div>
+    </div>`;
 }
 
 function matchInfoLineupCardHtml(m) {
@@ -9650,7 +9693,7 @@ function matchInfoLineupCardHtml(m) {
     const hs = ps && ps.home && Array.isArray(ps.home.starters) ? ps.home.starters : [];
     const as = ps && ps.away && Array.isArray(ps.away.starters) ? ps.away.starters : [];
     if (hs.length || as.length) {
-      inner = `<div class="mi-lineup-wrap" data-testid="mi-lineup-list">${hs.length ? matchInfoLineupTeamHtml(m, 'home', hs, ps.home.formation || '') : ''}${as.length ? matchInfoLineupTeamHtml(m, 'away', as, ps.away.formation || '') : ''}</div>`;
+      inner = matchInfoSymLineupHtml(m, hs, as, (ps.home && ps.home.formation) || '', (ps.away && ps.away.formation) || '');
     } else if (st === 'upcoming') {
       // v3.3.1 — 공개 경기 정보의 예상 선발 명단(있을 때만)
       const ag = agencyInfoOf(m);
@@ -9658,7 +9701,7 @@ function matchInfoLineupCardHtml(m) {
       const ah = al && al.home && Array.isArray(al.home.starters) ? al.home.starters.map((n) => ({ name: n })) : [];
       const aa = al && al.away && Array.isArray(al.away.starters) ? al.away.starters.map((n) => ({ name: n })) : [];
       inner = ah.length || aa.length
-        ? `<div class="mi-lineup-wrap" data-testid="mi-lineup-list">${ah.length ? matchInfoLineupTeamHtml(m, 'home', ah, al.home.formation) : ''}${aa.length ? matchInfoLineupTeamHtml(m, 'away', aa, al.away.formation) : ''}</div>`
+        ? matchInfoSymLineupHtml(m, ah, aa, al.home && al.home.formation, al.away && al.away.formation)
         : `<p class="mi-empty" data-testid="mi-lineup-empty">예상 라인업 발표 전</p>`;
     } else if (m.sport === 'basketball' && detailStateOf(m.id) === 'idle') {
       inner = `<p class="mi-empty" data-testid="mi-lineup-loading">라인업 정보를 불러오는 중…</p>`;
@@ -9667,9 +9710,7 @@ function matchInfoLineupCardHtml(m) {
     }
   } else {
     // 데모 데이터(실데이터 로드 실패 시에만): 준비된 라인업이 있으면 그대로 보여 준다
-    const h = TEAMS[m.homeId];
-    const a = TEAMS[m.awayId];
-    if ((ROSTERS[m.homeId] || []).length || (ROSTERS[m.awayId] || []).length) inner = `<div class="lineup-wrap" data-testid="mi-lineup-list">${lineupBlock(h, m.sport)}${lineupBlock(a, m.sport)}</div>`;
+    if ((ROSTERS[m.homeId] || []).length || (ROSTERS[m.awayId] || []).length) inner = matchInfoSymLineupHtml(m, ROSTERS[m.homeId] || [], ROSTERS[m.awayId] || [], '', '');
     else inner = `<p class="mi-empty" data-testid="mi-lineup-empty">예상 라인업 발표 전</p>`;
   }
   return `<section class="card mi-card mi-card-lineup" data-testid="mi-card-lineup">
