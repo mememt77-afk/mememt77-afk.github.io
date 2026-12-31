@@ -3591,7 +3591,8 @@ html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E
 .live-pop-kicker { font-style: normal; font-size: calc(10px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: #7CC4FF; }
 .live-pop-score .live-pop-kicker { color: #FF9B9B; }
 .live-pop-finish .live-pop-kicker { color: #B9C6D8; }
-.live-pop-line { font-size: calc(13px * var(--fs, 1)); font-weight: 900; letter-spacing: -0.01em; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
+/* v3.3.31 — 쿼터·세트 점수까지 한 팝업에 담으면 길어지므로 한 줄 강제 말줄임 대신 자연 줄바꿈(최대 3줄) */
+.live-pop-line { font-size: calc(13px * var(--fs, 1)); font-weight: 900; letter-spacing: -0.01em; color: #FFFFFF; white-space: normal; overflow-wrap: anywhere; line-height: 1.28; max-width: 100%; font-variant-numeric: tabular-nums; }
 @media (max-width: 360px) { .live-pop { padding: 6px 14px 7px; } }
 
 /* ── v3.2.7 — MY 알림 설정: 폰 백그라운드 알림 박스 ───────────────────── */

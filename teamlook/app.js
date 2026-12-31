@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.30';
+} from './data_source.js?v=3.3.31';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.30';
-import { teamKo } from './team_ko.js?v=3.3.30';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.31';
+import { teamKo } from './team_ko.js?v=3.3.31';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -29,12 +29,13 @@ import {
 // v3.3.24 — 경기 정보 통합 카드: 경기장 · 날씨 · 부상자(결장) 3장 → 1장 `경기 환경 · 결장` (전 종목 · 세로 공간 절약 · 정보 손실 0)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
+// v3.3.31 — 종목별 똑똑한 실시간 알림: 농구는 점수마다 X(쿼터 종료·하프타임·연장 진입만) · 배구는 랠리마다 X(세트 종료·5세트 진입만) · 축구·하키·야구는 골·득점 + 퇴장·연장·하프타임·변수(last_cast) · 팝업에 쿼터·세트 점수 한 줄
 // v3.3.30 — 일정·상세 빈 날짜 탭 제거: 예정 경기가 1경기 이상 있는 날짜만 날짜 탭으로 표시(오늘·내일·D+2·D+3 … 동적) · 전체 탭 항상 유지 · 빈 날짜 페이지 0 · 홈 날짜 화살표 빈 기록 날짜 차단
 // v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목): 현재 순위·시즌 성적 → 최근 5경기 흐름 → 올 시즌 맞대결 → 양 팀 핵심 기록 리더 → 경기 환경·결장 → 예상 라인업(A안) → 출처 1줄 · 100% 사실 데이터(예측·확률 0건) · Worker v2.5.0
 // v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 stroke-width 2.6 · 크기 20/18px · 밝은 톤으로 강화
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · 최종 통계 team_stats 전부 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 배열 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
-const APP_VERSION = '3.3.30';
+const APP_VERSION = '3.3.31';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2610,6 +2611,8 @@ const LIVE_WATCH = {
   pre30: 0, // v3.3.14 — 경기시작 30분 전 알림(관심 경기) 울린 횟수
   suppressed: 0, // v3.3.11 — 종 안 켠 경기 변동(소리·팝업 없이 점수·시계만 갱신한 횟수)
   lastEvents: [],
+  castSeen: {}, // v3.3.31 — last_cast 경기 변수(퇴장·부상) 문장별 1회 알림 기록(경기ID|문장)
+  redAlertAt: {}, // v3.3.31 — 같은 레드카드를 카드 집계·중계 문장 두 경로로 두 번 울리지 않게 시각 기록
 };
 const LIVE_POP_MAX = 3;
 // v3.3.12 — 알림 대상 판정: 종(관심 경기 state.subscribedMatches)을 켠 경기만
@@ -2623,15 +2626,202 @@ function liveScoreNum(v) {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 }
+// -----------------------------------------------------------------------------
+// v3.3.31 — 종목별 똑똑한 실시간 알림 (점수 변동을 그대로 울리지 않는다)
+//   · 축구 : 골 · 레드카드(퇴장) · 하프타임/연장 진입 · 부상·경기 변수(last_cast)
+//   · 하키 : 골 · 연장/승부차기 진입 · 퇴장/부상 변수(last_cast)
+//   · 야구 : 득점 · 연장(연장 이닝) 진입 · 퇴장/부상 변수(last_cast)
+//   · 농구 : 쿼터 종료(1Q·2Q·3Q) · 하프타임 · 연장 진입 · 부상/퇴장 변수(last_cast) — 점수마다 울리지 않음
+//   · 배구 : 세트 종료 · 5세트 진입 — 랠리 점수마다 울리지 않음
+//   · 공통 : 경기 시작 30분 전·시작·종료는 그대로(관심 경기만) · 팝업에는 쿼터·세트 점수 한 줄
+// -----------------------------------------------------------------------------
+const LIVE_VAR_CAST_RE = /퇴장|레드카드|부상/;
+const LIVE_RED_DEDUPE_MS = 5 * 60 * 1000; // 같은 레드카드(카드 집계 ↔ 중계 문장) 중복 알림 방지 창
+function liveClockStr(m) {
+  return String((m && m.clock) || '').replace(/\s+/g, ' ').trim();
+}
+function liveShortStr(m) {
+  return String((m && m.status_short) || '').trim().toUpperCase();
+}
+function liveCastObj(c) {
+  if (!c || typeof c !== 'object') return null;
+  const x = String(c.x || '').replace(/\s+/g, ' ').trim();
+  if (!x) return null;
+  return { x: x.slice(0, 120), k: String(c.k || '').trim().toLowerCase(), t: String(c.t || '').trim(), s: String(c.s || '').trim() };
+}
+// v3.3.31 — 중계 1줄: 실시간 스냅샷의 last_cast 우선, 없으면 /casts.json 이 받아 둔 값
+function liveCastOf(m) {
+  if (!m) return null;
+  const raw = liveCastObj(m.last_cast);
+  if (raw) return raw;
+  const c = LIVE_MATCHES.casts && LIVE_MATCHES.casts[m.id];
+  return c ? liveCastObj(c) : null;
+}
+function liveCastIsVar(c) {
+  if (!c) return false;
+  return c.k === 'red' || LIVE_VAR_CAST_RE.test(c.x);
+}
+function liveCastIsRed(c) {
+  if (!c) return false;
+  return c.k === 'red' || /퇴장|레드카드/.test(c.x);
+}
+function liveCastKicker(c) {
+  const x = String((c && c.x) || '');
+  if (/부상/.test(x)) return '부상 변수';
+  if (/퇴장|레드카드/.test(x) || (c && c.k === 'red')) return '퇴장';
+  return '경기 변수';
+}
+// 축구 경고·퇴장 집계(공식 ESPN 카드 수) — 원본 레코드 cards 와 /casts.json 캐시 중 큰 값(뒤로 가지 않게)
+function liveCardsOf(m) {
+  const raw = m && m.cards;
+  const cache = LIVE_MATCHES.cards && LIVE_MATCHES.cards[m.id];
+  const red = (c, side) => Math.max(0, Math.floor(Number(c && c[side] && c[side].r) || 0));
+  const home = Math.max(red(raw, 'home'), red(cache, 'home'));
+  const away = Math.max(red(raw, 'away'), red(cache, 'away'));
+  return { home, away, total: home + away };
+}
+function liveIsHalftime(m) {
+  return isHalftimeClockText(liveClockStr(m)) || isHalftimeClockText(liveShortStr(m));
+}
+// 농구: 'HT'(하프타임) · 'OT'(연장) · 'Q1'~'Q4'
+function bkbPeriodState(m) {
+  const clock = liveClockStr(m);
+  const short = liveShortStr(m);
+  if (liveIsHalftime(m)) return 'HT';
+  if (/^연장/.test(clock) || short === 'OT' || short === 'AOT' || /^연장/.test(short)) return 'OT';
+  let q = 0;
+  let mm = /^(\d)\s*(?:Q|쿼터)/i.exec(clock);
+  if (mm) q = Number(mm[1]);
+  if (!q) { mm = /^Q(\d)$/.exec(short); if (mm) q = Number(mm[1]); }
+  if (!q && m && m.periods && Array.isArray(m.periods.labels)) {
+    const cur = Number(m.periods.cur);
+    if (cur >= 4) return 'OT';
+    if (cur >= 0 && cur < 4) q = cur + 1;
+  }
+  return q >= 1 && q <= 4 ? `Q${q}` : '';
+}
+function bkbQuarterNum(key) {
+  const mm = /^Q(\d)$/.exec(String(key || ''));
+  return mm ? Number(mm[1]) : 0;
+}
+// 축구: 'HT' · 'ET'(연장) · '1H' · '2H'
+function fblPeriodState(m) {
+  const clock = liveClockStr(m);
+  const short = liveShortStr(m);
+  if (liveIsHalftime(m)) return 'HT';
+  if (short === 'ET' || short === 'BT' || short === 'P' || /^연장/.test(clock)) return 'ET';
+  if (short === '1H' || short === '2H') return short;
+  const mm = /^(\d+)/.exec(clock);
+  if (mm) return Number(mm[1]) <= 45 ? '1H' : '2H';
+  return '';
+}
+// 하키: '1P'~'3P' · 'OT'(연장) · 'SO'(승부차기)
+function hockeyPeriodState(m) {
+  const clock = liveClockStr(m);
+  const short = liveShortStr(m);
+  if (/^승부차기/.test(clock) || short === 'SO') return 'SO';
+  if (/^OT(\s|$)/i.test(clock) || short === 'OT' || /^연장/.test(clock)) return 'OT';
+  let mm = /^(\d)\s*P/i.exec(clock);
+  if (mm) return `${mm[1]}P`;
+  mm = /^(\d)P$/.exec(short);
+  if (mm) return `${mm[1]}P`;
+  return '';
+}
+// 야구: 이닝 수 (연장 = 10회 이상)
+function bsbInningState(m) {
+  const clock = liveClockStr(m);
+  const short = liveShortStr(m);
+  let inn = 0;
+  let mm = /^IN(\d+)/.exec(short);
+  if (mm) inn = Number(mm[1]);
+  if (!inn) { mm = /^(\d+)\s*회/.exec(clock); if (mm) inn = Number(mm[1]); }
+  if (m && m.periods && Array.isArray(m.periods.labels)) {
+    const cur = Number(m.periods.cur);
+    if (cur >= 0 && cur < m.periods.labels.length) {
+      const lab = String(m.periods.labels[cur] || '').trim();
+      if (/^연장/.test(lab)) inn = Math.max(inn, 10);
+      else if (!inn) { const n = parseInt(lab, 10); if (Number.isFinite(n)) inn = n; }
+    }
+  }
+  if (/연장/.test(clock) || /연장/.test(short)) inn = Math.max(inn, 10);
+  return inn;
+}
+// 배구: 세트 스코어(score = 세트 승수)와 현재 세트 번호
+function vbSetState(m) {
+  const sc = (m && m.score) || {};
+  let setNo = 0;
+  const as = m && m.clock_anchor_set;
+  if (as && typeof as === 'object') setNo = Number(as.setNo) || 0;
+  if (!setNo) { const mm = /^(\d)\s*세트/.exec(liveClockStr(m)); if (mm) setNo = Number(mm[1]); }
+  if (!setNo && m && m.periods && Array.isArray(m.periods.labels)) {
+    const cur = Number(m.periods.cur);
+    if (cur >= 0) setNo = cur + 1;
+  }
+  return { h: liveScoreNum(sc.home), a: liveScoreNum(sc.away), setNo };
+}
 function liveSnapOf(m) {
   const live = m.status === 'live' || m.status === 'finished';
-  return { status: String(m.status || ''), home: live ? liveScoreNum(m.score && m.score.home) : null, away: live ? liveScoreNum(m.score && m.score.away) : null };
+  const snap = {
+    status: String(m.status || ''),
+    home: live ? liveScoreNum(m.score && m.score.home) : null,
+    away: live ? liveScoreNum(m.score && m.score.away) : null,
+    sport: String(m.sport || ''),
+  };
+  // v3.3.31 — 점수 말고도 종목별 '진짜 주요 이벤트'를 가릴 상태를 함께 저장
+  if (m.sport === 'basketball') snap.per = bkbPeriodState(m);
+  else if (m.sport === 'volleyball') { const v = vbSetState(m); snap.setNo = v.setNo; }
+  else if (m.sport === 'football') { snap.per = fblPeriodState(m); const r = liveCardsOf(m); snap.red = `${r.home}:${r.away}`; }
+  else if (m.sport === 'hockey') snap.per = hockeyPeriodState(m);
+  else if (m.sport === 'baseball') snap.inn = bsbInningState(m);
+  const cast = liveCastOf(m);
+  if (cast) snap.cast = cast.x;
+  return snap;
+}
+// v3.3.31 — 농구·배구 팝업에 붙이는 쿼터·세트 점수 한 줄 (예: '1Q 28-24 / 2Q 30-27' · '1세트 25-21 / 2세트 22-25')
+function livePeriodRows(m) {
+  const p = m && m.periods;
+  if (!p || typeof p !== 'object' || !Array.isArray(p.labels) || !Array.isArray(p.home) || !Array.isArray(p.away)) return [];
+  const rows = [];
+  const n = Math.min(p.labels.length, p.home.length, p.away.length);
+  for (let i = 0; i < n; i += 1) {
+    const hv = p.home[i]; const av = p.away[i];
+    if (hv === null || hv === undefined || av === null || av === undefined) continue;
+    const h = Number(hv); const a = Number(av);
+    if (!Number.isFinite(h) || !Number.isFinite(a)) continue;
+    rows.push({ label: String(p.labels[i] || '').trim(), h, a });
+  }
+  return rows;
+}
+function livePeriodBreakdown(m, upto) {
+  const sport = m && m.sport;
+  if (sport !== 'basketball' && sport !== 'volleyball') return '';
+  let rows = livePeriodRows(m);
+  if (!rows.length) return '';
+  const lim = Number(upto) || 0;
+  if (lim > 0) rows = rows.slice(0, lim);
+  const text = rows.map((r) => {
+    let lab = r.label;
+    if (sport === 'volleyball') { const mm = /^(\d)\s*S$/i.exec(lab); if (mm) lab = `${mm[1]}세트`; }
+    return `${lab} ${r.h}-${r.a}`;
+  }).join(' / ');
+  return text.length > 96 ? '' : text;
 }
 function detectLiveChanges(matches) {
   const next = {};
   for (const m of matches || []) if (m && m.id) next[m.id] = liveSnapOf(m);
   const prev = LIVE_WATCH.snapshot;
   const out = [];
+  if (!LIVE_WATCH.castSeen || typeof LIVE_WATCH.castSeen !== 'object') LIVE_WATCH.castSeen = {};
+  if (!LIVE_WATCH.redAlertAt || typeof LIVE_WATCH.redAlertAt !== 'object') LIVE_WATCH.redAlertAt = {};
+  const nowMs = Date.now();
+  const redRecent = (id) => !!(LIVE_WATCH.redAlertAt[id] && nowMs - LIVE_WATCH.redAlertAt[id] < LIVE_RED_DEDUPE_MS);
+  if (!prev) {
+    // 첫 스냅샷은 저장만 — 이미 떠 있던 중계 문장은 '본 것'으로 기록해 나중에 같은 문장이 다시 와도 울리지 않는다
+    for (const id of Object.keys(next)) {
+      const c = next[id] && next[id].cast;
+      if (c) LIVE_WATCH.castSeen[`${id}|${c}`] = nowMs;
+    }
+  }
   if (prev) {
     for (const m of matches || []) {
       if (!m || !m.id) continue;
@@ -2639,21 +2829,133 @@ function detectLiveChanges(matches) {
       if (!p) continue;
       const ps = String(p.status || '');
       const ns = String(m.status || '');
+      const sport = String(m.sport || '');
+      const cur = next[m.id];
       const nh = liveScoreNum(m.score && m.score.home);
       const na = liveScoreNum(m.score && m.score.away);
       const home = (m.home && m.home.name) || '홈팀';
       const away = (m.away && m.away.name) || '원정팀';
       const shortHome = (m.home && (m.home.short || m.home.name)) || home;
       const shortAway = (m.away && (m.away.short || m.away.name)) || away;
+      const sc = `${nh} : ${na}`;
+      const teamLine = `${shortHome} vs ${shortAway}`;
+      const clock = liveClockStr(m);
+      const pushGoal = (ev) => out.push({ type: 'score', key: 'goal', matchId: m.id, sport, icon: 'soundOn', ...ev });
       if ((ps === 'upcoming' || ps === 'live') && ns === 'finished') {
         // v3.3.14 — 배구·농구·야구는 무승부가 없다 → 동점 종료(예: 잘못된 0:0)에 '무'를 붙이지 않는다
-        const res = nh > na ? '홈승' : nh < na ? '홈패' : (m.sport === 'football' ? '무' : '');
-        out.push({ type: 'finish', key: 'end', matchId: m.id, sport: m.sport, title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: res ? `경기 종료 · ${res}` : '경기 종료', text: `${home} ${nh} : ${na} ${away} 경기 종료${res ? ` (${res})` : ''}`, icon: 'flag' });
-      } else if (ps === 'upcoming' && ns === 'live') {
-        out.push({ type: 'start', key: 'start', matchId: m.id, sport: m.sport, title: `${shortHome} vs ${shortAway}`, body: '경기가 시작됐어요', text: `${home} vs ${away} 경기가 시작됐어요`, icon: 'live' });
-      } else if (ps === 'live' && ns === 'live' && (p.home !== nh || p.away !== na)) {
-        const clock = String(m.clock || '').trim();
-        out.push({ type: 'score', key: 'goal', matchId: m.id, sport: m.sport, title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: clock ? `${clock} · 점수 변동` : '점수 변동', text: `${home} ${nh} : ${na} ${away}${clock ? ` (${clock})` : ''}`, icon: 'soundOn' });
+        const res = nh > na ? '홈승' : nh < na ? '홈패' : (sport === 'football' ? '무' : '');
+        // v3.3.31 — 농구·배구 종료 팝업에는 쿼터·세트 점수를 함께(있으면)
+        const bd = (sport === 'basketball' || sport === 'volleyball') ? livePeriodBreakdown(m, 0) : '';
+        const body = `${res ? `경기 종료 · ${res}` : '경기 종료'}${bd ? ` · ${bd}` : ''}`;
+        out.push({ type: 'finish', key: 'end', matchId: m.id, sport, kind: 'finish', title: `${shortHome} ${nh} : ${na} ${shortAway}`, body, text: `${home} ${nh} : ${na} ${away} 경기 종료${res ? ` (${res})` : ''}${bd ? ` · ${bd}` : ''}`, icon: 'flag' });
+        continue;
+      }
+      if (ps === 'upcoming' && ns === 'live') {
+        out.push({ type: 'start', key: 'start', matchId: m.id, sport, kind: 'start', title: `${shortHome} vs ${shortAway}`, body: '경기가 시작됐어요', text: `${home} vs ${away} 경기가 시작됐어요`, icon: 'live' });
+        continue;
+      }
+      if (!(ps === 'live' && ns === 'live')) continue;
+      // ── 1) 골·득점: 축구·하키·야구만 (농구·배구는 점수마다 울리지 않는다) ──
+      if (sport === 'football' || sport === 'hockey' || sport === 'baseball') {
+        if (p.home !== nh || p.away !== na) {
+          pushGoal({ kind: 'goal', kicker: '득점', title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: clock ? `${clock} · 점수 변동` : '점수 변동', text: `${home} ${nh} : ${na} ${away}${clock ? ` (${clock})` : ''}` });
+        }
+      }
+      // ── 2) 종목별 진짜 주요 이벤트 ──
+      if (sport === 'football') {
+        const pp = p.per || ''; const np = cur.per || '';
+        if (np && np !== pp) {
+          if ((np === 'HT' && pp !== 'HT') || (pp === '1H' && np === '2H')) {
+            pushGoal({ kind: 'halftime', kicker: '하프타임', title: `하프타임 · ${sc}`, body: teamLine, text: `${teamLine} 하프타임 (${sc})` });
+          } else if (np === 'ET' && pp !== 'ET') {
+            pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: teamLine, text: `${teamLine} 연장 진입 (${sc})` });
+          }
+        }
+        const pr = String(p.red || '0:0').split(':').map((x) => Number(x) || 0);
+        const nr = liveCardsOf(m);
+        if (nr.total > (pr[0] + pr[1]) && !redRecent(m.id)) {
+          const sides = [];
+          if (nr.home > pr[0]) sides.push(shortHome);
+          if (nr.away > pr[1]) sides.push(shortAway);
+          LIVE_WATCH.redAlertAt[m.id] = nowMs;
+          pushGoal({ kind: 'red', kicker: '퇴장', title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: `레드카드 · ${sides.join('·')} 퇴장`, text: `${home} ${nh} : ${na} ${away} 레드카드 ${sides.join('·')} 퇴장` });
+        }
+      } else if (sport === 'hockey') {
+        const pp = p.per || ''; const np = cur.per || '';
+        if (np && np !== pp) {
+          if (np === 'OT' && pp !== 'OT' && pp !== 'SO') {
+            pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: pp ? `${pp} 종료 · ${teamLine}` : teamLine, text: `${teamLine} 연장 진입 (${sc})` });
+          } else if (np === 'SO' && pp !== 'SO') {
+            pushGoal({ kind: 'so', kicker: '승부차기', title: `승부차기 진입 · ${sc}`, body: teamLine, text: `${teamLine} 승부차기 진입 (${sc})` });
+          }
+        }
+      } else if (sport === 'baseball') {
+        const pi = Number(p.inn) || 0; const ni = Number(cur.inn) || 0;
+        if (pi > 0 && pi <= 9 && ni >= 10) {
+          pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: `${ni}회 · ${teamLine}`, text: `${teamLine} 연장 진입 ${ni}회 (${sc})` });
+        }
+      } else if (sport === 'basketball') {
+        const pp = p.per || ''; const np = cur.per || '';
+        if (np && pp && np !== pp) {
+          if (np === 'HT') {
+            const bd = livePeriodBreakdown(m, 2);
+            pushGoal({ kind: 'halftime', kicker: '하프타임', title: bd ? '2Q 종료 (하프타임)' : `하프타임 · ${sc}`, body: bd || teamLine, text: `${teamLine} 2Q 종료 (하프타임) ${bd || sc}` });
+          } else if (np === 'OT') {
+            const bd = livePeriodBreakdown(m, 4);
+            const parts = [];
+            if (pp === 'Q4') parts.push('4Q 종료');
+            if (bd) parts.push(bd);
+            pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: parts.join(' · ') || teamLine, text: `${teamLine} 연장 진입 (${sc})${bd ? ` · ${bd}` : ''}` });
+          } else {
+            const nq = bkbQuarterNum(np);
+            const pq = bkbQuarterNum(pp);
+            // 하프타임 → 3Q 시작은 새 이벤트가 아니다(하프타임은 2Q→HT 에서 이미 울렸다). 4Q 로 건너뛰면 3Q 종료만.
+            if (nq >= 2 && np !== pp && !(pp === 'HT' && nq === 3)) {
+              const skipBack = pq && nq <= pq;
+              if (!skipBack) {
+                const ended = pp === 'HT' ? 3 : (nq - 1);
+                if (ended === 2) {
+                  const bd = livePeriodBreakdown(m, 2);
+                  pushGoal({ kind: 'halftime', kicker: '하프타임', title: bd ? '2Q 종료 (하프타임)' : `하프타임 · ${sc}`, body: bd || teamLine, text: `${teamLine} 2Q 종료 (하프타임) ${bd || sc}` });
+                } else if (ended === 1 || ended === 3) {
+                  const bd = livePeriodBreakdown(m, ended);
+                  pushGoal({ kind: 'qend', kicker: '쿼터 종료', title: bd ? `${ended}Q 종료` : `${ended}Q 종료 · ${sc}`, body: bd || teamLine, text: `${teamLine} ${ended}Q 종료 ${bd || sc}` });
+                }
+              }
+            }
+          }
+        }
+      } else if (sport === 'volleyball') {
+        const setsChanged = p.home !== nh || p.away !== na;
+        const gained = (nh + na) > ((Number(p.home) || 0) + (Number(p.away) || 0));
+        const prevSetNo = Number(p.setNo) || 0;
+        const curSetNo = Number(cur.setNo) || 0;
+        if (setsChanged && gained) {
+          const ended = (prevSetNo >= 1 && prevSetNo <= 5) ? prevSetNo : Math.min(5, nh + na);
+          if (nh === 2 && na === 2) {
+            const bd = livePeriodBreakdown(m, 4);
+            pushGoal({ kind: 'set5', kicker: '5세트 진입', title: `5세트 진입 · ${sc}`, body: bd ? `4세트 종료 · ${bd}` : teamLine, text: `${teamLine} 5세트 진입 (${sc})${bd ? ` · 4세트 종료 · ${bd}` : ''}` });
+          } else {
+            const bd = livePeriodBreakdown(m, ended);
+            pushGoal({ kind: 'setend', kicker: '세트 종료', title: `${ended}세트 종료 · ${sc}`, body: bd || teamLine, text: `${teamLine} ${ended}세트 종료 (${sc})${bd ? ` · ${bd}` : ''}` });
+          }
+        } else if (!setsChanged && curSetNo === 5 && prevSetNo && prevSetNo !== 5 && nh === 2 && na === 2) {
+          const bd = livePeriodBreakdown(m, 4);
+          pushGoal({ kind: 'set5', kicker: '5세트 진입', title: `5세트 진입 · ${sc}`, body: bd ? `4세트 종료 · ${bd}` : teamLine, text: `${teamLine} 5세트 진입 (${sc})` });
+        }
+      }
+      // ── 3) last_cast 의 진짜 경기 변수(퇴장·레드카드·부상) — 같은 경기·같은 문장은 딱 1번 ──
+      const cast = liveCastObj(m.last_cast) || (LIVE_MATCHES.casts && LIVE_MATCHES.casts[m.id] ? liveCastObj(LIVE_MATCHES.casts[m.id]) : null);
+      if (cast && liveCastIsVar(cast) && cast.x !== String(p.cast || '')) {
+        const key = `${m.id}|${cast.x}`;
+        if (!LIVE_WATCH.castSeen[key]) {
+          LIVE_WATCH.castSeen[key] = nowMs;
+          const isRed = liveCastIsRed(cast);
+          if (!(isRed && redRecent(m.id))) {
+            if (isRed) LIVE_WATCH.redAlertAt[m.id] = nowMs;
+            pushGoal({ kind: 'var', kicker: liveCastKicker(cast), title: `${shortHome} ${nh} : ${na} ${shortAway}`, body: `${cast.t ? `${cast.t} · ` : ''}${cast.x}`, text: `${home} ${nh} : ${na} ${away} · ${cast.t ? `${cast.t} · ` : ''}${cast.x}` });
+          }
+        }
       }
     }
   }
@@ -2663,7 +2965,7 @@ function detectLiveChanges(matches) {
 function handleLiveChanges(changes) {
   if (!changes || !changes.length) return;
   LIVE_WATCH.events += changes.length;
-  LIVE_WATCH.lastEvents = changes.map((c) => ({ type: c.type, matchId: c.matchId, title: c.title, body: c.body, text: c.text, at: Date.now() }));
+  LIVE_WATCH.lastEvents = changes.map((c) => ({ type: c.type, kind: c.kind || '', kicker: c.kicker || '', matchId: c.matchId, title: c.title, body: c.body, text: c.text, at: Date.now() }));
   if (LIVE_WATCH.lastEvents.length > 20) LIVE_WATCH.lastEvents.length = 20;
   const soundOn = feedSoundOn();
   const subs = state.subscribedMatches || [];
@@ -2697,7 +2999,7 @@ function showLivePopup(ev) {
   el.dataset.match = ev.matchId || '';
   el.dataset.type = ev.type || '';
   el.dataset.testid = 'live-pop';
-  const kicker = ev.type === 'pre30' ? '경기시작 30분전' : ev.type === 'score' ? '득점' : ev.type === 'start' ? '경기 시작' : '경기 종료';
+  const kicker = ev.kicker || (ev.type === 'pre30' ? '경기시작 30분전' : ev.type === 'score' ? '득점' : ev.type === 'start' ? '경기 시작' : '경기 종료');
   // v3.2.9 — 상단 중앙 다크 캡슐: 첫 줄 '팀룩'(+구분) · 둘째 줄 한 줄 요약(예: 덴버 82 : 90 미네소타 · 4Q 07:00) · 큰 아이콘 없음
   let rest = String(ev.body || '');
   if (ev.type === 'score') rest = rest.replace(/\s*·?\s*점수 변동\s*$/, '');
@@ -5452,8 +5754,8 @@ function renderMy() {
   const pushOn = pushConfiguredOn();
   const pushSubCount = state.subscribedMatches.length;
   const pushNoteText = pushSubCount
-    ? `관심 경기 ${pushSubCount}개 · 종 아이콘으로 추가한 경기의 시작 30분 전·시작·득점·종료를 잠금화면으로 보내드려요`
-    : '경기 카드의 종 아이콘을 눌러 관심 경기를 추가하면 시작 30분 전·시작·득점·종료를 잠금화면으로 보내드려요';
+    ? `관심 경기 ${pushSubCount}개 · 종 아이콘으로 추가한 경기의 시작 30분 전·시작·주요 이벤트·종료를 잠금화면으로 보내드려요`
+    : '경기 카드의 종 아이콘을 눌러 관심 경기를 추가하면 시작 30분 전·시작·주요 이벤트·종료를 잠금화면으로 보내드려요';
   const pushLastTest = state.push && state.push.lastTestAt
     ? ` · 마지막 테스트 ${fmtTime(new Date(state.push.lastTestAt).toISOString())}${state.push.lastTestResult === 'fail' ? ' 실패' : ''}`
     : '';
@@ -5541,9 +5843,9 @@ function renderMy() {
         </div>
         <div class="notif-sec-head push-sub-head"><h3>알림 항목</h3><span class="notif-sec-tag">앱 안 · 잠금화면 공통</span></div>
         ${swRow('start', '경기 시작', '경기시작 30분 전과 시작 시 알려드려요')}
-        ${swRow('goal', '득점·주요 이벤트', '골·득점이 나오면 바로 알려드려요')}
+        ${swRow('goal', '득점·주요 이벤트', '축·하·야 득점, 농구 쿼터·연장, 배구 세트·5세트, 퇴장·부상 변수 때 알려드려요')}
         ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
-        ${swRow('sound', '알림음', `득점·종료 때 ${alertMeta.name}${josaRo(alertMeta.name)} 울려요`, { act: 'toggle-sound', on: alertOnNow, testid: 'switch-sound' })}
+        ${swRow('sound', '알림음', `주요 이벤트·종료 때 ${alertMeta.name}${josaRo(alertMeta.name)} 울려요`, { act: 'toggle-sound', on: alertOnNow, testid: 'switch-sound' })}
         <div class="notif-sec-head sound-list-head" data-testid="sound-list-head"><h3>알림음 고르기</h3><span class="notif-sec-tag">4가지 · 직접 들어 보고 선택</span></div>
         <div class="sound-list" data-testid="sound-list" role="radiogroup" aria-label="알림음 고르기">${alertOptionsHtml}</div>
         <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${alertOnNow ? `지금 선택한 알림음은 「${esc(alertMeta.name)}」이에요 — ${esc(alertMeta.desc)} · 각 줄의 미리 듣기로 바로 들어 볼 수 있어요` : `알림음이 꺼져 있어요 · 스위치를 켜면 4가지 알림음을 미리 들을 수 있어요 (지금 고른 소리: ${esc(alertMeta.name)})`}</p>
@@ -14588,6 +14890,7 @@ window.__teamlook = {
     pre30: LIVE_WATCH.pre30 || 0,
     pre30Seen: Object.keys(state.pre30Seen || {}),
     suppressed: LIVE_WATCH.suppressed,
+    castSeen: Object.keys(LIVE_WATCH.castSeen || {}).length,
     lastEvents: LIVE_WATCH.lastEvents.slice(0, 10),
     activePopups: document.getElementById('livePops') ? document.getElementById('livePops').children.length : 0,
     soundOn: feedSoundOn(),
