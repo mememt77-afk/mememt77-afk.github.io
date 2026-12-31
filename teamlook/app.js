@@ -11,8 +11,8 @@ import {
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.20';
-import { teamKo } from './team_ko.js?v=3.3.20';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.21';
+import { teamKo } from './team_ko.js?v=3.3.21';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -27,7 +27,7 @@ import {
 // -----------------------------------------------------------------------------
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.20';
+const APP_VERSION = '3.3.21';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -166,7 +166,9 @@ function ensureMatchDetail(matchId) {
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
   if (e) {
-    if (e.data && (e.data.status === 'finished' || now - e.fetchedAt < MATCH_DETAIL.liveTtlMs)) return;
+    // v3.3.21 — 예정 경기 예상 라인업 상세는 5분 캐시(확정 라인업 전환은 최대 5분 안에 반영 · 호출 절약)
+    const ttl = e.data && e.data.status === 'upcoming' ? 300000 : MATCH_DETAIL.liveTtlMs;
+    if (e.data && (e.data.status === 'finished' || now - e.fetchedAt < ttl)) return;
     if (!e.data && now - e.fetchedAt < MATCH_DETAIL.missingTtlMs) return;
   }
   if (MATCH_DETAIL.pending[matchId]) return;
@@ -5522,6 +5524,292 @@ function footballSectionHtml(group, label, em, homes, aways) {
       <div class="fbl-grid" data-side-grid="${em}">${cells}</div>
     </section>`;
 }
+// ─────────────────────────────────────────────────────────────────────────────
+// v3.3.21 — 축구 전술판 피치 (승인 시안 A/B 이식)
+//   · 종료(finished) → B안: 자체 평점 색깔 배지 + 공식 이벤트 아이콘 + 계산식·안내문
+//   · 예정(예상 라인업) · 진행 중(live) → A안: 평점 배지 없음 · 확정 등번호·이름 + 실시간 공식 이벤트 아이콘(⚽/A/경고/퇴장/↓)
+//   · [피치 | 대칭 표] 토글(기본 피치) — 대칭 표는 v3.3.19 2열 리스트 그대로
+//   · 허구 0: 팀 대표색·선수·이벤트·평점 재료는 모두 ESPN 원문(Worker detail)만 사용
+// ─────────────────────────────────────────────────────────────────────────────
+const PITCH_W = 366;
+const PITCH_COLS = { 1: [183], 2: [110, 256], 3: [66, 183, 300], 4: [46, 137.3, 228.7, 320], 5: [37, 110, 183, 256, 329] };
+const PITCH_GEOM = { A: { H: 768, gk: 72, top: 132, bottom: 312, off: 15 }, B: { H: 872, gk: 74, top: 146, bottom: 362, off: 33 } };
+const PITCH_RATING_TIERS = [['9.0+', '#1d4ed8'], ['8.0+', '#2563eb'], ['7.0+', '#16a34a'], ['6.5+', '#a87708'], ['6.0+', '#c2410c'], ['6.0 미만', '#dc2626']];
+const PITCH_B_NOTE = '※ ESPN 무료 원문에 공식 평점이 없어 골·도움·유효슈팅·파울·카드·선방으로 계산한 자체 평점 (실제 스포츠앱과 0.3~0.8점 차이 가능)';
+const PITCH_FORMULA = '기준 6.5 · 골 +1.1 · 도움 +0.7 · 유효슈팅 +0.2 · 파울 −0.1 · 경고 −0.4 · 퇴장 −1.6 · GK 선방 +0.25 · 실점 −0.25 · 범위 4.0~9.8';
+const PITCH_A_NOTE = '※ ESPN 무료 원문에 선수 사진·공식 평점이 없어 등번호 배지와 공식 이벤트 아이콘만으로 표시합니다';
+const PITCH_SHORT = { '스즈키 시온': '스즈키', '가마다 다이치': '가마다', '알리송 베커': '알리송' };
+const PITCH_IC = {
+  goal: '<svg class="pt-ic" data-testid="pitch-icon" data-icon="goal" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.1" fill="#fff" stroke="#0b1220" stroke-width=".9"/><path d="M8 4.5l2.65 1.93-.93 3.14H6.28L5.35 6.43z" fill="#0b1220"/><path d="M8 4.5V1.5M10.65 6.43l2.8-.95M9.72 9.57l1.72 2.5M6.28 9.57l-1.72 2.5M5.35 6.43l-2.8-.95" stroke="#0b1220" stroke-width=".95" stroke-linecap="round" fill="none"/></svg>',
+  assist: '<svg class="pt-ic" data-testid="pitch-icon" data-icon="assist" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.1" fill="#0ea5e9" stroke="#fff" stroke-width="1.1"/><text x="8" y="11.3" text-anchor="middle" font-size="9.4" font-weight="900" fill="#fff" font-family="Pretendard,sans-serif">A</text></svg>',
+  yellow: '<svg class="pt-ic" data-testid="pitch-icon" data-icon="yellow" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="2.1" width="7" height="11.8" rx="1.5" fill="#facc15" stroke="#5b4300" stroke-width=".9"/></svg>',
+  red: '<svg class="pt-ic" data-testid="pitch-icon" data-icon="red" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="2.1" width="7" height="11.8" rx="1.5" fill="#ef4444" stroke="#5b0b0b" stroke-width="1"/></svg>',
+  sub: '<svg class="pt-ic" data-testid="pitch-icon" data-icon="sub" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.3" y="1.3" width="13.4" height="13.4" rx="3.2" fill="#fff" stroke="#0b1220" stroke-width=".7"/><path d="M8 3.5v7.4M4.8 8.1L8 11.4l3.2-3.3" stroke="#e11d48" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+function footballPitchVariant(m) {
+  return effectiveStatus(m) === 'finished' ? 'B' : 'A';
+}
+// 자체 평점 (B안): 기준 6.5 + 골 1.1 + 도움 0.7 + 유효슈팅 0.2 − 파울 0.1 − 경고 0.4 − 퇴장 1.6 · GK 선방 +0.25 − 실점 0.25 · 범위 4.0~9.8
+function footballPitchRating(p) {
+  const raw = String((p && p.pos_raw) || '').toUpperCase().trim();
+  const isGk = raw === 'G' || raw === 'GK';
+  let s = 6.5;
+  s += (Number(p.goals) || 0) * 1.1;
+  s += (Number(p.assists) || 0) * 0.7;
+  s += (Number(p.shotsOnTarget) || 0) * 0.2;
+  s -= (Number(p.foulsCommitted) || 0) * 0.1;
+  s -= (Number(p.yellow) || 0) * 0.4;
+  s -= (Number(p.red) || 0) * 1.6;
+  if (isGk) {
+    s += (Number(p.saves) || 0) * 0.25;
+    s -= (Number(p.goalsConceded) || 0) * 0.25;
+  }
+  return Math.max(4.0, Math.min(9.8, Math.round(s * 10) / 10));
+}
+function footballPitchRatingColor(r) {
+  if (r >= 9.0) return '#1d4ed8';
+  if (r >= 8.0) return '#2563eb';
+  if (r >= 7.0) return '#16a34a';
+  if (r >= 6.5) return '#a87708';
+  if (r >= 6.0) return '#c2410c';
+  return '#dc2626';
+}
+function footballPitchShort(name) {
+  const n = String(name || '').trim();
+  if (!n) return '';
+  if (PITCH_SHORT[n]) return PITCH_SHORT[n];
+  const t = n.split(/\s+/);
+  if (t.length === 1) return n;
+  const particles = new Set(['더', '맥', '판', '반', '데', '라', '폰', '디', '달']);
+  if (t.length >= 3 && particles.has(t[t.length - 2])) return t[t.length - 2] + t[t.length - 1];
+  return t[t.length - 1];
+}
+function footballPitchHexRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function footballPitchMix(rgb, target, t) {
+  const c = rgb.map((v, i) => Math.round(v + (target[i] - v) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+// 팀 대표색(ESPN 원문 color hex) → 원형 등번호 배지 색 (흰 유니폼은 밝은 바탕 + 어두운 글씨)
+function footballPitchJerseyStyle(color) {
+  const rgb = footballPitchHexRgb(color);
+  if (!rgb) return '';
+  const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  if (lum > 0.72) {
+    return `--jt:#0b1220;--jb:${footballPitchMix(rgb, [110, 130, 160], 0.45)};--jf:radial-gradient(circle at 35% 28%, ${footballPitchMix(rgb, [255, 255, 255], 0.3)}, ${footballPitchMix(rgb, [120, 140, 170], 0.35)} 72%)`;
+  }
+  const hi = footballPitchMix(rgb, [255, 255, 255], 0.28);
+  const lo = footballPitchMix(rgb, [0, 0, 0], 0.38);
+  const border = lum < 0.15 ? 'rgba(255,255,255,.6)' : footballPitchMix(rgb, [255, 255, 255], 0.5);
+  return `--jt:#fff;--jb:${border};--jf:radial-gradient(circle at 35% 28%, ${hi}, ${lo} 72%)`;
+}
+function footballPitchArc(cx, lineY, spotY, r, top) {
+  const dy = Math.abs(lineY - spotY);
+  if (dy >= r) return '';
+  const dx = Math.sqrt(r * r - dy * dy);
+  const sweep = top ? 0 : 1;
+  return `<path d="M ${(cx - dx).toFixed(1)} ${lineY.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${(cx + dx).toFixed(1)} ${lineY.toFixed(1)}" stroke="rgba(255,255,255,.62)" stroke-width="1.15" fill="none"/>`;
+}
+function footballPitchSvg(H) {
+  const W = PITCH_W, cx = W / 2, bx = 8, fw = W - 2 * bx, fh = H - 2 * bx;
+  const boxw = fw * 0.403, boxd = fh * 0.155, sixw = fw * 0.270, sixd = fh * 0.052, spotd = fh * 0.104, arcR = fh * 0.086, ccR = 42;
+  const st = 'stroke="rgba(255,255,255,.62)" stroke-width="1.15" fill="none"';
+  const f = (n) => Number(n).toFixed(1);
+  const box = (x, y, w, h) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" ${st}/>`;
+  const parts = [];
+  parts.push(`<rect x="${f(cx - 29)}" y="2" width="58" height="6" rx="1.5" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.55)" stroke-width="1"/>`);
+  parts.push(`<rect x="${f(cx - 29)}" y="${f(H - 8)}" width="58" height="6" rx="1.5" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.55)" stroke-width="1"/>`);
+  parts.push(box(bx, bx, fw, fh));
+  parts.push(`<line x1="${bx}" y1="${f(H / 2)}" x2="${W - bx}" y2="${f(H / 2)}" ${st}/>`);
+  parts.push(`<circle cx="${cx}" cy="${f(H / 2)}" r="${ccR}" ${st}/>`);
+  parts.push(`<circle cx="${cx}" cy="${f(H / 2)}" r="1.9" fill="rgba(255,255,255,.75)"/>`);
+  parts.push(box(cx - boxw / 2, bx, boxw, boxd));
+  parts.push(box(cx - sixw / 2, bx, sixw, sixd));
+  parts.push(`<circle cx="${cx}" cy="${f(bx + spotd)}" r="1.7" fill="rgba(255,255,255,.75)"/>`);
+  parts.push(footballPitchArc(cx, bx + boxd, bx + spotd, arcR, true));
+  parts.push(box(cx - boxw / 2, H - bx - boxd, boxw, boxd));
+  parts.push(box(cx - sixw / 2, H - bx - sixd, sixw, sixd));
+  parts.push(`<circle cx="${cx}" cy="${f(H - bx - spotd)}" r="1.7" fill="rgba(255,255,255,.75)"/>`);
+  parts.push(footballPitchArc(cx, H - bx - boxd, H - bx - spotd, arcR, false));
+  const cr = 7;
+  parts.push(`<path d="M ${bx} ${bx + cr} A ${cr} ${cr} 0 0 1 ${bx + cr} ${bx}" ${st}/>`);
+  parts.push(`<path d="M ${W - bx - cr} ${bx} A ${cr} ${cr} 0 0 1 ${W - bx} ${bx + cr}" ${st}/>`);
+  parts.push(`<path d="M ${W - bx} ${H - bx - cr} A ${cr} ${cr} 0 0 1 ${W - bx - cr} ${H - bx}" ${st}/>`);
+  parts.push(`<path d="M ${bx + cr} ${H - bx} A ${cr} ${cr} 0 0 1 ${bx} ${H - bx - cr}" ${st}/>`);
+  return parts.join('');
+}
+// 포지션 원문(pos_raw) → 라인 깊이 (골키퍼 → 수비 → 수비형 미드 → 중앙 미드 → 공격형 미드 → 윙/세컨드 → 최전방)
+function footballPitchDepth(p) {
+  const a = String((p && p.pos_raw) || '').toUpperCase().trim();
+  if (!a) return 2.5;
+  if (/^(G|GK)$/.test(a)) return 0;
+  if (/^(CD|CB)/.test(a)) return 1.0;
+  if (/^(LB|RB|LWB|RWB)/.test(a)) return 1.05;
+  if (/^DF/.test(a)) return 1.0;
+  if (/^(DM|CDM)/.test(a)) return 2.0;
+  if (/^(CM|LM|RM|MF)/.test(a)) return 2.5;
+  if (/^AM/.test(a)) return 3.2;
+  if (/^(LW|RW|CF|RF|LF|RS|LS)/.test(a)) return 3.8;
+  if (/^(F|ST|FW)/.test(a)) return 4.2;
+  return 2.5;
+}
+// 좌우 위치: 팀의 오른쪽(+)/왼쪽(−), 풀백·윙은 바깥(2) · 센터백·중앙 미드·공격형 미드는 안쪽(1)
+function footballPitchLat(p) {
+  const a = String((p && p.pos_raw) || '').toUpperCase().trim();
+  const right = /-R$/.test(a) || /^(RB|RWB|RM|RW|RF|RS)$/.test(a);
+  const left = /-L$/.test(a) || /^(LB|LWB|LM|LW|LF|LS)$/.test(a);
+  if (!right && !left) return 0;
+  const wide = /^(LB|RB|LWB|RWB|LM|RM|LW|RW)$/.test(a);
+  return (right ? 1 : -1) * (wide ? 2 : 1);
+}
+// 선발 11명 → 골키퍼 1 + 포메이션 줄(수비→공격). 각 줄은 공격 방향에 맞춰 화면 좌→우로 정렬
+function footballPitchLines(formation, starters, side) {
+  const gks = [], out = [];
+  for (const p of starters) {
+    if (footballPitchDepth(p) === 0) gks.push(p);
+    else out.push(p);
+  }
+  const seq = out.map((p, i) => ({ p, i, d: footballPitchDepth(p), lat: footballPitchLat(p) })).sort((a, b) => (a.d - b.d) || (a.i - b.i));
+  const nums = String(formation || '').split(/[^0-9]+/).filter(Boolean).map(Number).filter((n) => n > 0);
+  const sum = nums.reduce((a, b) => a + b, 0);
+  let counts = (nums.length && nums.length <= 5 && sum === out.length) ? nums : null;
+  if (!counts) {
+    const g1 = out.filter((p) => footballPitchDepth(p) < 1.8).length;
+    const g2 = out.filter((p) => { const d = footballPitchDepth(p); return d >= 1.8 && d < 3.6; }).length;
+    const g3 = out.filter((p) => footballPitchDepth(p) >= 3.6).length;
+    counts = [g1, g2, g3].filter((n) => n > 0);
+  }
+  const lines = [];
+  let k = 0;
+  for (const n of counts) {
+    const row = seq.slice(k, k + n);
+    k += n;
+    row.sort((a, b) => (side === 'home' ? (b.lat - a.lat) : (a.lat - b.lat)) || (a.i - b.i));
+    lines.push(row.map((x) => x.p));
+  }
+  return { gk: gks[0] || null, lines };
+}
+function footballPitchGeom(variant, nLines) {
+  const base = PITCH_GEOM[variant];
+  const extra = Math.max(0, nLines - 4) * (variant === 'B' ? 68 : 64);
+  return { H: base.H + extra, gk: base.gk, top: base.top, bottom: base.bottom + extra, off: base.off };
+}
+function footballPitchRowsY(g, nLines) {
+  const ys = [g.gk];
+  if (nLines <= 1) ys.push((g.top + g.bottom) / 2);
+  else for (let i = 0; i < nLines; i++) ys.push(g.top + ((g.bottom - g.top) * i) / (nLines - 1));
+  return ys;
+}
+function footballPitchNodeHtml(p, side, x, cy, variant, colN, geom, color) {
+  const W = PITCH_W;
+  const off = geom.off;
+  const top = cy - off;
+  const icons = [];
+  const push = (n, k) => { const c = Math.max(0, Math.floor(Number(n) || 0)); for (let i = 0; i < c; i++) icons.push(PITCH_IC[k]); };
+  push(p.goals, 'goal');
+  push(p.assists, 'assist');
+  push(p.yellow, 'yellow');
+  push(p.red, 'red');
+  if (p.sub_out) icons.push(PITCH_IC.sub);
+  let iconsHtml = '';
+  if (icons.length) {
+    const iw = icons.length * 13 + (icons.length - 1) * 2;
+    let cls = 'pt-icons';
+    let style = '';
+    if (x + 16 + iw <= W - 5) style = `left:calc(50% + 16px);top:${off}px;`;
+    else if (icons.length <= 2) { cls += ' vert'; style = `left:calc(50% + 16px);top:${off}px;`; }
+    else style = `right:calc(50% + 16px);top:${off}px;`;
+    iconsHtml = `<span class="${cls}" style="${style}">${icons.join('')}</span>`;
+  }
+  let rate = '';
+  if (variant === 'B') {
+    const r = footballPitchRating(p);
+    rate = `<span class="pt-rate" data-testid="pitch-rate" style="background:${footballPitchRatingColor(r)}">${r.toFixed(1)}</span>`;
+  }
+  return `<div class="pt-node${variant === 'B' ? ' is-b' : ''}" data-testid="pitch-player" data-side="${side}" data-name="${esc(p.name || '')}" data-col="${colN}" style="left:${((x / W) * 100).toFixed(2)}%;top:${top.toFixed(1)}px;">${rate}<span class="pt-jersey ${side}" style="${footballPitchJerseyStyle(color)}">${esc(p.no || '')}</span><span class="pt-nm">${esc(footballPitchShort(p.name))}</span>${iconsHtml}</div>`;
+}
+function footballPitchBenchHtml(hb, ab, expected) {
+  if (!hb.length && !ab.length) return '';
+  const col = (side, list) => `<div class="pt-bench-col is-${side}" data-testid="pitch-bench-${side}"><b>${side === 'home' ? '홈' : '원정'} 교체${expected ? ' · 직전 경기 명단' : ''} <em>${list.length}</em></b><ul>${list.map((p) => `<li><i>${esc(p.no || '')}</i><span>${esc(p.name || '')}</span></li>`).join('')}</ul></div>`;
+  return `<div class="pt-bench">${col('home', hb)}${col('away', ab)}</div>`;
+}
+function footballLineupViewOf(matchId) {
+  if (!ui.lineupView) ui.lineupView = {};
+  return ui.lineupView[matchId] === 'table' ? 'table' : 'pitch';
+}
+function footballPitchBoardHtml(m, d, hs, as, hb, ab) {
+  const variant = footballPitchVariant(m);
+  const st = effectiveStatus(m);
+  const ps = d.players || {};
+  const sideInfo = { home: ps.home || {}, away: ps.away || {} };
+  const sets = {
+    home: footballPitchLines(sideInfo.home.formation, hs, 'home'),
+    away: footballPitchLines(sideInfo.away.formation, as, 'away'),
+  };
+  const nLines = Math.max(sets.home.lines.length, sets.away.lines.length, 1);
+  const geom = footballPitchGeom(variant, nLines);
+  const ys = footballPitchRowsY(geom, nLines);
+  const homeColor = (d.home && d.home.color) || (TEAMS[m.homeId] && TEAMS[m.homeId].color) || '';
+  const awayColor = (d.away && d.away.color) || (TEAMS[m.awayId] && TEAMS[m.awayId].color) || '';
+  let nodes = '';
+  for (const side of ['home', 'away']) {
+    const set = sets[side];
+    const color = side === 'home' ? homeColor : awayColor;
+    const yOf = (y) => (side === 'home' ? y : geom.H - y);
+    if (set.gk) nodes += footballPitchNodeHtml(set.gk, side, PITCH_COLS[1][0], yOf(ys[0]), variant, 1, geom, color);
+    set.lines.forEach((row, i) => {
+      if (!row.length) return;
+      const n = row.length;
+      const xs = n <= 5 ? PITCH_COLS[n] : row.map((_, j) => 25 + (316 * j) / (n - 1));
+      const cy = yOf(ys[i + 1] != null ? ys[i + 1] : ys[ys.length - 1]);
+      row.forEach((p, j) => { nodes += footballPitchNodeHtml(p, side, xs[j], cy, variant, n, geom, color); });
+    });
+  }
+  const chip = (side) => {
+    const teamId = side === 'home' ? m.homeId : m.awayId;
+    const team = TEAMS[teamId] || {};
+    const fm = String((sideInfo[side] && sideInfo[side].formation) || '').trim();
+    return `<div class="pt-tchip is-${side}" data-testid="pitch-team-${side}"><span class="pt-tlogo">${emblem(teamId, 18)}</span><span class="pt-tn">${esc(team.name || team.short || '')}</span>${fm ? `<b class="pt-fm">${esc(fm)}</b>` : ''}</div>`;
+  };
+  let centerHtml = '';
+  if (st === 'upcoming') {
+    centerHtml = `<div class="pt-score"><span class="pt-pill">VS</span><span class="pt-st">${esc(fmtDate(m.kickoff))} ${esc(fmtTime(m.kickoff))}</span></div>`;
+  } else {
+    const sc = (d.score && typeof d.score === 'object' ? d.score : null) || (st === 'finished' ? (m.result && m.result.score) : (m.live && m.live.anchorScore)) || null;
+    const hsTxt = sc && sc.home != null ? sc.home : '-';
+    const asTxt = sc && sc.away != null ? sc.away : '-';
+    const stTxt = st === 'finished' ? '풀타임 · FULL TIME' : `진행 중${m.realClock ? ` · ${m.realClock}` : ''}`;
+    centerHtml = `<div class="pt-score"><span class="pt-pill">${esc(hsTxt)}<i>:</i>${esc(asTxt)}</span><span class="pt-st">${esc(stTxt)}</span></div>`;
+  }
+  const legend = [['goal', '골'], ['assist', '도움'], ['yellow', '경고'], ['red', '퇴장'], ['sub', '교체 아웃']]
+    .map(([k, label]) => `<span class="pt-lgd">${PITCH_IC[k].replace('data-testid="pitch-icon"', 'data-testid="pitch-legend-icon"')}<em>${esc(label)}</em></span>`).join('');
+  const tiers = variant === 'B' ? `<div class="pt-tiers" data-testid="pitch-tiers">${PITCH_RATING_TIERS.map(([lab, c]) => `<span class="pt-tier"><i style="background:${c}"></i>${esc(lab)}</span>`).join('')}</div>` : '';
+  const expected = String(d.lineup_type || '') === 'expected' || (st === 'upcoming' && String(d.lineup_type || '') !== 'confirmed');
+  const footNote = variant === 'B'
+    ? `<p class="pt-note" data-testid="pitch-note-b">${esc(PITCH_B_NOTE)}</p><p class="pt-formula" data-testid="pitch-formula">${esc(PITCH_FORMULA)}</p>`
+    : `<p class="pt-note" data-testid="pitch-note-a">${esc(PITCH_A_NOTE)}</p>`;
+  return `<div class="pt-board" data-testid="pitch-board" data-variant="${variant}" data-lineup-type="${esc(String(d.lineup_type || ''))}" data-expected="${expected ? '1' : '0'}">
+    <div class="pt-pitch" data-testid="pitch-surface" style="height:${geom.H}px">
+      <svg class="pt-lines" viewBox="0 0 ${PITCH_W} ${geom.H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${footballPitchSvg(geom.H)}</svg>
+      ${chip('home')}${chip('away')}${centerHtml}${nodes}
+    </div>
+    <div class="pt-foot"><div class="pt-legend">${legend}</div>${tiers}${footNote}</div>
+    ${footballPitchBenchHtml(hb, ab, expected)}
+  </div>`;
+}
+function footballPitchBadgeHtml(m, d, variant) {
+  const st = effectiveStatus(m);
+  const lt = String(d.lineup_type || '');
+  if (variant === 'B') return { cls: 'is-rating', text: '확정 라인업 · 자체 평점', sub: st === 'finished' ? '경기 종료 · 공식 기록 기준' : '' };
+  if (lt === 'expected' || (st === 'upcoming' && lt !== 'confirmed')) {
+    return { cls: 'is-expected', text: '예상 라인업 · 직전 공식 경기 기준', sub: '부상·로테이션으로 실제 선발이 바뀔 수 있어요 · 확정 라인업이 나오면 자동으로 바뀝니다' };
+  }
+  return { cls: 'is-confirmed', text: '확정 라인업', sub: st === 'live' ? '공식 이벤트를 실시간으로 반영합니다' : '' };
+}
 function footballLineupHtml(m) {
   const d = detailOf(m.id);
   if (!d) {
@@ -5538,11 +5826,23 @@ function footballLineupHtml(m) {
   const ab = Array.isArray(away.bench) ? away.bench : [];
   const total = hs.length + as.length + hb.length + ab.length;
   if (!total) return `<div class="empty-card real-no-stats" data-testid="lineup-no-detail">이 경기의 라인업 정보가 아직 없어요.</div>`;
-  return `<div class="fbl" data-testid="football-lineup" data-total-players="${total}">
+  const canPitch = hs.length > 0 && as.length > 0;
+  const variant = footballPitchVariant(m);
+  const view = canPitch ? footballLineupViewOf(m.id) : 'table';
+  const badge = footballPitchBadgeHtml(m, d, variant);
+  const toggle = canPitch
+    ? `<div class="pt-tabs" role="tablist" aria-label="라인업 보기"><button type="button" class="pt-tab ${view === 'pitch' ? 'active' : ''}" role="tab" aria-selected="${view === 'pitch'}" data-act="lineup-view" data-view="pitch" data-match="${esc(m.id)}" data-testid="lineup-view-pitch">피치</button><button type="button" class="pt-tab ${view === 'table' ? 'active' : ''}" role="tab" aria-selected="${view === 'table'}" data-act="lineup-view" data-view="table" data-match="${esc(m.id)}" data-testid="lineup-view-table">대칭 표</button></div>`
+    : '';
+  const tableHtml = `<div class="fbl" data-testid="football-table" data-total-players="${total}">
     <div class="fbl-heads" data-testid="fbl-heads">${footballHeadHtml(m, 'home', home)}${footballHeadHtml(m, 'away', away)}</div>
     ${footballSectionHtml('선발', '선발', 'starters', hs, as)}
     ${footballSectionHtml('교체 명단', '교체', 'bench', hb, ab)}
   </div>`;
+  const barHtml = (withToggle) => `<div class="pt-bar"><div class="pt-state"><span class="pt-badge ${badge.cls}" data-testid="pitch-badge">${esc(badge.text)}</span>${badge.sub ? `<span class="pt-badge-sub" data-testid="pitch-badge-sub">${esc(badge.sub)}</span>` : ''}</div>${withToggle ? toggle : ''}</div>`;
+  if (view === 'table') {
+    return `<div class="pt-view" data-view="table" data-testid="football-lineup" data-total-players="${total}" data-lineup-view="table">${barHtml(true)}${tableHtml}</div>`;
+  }
+  return `<div class="pt-view" data-view="pitch" data-testid="football-lineup" data-total-players="${total}" data-lineup-view="pitch" data-variant="${variant}">${barHtml(true)}${footballPitchBoardHtml(m, d, hs, as, hb, ab)}</div>`;
 }
 
 // v2.6.0 — 응원 투표(승리 팀 고르기) — 이 기기의 localStorage에 저장한다
@@ -6182,6 +6482,14 @@ function previewAnalysisPanelHtml(m) {
 function previewLineupPanelHtml(m) {
   const h = TEAMS[m.homeId];
   const a = TEAMS[m.awayId];
+  // v3.3.21 — 해외 5대 축구 예정 경기: 전술판 피치(예상 라인업 · 직전 공식 경기 기준) — Worker /detail/{id} 의 expected 라인업
+  if (m.real && m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) {
+    requestMatchDetail(m);
+    return `<section class="card card-fbl-lineup" data-testid="preview-lineup">
+      <div class="card-head"><h2>라인업</h2><span class="sub">${esc(h.short)} · ${esc(a.short)}</span></div>
+      <div class="lineup-wrap lineup-wrap-fbl" id="lineupBody" data-testid="upcoming-lineup">${footballLineupHtml(m)}</div>
+    </section>`;
+  }
   return `<section class="card" data-testid="preview-lineup">
       <div class="card-head"><h2>예상 라인업</h2><span class="sub">주요 선수</span></div>
       ${lineupBlock(h, m.sport)}
@@ -10860,6 +11168,14 @@ const ACTIONS = {
     // v3.0.8 — 종료 경기방 3탭: 결과·응원(summary) / 분석(analysis) / 라인업(lineup)
     state.ui.finTab[id] = ['summary', 'analysis', 'lineup'].includes(el.dataset.tab) ? el.dataset.tab : 'summary';
     render();
+  },
+  // v3.3.21 — 축구 라인업 [피치 | 대칭 표] 토글 (기본 피치 · 스크롤 위치 유지)
+  'lineup-view': (el) => {
+    const id = el.dataset.match || (ui.route && ui.route.id);
+    if (!id) return;
+    ui.lineupView = ui.lineupView || {};
+    ui.lineupView[id] = el.dataset.view === 'table' ? 'table' : 'pitch';
+    rerenderKeepScroll();
   },
   // v3.3.7 — 문자 중계 카드 접기/펴기 (진행 중: 최신 8건 ↔ 전체 · 종료: 접힘 ↔ 펼침)
   'toggle-scoring': (el) => {
