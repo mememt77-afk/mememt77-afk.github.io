@@ -1,7 +1,7 @@
 {
-"version": "2026-12-29",
+"version": "2026-12-31",
 "note": "API-Sports 영문 팀명 → 한글 표기 사전 (key=정규화 영문 원문, value=[정식 한글명, 짧은 표기]) · league_overrides=리그 id 우선 분기",
-"count": 769,
+"count": 801,
 "teams": {
 "1. fc heidenheim": [
 "하이덴하임",
@@ -134,6 +134,10 @@
 "almeria": [
 "알메리아",
 "알메리아"
+],
+"anaheim ducks": [
+"애너하임 덕스",
+"애너하임"
 ],
 "anderlecht": [
 "안데를레흐트",
@@ -423,6 +427,10 @@
 "보루시아 묀헨글라트바흐",
 "글라트바흐"
 ],
+"boston bruins": [
+"보스턴 브루인스",
+"보스턴"
+],
 "boston celtics": [
 "보스턴 셀틱스",
 "보스턴"
@@ -487,6 +495,10 @@
 "부천 하나은행",
 "하나은행"
 ],
+"buffalo sabres": [
+"버펄로 세이버스",
+"버펄로"
+],
 "burnley": [
 "번리",
 "번리"
@@ -526,6 +538,10 @@
 "caimanes de barranquilla": [
 "바랑키야",
 "바랑키야"
+],
+"calgary flames": [
+"캘거리 플레임스",
+"캘거리"
 ],
 "campbell": [
 "캠벨",
@@ -570,6 +586,10 @@
 "carnbee/mt. pleasant": [
 "카른비/마운트 플레전트",
 "카른비"
+],
+"carolina hurricanes": [
+"캐롤라이나 허리케인스",
+"캐롤라이나"
 ],
 "casa pia": [
 "카사 피아",
@@ -651,6 +671,10 @@
 "지바 롯데 마린스",
 "롯데"
 ],
+"chicago blackhawks": [
+"시카고 블랙호크스",
+"시카고"
+],
 "chicago bulls": [
 "시카고 불스",
 "시카고"
@@ -711,6 +735,10 @@
 "코첼라 밸리 레이커스",
 "코첼라"
 ],
+"colorado avalanche": [
+"콜로라도 애벌랜치",
+"콜로라도"
+],
 "colorado rockies": [
 "콜로라도 로키스",
 "콜로라도"
@@ -722,6 +750,10 @@
 "columbia international": [
 "컬럼비아 인터내셔널",
 "컬럼비아"
+],
+"columbus blue jackets": [
+"콜럼버스 블루재키츠",
+"콜럼버스"
 ],
 "como": [
 "코모",
@@ -807,6 +839,10 @@
 "댈러스 매버릭스",
 "댈러스"
 ],
+"dallas stars": [
+"댈러스 스타스",
+"댈러스"
+],
 "darmstadt": [
 "다름슈타트",
 "다름슈타트"
@@ -833,6 +869,10 @@
 ],
 "detroit pistons": [
 "디트로이트 피스턴스",
+"디트로이트"
+],
+"detroit red wings": [
+"디트로이트 레드윙스",
 "디트로이트"
 ],
 "detroit tigers": [
@@ -882,6 +922,10 @@
 "eczacibasi": [
 "에즈자즈바시",
 "에즈자즈바시"
+],
+"edmonton oilers": [
+"에드먼턴 오일러스",
+"에드먼턴"
 ],
 "eintracht frankfurt": [
 "아인트라흐트 프랑크푸르트",
@@ -990,6 +1034,10 @@
 "fiorentina": [
 "피오렌티나",
 "피오렌티나"
+],
+"florida panthers": [
+"플로리다 팬서스",
+"플로리다"
 ],
 "fort lauderdale w": [
 "포트로더데일",
@@ -1651,6 +1699,10 @@
 "LA 다저스",
 "다저스"
 ],
+"los angeles kings": [
+"LA 킹스",
+"LA 킹스"
+],
 "los angeles lakers": [
 "LA 레이커스",
 "LA 레이커스"
@@ -1831,6 +1883,10 @@
 "미네소타 트윈스",
 "미네소타"
 ],
+"minnesota wild": [
+"미네소타 와일드",
+"미네소타"
+],
 "miss. valley st.": [
 "미시시피 밸리 주립",
 "밸리"
@@ -1875,6 +1931,10 @@
 "몽펠리에",
 "몽펠리에"
 ],
+"montreal canadiens": [
+"몬트리올 캐나디언스",
+"몬트리올"
+],
 "monza": [
 "몬차",
 "몬차"
@@ -1911,6 +1971,10 @@
 "에르모시요",
 "에르모시요"
 ],
+"nashville predators": [
+"내슈빌 프레데터스",
+"내슈빌"
+],
 "navegantes del magallanes": [
 "마가야네스",
 "마가야네스"
@@ -1927,9 +1991,17 @@
 "네츠호퍼스",
 "네츠호퍼스"
 ],
+"new jersey devils": [
+"뉴저지 데블스",
+"뉴저지"
+],
 "new orleans pelicans": [
 "뉴올리언스 펠리컨스",
 "뉴올리언스"
+],
+"new york islanders": [
+"뉴욕 아일랜더스",
+"아일랜더스"
 ],
 "new york knicks": [
 "뉴욕 닉스",
@@ -1938,6 +2010,10 @@
 "new york mets": [
 "뉴욕 메츠",
 "메츠"
+],
+"new york rangers": [
+"뉴욕 레인저스",
+"레인저스"
 ],
 "new york yankees": [
 "뉴욕 양키스",
@@ -2063,6 +2139,10 @@
 "오사수나",
 "오사수나"
 ],
+"ottawa senators": [
+"오타와 세너터스",
+"오타와"
+],
 "oviedo": [
 "오비에도",
 "오비에도"
@@ -2143,6 +2223,10 @@
 "필라델피아 76ers",
 "필라델피아"
 ],
+"philadelphia flyers": [
+"필라델피아 플라이어스",
+"필라델피아"
+],
 "philadelphia phillies": [
 "필라델피아 필리스",
 "필라델피아"
@@ -2162,6 +2246,10 @@
 "pisa": [
 "피사",
 "피사"
+],
+"pittsburgh penguins": [
+"피츠버그 펭귄스",
+"피츠버그"
 ],
 "pittsburgh pirates": [
 "피츠버그 파이리츠",
@@ -2379,6 +2467,10 @@
 "샌프란시스코 자이언츠",
 "샌프란시스코"
 ],
+"san jose sharks": [
+"산호세 샤크스",
+"산호세"
+],
 "san juan": [
 "산후안",
 "산후안"
@@ -2410,6 +2502,10 @@
 "schalke 04": [
 "샬케 04",
 "샬케"
+],
+"seattle kraken": [
+"시애틀 크라켄",
+"시애틀"
 ],
 "seattle mariners": [
 "시애틀 매리너스",
@@ -2547,6 +2643,10 @@
 "SSG 랜더스",
 "SSG"
 ],
+"st. louis blues": [
+"세인트루이스 블루스",
+"세인트루이스"
+],
 "st. louis cardinals": [
 "세인트루이스 카디널스",
 "세인트루이스"
@@ -2651,6 +2751,10 @@
 "타이포 U22",
 "타이포"
 ],
+"tampa bay lightning": [
+"탬파베이 라이트닝",
+"탬파베이"
+],
 "tampa bay rays": [
 "탬파베이 레이스",
 "탬파베이"
@@ -2725,6 +2829,10 @@
 ],
 "toronto blue jays": [
 "토론토 블루제이스",
+"토론토"
+],
+"toronto maple leafs": [
+"토론토 메이플리프스",
 "토론토"
 ],
 "toronto raptors": [
@@ -2851,6 +2959,10 @@
 "유타 재즈",
 "유타"
 ],
+"utah mammoth": [
+"유타 매머드",
+"유타"
+],
 "vakifbank": [
 "바키프방크",
 "바키프방크"
@@ -2867,6 +2979,10 @@
 "바야돌리드",
 "바야돌리드"
 ],
+"vancouver canucks": [
+"밴쿠버 캐넉스",
+"밴쿠버"
+],
 "vanderbilt w": [
 "밴더빌트",
 "밴더빌트"
@@ -2882,6 +2998,10 @@
 "vco berlin": [
 "VCO 베를린",
 "베를린"
+],
+"vegas golden knights": [
+"베가스 골든나이츠",
+"베가스"
 ],
 "venados de mazatlan": [
 "마사틀란",
@@ -2939,6 +3059,10 @@
 "워싱턴",
 "워싱턴"
 ],
+"washington capitals": [
+"워싱턴 캐피털스",
+"워싱턴"
+],
 "washington nationals": [
 "워싱턴 내셔널스",
 "워싱턴"
@@ -2982,6 +3106,10 @@
 "windy city bulls": [
 "윈디 시티 불스",
 "윈디시티"
+],
+"winnipeg jets": [
+"위니펙 제츠",
+"위니펙"
 ],
 "winthrop": [
 "윈스럽",

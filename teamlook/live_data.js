@@ -95,10 +95,29 @@ export function parseMatchDetail(data, matchId) {
     if (!data.team_stats || typeof data.team_stats !== 'object' || !data.team_stats.home || !data.team_stats.away) return null;
     if (!data.players || typeof data.players !== 'object' || !data.players.home || !data.players.away) return null;
   }
+  // v3.3.26 — 옛 KV NBA 상세(espn-bkb-*)의 분 버그 보정: '0:33'(min_sec 33) → '33:00'(1980초).
+  //   ESPN MIN 은 콜론 없는 '분' 숫자라 0:XX 로 저장된 옛 상세만 고친다 (KBL·WKBL·축구의 정상 '39:25' 는 건드리지 않음)
+  if (data.sport === 'basketball' && /^espn-bkb-/.test(String(data.match_id || matchId || '')) && data.players) {
+    for (const side of ['home', 'away']) {
+      for (const kind of ['starters', 'bench']) {
+        const arr = data.players[side] && Array.isArray(data.players[side][kind]) ? data.players[side][kind] : [];
+        for (const p of arr) {
+          if (!p) continue;
+          const m = /^0:(\d{1,2})$/.exec(String(p.minutes == null ? '' : p.minutes).trim());
+          if (!m) continue;
+          const n = parseInt(m[1], 10);
+          if (n > 0 && n <= 48 && Number(p.min_sec) === n) {
+            p.minutes = `${n}:00`;
+            p.min_sec = n * 60;
+          }
+        }
+      }
+    }
+  }
   return data;
 }
 
-const SPORTS = ['football', 'basketball', 'volleyball', 'baseball'];
+const SPORTS = ['football', 'basketball', 'volleyball', 'baseball', 'hockey'];
 const STATUSES = ['live', 'upcoming', 'finished'];
 const PATTERNS = ['stripes', 'band', 'hoops', 'half', 'sash', 'chevron', 'diamond'];
 const BANNED_RE = /프로토|토토|배트맨|베트맨|배당|핸디|언오버|기준점|유료픽|리딩방|쪽지|귓말/;
@@ -111,12 +130,15 @@ export const ALLOWED_LEAGUE_IDS = {
   basketball: new Set(['kbl', 'wkbl', 'nba']),
   volleyball: new Set(['api-vbl-l151', 'api-vbl-l152']),
   baseball: new Set(['kbo', 'mlb', 'npb', 'api-bsb-l1', 'api-bsb-l2', 'api-bsb-l5']),
+  // v3.3.26 — 아이스하키는 NHL 하나만
+  hockey: new Set(['nhl']),
 };
 export const ALLOWED_LEAGUE_NAMES = {
   football: new Set(['k리그1', 'k리그2', 'epl', '라리가', '분데스리가', '세리에a', '리그1', 'uefa 챔피언스리그', 'uefa 유로파리그']),
   basketball: new Set(['kbl', 'wkbl', 'nba']),
   volleyball: new Set(['v리그 남자부', 'v리그 여자부']),
   baseball: new Set(['kbo', 'mlb', 'npb', 'kbo 리그']),
+  hockey: new Set(['nhl']),
 };
 export function isAllowedLeague(sport, leagueId, leagueName) {
   const ids = ALLOWED_LEAGUE_IDS[sport];
@@ -329,6 +351,31 @@ const VENUE_KO = {
   'Footprint Center': '풋프린트 센터',
   'Delta Center': '델타 센터',
   'Capital One Arena': '캐피털 원 아레나',
+  // v3.3.26 — NHL 아이스하키 32개 홈 경기장
+  'Honda Center': '혼다 센터',
+  'KeyBank Center': '키뱅크 센터',
+  'Lenovo Center': '레노버 센터',
+  'Nationwide Arena': '네이션와이드 아레나',
+  'Scotiabank Saddledome': '스코샤뱅크 새들돔',
+  'PSD Bank Dome': 'PSD 뱅크 돔',
+  'Rogers Place': '로저스 플레이스',
+  'Amerant Bank Arena': '애머런트 뱅크 아레나',
+  'Grand Casino Arena': '그랜드 카지노 아레나',
+  'Bell Centre': '벨 센터',
+  'Prudential Center': '프루덴셜 센터',
+  'Bridgestone Arena': '브리지스톤 아레나',
+  'UBS Arena': 'UBS 아레나',
+  'Canadian Tire Centre': '캐나디언 타이어 센터',
+  'Xfinity Mobile Arena': '엑스피니티 모바일 아레나',
+  'PPG Paints Arena': 'PPG 페인츠 아레나',
+  'Climate Pledge Arena': '클라이밋 플레지 아레나',
+  'SAP Center at San Jose': 'SAP 센터',
+  'Enterprise Center': '엔터프라이즈 센터',
+  'Benchmark International Arena': '벤치마크 인터내셔널 아레나',
+  'Rice-Eccles Stadium': '라이스-에클스 스타디움',
+  'Rogers Arena': '로저스 아레나',
+  'T-Mobile Arena': 'T-모바일 아레나',
+  'Canada Life Centre': '캐나다 라이프 센터',
 };
 
 // v3.3.8 — 경기장 이름 정규화(소문자 · 악센트/마침표/따옴표 제거 · 앞 'the' 제거 · 공백 정리)
@@ -377,6 +424,7 @@ const LEAGUE_KO_BY_ID = {
   'api-vbl-l157': '스페인 슈퍼컵',
   'api-vbl-l151': 'V리그 남자부',
   'api-vbl-l152': 'V리그 여자부',
+  'nhl': 'NHL',
 };
 
 // 리그 원문(영문) 소문자 → [국가명 접두 여부, 한글명]

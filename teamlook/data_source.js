@@ -17,6 +17,7 @@ export const SPORTS = [
   { id: 'basketball', name: '농구' },
   { id: 'volleyball', name: '배구' },
   { id: 'baseball', name: '야구' },
+  { id: 'hockey', name: '하키' },
 ];
 
 export const SPORT_NAME = {
@@ -24,6 +25,7 @@ export const SPORT_NAME = {
   basketball: '농구',
   volleyball: '배구',
   baseball: '야구',
+  hockey: '하키',
 };
 
 // -----------------------------------------------------------------------------
@@ -613,6 +615,7 @@ export const LEAGUES_META = [
   { id: 'vleague_w', sport: 'volleyball', name: 'V리그 여자부' },
   { id: 'kbo', sport: 'baseball', name: 'KBO 리그' },
   { id: 'mlb', sport: 'baseball', name: 'MLB' },
+  { id: 'nhl', sport: 'hockey', name: 'NHL' },
 ];
 
 export const LEAGUE_NAME = Object.fromEntries(LEAGUES_META.map((l) => [l.id, l.name]));
@@ -1015,6 +1018,24 @@ export const STANDINGS = {
       { teamId: 'cle', p: 162, w: 74, d: 0, l: 88, gf: 670, ga: 740, gb: 24 },
     ],
   },
+  // v3.3.26 — NHL 아이스하키: 공식 순위표(ESPN)는 동부/서부 콘퍼런스 표 nhl_east · nhl_west 로 들어온다
+  nhl: {
+    leagueId: 'nhl',
+    name: 'NHL',
+    sport: 'hockey',
+    note: '공식 순위표 · NHL 동부/서부 콘퍼런스',
+    columns: [
+      { key: 'p', label: '경기' },
+      { key: 'w', label: '승' },
+      { key: 'l', label: '패' },
+      { key: 'otl', label: '연장패' },
+      { key: 'pts', label: '승점' },
+      { key: 'gf', label: '득점' },
+      { key: 'ga', label: '실점' },
+      { key: 'gd', label: '득실차' },
+    ],
+    rows: [],
+  },
 };
 
 // v2.6.0 — 야구·NBA 순위표: 무승부 칸 제거 → 승률(pct)·승차(gb) 자동 계산 (표시용 모의 데이터 기준)
@@ -1054,7 +1075,7 @@ function deriveVolleyball(lg) {
 deriveVolleyball(STANDINGS.vleague_m);
 deriveVolleyball(STANDINGS.vleague_w);
 
-export const STANDINGS_ORDER = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'kbl', 'wkbl', 'nba', 'vleague_m', 'vleague_w', 'kbo', 'mlb'];
+export const STANDINGS_ORDER = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'kbl', 'wkbl', 'nba', 'vleague_m', 'vleague_w', 'kbo', 'mlb', 'nhl'];
 
 // -----------------------------------------------------------------------------
 // 2-b. v2.8.0 — 순위표 2단 탐색(종목 → 리그) · 시즌/기준일 · 진출/강등 구간 · 기본/상세 열
@@ -1065,6 +1086,7 @@ export const STANDINGS_SPORTS = [
   { sport: 'basketball', label: '농구', leagues: ['kbl', 'wkbl', 'nba_east', 'nba_west'] },
   { sport: 'volleyball', label: '배구', leagues: ['vleague_m', 'vleague_w'] },
   { sport: 'baseball', label: '야구', leagues: ['kbo', 'mlb'] },
+  { sport: 'hockey', label: '하키', leagues: ['nhl_east', 'nhl_west'] },
 ];
 export const STANDINGS_TAB_ORDER = STANDINGS_SPORTS.flatMap((s) => s.leagues);
 
@@ -1084,6 +1106,8 @@ export const STANDINGS_TAB_META = {
   vleague_w: { label: 'V리그 여자부', season: '2026/2027 시즌' },
   kbo: { label: 'KBO 리그', season: '2026 시즌' },
   mlb: { label: 'MLB', season: '2026 시즌' },
+  nhl_east: { label: 'NHL 동부', season: '2026/2027 시즌' },
+  nhl_west: { label: 'NHL 서부', season: '2026/2027 시즌' },
 };
 
 // 구간 색 띠 — tone: rose(직행·진출 최상위) · mint(플레이오프·2순위) · lavender(V리그 2위) · slate(강등·승강)
@@ -1156,6 +1180,13 @@ export const STANDING_ZONES = {
     { from: 1, to: 1, tone: 'rose', label: '1위 디비전 시리즈 직행' },
     { from: 2, to: 6, tone: 'mint', label: '2~6위 포스트시즌 진출' },
   ],
+  // v3.3.26 — NHL 동부/서부 콘퍼런스 상위 8팀이 플레이오프 진출
+  nhl_east: [
+    { from: 1, to: 8, tone: 'rose', label: '1~8위 플레이오프 진출' },
+  ],
+  nhl_west: [
+    { from: 1, to: 8, tone: 'rose', label: '1~8위 플레이오프 진출' },
+  ],
 };
 
 // 기본 보기 — 종목별 핵심 지표. 상세 보기는 리그의 전체 columns를 그대로 보여 준다.
@@ -1167,6 +1198,8 @@ export const STANDING_BASIC_COLS = {
   basketball: ['p', 'w', 'l', 'pct'],
   volleyball: ['p', 'w', 'l', 'pts'],
   baseball: ['p', 'w', 'l', 'pct'],
+  // v3.3.26 — 아이스하키: 경기·승·패·연장패·승점 (360px 무스크롤)
+  hockey: ['p', 'w', 'l', 'otl', 'pts'],
 };
 export const STANDING_BASIC_EXTRA = {
   wl: { key: 'wl', label: '승-패' },
@@ -1174,6 +1207,7 @@ export const STANDING_BASIC_EXTRA = {
   w: { key: 'w', label: '승' },
   d: { key: 'd', label: '무' },
   l: { key: 'l', label: '패' },
+  otl: { key: 'otl', label: '연장패' },
   p: { key: 'p', label: '경기' },
   pts: { key: 'pts', label: '승점' },
   pct: { key: 'pct', label: '승률' },

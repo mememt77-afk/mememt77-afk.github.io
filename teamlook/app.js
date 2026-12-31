@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.3';
+} from './data_source.js?v=3.3.26';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.25';
-import { teamKo } from './team_ko.js?v=3.3.25';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.26';
+import { teamKo } from './team_ko.js?v=3.3.26';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -29,7 +29,8 @@ import {
 // v3.3.24 — 경기 정보 통합 카드: 경기장 · 날씨 · 부상자(결장) 3장 → 1장 `경기 환경 · 결장` (전 종목 · 세로 공간 절약 · 정보 손실 0)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
-const APP_VERSION = '3.3.25';
+// v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
+const APP_VERSION = '3.3.26';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -41,6 +42,7 @@ const AVATAR_ICONS = [
   { id: 'sport-basketball', label: '농구' },
   { id: 'sport-volleyball', label: '배구' },
   { id: 'sport-baseball', label: '야구' },
+  { id: 'sport-hockey', label: '하키' },
   { id: 'trophy', label: '트로피' },
   { id: 'bolt', label: '번개' },
   { id: 'star', label: '별' },
@@ -75,7 +77,7 @@ const NEWS_CATS = [
   { id: 'baseball', name: '야구', sub: 'KBO' },
   { id: 'world', name: '해외', sub: 'EPL / NBA / MLB / 해외파' },
 ];
-const SPORT_NAME_EXT = { football: '축구', basketball: '농구', volleyball: '배구', baseball: '야구', world: '해외' };
+const SPORT_NAME_EXT = { football: '축구', basketball: '농구', volleyball: '배구', baseball: '야구', hockey: '하키', world: '해외' };
 // v3.1.0 — API-Sports 실데이터(./data/live_matches.json). 실패·오프라인·빈 결과면 기존 샘플 데이터로 안전 폴백.
 const LIVE_MATCHES = {
   url: LIVE_MATCHES_URL, // v3.1.5 — Cloudflare Worker 우선
@@ -164,7 +166,7 @@ function ensureMatchDetail(matchId) {
   // v3.3.4 — 농구(api-bkb-) + 배구(api-vbl- · KOVO 공식 선수·팀 기록) 상세를 받는다
   // v3.3.8 — 해외 5대 축구(api-fbl-) 한글 문자 중계 상세도 같은 Worker /detail/{id} 에서 받는다
   // v3.3.14 — KBL·WKBL·KOVO 공식 id(kbl-·wkbl-·kovo-) · ESPN(espn-bkb-·espn-fbl-…) 상세도 받는다(Worker v2.1.0 0원 실시간 조립)
-  if (!matchId || !/^(?:api-(?:bkb|vbl|fbl)-|kbl-|wkbl-|kovo-|espn-(?:bkb|vbl|bsb|fbl)-)/.test(String(matchId))) return;
+  if (!matchId || !/^(?:api-(?:bkb|vbl|fbl)-|kbl-|wkbl-|kovo-|espn-(?:bkb|vbl|bsb|fbl|hky)-)/.test(String(matchId))) return;
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
   if (e) {
@@ -210,7 +212,8 @@ function ensureMatchDetail(matchId) {
 const FOOTBALL_DETAIL_LEAGUES = new Set(['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1']);
 function requestMatchDetail(m) {
   if (!m || !m.real) return;
-  if (m.sport === 'basketball' || m.sport === 'volleyball') ensureMatchDetail(m.id);
+  // v3.3.26 — 하키(NHL) 상세도 ESPN 공개 0원 조립(/detail/espn-hky-*)
+  if (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey') ensureMatchDetail(m.id);
   else if (m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) ensureMatchDetail(m.id);
 }
 let MATCH_MAP = Object.fromEntries(MATCHES.map((m) => [m.id, m]));
@@ -964,6 +967,8 @@ const ICONS = {
   // v2.6.0 — 배구공(패널 3갈래 곡선) 실제 모양 SVG
   'sport-volleyball': '<circle cx="12" cy="12" r="8.6"/><path d="M11.2 3.5a14.2 14.2 0 0 1 9.4 5.5"/><path d="M20.3 13.1a10.8 10.8 0 0 1-6.6 8.3"/><path d="M4.5 15.4a11 11 0 0 0 5.9-4.3 11.3 11.3 0 0 1 0-7.5"/><path d="M3.6 11.2A14 14 0 0 1 7.2 5"/><path d="M8.4 20.1a13.8 13.8 0 0 0 3.4-6.6 13.6 13.6 0 0 1 7.6-3.3"/><path d="M12 12.3a13.6 13.6 0 0 1-.2 1.2"/>',
   'sport-baseball': '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 5.5c3.4 3.6 3.4 9.4 0 13M15.8 5.5c-3.4 3.6-3.4 9.4 0 13"/>',
+  // v3.3.26 — 하키 아이콘 (스틱 + 퍽)
+  'sport-hockey': '<path d="M5 4.5v10.2c0 2.6 1.9 4.3 4.6 4.3h6.6"/><path d="M16.2 19l3.2-4.2"/><ellipse cx="7.2" cy="20" rx="2.4" ry="1.2"/>',
   // v2.9.0 — 홈 압축 피드: 관심(별) · 알림음(스피커 켬/끔)
   star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8L12 3.6Z"/>',
   soundOn: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4v-5Z"/><path d="M15.3 8.7a4.8 4.8 0 0 1 0 6.6M18 6a8.5 8.5 0 0 1 0 12"/>',
@@ -1122,6 +1127,9 @@ function logoOverrideOf(rawLogo) {
   const light = !!(document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme === 'light');
   const espn = /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/nba\/(?:500|500-dark)\/([a-z0-9]+)\.png$/i.exec(raw);
   if (espn) return nbaEspnLogoUrl(espn[1], light);
+  // v3.3.26 — NHL 공식 엠블럼: 다크 테마 500-dark · 라이트 500 (스코어보드 변형 URL 도 500 으로)
+  const nhl = /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/nhl\/(?:500|500-dark)(?:\/scoreboard)?\/([a-z0-9]+)\.png$/i.exec(raw);
+  if (nhl) return `https://a.espncdn.com/i/teamlogos/nhl/${light ? '500' : '500-dark'}/${nhl[1].toLowerCase()}.png`;
   const api = /^https:\/\/media\.api-sports\.io\/basketball\/teams\/(\d+)\.png$/i.exec(raw);
   if (api && NBA_ESPN_CODE_BY_APISPORTS[api[1]]) return nbaEspnLogoUrl(NBA_ESPN_CODE_BY_APISPORTS[api[1]], light);
   return raw;
@@ -1213,7 +1221,7 @@ function defaultState() {
       standingsLeague: 'kleague1',
       // v2.8.0 — 순위표 보기 단위(기본 6열 / 상세 전체 열) · 종목별 마지막으로 보던 표
       standingsMode: 'basic',
-      standingsBySport: { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo' },
+      standingsBySport: { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo', hockey: 'nhl_east' },
       koreanFilter: 'all',
       finTab: {},
       // v3.0.0 — 랭킹 탭·리그 필터 · 승부 예상 정렬
@@ -1337,7 +1345,7 @@ function loadState() {
     if (!STANDINGS_TAB_META[merged.ui.standingsLeague]) merged.ui.standingsLeague = merged.ui.standingsLeague === 'nba' ? 'nba_east' : 'kleague1';
     // v3.3.20 — 순위표는 항상 '기본' 보기로 열린다 (지난번 '상세' 저장값은 버림)
     merged.ui.standingsMode = 'basic';
-    const bySportDefault = { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo' };
+    const bySportDefault = { football: 'kleague1', basketball: 'kbl', volleyball: 'vleague_m', baseball: 'kbo', hockey: 'nhl_east' };
     const savedBySport = parsed.ui && parsed.ui.standingsBySport && typeof parsed.ui.standingsBySport === 'object' ? parsed.ui.standingsBySport : {};
     merged.ui.standingsBySport = { ...bySportDefault };
     for (const sp of STANDINGS_SPORTS) {
@@ -1420,7 +1428,7 @@ function liveScoreText(score, match) {
   return `${TEAMS[match.homeId].short} ${score.home} : ${score.away} ${TEAMS[match.awayId].short}`;
 }
 
-const SIM_RATE = { football: 60, basketball: 15, volleyball: 2, baseball: 4 };
+const SIM_RATE = { football: 60, basketball: 15, volleyball: 2, baseball: 4, hockey: 10 };
 
 class LiveSim {
   constructor(match) {
@@ -1988,6 +1996,11 @@ function liveClockText(sim) {
       if (sim.finished) return '경기 종료';
       return sim.inning || '';
     }
+    case 'hockey': {
+      // v3.3.26 — NHL 실데이터 시계(1P 12:34 · OT 2:44 · 승부차기 · 종료)
+      if (sim.finished) return '경기 종료';
+      return sim.real ? String((sim.match && sim.match.realClock) || '') : '';
+    }
     default:
       return '';
   }
@@ -2034,6 +2047,7 @@ function liveSnapshot(match) {
     }
   } else if (ls.clockType === 'basketball') clock = match.realClock ? (isHalftimeClockText(match.realClock) ? HALFTIME_LABEL : match.realClock) : basketballClock(ls.startClock);
   else if (ls.clockType === 'volleyball') clock = `${ls.anchorSet.setNo}세트 · ${ls.anchorSet.home} : ${ls.anchorSet.away}`;
+  else if (ls.clockType === 'hockey') clock = match.real ? (match.realClock || ls.ticker || '') : (ls.ticker || '');
   else clock = ls.anchorInning || '';
   return { home: ls.anchorScore.home, away: ls.anchorScore.away, clock, finished: false, ticker: ls.ticker, chatCount: ls.baseChatCount };
 }
@@ -3230,7 +3244,7 @@ function homeKoreans() {
 //     종목 탭 숫자는 이 표시 대상 전체 기준(종료 포함, 필터 칩·리그 선택과 무관)으로 집계한다.
 //   · 관심 = 알림 종으로 직접 구독(state.subscribedMatches) 또는 관심팀(state.favoriteTeamId) 경기.
 // -----------------------------------------------------------------------------
-const FEED_TABS = ['all', 'interest', 'football', 'basketball', 'volleyball', 'baseball'];
+const FEED_TABS = ['all', 'interest', 'football', 'basketball', 'volleyball', 'baseball', 'hockey'];
 const FEED_FILTERS = ['all', 'major', 'interest'];
 let FEED_ALL_LEAGUES = LEAGUES_META.map((l) => l.id);
 
@@ -3354,7 +3368,7 @@ function feedChipMatch(m, filter) {
   return true;
 }
 function feedTabCounts(pool) {
-  const counts = { all: pool.all.length, interest: 0, football: 0, basketball: 0, volleyball: 0, baseball: 0 };
+  const counts = { all: pool.all.length, interest: 0, football: 0, basketball: 0, volleyball: 0, baseball: 0, hockey: 0 };
   for (const m of pool.all) {
     if (heroInterestOf(m)) counts.interest += 1;
     if (typeof counts[m.sport] === 'number') counts[m.sport] += 1;
@@ -3991,7 +4005,7 @@ function feedEmptyHtml(fu, counts, pool) {
 //     그 안에서 현재 필터에 남은 경기를 리그 단위로 묶는다(먼저 나온 리그 순서 유지)
 //   · 각 리그 묶음 상단에 경계선 머리글(리그 로고 + 한글 리그명 + 우측 N경기)을 넣는다
 //   · N경기는 그 종목·리그 묶음에 실제로 렌더되는 카드 수(= 현재 종목 탭 · 필터 · 리그선택 적용 후)와 같다
-const FEED_SPORT_ORDER = ['football', 'basketball', 'volleyball', 'baseball'];
+const FEED_SPORT_ORDER = ['football', 'basketball', 'volleyball', 'baseball', 'hockey'];
 
 function feedSportGroups(list) {
   const map = new Map();
@@ -4524,6 +4538,11 @@ function standingsTable(tabId) {
       note: `모의 데이터 · 2026-27 정규시즌 참고 · ${conf === 'east' ? '동부' : '서부'} 컨퍼런스`,
     };
   }
+  // v3.3.26 — NHL 동부/서부: 실데이터가 없으면(오프라인 데모) 빈 줄 대신 안내만 — 지어낸 순위 숫자 0
+  if (id === 'nhl_east' || id === 'nhl_west') {
+    const lg = STANDINGS.nhl;
+    return { ...lg, id, name: STANDINGS_TAB_META[id].label, sport: lg.sport, rows: [], note: '공식 순위표 · NHL 동부/서부 콘퍼런스' };
+  }
   const lg = STANDINGS[id] || STANDINGS.kleague1;
   return { ...lg, id, name: STANDINGS_TAB_META[id] ? STANDINGS_TAB_META[id].label : lg.name };
 }
@@ -4621,6 +4640,7 @@ function teamStandingSummary(t) {
     const stats = [{ label: '경기', value: row.p }];
     if (t.sport === 'football') stats.push({ label: '승', value: row.w }, { label: '무', value: row.d }, { label: '패', value: row.l }, { label: '승점', value: row.pts });
     else if (t.sport === 'volleyball') stats.push({ label: '승', value: row.w }, { label: '패', value: row.l }, { label: '승점', value: row.pts }, { label: '세트득실률', value: standingCellText('sr', row) });
+    else if (t.sport === 'hockey') stats.push({ label: '승', value: row.w }, { label: '패', value: row.l }, { label: '연장패', value: row.otl }, { label: '승점', value: row.pts });
     else stats.push({ label: '승', value: row.w }, { label: '패', value: row.l }, { label: '승률', value: standingCellText('pct', row) });
     return { rank: rt.rank, total: rt.total, zone: standingZoneOf(rt.tabId, rt.rank), stats, form: [], real: true, season: rt.lg.season_label || '' };
   }
@@ -4642,6 +4662,8 @@ function teamStandingSummary(t) {
     stats.push({ label: '승', value: row.w }, { label: '무', value: row.d }, { label: '패', value: row.l }, { label: '승점', value: row.pts });
   } else if (t.sport === 'volleyball') {
     stats.push({ label: '승', value: row.w }, { label: '패', value: row.l }, { label: '승점', value: row.pts }, { label: '세트득실률', value: standingCellText('sr', row) });
+  } else if (t.sport === 'hockey') {
+    stats.push({ label: '승', value: row.w }, { label: '패', value: row.l }, { label: '연장패', value: row.otl }, { label: '승점', value: row.pts });
   } else {
     stats.push({ label: '승', value: row.w }, { label: '패', value: row.l }, { label: '승률', value: standingCellText('pct', row) });
   }
@@ -6576,6 +6598,13 @@ function detailTeamStatsRows(d) {
   if (!d || !d.team_stats || !d.team_stats.home || !d.team_stats.away) return [];
   const hs = d.team_stats.home;
   const as = d.team_stats.away;
+  // v3.3.26 — NHL 하키(ESPN): 유효슈팅 · 파워플레이 · 페이스오프 · 히트 · 블로킹 · 페널티 시간 · 턴오버
+  if (d.sport === 'hockey') {
+    const rows = hockeySpecialStatRows(d.team_stats);
+    const num = (v) => Number(v) || 0;
+    if (hs.giveaways !== undefined || as.giveaways !== undefined) rows.push({ name: '턴오버', home: num(hs.giveaways), away: num(as.giveaways), neutral: true });
+    return rows;
+  }
   // v3.3.4 — 배구(KOVO 공식): 공격 · 블로킹 · 서브 · 디그 · 세트 · 리시브 · 범실
   if (d.sport === 'volleyball' || (hs.attack && as.attack)) {
     const atkH = hs.attack || { made: 0, att: 0, pct: 0 };
@@ -6614,7 +6643,7 @@ function detailTeamStatsRows(d) {
 // 상세가 없거나 아직 빌러오는 중일 때의 한 줄 안내
 function realDetailNoteHtml(m, testid) {
   // v3.3.4 — 상세(팀·선수 기록)는 농구 + 배구(KOVO 공식) 제공 → 축구·야구는 바로 안내한다
-  if (!m || (m.sport !== 'basketball' && m.sport !== 'volleyball')) return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
+  if (!m || (m.sport !== 'basketball' && m.sport !== 'volleyball' && m.sport !== 'hockey')) return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
   const st = detailStateOf(m.id);
   if (st === 'idle') return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}-loading">경기 기록을 불러오는 중…</div>`;
   return `<div class="empty-card real-no-stats" data-testid="${esc(testid)}">상세 기록이 없는 경기예요.</div>`;
@@ -6726,7 +6755,8 @@ function scoringLogRowHtml(m, d, r, idx) {
   const team = scoringTeamOf(m, d, side);
   const period = scoringPeriodKo(r.p);
   const time = scoringTimeKo(r.r);
-  const badge = scoringPointsInfo(r.c);
+  // v3.3.26 — 하키 scoringLog 는 골(c=1) → '골' 배지 (농구의 1점=자유투와 구분)
+  const badge = m.sport === 'hockey' ? (Number(r.c) ? { cls: 'is-two', label: r.pp ? '파워플레이 골' : '골' } : null) : scoringPointsInfo(r.c);
   const hs = Number(r.hs);
   const as = Number(r.as);
   const hsTxt = Number.isFinite(hs) ? String(hs) : '-';
@@ -6798,7 +6828,7 @@ function detailScoringLogCardHtml(m, detail, opts) {
     // 종료 결과 탭은 scoringLog 가 없으면 카드 자체를 숨긴다 (가짜 문구 금지)
     if (mode !== 'live') return '';
     // 진행 중 중계 탭: 상세를 받아오는 종목(농구·배구)만 잠깐 '불러오는 중' → 없으면 공식 데이터 없음 안내
-    const loading = (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'football') && detailStateOf(m.id) === 'idle';
+    const loading = (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'football' || m.sport === 'hockey') && detailStateOf(m.id) === 'idle';
     return `<section class="card slog-card" data-testid="detail-scoring-log" data-mode="live" data-open="0" data-total="0" data-empty="1">
       <div class="slog-head"><span class="slog-head-main"><span class="slog-title" role="heading" aria-level="2">${icon}${title}</span></span></div>
       <p class="slog-empty" data-testid="${loading ? 'scoring-loading' : 'scoring-empty'}">${loading ? '문자 중계를 불러오는 중…' : '공식 문자 중계 데이터 없음'}</p>
@@ -6932,11 +6962,21 @@ function symStatPairs(sport, p) {
     add('안타', num(p.hits));
     add('홈런', num(p.hr));
     add('타점', num(p.rbi));
+  } else if (sport === 'hockey') {
+    // v3.3.26 — 하키: 골·도움·슛 (골리는 세이브·실점)
+    if (p.gk || p.pos === 'G') {
+      add('세이브', num(p.saves));
+      add('실점', num(p.goalsAgainst));
+    } else {
+      add('골', num(p.goals));
+      add('도움', num(p.assists));
+      add('슛', num(p.shots));
+    }
   } else {
+    // v3.3.26 — 스티어링: 대칭 표 농구의 '출전' 칸 제거 (3점 · 리바 · 어시만)
     add('3점', pair(p.tp));
     add('리바', num(p.rebounds));
     add('어시', num(p.assists));
-    add('출전', num(p.minutes));
   }
   return out;
 }
@@ -7063,7 +7103,18 @@ const COURT_GEOM = {
   basketball: { A: { H: 540, off: 15 }, B: { H: 620, off: 33 } },
   volleyball: { A: { H: 600, off: 15 }, B: { H: 640, off: 33 } },
   baseball: { A: { H: 600, off: 15 }, B: { H: 640, off: 33 } },
+  hockey: { A: { H: 600, off: 15 }, B: { H: 640, off: 33 } },
 };
+// v3.3.26 — 아이스하키 링크 6 vs 6: 상단 홈 LW·C·RW / LD·RD / G · 하단 원정 미러링
+//   · 순서 = 배치 인덱스와 1:1 (0 LW · 1 C · 2 RW · 3 LD · 4 RD · 5 G)
+const COURT_HKY_SLOTS = [
+  { id: 'lw', x: 20, fy: 0.70 },
+  { id: 'c', x: 50, fy: 0.70 },
+  { id: 'rw', x: 80, fy: 0.70 },
+  { id: 'ld', x: 33, fy: 0.43 },
+  { id: 'rd', x: 67, fy: 0.43 },
+  { id: 'g', x: 50, fy: 0.21 },
+];
 // 좌%와 반높이 비율(fy = 홈 코트 기준 · 야구는 전체 높이 기준)
 const COURT_BKB_SLOTS = [
   { id: 'tl', x: 22, fy: 0.32 },
@@ -7095,11 +7146,15 @@ const COURT_PT_TIERS = {
   basketball: [['30+', '#1d4ed8', 30], ['20+', '#2563eb', 20], ['15+', '#16a34a', 15], ['10+', '#a87708', 10], ['10 미만', '#64748b', 0]],
   volleyball: [['25+', '#1d4ed8', 25], ['20+', '#2563eb', 20], ['15+', '#16a34a', 15], ['10+', '#a87708', 10], ['10 미만', '#64748b', 0]],
   baseball: [['2+', '#2563eb', 2], ['1', '#16a34a', 1], ['0', '#64748b', 0]],
+  hockey: [['3+', '#1d4ed8', 3], ['2', '#2563eb', 2], ['1', '#16a34a', 1], ['0', '#64748b', 0]],
 };
+const COURT_NOTE_HOCKEY_A = '※ 무료 원문의 등번호와 한글 이름으로 표시합니다';
+const COURT_NOTE_HOCKEY_B = '※ 공식 기록의 골·도움 합산(득점 포인트)으로 표시합니다';
 const COURT_NOTE_A = '※ 무료 원문에 선수 사진이 없어 팀 컬러 배지와 한글 이름만으로 표시합니다';
 const COURT_NOTE_B = '※ 공식 기록의 실제 득점으로 표시합니다 (지어낸 평점 없음)';
 const COURT_NOTE_BASEBALL = '※ 다이아몬드에는 수비 포지션(홈) 9명을, 아래 명단에는 원정 라인업을 표시합니다';
 function courtSportOf(m) {
+  if (m && m.sport === 'hockey') return 'hockey';
   if (m && m.sport === 'volleyball') return 'volleyball';
   if (m && m.sport === 'baseball') return 'baseball';
   return 'basketball';
@@ -7119,6 +7174,15 @@ function courtGroupOf(sport, p) {
     if (/^(G|PG|SG|GD)/.test(raw)) return 'G';
     if (/^(F|SF|PF|FD)/.test(raw)) return 'F';
     if (/^(C|CD|CE)$/.test(raw)) return 'C';
+    return '';
+  }
+  // v3.3.26 — 하키 포지션: LW · C · RW / D(LD·RD) / G
+  if (sport === 'hockey') {
+    if (raw === 'G' || raw === 'GOALIE' || raw === 'GOALTENDER') return 'G';
+    if (raw === 'LW' || raw === 'L' || raw === 'LEFT WING') return 'LW';
+    if (raw === 'RW' || raw === 'R' || raw === 'RIGHT WING') return 'RW';
+    if (raw === 'C' || raw === 'CENTER' || raw === 'CENTRE') return 'C';
+    if (raw === 'D' || raw === 'LD' || raw === 'RD' || raw === 'DEFENSE' || raw === 'DEFENSEMAN') return 'D';
     return '';
   }
   return raw;
@@ -7229,7 +7293,38 @@ function courtBaseballSvg(H) {
   parts.push(`<path d="M ${cx - 6} ${f(homeY - 3)} H ${cx + 6} L ${cx + 6} ${f(homeY + 4)} L ${cx} ${f(homeY + 9)} L ${cx - 6} ${f(homeY + 4)} Z" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`);
   return parts.join('');
 }
+// v3.3.26 — 아이스하키 링크(세로): 둥근 모서리 · 센터 레드라인 + 센터 서클 · 양쪽 블루라인 · 엔드존 페이스오프 서클 4 + 뉴트럴 2 · 골라인·골크리스
+function courtHockeySvg(H) {
+  const W = COURT_W, cx = W / 2, cy = H / 2;
+  const f = (n) => Number(n).toFixed(1);
+  const ice = 'fill="none" stroke="rgba(23,62,120,.5)" stroke-width="1.2"';
+  const red = 'stroke="#C81E3A" stroke-width="2"';
+  const blue = 'stroke="#2F6FD0" stroke-width="2.4"';
+  const parts = [];
+  parts.push(`<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="${f((H - 16) * 0.16)}" ${ice}/>`);
+  parts.push(`<line x1="8" y1="${cy}" x2="${W - 8}" y2="${cy}" ${red}/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="42" ${ice}/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="3.4" fill="#2F6FD0"/>`);
+  const bl1 = cy - (H - 16) * 0.18;
+  const bl2 = cy + (H - 16) * 0.18;
+  parts.push(`<line x1="8" y1="${f(bl1)}" x2="${W - 8}" y2="${f(bl1)}" ${blue}/>`);
+  parts.push(`<line x1="8" y1="${f(bl2)}" x2="${W - 8}" y2="${f(bl2)}" ${blue}/>`);
+  const lx = cx - 70, rx = cx + 70;
+  const y1 = cy - (H - 16) * 0.30, y2 = cy + (H - 16) * 0.30;
+  for (const [x, y] of [[lx, y1], [rx, y1], [lx, y2], [rx, y2]]) {
+    parts.push(`<circle cx="${f(x)}" cy="${f(y)}" r="28" fill="none" stroke="#C81E3A" stroke-opacity=".75" stroke-width="1.3"/>`);
+    parts.push(`<circle cx="${f(x)}" cy="${f(y)}" r="3" fill="#C81E3A"/>`);
+  }
+  parts.push(`<circle cx="${f(lx)}" cy="${cy}" r="3" fill="#C81E3A"/><circle cx="${f(rx)}" cy="${cy}" r="3" fill="#C81E3A"/>`);
+  const gTop = 8 + (H - 16) * 0.07, gBot = H - 8 - (H - 16) * 0.07;
+  parts.push(`<line x1="${cx - 34}" y1="${f(gTop)}" x2="${cx + 34}" y2="${f(gTop)}" stroke="#C81E3A" stroke-width="1.4"/>`);
+  parts.push(`<path d="M ${f(cx - 30)} ${f(gTop)} A 30 30 0 0 0 ${f(cx + 30)} ${f(gTop)}" fill="rgba(93,169,240,.34)" stroke="#C81E3A" stroke-width="1.4"/>`);
+  parts.push(`<line x1="${cx - 34}" y1="${f(gBot)}" x2="${cx + 34}" y2="${f(gBot)}" stroke="#C81E3A" stroke-width="1.4"/>`);
+  parts.push(`<path d="M ${f(cx - 30)} ${f(gBot)} A 30 30 0 0 1 ${f(cx + 30)} ${f(gBot)}" fill="rgba(93,169,240,.34)" stroke="#C81E3A" stroke-width="1.4"/>`);
+  return parts.join('');
+}
 function courtSvgOf(sport, H) {
+  if (sport === 'hockey') return courtHockeySvg(H);
   if (sport === 'volleyball') return courtVolleyballSvg(H);
   if (sport === 'baseball') return courtBaseballSvg(H);
   return courtBasketballSvg(H);
@@ -7320,11 +7415,43 @@ function courtBaseballAssign(list) {
   const onCourt = slots.filter(Boolean);
   return { slots: slots.map((p, i) => (p ? { p, slot: COURT_BSB_SLOTS[i] } : null)).filter(Boolean), rest: list.filter((p) => onCourt.indexOf(p) === -1) };
 }
+// v3.3.26 — 하키 6 vs 6: LW · C · RW / LD · RD / G (포지션이 없으면 명단 순서)
+function courtHockeyAssign(list) {
+  const slots = [null, null, null, null, null, null]; // 0 LW · 1 C · 2 RW · 3 LD · 4 RD · 5 G
+  const used = [];
+  const take = (pred, idxs) => {
+    for (const p of list) {
+      if (used.indexOf(p) !== -1 || !pred(p)) continue;
+      for (const i of idxs) {
+        if (!slots[i]) { slots[i] = p; used.push(p); return true; }
+      }
+    }
+    return false;
+  };
+  const pos = (p) => courtGroupOf('hockey', p);
+  const defPred = (p) => /^(D|LD|RD)$/.test(pos(p));
+  take((p) => pos(p) === 'LW', [0]);
+  take((p) => pos(p) === 'C', [1]);
+  take((p) => pos(p) === 'RW', [2]);
+  take(defPred, [3, 4]);
+  take(defPred, [3, 4]);
+  take((p) => pos(p) === 'G' || !!(p && p.gk), [5]);
+  for (const p of list) {
+    if (used.indexOf(p) !== -1) continue;
+    const i = slots.findIndex((x) => !x);
+    if (i < 0) break;
+    slots[i] = p;
+    used.push(p);
+  }
+  const onCourt = slots.filter(Boolean);
+  return { slots: slots.map((p, i) => (p ? { p, slot: COURT_HKY_SLOTS[i] } : null)).filter(Boolean), rest: list.filter((p) => onCourt.indexOf(p) === -1) };
+}
 function courtSlotsFor(sport, list) {
   if (sport === 'basketball') {
     const on = list.slice(0, 5);
     return { slots: courtBasketballAssign(on), rest: list.slice(5) };
   }
+  if (sport === 'hockey') return courtHockeyAssign(list);
   if (sport === 'volleyball') return courtVolleyballAssign(list);
   return courtBaseballAssign(list);
 }
@@ -7397,6 +7524,7 @@ function courtScoreHtml(m, d, variant) {
   if (st === 'live') {
     if (m.sport === 'basketball') { const c = basketballBadgeClock(m); stTxt = `진행 중${c ? ` · ${c}` : ''}`; }
     else if (m.sport === 'volleyball') { const s = liveSetInfoOf(m); stTxt = `${s.setNo}세트 진행 중`; }
+    else if (m.sport === 'hockey') { const c = String(m.realClock || '').trim(); stTxt = `진행 중${c ? ` · ${c}` : ''}`; }
     else stTxt = '진행 중';
   }
   return `<div class="pt-score ct-score" data-testid="court-score"><span class="pt-pill">${esc(String(hsTxt))}<i>:</i>${esc(String(asTxt))}</span><span class="pt-st">${esc(stTxt)}</span></div>`;
@@ -7431,7 +7559,9 @@ function courtBoardHtml(m, model) {
   const tiers = variant === 'B'
     ? `<div class="pt-tiers ct-tiers" data-testid="court-tiers">${(COURT_PT_TIERS[sport] || []).map(([lab, c]) => `<span class="pt-tier"><i style="background:${c}"></i>${esc(lab)}</span>`).join('')}<span class="pt-tier ct-tier-lab">득점</span></div>`
     : '';
-  const note = sport === 'baseball' ? COURT_NOTE_BASEBALL : (variant === 'B' ? COURT_NOTE_B : COURT_NOTE_A);
+  const note = sport === 'baseball' ? COURT_NOTE_BASEBALL
+    : sport === 'hockey' ? (variant === 'B' ? COURT_NOTE_HOCKEY_B : COURT_NOTE_HOCKEY_A)
+      : (variant === 'B' ? COURT_NOTE_B : COURT_NOTE_A);
   return `<div class="pt-board ct-board" data-testid="court-board" data-sport="${esc(sport)}" data-variant="${variant}" data-detail-source="${esc(model.source)}" data-total-oncourt="${model.homeSlots.length + model.awaySlots.length}">
     <div class="pt-pitch ct-pitch is-${esc(sport)}" data-testid="court-surface" style="height:${geom.H}px">
       <svg class="pt-lines" viewBox="0 0 ${W} ${geom.H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${courtSvgOf(sport, geom.H)}</svg>
@@ -7462,7 +7592,7 @@ function courtEmptyHtml(m, state) {
   const isBsb = sport === 'baseball';
   const text = isBsb ? '시즌 개막 후 선발 라인업이 표시됩니다'
     : state === 'loading' ? '라인업 정보를 불러오는 중…'
-      : state === 'upcoming' ? '선발 라인업 정보가 아직 없어요.' : '이 경기의 선수 라인업 정보가 없어요.';
+      : state === 'upcoming' ? (sport === 'hockey' ? '출전 예상 라인업 정보가 아직 없어요.' : '선발 라인업 정보가 아직 없어요.') : '이 경기의 선수 라인업 정보가 없어요.';
   const testid = state === 'loading' ? 'lineup-no-detail-loading' : 'lineup-no-detail';
   const chip = (side) => {
     const t = side === 'home' ? home : away;
@@ -7486,7 +7616,7 @@ function courtLineupHtml(m, fallbackState) {
     if (model.total) {
       const view = footballLineupViewOf(m.id);
       const badge = courtStateBadge(m, model);
-      const toggleLabel = model.sport === 'baseball' ? '그라운드' : '코트';
+      const toggleLabel = model.sport === 'baseball' ? '그라운드' : (model.sport === 'hockey' ? '링크' : '코트');
       const toggle = `<div class="pt-tabs" role="tablist" aria-label="라인업 보기"><button type="button" class="pt-tab ${view === 'pitch' ? 'active' : ''}" role="tab" aria-selected="${view === 'pitch'}" data-act="lineup-view" data-view="pitch" data-match="${esc(m.id)}" data-testid="lineup-view-pitch">${toggleLabel}</button><button type="button" class="pt-tab ${view === 'table' ? 'active' : ''}" role="tab" aria-selected="${view === 'table'}" data-act="lineup-view" data-view="table" data-match="${esc(m.id)}" data-testid="lineup-view-table">대칭 표</button></div>`;
       const bar = `<div class="pt-bar"><div class="pt-state"><span class="pt-badge ${badge.cls}" data-testid="pitch-badge">${esc(badge.text)}</span>${badge.sub ? `<span class="pt-badge-sub" data-testid="pitch-badge-sub">${esc(badge.sub)}</span>` : ''}</div>${toggle}</div>`;
       if (view === 'table') {
@@ -7497,7 +7627,7 @@ function courtLineupHtml(m, fallbackState) {
       return `<div class="pt-view" data-view="court" data-testid="court-lineup" data-sport="${esc(model.sport)}" data-total-players="${model.total}" data-lineup-view="court" data-variant="${model.variant}">${bar}${courtBoardHtml(m, model)}</div>`;
     }
   }
-  const loading = detailStateOf(m.id) === 'idle' && (m.sport === 'basketball' || m.sport === 'volleyball');
+  const loading = detailStateOf(m.id) === 'idle' && (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey');
   return courtEmptyHtml(m, loading ? 'loading' : (fallbackState || 'nodetail'));
 }
 // 데모(실데이터 로드 실패 시에만): 자동 생성 로스터도 같은 코트로
@@ -7514,7 +7644,7 @@ function demoCourtLineupHtml(m, kind) {
 }
 
 function realStatsRows(m) {
-  if (m && m.real && (m.sport === 'basketball' || m.sport === 'volleyball')) {
+  if (m && m.real && (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey')) {
     const d = detailOf(m.id);
     if (d) return detailTeamStatsRows(d);
   }
@@ -7645,7 +7775,7 @@ function periodData(m, sim) {
       totalLabel: m.sport === 'volleyball' ? '세트' : '합계',
       rhe: rp.rhe || null,
     };
-    if (m.sport === 'football' || m.sport === 'basketball' || m.sport === 'volleyball') out.total = { home: sim.score.home, away: sim.score.away };
+    if (m.sport === 'football' || m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey') out.total = { home: sim.score.home, away: sim.score.away };
     if (m.sport === 'baseball' && !out.rhe) { out.total = { home: sim.score.home, away: sim.score.away }; out.totalLabel = '득점'; }
     return out;
   }
@@ -7663,7 +7793,7 @@ function periodData(m, sim) {
       totalLabel: '합계',
       rhe: null,
     };
-    if (m.sport === 'basketball' || m.sport === 'football') out.total = { ...m.result.score };
+    if (m.sport === 'basketball' || m.sport === 'football' || m.sport === 'hockey') out.total = { ...m.result.score };
     if (m.sport === 'volleyball') { out.total = { ...m.result.score }; out.totalLabel = '세트'; }
     if (m.sport === 'baseball') {
       const hits = statRowByName(m.result.stats, '안타') || { home: 0, away: 0 };
@@ -8316,7 +8446,6 @@ function renderFinished(m) {
     body = `<div class="room-panels room-panels-v3" data-tab="preview">${matchPreviewPlaceholderHtml(m)}</div>`;
   } else {
     body = `<div class="room-panels room-panels-v3" data-tab="summary">
-    ${detailFirstsCardHtml(m)}
     ${detailScoringLogCardHtml(m, null, { mode: 'finished' })}
     <section class="card" data-testid="finished-key">
       <div class="card-head"><h2>주요 기록</h2><span class="sub">${m.real ? '경기 기록' : '득점자 · MVP'}</span></div>
@@ -9880,9 +10009,9 @@ function v3ChatItemHtml(it, locked = false) {
 function liveChatPanelHtml(m, sim) {
   // v3.3.7 — 실데이터 경기: 실제 scoringLog 기반 '실시간 문자 중계' 카드를 중계 탭 맨 위에 둔다 (기존 빈 피드 카드는 데모 전용)
   if (m.real) {
+    // v3.3.26 — 스티어링: 중계 탭에서 '경기 첫 기록' 카드 제거 (경기 정보 → 스페셜 카드에만 유지)
     return `
-  ${detailScoringLogCardHtml(m, null, { mode: 'live' })}
-  ${detailFirstsCardHtml(m)}`;
+  ${detailScoringLogCardHtml(m, null, { mode: 'live' })}`;
   }
   // v3.3.0 — 응원톡(팬 채팅) 제거 → 실시간 문자중계만 표시 (팬·내 chat 메시지는 숨김)
   const items = sim.feed.filter((it) => it.kind !== 'fan' && it.kind !== 'me');
@@ -10074,11 +10203,11 @@ function realAnalysisPanelHtml(m, sim) {
 function matchInfoEnvCardHtml(m) {
   const venue = m && m.venue ? String(m.venue).trim() : '';
   const country = m && m.country && m.country !== '월드' ? String(m.country) : '';
-  const indoor = m.sport === 'basketball' || m.sport === 'volleyball';
+  const indoor = m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey';
   const sportTxt = SPORT_NAME[m.sport] || '';
   const weatherSub = `${sportTxt ? `${sportTxt} · ` : ''}${indoor ? '실내' : '실외'}`;
   const weatherVal = indoor
-    ? `<p class="mi-env-val" data-testid="mi-weather-indoor"><strong>실내 경기장</strong></p>`
+    ? `<p class="mi-env-val" data-testid="mi-weather-indoor"><strong>${m.sport === 'hockey' ? '실내 빙상장' : '실내 경기장'}</strong></p>`
     : (() => {
         const w = m.weather && typeof m.weather === 'object' ? m.weather : null;
         const wText = w
@@ -10090,7 +10219,14 @@ function matchInfoEnvCardHtml(m) {
       })();
 
   // 부상자 · 결장: 등록 명단(홈 | 원정 대칭 2열) → 최근 뉴스 헤드라인 → 한 줄 안내
-  const list = m.preview && Array.isArray(m.preview.injuries) ? m.preview.injuries.filter(Boolean) : [];
+  let list = m.preview && Array.isArray(m.preview.injuries) ? m.preview.injuries.filter(Boolean) : [];
+  // v3.3.26 — 하키(NHL)는 ESPN summary 공식 결장자(detail.injuries)를 그대로 표시
+  if (!list.length && m.sport === 'hockey') {
+    const hd = detailOf(m.id);
+    if (hd && Array.isArray(hd.injuries) && hd.injuries.length) {
+      list = hd.injuries.map((x) => [x.side === 'home' ? m.homeId : m.awayId, x.name || '', x.status || '결장', '', '', '']);
+    }
+  }
   const ag = agencyInfoOf(m);
   const news = !list.length && ag && Array.isArray(ag.injuriesNews) ? ag.injuriesNews.filter((x) => x && x.title) : [];
   const injRow = ([tid, name, status, reason, source, date], withTeam) => `<li class="injury-row">
@@ -10234,6 +10370,36 @@ function footballSpecialStatRows(ts) {
   if (sot) rows.push({ name: '유효슈팅', home: sot[0], away: sot[1] });
   return rows;
 }
+// v3.3.26 — NHL 아이스하키 스페셜: 유효슈팅 · 파워플레이 · 페이스오프 · 히트 · 블로킹 · 페널티 시간 (ESPN summary team_stats 원문)
+function hockeySpecialStatRows(ts) {
+  const h = (ts && ts.home) || {};
+  const a = (ts && ts.away) || {};
+  const num = (v) => (v === null || v === undefined || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
+  const pair = (k) => {
+    const hv = num(h[k]);
+    const av = num(a[k]);
+    return hv !== null && av !== null ? [hv, av] : null;
+  };
+  const rows = [];
+  const shots = pair('shots');
+  if (shots) rows.push({ name: '유효슈팅', home: shots[0], away: shots[1] });
+  const ppgH = num(h.powerPlayGoals);
+  const ppoH = num(h.powerPlayOpportunities);
+  const ppgA = num(a.powerPlayGoals);
+  const ppoA = num(a.powerPlayOpportunities);
+  if (ppgH !== null && ppoH !== null && ppgA !== null && ppoA !== null) {
+    rows.push({ name: '파워플레이', home: ppoH ? Math.round((ppgH / ppoH) * 100) : 0, away: ppoA ? Math.round((ppgA / ppoA) * 100) : 0, unit: '%', homeLabel: `${ppgH}/${ppoH}`, awayLabel: `${ppgA}/${ppoA}` });
+  }
+  const fo = pair('faceoffPercent');
+  if (fo) rows.push({ name: '페이스오프', home: fo[0], away: fo[1], unit: '%' });
+  const hits = pair('hits');
+  if (hits) rows.push({ name: '히트', home: hits[0], away: hits[1], neutral: true });
+  const blk = pair('blockedShots');
+  if (blk) rows.push({ name: '블로킹', home: blk[0], away: blk[1], neutral: true });
+  const pim = pair('penaltyMinutes');
+  if (pim) rows.push({ name: '페널티 시간', home: pim[0], away: pim[1], neutral: true, unit: '분' });
+  return rows;
+}
 function matchInfoSpecialCardHtml(m) {
   if (!m || !m.real) return '';
   const d = detailOf(m.id);
@@ -10242,6 +10408,10 @@ function matchInfoSpecialCardHtml(m) {
   let bars = '';
   if (m.sport === 'football' && d && d.team_stats) {
     const rows = footballSpecialStatRows(d.team_stats);
+    if (rows.length) bars = `<div class="sp-bars" data-testid="special-stats">${statRowsHtml(rows)}</div>`;
+  }
+  if (m.sport === 'hockey' && d && d.team_stats) {
+    const rows = hockeySpecialStatRows(d.team_stats);
     if (rows.length) bars = `<div class="sp-bars" data-testid="special-stats">${statRowsHtml(rows)}</div>`;
   }
   if (!firsts && !bars) return '';
@@ -10287,12 +10457,14 @@ function defaultScoreOf(sport) {
   if (sport === 'basketball') return { h: 88, a: 82 };
   if (sport === 'volleyball') return { h: 3, a: 1 };
   if (sport === 'baseball') return { h: 5, a: 3 };
+  if (sport === 'hockey') return { h: 3, a: 2 };
   return { h: 2, a: 1 };
 }
 function scoreMaxOf(sport) {
   if (sport === 'basketball') return 199;
   if (sport === 'volleyball') return 9;
   if (sport === 'baseball') return 49;
+  if (sport === 'hockey') return 19;
   return 15;
 }
 function predictDraftOf(m) {

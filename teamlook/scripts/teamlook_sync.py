@@ -63,8 +63,8 @@ SOURCE = 'api-sports'
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../teamlook
 DEFAULT_OUT = os.path.join(BASE_DIR, 'data', 'live_matches.json')
 
-SPORTS = ['football', 'basketball', 'volleyball', 'baseball']
-SPORT_CODE = {'football': 'fbl', 'basketball': 'bkb', 'volleyball': 'vbl', 'baseball': 'bsb'}
+SPORTS = ['football', 'basketball', 'volleyball', 'baseball', 'hockey']
+SPORT_CODE = {'football': 'fbl', 'basketball': 'bkb', 'volleyball': 'vbl', 'baseball': 'bsb', 'hockey': 'hky'}
 
 
 # ── v3.4.0 (2026-12-30) 유료 API 게이트 — 기본 OFF(0원 소스만 사용) ─────────────────────────
@@ -402,12 +402,15 @@ ALLOWED_LEAGUE_IDS = {
     'basketball': {'kbl', 'wkbl', 'nba'},
     'volleyball': {'api-vbl-l151', 'api-vbl-l152'},
     'baseball': {'kbo', 'mlb', 'npb', 'api-bsb-l1', 'api-bsb-l2', 'api-bsb-l5'},
+    # v3.3.26 — 아이스하키는 NHL 하나만 (SHL·Liiga·KHL·AHL·Asia League 등 다른 나라 하키 전부 제외)
+    'hockey': {'nhl'},
 }
 ALLOWED_LEAGUE_NAMES = {
     'football': {'k리그1', 'k리그2', 'epl', '라리가', '분데스리가', '세리에a', '리그1', 'uefa 챔피언스리그', 'uefa 유로파리그'},
     'basketball': {'kbl', 'wkbl', 'nba'},
     'volleyball': {'v리그 남자부', 'v리그 여자부'},
     'baseball': {'kbo', 'mlb', 'npb', 'kbo 리그'},
+    'hockey': {'nhl'},
 }
 
 
@@ -1158,20 +1161,24 @@ ESPN_STANDINGS = {
     'ligue1': {'sport': 'football', 'path': 'soccer/fra.1', 'season': '2026-27', 'label': '2026-27 시즌'},
     'nba': {'sport': 'basketball', 'path': 'basketball/nba', 'season': '2026-27', 'label': '2026-27 시즌'},
     'mlb': {'sport': 'baseball', 'path': 'baseball/mlb', 'season': '2026', 'label': '2026 시즌'},
+    # v3.3.26 — NHL 동부·서부 콘퍼런스 (ESPN hockey/nhl children · 경기·승·패·연장패·승점)
+    'nhl': {'sport': 'hockey', 'path': 'hockey/nhl', 'season': '2026-27', 'label': '2026-27 시즌'},
 }
 
 STANDINGS_TABLES = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1',
-                    'kbl', 'wkbl', 'nba_east', 'nba_west', 'vleague_m', 'vleague_w', 'kbo', 'mlb']
+                    'kbl', 'wkbl', 'nba_east', 'nba_west', 'vleague_m', 'vleague_w', 'kbo', 'mlb', 'nhl_east', 'nhl_west']
 STANDINGS_SPORT_OF_TABLE = {
     'kleague1': 'football', 'kleague2': 'football', 'epl': 'football', 'laliga': 'football', 'bundesliga': 'football',
     'seriea': 'football', 'ligue1': 'football', 'kbl': 'basketball', 'wkbl': 'basketball', 'nba_east': 'basketball',
     'nba_west': 'basketball', 'vleague_m': 'volleyball', 'vleague_w': 'volleyball', 'kbo': 'baseball', 'mlb': 'baseball',
+    'nhl_east': 'hockey', 'nhl_west': 'hockey',
 }
 # 앱 league_id → 순위표 표 id (경기 종료 트리거에서 "그 리그 표만 즉시 재수집" 매핑)
 STANDINGS_TABLES_BY_LEAGUE = {
     'kleague1': ['kleague1'], 'kleague2': ['kleague2'], 'epl': ['epl'], 'laliga': ['laliga'], 'bundesliga': ['bundesliga'],
     'seriea': ['seriea'], 'ligue1': ['ligue1'], 'kbl': ['kbl'], 'wkbl': ['wkbl'], 'nba': ['nba_east', 'nba_west'],
     'vleague_m': ['vleague_m'], 'vleague_w': ['vleague_w'], 'kbo': ['kbo'], 'mlb': ['mlb'],
+    'nhl': ['nhl_east', 'nhl_west'],
 }
 
 # K리그 공식 팀순위 JSON teamId → (정식 한글명, 짧은 표기)
@@ -1268,6 +1275,10 @@ ESPN_SCOREBOARD = {
     ],
     'baseball': [
         {'league_id': 'mlb', 'path': 'baseball/mlb', 'league': 'MLB', 'league_raw': 'Major League Baseball', 'country': '미국', 'country_raw': 'USA'},
+    ],
+    # v3.3.26 — NHL 아이스하키만 (ESPN 공개 0원)
+    'hockey': [
+        {'league_id': 'nhl', 'path': 'hockey/nhl', 'league': 'NHL', 'league_raw': 'National Hockey League', 'country': '북미', 'country_raw': 'North America'},
     ],
 }
 
@@ -2788,6 +2799,32 @@ def _espn_mlb_rows(entries, reg):
     return rows
 
 
+def _espn_hockey_rows(entries, reg):
+    """v3.3.26 — ESPN hockey/nhl 순위 entry → 경기·승·패·연장패·승점 (동부/서부 콘퍼런스 표)."""
+    rows = []
+    for e in entries or []:
+        t = (e or {}).get('team') or {}
+        w = to_int(_espn_stat(e, 'wins'))
+        l = to_int(_espn_stat(e, 'losses'))
+        otl = to_int(_espn_stat(e, 'otLosses'))
+        if otl is None:
+            otl = to_int(_espn_stat(e, 'overtimeLosses'))
+        pts = to_int(_espn_stat(e, 'points'))
+        gp = to_int(_espn_stat(e, 'gamesPlayed'))
+        if gp is None and w is not None and l is not None and otl is not None:
+            gp = w + l + otl
+        tid, name, short, logo = _espn_resolve_team(reg, 'hockey', t)
+        gf = to_int(_espn_stat(e, 'pointsFor'))
+        ga = to_int(_espn_stat(e, 'pointsAgainst'))
+        rows.append({
+            'rank': 0, 'teamId': tid, 'name': name, 'short': short, 'logo': logo,
+            'p': gp, 'w': w, 'l': l, 'otl': otl, 'pts': pts,
+            'gf': gf, 'ga': ga, 'gd': (gf - ga) if (gf is not None and ga is not None) else None,
+        })
+    rows.sort(key=lambda r: (-(r.get('pts') or 0), -(r.get('w') or 0), -(r.get('gd') or 0)))
+    return _renumber_rows(rows)
+
+
 def _fetch_kleague(reg, lid):
     """K리그 공식 팀순위 JSON (2026 시즌 · 0원)."""
     cfg = KLEAGUE_LEAGUES[lid]
@@ -3152,6 +3189,30 @@ def collect_standings(prev_standings, prev, cache_dir, date_kst, now, now_iso, f
             rows = _espn_mlb_rows(entries, reg)
             put('mlb', _standings_entry('mlb', 'baseball', cfg['season'], cfg['label'], rows, now_iso) if rows else None, None if rows else 'empty rows')
 
+    # 3-b) v3.3.26 — NHL 동·서부 (ESPN hockey/nhl children: Eastern/Western Conference · 경기·승·패·연장패·승점)
+    if 'nhl_east' in need or 'nhl_west' in need:
+        cfg = ESPN_STANDINGS['nhl']
+        doc, err = public_get_json(ESPN_STANDINGS_BASE + cfg['path'] + '/standings')
+        out['meta']['calls'] += 1
+        got = set()
+        if err or not isinstance(doc, dict):
+            for lid in ('nhl_east', 'nhl_west'):
+                if lid in need:
+                    put(lid, None, err or 'empty')
+        else:
+            for nm, es in _espn_entries_list(doc):
+                low = nm.lower()
+                lid = 'nhl_east' if 'east' in low else ('nhl_west' if 'west' in low else '')
+                if not lid or lid not in need:
+                    continue
+                rows = _espn_hockey_rows(es, reg)
+                if rows:
+                    put(lid, _standings_entry(lid, 'hockey', cfg['season'], cfg['label'], rows, now_iso))
+                    got.add(lid)
+            for lid in ('nhl_east', 'nhl_west'):
+                if lid in need and lid not in got:
+                    put(lid, None, 'conference missing')
+
     # 4) K리그1·2 공식 JSON
     for lid in ('kleague1', 'kleague2'):
         if lid not in need:
@@ -3274,10 +3335,28 @@ def _espn_event_to_match(cfg, ev, reg, sport, hints):
             elapsed = to_int(str(dclock).replace("'", ''))
             clock = f"{elapsed}'" if elapsed is not None else (dclock or 'LIVE')
             clock_sec = (elapsed or 0) * 60
+        elif sport == 'hockey':
+            # v3.3.26 — NHL: 1P/2P/3P + 남은 시간 · 연장(OT) · 승부차기(SO)
+            sec = minutes_to_sec(dclock) if ':' in dclock else None
+            if period and 1 <= period <= 3:
+                clock = f'{period}P {dclock}'.strip()
+                clock_sec = (period - 1) * 1200 + (1200 - sec if sec is not None else 0)
+            elif period == 4:
+                clock = f'OT {dclock}'.strip()
+                clock_sec = 3 * 1200 + (300 - sec if sec is not None else 0)
+            elif period and period > 4:
+                clock = '승부차기'
+                clock_sec = 3 * 1200 + 300
+            else:
+                clock = 'LIVE'
         else:
             clock = dclock or 'LIVE'
     elif status == 'finished':
         if sport == 'basketball' and period and period > 4:
+            clock = '연장 종료'
+        elif sport == 'hockey' and period and period > 4:
+            clock = '승부차기 종료'
+        elif sport == 'hockey' and period == 4:
             clock = '연장 종료'
         else:
             clock = '종료'
@@ -3295,17 +3374,28 @@ def _espn_event_to_match(cfg, ev, reg, sport, hints):
             elif sport == 'baseball':
                 labels = [f'{i + 1}회' for i in range(len(hls))]
                 periods = {'labels': labels, 'home': hls, 'away': als, 'cur': (-1 if status == 'finished' else max(0, len(hls) - 1))}
+            elif sport == 'hockey':
+                labels = ['1P', '2P', '3P', 'OT', 'SO']
+                cur = -1 if status == 'finished' else max(0, (period or 1) - 1)
+                periods = {'labels': labels[:len(hls)], 'home': hls, 'away': als, 'cur': cur}
     status_short = 'NS'
     status_long = '예정'
     if status == 'live':
         status_long = '진행 중'
         if sport == 'basketball' and period:
             status_short = 'OT' if period > 4 else f'Q{period}'
+        elif sport == 'hockey' and period:
+            status_short = f'{period}P' if period <= 3 else ('OT' if period == 4 else 'SO')
         else:
             status_short = 'LIVE'
     elif status == 'finished':
         status_long = '종료'
-        status_short = 'AOT' if (sport == 'basketball' and (period or 0) > 4) else 'FT'
+        if sport == 'basketball' and (period or 0) > 4:
+            status_short = 'AOT'
+        elif sport == 'hockey' and (period or 0) > 3:
+            status_short = 'OT'
+        else:
+            status_short = 'FT'
     league_logo = (hints or {}).get('league_logo') or ''
     country_flag = (hints or {}).get('country_flag') or ''
     venue = str((comp.get('venue') or {}).get('fullName') or '').strip() if isinstance(comp.get('venue'), dict) else ''
@@ -3910,6 +4000,20 @@ def _official_firsts(entries, now_iso):
     return firsts, scoring_log
 
 
+def _espn_minutes_sec(txt):
+    """v3.3.26 — ESPN NBA MIN: 콜론 없는 숫자("33")는 '분'(×60초 = 1980) · "33:15" 는 분:초 그대로.
+    (이전 버그: "33" 을 33초로 읽어 대칭 표·정렬이 0:33 으로 나왔다)"""
+    t = str(txt or '').strip()
+    if not t:
+        return 0
+    if ':' in t:
+        return minutes_to_sec(t)
+    try:
+        return max(0, int(round(float(t) * 60)))
+    except ValueError:
+        return 0
+
+
 def _official_secs_from_clock(txt):
     """'10:42' → 642 / '40.5' → 41 (남은 시간 초)."""
     t = str(txt or '').strip()
@@ -4022,6 +4126,9 @@ def _kbl_official_detail(match, info, player_stat, team_record, cast_events, now
         row = {
             'id': str(pl.get('pcode') or ''),
             'name': name,
+            # v3.3.23 — KBL 공식 player-stat 원문의 등번호(backNum) · 포지션(GD/FD/C)
+            'no': str(pl.get('backNum') or '').strip(),
+            'pos_raw': str(pl.get('pos') or '').strip(),
             'minutes': f'{mins}:{secs:02d}' if min_sec else '',
             'min_sec': min_sec,
             'points': to_int(r.get('score')) or 0,
@@ -4214,13 +4321,17 @@ def _espn_nba_official_detail(match, doc, now_iso):
                     return vals[keys.index(key)] if key in keys and keys.index(key) < len(vals) else ''
 
                 mins_txt = str(gv('minutes') or '').strip()
-                min_sec = _official_secs_from_clock(mins_txt) if mins_txt else 0
+                # v3.3.26 — ESPN NBA MIN "33" = 33분(1980초) · "33:15" 는 분:초 그대로
+                min_sec = _espn_minutes_sec(mins_txt) if mins_txt else 0
                 fg_v = _espn_made_att(gv('fieldGoalsMade-fieldGoalsAttempted')) or (0, 0)
                 tp_v = _espn_made_att(gv('threePointFieldGoalsMade-threePointFieldGoalsAttempted')) or (0, 0)
                 ft_v = _espn_made_att(gv('freeThrowsMade-freeThrowsAttempted')) or (0, 0)
                 row = {
                     'id': str(ath.get('id') or ''),
                     'name': name,
+                    # v3.3.23 — ESPN athlete.jersey(등번호) · position.abbreviation(G/F/C)
+                    'no': str(ath.get('jersey') or '').strip(),
+                    'pos_raw': str((ath.get('position') or {}).get('abbreviation') or '').strip(),
                     'minutes': (f'{min_sec // 60}:{min_sec % 60:02d}' if min_sec else ''),
                     'min_sec': min_sec,
                     'points': to_int(gv('points')) or 0,
@@ -4243,6 +4354,12 @@ def _espn_nba_official_detail(match, doc, now_iso):
         return None
     detail['detail_source'] = 'espn-nba'
     detail['date_kst'] = str(match.get('kickoff') or '')[:10]
+    # v3.3.23 — ESPN header 의 팀 공식 대표색 → 코트 등번호 배지 색
+    nba_colors = _fb_team_colors(doc)
+    if nba_colors.get('home') and isinstance(detail.get('home'), dict):
+        detail['home']['color'] = nba_colors['home']
+    if nba_colors.get('away') and isinstance(detail.get('away'), dict):
+        detail['away']['color'] = nba_colors['away']
 
     # ── plays 의 실제 득점(scoringPlay) → firsts · scoringLog ──
     plays = doc.get('plays') if isinstance(doc.get('plays'), list) else []
@@ -4823,6 +4940,11 @@ def _fb_roster_row(p):
         'yellow': _fb_stat_int(p, 'yellowCards'),
         'red': _fb_stat_int(p, 'redCards'),
         'own_goals': _fb_stat_int(p, 'ownGoals'),
+        # v3.3.21 — B안(종료 경기) 자체 평점 계산용 ESPN 원본 stats (worker.template.js fbRosterRow 와 동일)
+        'shotsOnTarget': _fb_stat_int(p, 'shotsOnTarget'),
+        'foulsCommitted': _fb_stat_int(p, 'foulsCommitted'),
+        'saves': _fb_stat_int(p, 'saves'),
+        'goalsConceded': _fb_stat_int(p, 'goalsConceded'),
         'sub_in': bool(p.get('subbedIn')) or _fb_stat_int(p, 'subIns') > 0,
         'sub_out': bool(p.get('subbedOut')),
         'goal_min': goal_min, 'assist_min': assist_min, 'yellow_min': yellow_min, 'red_min': red_min, 'sub_min': sub_min,
@@ -4861,9 +4983,73 @@ def _espn_football_lineup(doc):
     return sides
 
 
+def _fb_team_colors(doc):
+    """v3.3.21 — ESPN summary.header 의 팀 공식 대표색(color hex) → 전술판 유니폼 색."""
+    if not isinstance(doc, dict):
+        return {}
+    comp = (((doc.get('header') or {}).get('competitions') or [{}])[0]) or {}
+    out = {}
+    for c in comp.get('competitors') or []:
+        if not isinstance(c, dict) or c.get('homeAway') not in ('home', 'away'):
+            continue
+        t = c.get('team') or {}
+        raw = str(t.get('color') or '').strip().lstrip('#')
+        if re.match(r'^[0-9a-fA-F]{6}$', raw):
+            out[c.get('homeAway')] = '#' + raw.lower()
+    return out
+
+
+# v3.3.25 — ESPN 축구 summary.boxscore.teams[].statistics → team_stats { home:{corners,possession…} } (Worker v2.3.5 와 동일)
+_FB_TEAM_STAT_KEYS = {
+    'wonCorners': 'corners', 'possessionPct': 'possession', 'totalShots': 'shots', 'shotsOnTarget': 'shotsOnTarget',
+    'blockedShots': 'blockedShots', 'foulsCommitted': 'fouls', 'yellowCards': 'yellowCards', 'redCards': 'redCards',
+    'offsides': 'offsides', 'saves': 'saves',
+}
+
+
+def _fb_stat_num(v):
+    if v is None:
+        return None
+    t = re.sub(r'[^0-9.\-]', '', str(v)).strip()
+    if not t:
+        return None
+    try:
+        n = float(t)
+    except ValueError:
+        return None
+    if n != n or n in (float('inf'), float('-inf')):
+        return None
+    return int(n) if n.is_integer() else n
+
+
+def _fb_espn_team_stats(doc):
+    out = {'home': {}, 'away': {}}
+    if not isinstance(doc, dict):
+        return out
+    bs = doc.get('boxscore')
+    teams = bs.get('teams') if isinstance(bs, dict) and isinstance(bs.get('teams'), list) else []
+    for t in teams:
+        if not isinstance(t, dict) or t.get('homeAway') not in ('home', 'away'):
+            continue
+        side = t.get('homeAway')
+        stats = t.get('statistics') if isinstance(t.get('statistics'), list) else []
+        for st in stats:
+            if not isinstance(st, dict):
+                continue
+            key = _FB_TEAM_STAT_KEYS.get(str(st.get('name') or ''))
+            if not key:
+                continue
+            raw = st.get('displayValue') if st.get('displayValue') is not None else st.get('value')
+            n = _fb_stat_num(raw)
+            if n is not None:
+                out[side][key] = n
+    return out
+
+
 def _espn_football_detail(match, doc, now_iso, event_id=None):
     """ESPN 축구 summary → detail 1건 (한글 문자 중계 scoringLog).
-    v3.3.18 — summary.rosters 파싱: 포메이션·선발 11명·교체 명단·득점/도움/경고/퇴장/교체 배지(한글 선수명·포지션) — worker.template.js buildEspnFootballDetail 와 동일."""
+    v3.3.18 — summary.rosters 파싱: 포메이션·선발 11명·교체 명단·득점/도움/경고/퇴장/교체 배지(한글 선수명·포지션) — worker.template.js buildEspnFootballDetail 와 동일.
+    v3.3.21 — 평점용 ESPN stats 4필드 · 팀 대표색(color) · lineup_type('confirmed') 추가(worker v2.3.3 과 동일)."""
     if not isinstance(doc, dict):
         return None
     com = doc.get('commentary') if isinstance(doc.get('commentary'), list) else []
@@ -4884,6 +5070,8 @@ def _espn_football_detail(match, doc, now_iso, event_id=None):
         return None
     # 시간순(sequence 순) 그대로 — 프론트에서 뒤집어 최신순으로 보여 준다
     entries = entries[:FB_MAX_LOG]
+    # v3.3.21 — ESPN 확정 rosters 가 있으면 'confirmed' (worker v2.3.3 과 동일)
+    colors = _fb_team_colors(doc)
     detail = {
         'schema': DETAIL_SCHEMA,
         'source': SOURCE,
@@ -4894,13 +5082,16 @@ def _espn_football_detail(match, doc, now_iso, event_id=None):
         'date_kst': str(match.get('kickoff') or '')[:10],
         'status': match.get('status') or '',
         'updated_at': now_iso,
-        'home': {'name': (match.get('home') or {}).get('name') or '', 'short': (match.get('home') or {}).get('short') or ''},
-        'away': {'name': (match.get('away') or {}).get('name') or '', 'short': (match.get('away') or {}).get('short') or ''},
+        'home': {'name': (match.get('home') or {}).get('name') or '', 'short': (match.get('home') or {}).get('short') or '', 'color': colors.get('home') or ''},
+        'away': {'name': (match.get('away') or {}).get('name') or '', 'short': (match.get('away') or {}).get('short') or '', 'color': colors.get('away') or ''},
         'score': match.get('score') if isinstance(match.get('score'), dict) else None,
         'scoringLog': entries,
-        'team_stats': {'home': {}, 'away': {}},
+        # v3.3.25 — ESPN boxscore.teams[].statistics 실제 팀 기록(코너킥·점유율·슈팅·유효슈팅·경고·퇴장 등) 그대로
+        'team_stats': _fb_espn_team_stats(doc),
         'players': lineup or {'home': {'starters': [], 'bench': []}, 'away': {'starters': [], 'bench': []}},
     }
+    if lineup and ((lineup.get('home', {}).get('starters')) or (lineup.get('away', {}).get('starters'))):
+        detail['lineup_type'] = 'confirmed'
     ev_id = str(event_id or '').strip()
     if not ev_id:
         m = re.match(r'^espn-fbl-(\d+)$', str(match.get('id') or ''))
@@ -5102,6 +5293,8 @@ def _wkbl_official_detail(match, box, now_iso):
         for i, p in enumerate(by_side[side].get('players') or []):
             row = {
                 'id': f'{side}-{i}', 'name': p['name'], 'minutes': p['minutes'], 'min_sec': p['min_sec'],
+                # v3.3.23 — WKBL 공식 박스스코어 2번째 칼럼(포지션)을 그대로 싣는다
+                'position': str(p.get('position') or '').strip(),
                 'points': p['points'], 'fg2': p['fg2'], 'tp': p['tp'], 'ft': p['ft'],
                 'rebounds': p['rebounds'], 'assists': p['assists'],
                 'steals': p['steals'], 'blocks': p['blocks'], 'turnovers': p['turnovers'],
@@ -5928,8 +6121,8 @@ def collect_future_free(date_kst, prev, now, now_iso):
         out.append(m)
         return True
 
-    # 1) ESPN 공개 스코어보드 (NBA · 5대 축구 · MLB)
-    for sport in ('basketball', 'football', 'baseball'):
+    # 1) ESPN 공개 스코어보드 (NBA · 5대 축구 · MLB · NHL)
+    for sport in ('basketball', 'football', 'baseball', 'hockey'):
         for cfg in ESPN_SCOREBOARD.get(sport) or []:
             for off in FUTURE_FREE_OFFSETS:
                 d = shift_date_kst(date_kst, off)
@@ -6182,6 +6375,16 @@ def main():
     now_utc = now.astimezone(timezone.utc).strftime('%Y-%m-%d')
     quota_guided = prev_utc == now_utc
     for sport in SPORTS:
+        if sport not in NORM or sport not in URLS:
+            # v3.3.26 — hockey 는 API-Sports 미지원 → 0원 ESPN 경로(collect_espn_supplement)에서만 채운다
+            per_sport[sport] = {'ok': False, 'disabled': True, 'selected': 0, 'results': 0, 'remaining': None,
+                                'error': 'not in API-Sports — 0원 ESPN(hockey/nhl) 경로 사용'}
+            quota[sport] = {'remaining': None, 'limit': 100, 'calls_this_run': 0}
+            kept = [m for m in (prev_same_day.get('matches', []) if prev_same_day else []) if m.get('sport') == sport]
+            if kept:
+                all_matches.extend(kept)
+            log(f'[teamlook-sync] {sport}: API-Sports 미지원 → 건너뜀(0원 ESPN 경로)')
+            continue
         prev_rem = to_int((prev_quota.get(sport) or {}).get('remaining')) if isinstance(prev_quota.get(sport), dict) else None
         if quota_guided and prev_rem is not None and prev_rem <= STOP_REMAINING:
             info = {'ok': False, 'selected': 0, 'results': 0, 'remaining': prev_rem,
