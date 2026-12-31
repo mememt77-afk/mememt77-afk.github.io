@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.29';
+} from './data_source.js?v=3.3.30';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.29';
-import { teamKo } from './team_ko.js?v=3.3.29';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.30';
+import { teamKo } from './team_ko.js?v=3.3.30';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -29,11 +29,12 @@ import {
 // v3.3.24 — 경기 정보 통합 카드: 경기장 · 날씨 · 부상자(결장) 3장 → 1장 `경기 환경 · 결장` (전 종목 · 세로 공간 절약 · 정보 손실 0)
 // v3.3.15 — 실시간 문자 중계 선수명·영문 전체 한글화(사전 + 음차 규칙) · 홈 진행 중 스코어보드 카드에 최신 한글 중계 1줄(실시간 해설 티커) · v3.3.14 관심 경기 30분 전 알림·농구·배구 진행 중 카드 유지
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
+// v3.3.30 — 일정·상세 빈 날짜 탭 제거: 예정 경기가 1경기 이상 있는 날짜만 날짜 탭으로 표시(오늘·내일·D+2·D+3 … 동적) · 전체 탭 항상 유지 · 빈 날짜 페이지 0 · 홈 날짜 화살표 빈 기록 날짜 차단
 // v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목): 현재 순위·시즌 성적 → 최근 5경기 흐름 → 올 시즌 맞대결 → 양 팀 핵심 기록 리더 → 경기 환경·결장 → 예상 라인업(A안) → 출처 1줄 · 100% 사실 데이터(예측·확률 0건) · Worker v2.5.0
 // v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 stroke-width 2.6 · 크기 20/18px · 밝은 톤으로 강화
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · 최종 통계 team_stats 전부 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 배열 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
-const APP_VERSION = '3.3.29';
+const APP_VERSION = '3.3.30';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -1214,6 +1215,8 @@ function defaultState() {
       feedFilter: 'all',
       feedLeagues: [],
       feedSound: false,
+      // v3.3.30 — 선택한 알림음 id (fanfare · whistle · chime · horn)
+      feedSoundId: 'fanfare',
       // v3.2.6 — 홈 피드 보기 방식(간단 = 1줄 컴팩트 카드 / 기본 상세) · 접어 둔 리그 헤더 키 목록
       feedSimple: false,
       feedCollapsed: [],
@@ -1237,6 +1240,11 @@ function defaultState() {
       v3PredSort: 'hit',
       // v3.0.1 — 경기방 이벤트 경기판 펼침 상태
       trackerOpen: {},
+      // v3.3.30 — MY 관심 팀 고르기: 종목·리그 필터 · 검색어 · 리그 접기/펴기(리그키→열림 여부)
+      myFavSport: 'all',
+      myFavLeague: 'all',
+      myFavQuery: '',
+      myFavOpen: {},
     },
   };
 }
@@ -3805,7 +3813,25 @@ const GOAL_FANFARE_NOTES = [
   { freq: 783.99, at: 0.24, len: 0.55, amp: 0.85 }, // G5
   { freq: 1046.5, at: 0.36, len: 0.68, amp: 1.00 }, // C6
 ];
-const feedChime = { ctx: null, audio: null, audioOk: true, plays: 0, filePlays: 0, synthPlays: 0, lastSource: '', lastError: '', unlocked: false };
+// v3.3.30 — 알림음 4종 선택 (MY > 알림 설정 > 알림음)
+//   · 1번 골 팡파르는 기존 그대로 sounds/goal-fanfare.mp3 + Web Audio 합성 폴백
+//   · 나머지 3종은 Web Audio 합성이라 0원 · 즉시 · 오프라인에서도 울린다
+const ALERT_SOUNDS = [
+  { id: 'fanfare', name: '골 팡파르', desc: '밝고 경쾌한 4음 상승 팡파르 (C5→E5→G5→C6) · 기본' },
+  { id: 'whistle', name: '휘슬', desc: '경기장 심판 호각 느낌의 또렷한 짧은 휘슬' },
+  { id: 'chime', name: '깔끔한 차임벨', desc: '조용한 사무실·밤에 듣기 좋은 부드러운 벨 2음' },
+  { id: 'horn', name: '스타디움 호른', desc: '득점 순간 묵직하게 울리는 짧은 경기장 호른' },
+];
+const DEFAULT_ALERT_SOUND = 'fanfare';
+function alertSoundId() {
+  const id = state.ui && state.ui.feedSoundId;
+  return ALERT_SOUNDS.some((s) => s.id === id) ? id : DEFAULT_ALERT_SOUND;
+}
+function alertSoundMeta(id) {
+  const want = id || alertSoundId();
+  return ALERT_SOUNDS.find((s) => s.id === want) || ALERT_SOUNDS[0];
+}
+const feedChime = { ctx: null, audio: null, audioOk: true, plays: 0, filePlays: 0, synthPlays: 0, lastSource: '', lastSound: '', lastError: '', unlocked: false };
 
 function goalFanfareAudio() {
   if (feedChime.audio) return feedChime.audio;
@@ -3841,14 +3867,25 @@ function unlockGoalFanfare() {
   document.addEventListener(ev, () => { if (!feedChime.unlocked) unlockGoalFanfare(); }, { capture: true, passive: true });
 });
 
-// 폴백: 3_fanfare.mp3 와 같은 주파수(C5→E5→G5→C6)·타이밍·배음 구조를 Web Audio 로 합성
-function playGoalFanfareSynth() {
+// v3.3.30 — 알림음 합성 공용 AudioContext (없으면 만들고, 잠겨 있으면 풀어 준다)
+function ensureChimeCtx() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
+    if (!AC) return null;
     if (!feedChime.ctx) feedChime.ctx = new AC();
     const ctx = feedChime.ctx;
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    return ctx;
+  } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
+    return null;
+  }
+}
+// 폴백: 3_fanfare.mp3 와 같은 주파수(C5→E5→G5→C6)·타이밍·배음 구조를 Web Audio 로 합성
+function playGoalFanfareSynth() {
+  try {
+    const ctx = ensureChimeCtx();
+    if (!ctx) return false;
     const now = ctx.currentTime + 0.01;
     GOAL_FANFARE_NOTES.forEach((n) => {
       // 기본음 + 2배음(0.35) + 3배음(0.12) — mp3 원본과 같은 종소리 배음
@@ -3870,6 +3907,7 @@ function playGoalFanfareSynth() {
     });
     feedChime.synthPlays += 1;
     feedChime.lastSource = 'synth';
+    feedChime.lastSound = 'fanfare';
     return true;
   } catch (err) {
     feedChime.lastError = String((err && err.message) || err);
@@ -3877,8 +3915,129 @@ function playGoalFanfareSynth() {
   }
 }
 
-// 기본 포그라운드 알림음 재생 — mp3 먼저, 실패하면(언락 전·오프라인·로드 실패) Web Audio 골 팡파르 합성으로 폴백
-function playFeedChime() {
+// v3.3.30 — 휘슬: 심판 호각. 높은 사각파를 빠른 떨림(38Hz)으로 흔들어 2번 짧게 분다
+function playWhistleSynth() {
+  try {
+    const ctx = ensureChimeCtx();
+    if (!ctx) return false;
+    const now = ctx.currentTime + 0.01;
+    const blast = (at, dur) => {
+      const t0 = now + at;
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(2880, t0);
+      osc.frequency.linearRampToValueAtTime(2960, t0 + 0.03);
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(38, t0);
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.setValueAtTime(90, t0);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.14, t0 + 0.012);
+      gain.gain.setValueAtTime(0.14, t0 + Math.max(0.03, dur - 0.05));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      lfo.start(t0);
+      osc.stop(t0 + dur + 0.03);
+      lfo.stop(t0 + dur + 0.03);
+    };
+    blast(0, 0.16);
+    blast(0.21, 0.24);
+    feedChime.synthPlays += 1;
+    feedChime.lastSource = 'synth';
+    feedChime.lastSound = 'whistle';
+    return true;
+  } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
+    return false;
+  }
+}
+
+// v3.3.30 — 깔끔한 차임벨: 부드러운 사인 벨 2음(G5 → C6) · 낮은 음량 · 긴 여운
+const CHIME_BELL_NOTES = [
+  { freq: 783.99, at: 0.00, len: 1.15, amp: 0.55 }, // G5
+  { freq: 1046.5, at: 0.18, len: 1.35, amp: 0.62 }, // C6
+];
+function playChimeBellSynth() {
+  try {
+    const ctx = ensureChimeCtx();
+    if (!ctx) return false;
+    const now = ctx.currentTime + 0.01;
+    CHIME_BELL_NOTES.forEach((n) => {
+      [[1, 1, 3.2], [2, 0.22, 4.6], [3, 0.06, 6.5]].forEach(([mult, pamp, decay]) => {
+        const t0 = now + n.at;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq * mult, t0);
+        const peak = 0.16 * n.amp * pamp;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
+        gain.gain.setTargetAtTime(0.0001, t0 + 0.012, 1 / decay);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + n.len + 0.05);
+      });
+    });
+    feedChime.synthPlays += 1;
+    feedChime.lastSource = 'synth';
+    feedChime.lastSound = 'chime';
+    return true;
+  } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
+    return false;
+  }
+}
+
+// v3.3.30 — 스타디움 호른: 낮은 톱니파를 로우패스로 눌러 0.7초 묵직하게 울리는 경기장 호른
+function playStadiumHornSynth() {
+  try {
+    const ctx = ensureChimeCtx();
+    if (!ctx) return false;
+    const now = ctx.currentTime + 0.005;
+    const dur = 0.72;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.linearRampToValueAtTime(900, now + dur);
+    filter.Q.setValueAtTime(0.7, now);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.2, now + 0.045);
+    master.gain.setValueAtTime(0.2, now + 0.42);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    filter.connect(master);
+    master.connect(ctx.destination);
+    [[146.83, 0.6], [147.9, 0.4], [220, 0.25], [293.66, 0.3]].forEach(([fr, amp]) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(fr, now);
+      osc.frequency.linearRampToValueAtTime(fr * 0.985, now + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(amp, now);
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    });
+    feedChime.synthPlays += 1;
+    feedChime.lastSource = 'synth';
+    feedChime.lastSound = 'horn';
+    return true;
+  } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
+    return false;
+  }
+}
+
+// 골 팡파르 재생 — mp3 먼저, 실패하면(언락 전·오프라인·로드 실패) Web Audio 합성으로 폴백
+function playFanfareChime() {
   const el = feedChime.audioOk ? goalFanfareAudio() : null;
   if (el) {
     try {
@@ -3890,6 +4049,7 @@ function playFeedChime() {
         p.then(() => {
           feedChime.filePlays += 1;
           feedChime.lastSource = 'file';
+          feedChime.lastSound = 'fanfare';
         }).catch((err) => {
           feedChime.lastError = String((err && err.name) || err);
           playGoalFanfareSynth();
@@ -3897,6 +4057,7 @@ function playFeedChime() {
       } else {
         feedChime.filePlays += 1;
         feedChime.lastSource = 'file';
+        feedChime.lastSound = 'fanfare';
       }
       feedChime.plays += 1;
       return true;
@@ -3909,6 +4070,23 @@ function playFeedChime() {
     return true;
   }
   return false;
+}
+
+// v3.3.30 — 알림음 id 로 재생 (지정한 id 가 없으면 지금 선택한 알림음)
+function playAlertSound(id) {
+  const want = ALERT_SOUNDS.some((s) => s.id === id) ? id : alertSoundId();
+  feedChime.lastSound = want;
+  if (want === 'whistle' || want === 'chime' || want === 'horn') {
+    const ok = want === 'whistle' ? playWhistleSynth() : want === 'chime' ? playChimeBellSynth() : playStadiumHornSynth();
+    if (ok) feedChime.plays += 1;
+    return ok;
+  }
+  return playFanfareChime();
+}
+
+// 지금 선택한 알림음을 재생 — 모든 알림(실시간 득점·시작·종료·30분 전·테스트)이 이 함수를 쓴다
+function playFeedChime() {
+  return playAlertSound(alertSoundId());
 }
 
 // 같은 스크롤 위치를 유지한 채 다시 그리기 (종 토글·투표처럼 목록 맨 위로 튀면 안 되는 동작용)
@@ -4120,9 +4298,9 @@ function feedDateBarHtml(fu, todayKey) {
   const nextHas = nextKey === todayKey || ARCHIVES.dates.includes(nextKey) || !!archiveRecordOf(nextKey);
   const centerLabel = viewKey === todayKey ? `오늘(${vp.md})` : `${vp.md} (${vp.wd})`;
   return `<div class="feed-datebar" data-testid="feed-datebar" data-view-date="${esc(viewKey)}">
-    <button class="fd-step fd-prev${prevHas ? '' : ' is-dim'}" type="button" data-act="feed-date-step" data-step="-1" aria-label="이전 날짜 ${esc(pp.md)}" data-testid="feed-date-prev">${ico('chevron', 15, 'fd-chev')}<span>${pp.d}</span></button>
+    <button class="fd-step fd-prev${prevHas ? '' : ' is-dim'}" type="button" data-act="feed-date-step" data-step="-1" aria-label="이전 날짜 ${esc(pp.md)}" data-testid="feed-date-prev"${prevHas ? '' : ' disabled'} aria-disabled="${prevHas ? 'false' : 'true'}">${ico('chevron', 15, 'fd-chev')}<span>${pp.d}</span></button>
     <button class="fd-today${viewKey === todayKey ? ' is-today' : ''}" type="button" data-act="feed-date" data-value="today" aria-label="오늘 경기 보기" data-testid="feed-date-today"><span>${esc(centerLabel)}</span>${ico('calendar', 15)}</button>
-    <button class="fd-step fd-next${nextHas ? '' : ' is-dim'}" type="button" data-act="feed-date-step" data-step="1" aria-label="다음 날짜 ${esc(np.md)}" data-testid="feed-date-next"><span>${np.d}</span>${ico('chevron', 15)}</button>
+    <button class="fd-step fd-next${nextHas ? '' : ' is-dim'}" type="button" data-act="feed-date-step" data-step="1" aria-label="다음 날짜 ${esc(np.md)}" data-testid="feed-date-next"${nextHas ? '' : ' disabled'} aria-disabled="${nextHas ? 'false' : 'true'}"><span>${np.d}</span>${ico('chevron', 15)}</button>
     <button class="fd-simple${fu.simple ? ' on' : ''}" type="button" data-act="feed-simple" aria-pressed="${fu.simple}" aria-label="간단 보기 ${fu.simple ? '끄기' : '켜기'}" data-testid="feed-simple">간단</button>
   </div>`;
 }
@@ -4291,25 +4469,47 @@ function schedUpcomingList() {
   const nowTs = Date.now();
   return MATCHES.filter((m) => effectiveStatus(m) === 'upcoming' && dayDiffOf(m.kickoff) >= 0 && new Date(m.kickoff).getTime() > nowTs);
 }
-// v3.2.1 — 일정 날짜 자동 선택: 오늘 경기가 0건이고 다른 날짜에 실데이터가 있으면 가장 가까운 날짜를 표시
-// v3.2.2 — 예정 경기 기준: 오늘 예정 → 내일 예정 → 전체(예정) 순으로 자동 선택
-function schedAutoValue() {
-  const up = schedUpcomingList();
-  const cnt = (d) => up.filter((m) => dayDiffOf(m.kickoff) === d).length;
-  if (cnt(0) > 0) return 'today';
-  if (cnt(1) > 0) return 'tomorrow';
-  if (cnt(2) > 0) return 'd2';
-  if (cnt(3) > 0) return 'd3';
-  if (up.length) return 'all';
-  return 'today';
-}
-// v3.3.0 — 일정 날짜 값 → 오늘로부터의 일수 (today=0, tomorrow=1, d2=2, d3=3, all=null)
+// v3.3.30 — 일정 날짜 값 → 오늘로부터의 일수 (today=0, tomorrow=1, d2=2, d3=3 … dN=N, all=null)
 function schedDayOffset(v) {
-  if (v === 'tomorrow') return 1;
-  if (v === 'd2') return 2;
-  if (v === 'd3') return 3;
   if (v === 'all') return null;
+  if (v === 'tomorrow') return 1;
+  const m = /^d(\d+)$/.exec(String(v || ''));
+  if (m) return parseInt(m[1], 10);
   return 0;
+}
+// v3.3.30 — 날짜 오프셋 → 저장 값 (0=today, 1=tomorrow, 2 이상=dN)
+function schedDateValueOf(off) {
+  if (off <= 0) return 'today';
+  if (off === 1) return 'tomorrow';
+  return `d${off}`;
+}
+// v3.3.30 — 실제 예정 경기가 1경기 이상 있는 날짜만 날짜 탭으로 보여 준다 (빈 날짜 탭 = 빈 페이지 금지)
+//   · 오늘·내일·D+2·D+3 … 은 그 날짜에 예정 경기가 있을 때만 나타나고, 0경기인 날짜는 탭 자체를 숨긴다
+//   · '전체' 탭은 예정 경기가 0경기여도 항상 남는다
+function schedDateTabs() {
+  const up = schedUpcomingList();
+  const countByOff = new Map();
+  for (const m of up) {
+    const off = dayDiffOf(m.kickoff);
+    if (off >= 0) countByOff.set(off, (countByOff.get(off) || 0) + 1);
+  }
+  const todayK = kstDateKey();
+  const items = [...countByOff.keys()].sort((a, b) => a - b).map((off) => {
+    const value = schedDateValueOf(off);
+    if (off === 0) return { value, label: '오늘', count: countByOff.get(off), offset: off };
+    if (off === 1) return { value, label: '내일', count: countByOff.get(off), offset: off };
+    const p = dateKeyParts(shiftDateKey(todayK, off));
+    return { value, label: `${p.md} ${p.wd}`, count: countByOff.get(off), offset: off };
+  });
+  items.push({ value: 'all', label: '전체', count: up.length, offset: null });
+  return items;
+}
+// v3.2.1 — 일정 날짜 자동 선택: 오늘 경기가 0건이고 다른 날짜에 실데이터가 있으면 가장 가까운 날짜를 표시
+// v3.2.2 — 예정 경기 기준: 가장 가까운 예정 날짜 → 전체(예정) 순으로 자동 선택
+// v3.3.30 — 예정 경기가 하나도 없으면 '전체'(항상 있는 탭)
+function schedAutoValue() {
+  const offs = schedUpcomingList().map((m) => dayDiffOf(m.kickoff)).filter((d) => d >= 0).sort((a, b) => a - b);
+  return offs.length ? schedDateValueOf(offs[0]) : 'all';
 }
 function syncAutoSchedDate() {
   if (state.ui.schedDateAuto === false) return false;
@@ -4321,17 +4521,25 @@ function syncAutoSchedDate() {
   }
   return false;
 }
+// v3.3.30 — 지금 고른 날짜 탭이 데이터에서 사라졌으면(예정 경기 0) 빈 페이지를 남기지 않고 가장 가까운 유효 날짜로 옮긴다
+function syncSchedDateVisible() {
+  const curOff = schedDayOffset(state.ui.schedDate);
+  if (curOff === null) return false; // '전체'는 항상 유효
+  const has = schedUpcomingList().some((m) => dayDiffOf(m.kickoff) === curOff);
+  if (has) return false;
+  state.ui.schedDate = schedAutoValue();
+  state.ui.schedDateAuto = true;
+  saveState();
+  return true;
+}
 function schedDateLabel(dateKey) {
-  const day = (offset) => {
-    const d = new Date();
-    d.setDate(d.getDate() + offset);
-    return fmtDate(d.toISOString());
-  };
-  if (dateKey === 'tomorrow') return { kicker: '내일의 경기', date: day(1) };
-  if (dateKey === 'd2') return { kicker: '다가오는 경기', date: day(2) };
-  if (dateKey === 'd3') return { kicker: '다가오는 경기', date: day(3) };
-  if (dateKey === 'all') return { kicker: '다가오는 경기', date: '예정 경기 전체' };
-  return { kicker: '오늘의 경기', date: day(0) };
+  const off = schedDayOffset(dateKey);
+  if (off === null) return { kicker: '다가오는 경기', date: '예정 경기 전체' };
+  const p = dateKeyParts(shiftDateKey(kstDateKey(), off));
+  const date = `${p.md} (${p.wd})`;
+  if (off === 0) return { kicker: '오늘의 경기', date };
+  if (off === 1) return { kicker: '내일의 경기', date };
+  return { kicker: '다가오는 경기', date };
 }
 function schedBaseList(u) {
   const want = schedDayOffset(u.schedDate);
@@ -4346,16 +4554,9 @@ function schedBaseList(u) {
 function renderSchedule() {
   const u = state.ui;
   syncAutoSchedDate();
-  const todayK = kstDateKey();
-  const d2p = dateKeyParts(shiftDateKey(todayK, 2));
-  const d3p = dateKeyParts(shiftDateKey(todayK, 3));
-  const dateItems = [
-    { value: 'today', label: '오늘' },
-    { value: 'tomorrow', label: '내일' },
-    { value: 'd2', label: `${d2p.md} ${d2p.wd}` },
-    { value: 'd3', label: `${d3p.md} ${d3p.wd}` },
-    { value: 'all', label: '전체' },
-  ];
+  syncSchedDateVisible();
+  const dateItems = schedDateTabs();
+  const segDense = dateItems.length >= 6 ? ' seg-dense' : '';
   const list = schedBaseList(u).sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
   const dl = schedDateLabel(u.schedDate);
   // v2.8.2 — 지금 목록에 실제로 보이는 리그 수 (필터와 무관한 전체 14개를 보여 주던 혼동 제거)
@@ -4364,6 +4565,9 @@ function renderSchedule() {
   const emptyMsg = schedUpcomingList().length
     ? '선택한 날짜·종목에 예정된 경기가 없습니다'
     : '예정된 경기가 없습니다';
+  const emptyReset = filtersDirty
+    ? `<button class="mini-btn navy feed-reset" type="button" data-act="sched-reset" data-testid="sched-empty-reset" style="margin-top:10px">필터 초기화</button>`
+    : '';
   return `
     <section class="subhero" data-testid="sched-hero" data-sched-date="${esc(u.schedDate)}">
       <div class="subhero-top"><span class="subhero-kicker">예정 경기 · 프리뷰 &amp; 분석</span><span class="subhero-date" data-testid="sched-date-label">${esc(dl.date)}</span></div>
@@ -4371,7 +4575,7 @@ function renderSchedule() {
       <div class="subhero-stats" data-testid="sched-summary"><span class="sh-up">예정 <b data-testid="sched-sum-up">${list.length}</b>경기</span></div>
     </section>
     <div class="sched-head">
-      <div class="seg-row">${dateItems.map((d) => `<button class="seg ${u.schedDate === d.value ? 'active' : ''}" type="button" data-act="sched-date" data-value="${d.value}" aria-pressed="${u.schedDate === d.value}" data-testid="sched-date-${d.value}">${d.label}</button>`).join('')}</div>
+      <div class="seg-row${segDense}">${dateItems.map((d) => `<button class="seg ${u.schedDate === d.value ? 'active' : ''}" type="button" data-act="sched-date" data-value="${d.value}" aria-pressed="${u.schedDate === d.value}" data-testid="sched-date-${d.value}">${d.label}</button>`).join('')}</div>
       <div class="sched-filter-line"><span class="sched-filter-label">종목</span>${chipRow('sched-sport', sportChipItems(true), u.schedSport, '', 'sched-sport')}</div>
       <div class="sched-filter-line"><span class="sched-filter-label">리그</span>${chipRow('sched-league', schedLeagueItems(u.schedSport), u.schedLeague || 'all', 'league-chips sched-league-chips', 'sched-league')}</div>
       <div class="sched-filter-row">
@@ -4380,7 +4584,7 @@ function renderSchedule() {
       </div>
       <div class="sched-count-row"><div class="sched-count" data-testid="sched-count">경기 <b>${list.length}</b>개 · <b data-testid="sched-league-count">${leagueShown}</b>개 리그</div><button class="filter-reset ${filtersDirty ? 'is-dirty' : ''}" type="button" data-act="sched-reset" data-testid="sched-reset" ${filtersDirty ? '' : 'disabled'}>${ico('reset', 13)} 필터 초기화</button></div>
     </div>
-    <div class="card-list sched-list" data-testid="sched-list">${list.length ? list.map(matchCard).join('') : `<div class="empty-card" data-testid="sched-empty">${LIVE_MATCHES.loaded ? emptyMsg : '조건에 맞는 경기가 없어요. 필터를 바꿔 보세요.'}</div>`}</div>
+    <div class="card-list sched-list" data-testid="sched-list">${list.length ? list.map(matchCard).join('') : `<div class="empty-card" data-testid="sched-empty">${LIVE_MATCHES.loaded ? emptyMsg : '조건에 맞는 경기가 없어요. 필터를 바꿔 보세요.'}${emptyReset}</div>`}</div>
   `;
 }
 
@@ -5072,23 +5276,177 @@ function pwaStatusText() {
   return '홈 화면에 추가해 앱처럼 사용할 수 있어요';
 }
 
+// v3.3.30 — MY 관심 종목·팀 고르기: 종목 → 리그(남녀 구분) → 팀 묶음 · 샘플/실데이터 중복 이름 합치기 · 저장된 관심팀 유지
+const MY_FAV_LEAGUE_SPECS = [
+  { key: 'kleague1', sport: 'football', label: 'K리그1' },
+  { key: 'kleague2', sport: 'football', label: 'K리그2' },
+  { key: 'epl', sport: 'football', label: 'EPL' },
+  { key: 'laliga', sport: 'football', label: '라리가' },
+  { key: 'bundesliga', sport: 'football', label: '분데스리가' },
+  { key: 'seriea', sport: 'football', label: '세리에A' },
+  { key: 'ligue1', sport: 'football', label: '리그1' },
+  { key: 'kbl', sport: 'basketball', label: 'KBL (남)' },
+  { key: 'wkbl', sport: 'basketball', label: 'WKBL (여)' },
+  { key: 'nba', sport: 'basketball', label: 'NBA' },
+  { key: 'vleague_m', sport: 'volleyball', label: 'V리그 남자부' },
+  { key: 'vleague_w', sport: 'volleyball', label: 'V리그 여자부' },
+  { key: 'kbo', sport: 'baseball', label: 'KBO' },
+  { key: 'mlb', sport: 'baseball', label: 'MLB' },
+  { key: 'npb', sport: 'baseball', label: 'NPB' },
+  { key: 'nhl', sport: 'hockey', label: 'NHL' },
+];
+// 배구 실데이터 리그 id(api-vbl-l151 남자부 · l152 여자부)를 샘플과 같은 리그 칸으로 묶는다
+const MY_FAV_LEAGUE_ALIAS = { 'api-vbl-l151': 'vleague_m', 'api-vbl-l152': 'vleague_w' };
+function myFavLeagueKeyOf(team) {
+  const lid = String((team && team.leagueId) || '');
+  return MY_FAV_LEAGUE_ALIAS[lid] || lid || `api-${(team && team.sport) || ''}`;
+}
+function myFavTeamNorm(name) {
+  return String(name || '').toLowerCase().replace(/\s+/g, '');
+}
+// 같은 리그 안에서 샘플 팀과 실데이터 팀이 같은 구단인지 (이름·약칭 비교)
+function sameMyFavTeam(a, b) {
+  const an = myFavTeamNorm(a && a.name), bn = myFavTeamNorm(b && b.name);
+  const as = myFavTeamNorm(a && a.short), bs = myFavTeamNorm(b && b.short);
+  if (an && bn && an === bn) return true;
+  if (an && bn && Math.min(an.length, bn.length) >= 3 && (an.startsWith(bn) || bn.startsWith(an))) return true;
+  if (as && bs && as.length >= 2 && as === bs) return true;
+  if (an && bs && bs.length >= 3 && an.includes(bs)) return true;
+  if (bn && as && as.length >= 3 && bn.includes(as)) return true;
+  return false;
+}
+function buildMyFavGroups() {
+  const byLeague = new Map();
+  for (const team of Object.values(TEAMS)) {
+    if (!team || !team.id || !team.sport) continue;
+    const key = myFavLeagueKeyOf(team);
+    if (!byLeague.has(key)) byLeague.set(key, { key, sport: team.sport, teams: [] });
+    byLeague.get(key).teams.push(team);
+  }
+  const known = MY_FAV_LEAGUE_SPECS.map((s) => ({ ...s, meta: byLeague.get(s.key) }));
+  const extraKeys = [...byLeague.keys()].filter((k) => !MY_FAV_LEAGUE_SPECS.some((s) => s.key === k));
+  const leagues = known.concat(extraKeys.map((key) => {
+    const g = byLeague.get(key);
+    const meta = LEAGUES_META.find((l) => l.id === key);
+    return { key, sport: g.sport, label: String((meta && meta.name) || LEAGUE_NAME[key] || key), meta: g };
+  }));
+  const favId = state.favoriteTeamId;
+  const groups = [];
+  for (const lg of leagues) {
+    if (!lg.meta || !lg.meta.teams.length) continue;
+    const clusters = [];
+    for (const team of lg.meta.teams) {
+      let hit = null;
+      for (const c of clusters) {
+        if (c.some((other) => sameMyFavTeam(team, other))) { hit = c; break; }
+      }
+      if (hit) hit.push(team);
+      else clusters.push([team]);
+    }
+    const teams = clusters.map((c) => {
+      const favMember = c.find((x) => x.id === favId);
+      // 공식 로고가 있는 실데이터 팀을 대표로 쓰고(이름·엠블럼), 저장된 관심팀 id 는 그대로 보존한다
+      const primary = c.find((x) => x.logo) || c.slice().sort((a, b) => String(b.name || '').length - String(a.name || '').length)[0] || c[0];
+      return { id: favMember ? favMember.id : primary.id, primaryId: primary.id, name: primary.name, sport: primary.sport, leagueKey: lg.key, aliases: c.map((x) => x.id), selected: !!favMember };
+    });
+    teams.sort((a, b) => (a.selected !== b.selected ? (a.selected ? -1 : 1) : String(a.name).localeCompare(String(b.name), 'ko')));
+    groups.push({ key: lg.key, sport: lg.sport, label: lg.label, teams, selectedCount: teams.filter((x) => x.selected).length });
+  }
+  return groups;
+}
+// 검색어로 팀 이름을 걸러 낸다 (접힌 리그도 검색 중에는 펼쳐 보여 준다 · 렌더 없이 DOM 만 갱신)
+function applyMyFavFilter() {
+  const box = document.querySelector('[data-testid="my-fav-list"]');
+  if (!box) return;
+  const none = document.querySelector('[data-testid="my-fav-none"]');
+  const input = document.getElementById('myFavSearch');
+  const raw = input ? input.value : String(state.ui.myFavQuery || '');
+  const q = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+  let shownTotal = 0;
+  box.classList.toggle('is-searching', !!q);
+  box.querySelectorAll('.my-fav-league').forEach((grp) => {
+    let shown = 0;
+    grp.querySelectorAll('.team-opt').forEach((b) => {
+      const hay = String(b.getAttribute('data-name') || '').toLowerCase().replace(/\s+/g, '');
+      const ok = !q || hay.includes(q);
+      b.hidden = !ok;
+      if (ok) shown += 1;
+    });
+    grp.hidden = !!q && shown === 0;
+    const hit = grp.querySelector('.my-fav-league-hits');
+    if (hit) hit.textContent = q ? `${shown}팀 찾음` : '';
+    shownTotal += shown;
+  });
+  box.querySelectorAll('.my-fav-sport-sec').forEach((sec) => {
+    const liveGroups = Array.from(sec.querySelectorAll('.my-fav-league')).filter((g) => !g.hidden).length;
+    sec.hidden = !!q && liveGroups === 0;
+  });
+  if (none) none.hidden = !q || shownTotal > 0;
+}
+
 function renderMy() {
   const t = TEAMS[state.favoriteTeamId] || TEAMS.incheon;
-  const mySport = state.mySport || t.sport || 'football';
-  const sportTeams = Object.values(TEAMS).filter((x) => x.sport === mySport);
-  const expanded = !!state.ui.myTeamsExpanded;
-  // v2.6.0 — 같은 팀 중복 제거 + 관심팀이 다른 종목이어도 맨 앞에 정확히 한 번만 나온다
-  // v2.6.0 — 선택한 종목의 팀만 (관심팀이 이 종목이면 맨 앞으로) · 같은 팀 중복 제거 · 개수 = 실제 팀 수
-  const seenIds = new Set();
-  const favInSport = t.sport === mySport ? [t] : [];
-  const orderedTeams = [...favInSport, ...sportTeams].filter((x) => x && !seenIds.has(x.id) && seenIds.add(x.id));
-  const teams = expanded ? orderedTeams : orderedTeams.slice(0, 6);
   const nick = state.nickname || '게스트';
   const initial = nick.trim().charAt(0) || '?';
   const myChatCount = Object.values(state.myChats).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
   const fs = FONT_SCALE[state.fontSize] ? state.fontSize : 'normal';
   const theme = state.theme === 'light' ? 'light' : 'dark';
   const notifSupported = typeof Notification !== 'undefined';
+  // v3.3.30 — MY 관심 종목·팀: 종목 → 리그(남녀 구분) → 팀 묶음 · 검색 · 접기/펴기
+  const favGroupsAll = buildMyFavGroups();
+  const myFavSport = ['all', ...SPORTS.map((s) => s.id)].includes(state.ui.myFavSport) ? state.ui.myFavSport : 'all';
+  const myFavLeagueCandidates = favGroupsAll.filter((g) => myFavSport === 'all' || g.sport === myFavSport);
+  const myFavLeague = state.ui.myFavLeague && (state.ui.myFavLeague === 'all' || myFavLeagueCandidates.some((g) => g.key === state.ui.myFavLeague)) ? state.ui.myFavLeague : 'all';
+  const myFavQuery = String(state.ui.myFavQuery || '');
+  const favKeyOfSelected = (favGroupsAll.find((g) => g.teams.some((x) => x.selected)) || {}).key || '';
+  const myFavSportChips = [{ value: 'all', label: '전체' }, ...SPORTS.map((s) => ({ value: s.id, label: s.name }))];
+  const myFavLeagueChips = [{ value: 'all', label: '전체 리그' }, ...myFavLeagueCandidates.map((g) => ({ value: g.key, label: g.label }))];
+  const myFavVisibleGroups = favGroupsAll.filter((g) => (myFavSport === 'all' || g.sport === myFavSport) && (myFavLeague === 'all' || g.key === myFavLeague));
+  const myFavOpenMap = state.ui.myFavOpen && typeof state.ui.myFavOpen === 'object' ? state.ui.myFavOpen : {};
+  const myFavOpenOf = (g) => {
+    if (Object.prototype.hasOwnProperty.call(myFavOpenMap, g.key)) return myFavOpenMap[g.key] !== false;
+    if (myFavLeague !== 'all' || myFavSport !== 'all') return true;
+    return favKeyOfSelected === g.key;
+  };
+  const myFavTeamBtn = (x) => `<button class="team-opt ${x.selected ? 'active' : ''}" type="button" data-act="choose-team" data-team="${x.id}" data-name="${esc(x.name)}" aria-pressed="${x.selected}" data-testid="team-opt-${x.id}">${emblem(x.primaryId, 24)}<span>${esc(x.name)}</span>${x.selected ? ico('check', 15) : ''}</button>`;
+  const myFavLeagueHtml = (g) => {
+    const open = myFavOpenOf(g);
+    const sel = g.selectedCount ? ` (선택 ${g.selectedCount})` : '';
+    return `<div class="my-fav-league${open ? ' is-open' : ''}" data-league-key="${g.key}" data-sport="${g.sport}" data-testid="my-fav-league-${g.key}">
+      <button class="my-fav-league-head" type="button" data-act="my-fav-league-toggle" data-league="${g.key}" aria-expanded="${open}" data-testid="my-fav-league-toggle-${g.key}">
+        ${ico('chevron', 14, 'my-fav-chev')}
+        <span class="my-fav-league-name">${esc(g.label)}</span>
+        <span class="my-fav-league-meta" data-testid="my-fav-league-count-${g.key}">${g.teams.length}팀${sel}</span>
+        <span class="my-fav-league-hits" data-testid="my-fav-league-hits-${g.key}"></span>
+      </button>
+      <div class="team-grid my-fav-teams" data-testid="my-fav-teams-${g.key}"${open ? '' : ' hidden'}>${g.teams.map(myFavTeamBtn).join('')}</div>
+    </div>`;
+  };
+  const myFavListHtml = myFavSport === 'all' && myFavLeague === 'all'
+    ? SPORTS.map((sp) => {
+      const gs = myFavVisibleGroups.filter((g) => g.sport === sp.id);
+      if (!gs.length) return '';
+      const nTeams = gs.reduce((n, g) => n + g.teams.length, 0);
+      return `<section class="my-fav-sport-sec" data-sport="${sp.id}" data-testid="my-fav-sport-sec-${sp.id}">
+        <div class="my-fav-sport-head"><span class="my-fav-sport-name">${esc(sp.name)}</span><span class="my-fav-sport-meta">${gs.length}개 리그 · ${nTeams}팀</span></div>
+        ${gs.map(myFavLeagueHtml).join('')}
+      </section>`;
+    }).join('')
+    : myFavVisibleGroups.map(myFavLeagueHtml).join('');
+  // v3.3.30 — 알림음 4종 선택 상태 (MY > 알림 설정 > 알림음)
+  const alertSel = alertSoundId();
+  const alertMeta = alertSoundMeta(alertSel);
+  const alertOnNow = feedSoundOn();
+  const alertOptionsHtml = ALERT_SOUNDS.map((s) => {
+    const active = s.id === alertSel;
+    return `<div class="sound-opt${active ? ' is-active' : ''}" data-testid="sound-opt-${s.id}">
+      <button class="sound-opt-main" type="button" data-act="sound-select" data-value="${s.id}" aria-pressed="${active}" data-testid="sound-select-${s.id}">
+        <span class="sound-radio" aria-hidden="true">${active ? ico('check', 12) : ''}</span>
+        <span class="sound-opt-text"><strong>${esc(s.name)}${active ? ` <em class="sound-now" data-testid="sound-now">선택됨</em>` : ''}</strong><span>${esc(s.desc)}</span></span>
+      </button>
+      <button class="sound-listen" type="button" data-act="sound-preview" data-value="${s.id}" aria-label="${esc(s.name)} 미리 듣기" data-testid="sound-preview-${s.id}"${alertOnNow ? '' : ' disabled aria-disabled="true"'} title="${alertOnNow ? `${esc(s.name)} 미리 듣기` : '알림음을 켜면 미리 들을 수 있어요'}">${ico('soundOn', 14)}<span>미리 듣기</span></button>
+    </div>`;
+  }).join('');
   // v3.2.8 — 폰 백그라운드 알림(Web Push) 패널 상태
   const pushOk = pushSupported();
   const pushOn = pushConfiguredOn();
@@ -5146,20 +5504,16 @@ function renderMy() {
     <!-- v3.3.0 — 오늘 출석 체크만 유지 (배지·칭호 · 승부 예상/팬/랭킹 메뉴 삭제) -->
     ${attendCardHtml()}
 
-    <section class="card" data-testid="my-fav">
-      <div class="card-head"><h2>관심 종목·팀</h2><span class="sub">홈 상단 카드에 바로 반영</span></div>
-      ${chipRow('my-sport', sportChipItems(false), mySport)}
-      ${expanded ? `<div class="team-more-row"><button class="link-btn team-more-btn" type="button" data-act="my-toggle-teams" data-testid="my-toggle-teams-top">팀 목록 접기 ${ico('chevron', 14)}</button></div>` : ''}
-      <div class="team-grid" data-testid="team-grid" data-count="${teams.length}" data-total="${orderedTeams.length}">
-        ${teams
-          .map(
-            (x) => `<button class="team-opt ${state.favoriteTeamId === x.id ? 'active' : ''}" type="button" data-act="choose-team" data-team="${x.id}" aria-pressed="${state.favoriteTeamId === x.id}" data-testid="team-opt-${x.id}">
-            ${emblem(x.id, 24)}<span>${esc(x.name)}</span>${state.favoriteTeamId === x.id ? ico('check', 15) : ''}
-          </button>`
-          )
-          .join('')}
+    <section class="card my-fav-card" data-testid="my-fav">
+      <div class="card-head"><h2>관심 종목·팀</h2><span class="sub">종목 → 리그별 · 남녀 구분</span></div>
+      <div class="my-fav-now" data-testid="my-fav-now">지금 관심팀 <b>${esc(t.name)}</b><span class="sub">· ${esc(SPORT_NAME[t.sport] || t.sport)}</span></div>
+      <div class="my-fav-filter">
+        <div class="my-fav-filter-line"><span class="sched-filter-label">종목</span>${chipRow('my-fav-sport', myFavSportChips, myFavSport, 'my-fav-sport-chips', 'my-fav-sport')}</div>
+        <div class="my-fav-filter-line"><span class="sched-filter-label">리그</span>${chipRow('my-fav-league', myFavLeagueChips, myFavLeague, 'my-fav-league-chips', 'my-fav-league')}</div>
+        <div class="my-fav-search-wrap">${ico('search', 15)}<input id="myFavSearch" class="my-fav-search" type="search" inputmode="search" autocomplete="off" placeholder="팀 이름 찾기 (예: 현대, 레이커스)" value="${esc(myFavQuery)}" data-testid="my-fav-search" aria-label="팀 이름 찾기"></div>
       </div>
-      ${orderedTeams.length > 6 ? `<button class="link-btn team-more-btn" type="button" data-act="my-toggle-teams" data-testid="my-toggle-teams">${expanded ? '팀 목록 접기' : `전체 팀 보기 (${orderedTeams.length})`} ${ico('chevron', 14)}</button>` : ''}
+      <div class="my-fav-list" data-testid="my-fav-list">${myFavListHtml}</div>
+      <p class="my-fav-empty" data-testid="my-fav-none" hidden>찾는 팀이 없어요 · 다른 이름으로 검색해 보세요</p>
     </section>
 
     <!-- v3.0.2 — 알림 설정: 경기 푸시 알림(저장 0건) 과 팬 · 활동 알림(최근 20건 · 본인 설정) 완전 분리 -->
@@ -5189,13 +5543,14 @@ function renderMy() {
         ${swRow('start', '경기 시작', '경기시작 30분 전과 시작 시 알려드려요')}
         ${swRow('goal', '득점·주요 이벤트', '골·득점이 나오면 바로 알려드려요')}
         ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
-        ${swRow('sound', '알림음', '득점·종료 때 골 팡파르로 울려요', { act: 'toggle-sound', on: feedSoundOn(), testid: 'switch-sound' })}
+        ${swRow('sound', '알림음', `득점·종료 때 ${alertMeta.name}${josaRo(alertMeta.name)} 울려요`, { act: 'toggle-sound', on: alertOnNow, testid: 'switch-sound' })}
+        <div class="notif-sec-head sound-list-head" data-testid="sound-list-head"><h3>알림음 고르기</h3><span class="notif-sec-tag">4가지 · 직접 들어 보고 선택</span></div>
+        <div class="sound-list" data-testid="sound-list" role="radiogroup" aria-label="알림음 고르기">${alertOptionsHtml}</div>
+        <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${alertOnNow ? `지금 선택한 알림음은 「${esc(alertMeta.name)}」이에요 — ${esc(alertMeta.desc)} · 각 줄의 미리 듣기로 바로 들어 볼 수 있어요` : `알림음이 꺼져 있어요 · 스위치를 켜면 4가지 알림음을 미리 들을 수 있어요 (지금 고른 소리: ${esc(alertMeta.name)})`}</p>
         <div class="notif-test-row">
-          <button class="btn navy" type="button" data-act="sound-preview" data-testid="sound-preview" ${feedSoundOn() ? '' : 'disabled aria-disabled="true"'} title="${feedSoundOn() ? '골 팡파르를 바로 들어 봐요' : '알림음을 켜면 미리 들을 수 있어요'}">${ico('soundOn', 16)} 알림음 미리 듣기</button>
           <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
           <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
         </div>
-        <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${feedSoundOn() ? '알림음은 골 팡파르(C5→E5→G5→C6)예요 · 미리 듣기로 바로 들어 볼 수 있어요' : '알림음이 꺼져 있어요 · 스위치를 켜면 골 팡파르를 미리 들을 수 있어요'}</p>
         ${notifSupported ? '' : `<p class="notif-unsupported" data-testid="notif-unsupported">${ico('info', 14)} 이 브라우저는 시스템 알림을 지원하지 않아요. 경기 알림은 앱 안에서 알림음으로만 울려요.</p>`}
       </div>
 
@@ -9158,6 +9513,7 @@ function render() {
   renderTabbar(route);
   viewEl.scrollTop = keepTop > 0 ? keepTop : 0;
   afterRender(route);
+  if (route.name === 'my') applyMyFavFilter();
   if (!sameRoute && keepTop > 0) {
     // v3.3.5 — 레이아웃 반영·이미지 로딩으로 높이가 바뀌어도 사용자가 직접 터치·휠·키를 누르기 전까지만 복원 위치 고정
     pinScrollRestore(h, keepTop);
@@ -9342,7 +9698,8 @@ const scrollTopFabEl = document.getElementById('scrollTopFab');
 function updateScrollTopFab() {
   if (!scrollTopFabEl) return;
   const route = ui.route || {};
-  const show = viewEl.scrollTop > 320 && !ui.sheet && route.name !== 'match' && route.name !== 'search';
+  // v3.3.30 — MY(설정)에서는 플로팅 ↑ 버튼을 숨긴다: 맨 아래 앱 설치(PWA) 카드의 '설치 방법' 버튼을 가리지 않게
+  const show = viewEl.scrollTop > 320 && !ui.sheet && route.name !== 'match' && route.name !== 'search' && route.name !== 'my';
   scrollTopFabEl.classList.toggle('show', show);
   scrollTopFabEl.setAttribute('aria-hidden', show ? 'false' : 'true');
   scrollTopFabEl.tabIndex = show ? 0 : -1;
@@ -12208,9 +12565,13 @@ const ACTIONS = {
     const todayKey = kstDateKey();
     const cur = feedDateValue() === 'today' ? todayKey : feedDateValue();
     const next = shiftDateKey(cur, step);
-    ui.feedDate = next === todayKey ? 'today' : next;
+    const nextKey = next === todayKey ? 'today' : next;
+    // v3.3.30 — 저장된 기록이 없는 날짜로는 넘어가지 않는다 (홈 빈 날짜 페이지 금지)
+    if (nextKey !== 'today' && !ARCHIVES.dates.includes(nextKey) && !archiveRecordOf(nextKey)) return;
+    if (feedDateValue() === nextKey) return;
+    ui.feedDate = nextKey;
     render();
-    if (ui.feedDate !== 'today' && ARCHIVES.dates.includes(ui.feedDate)) loadArchiveDate(ui.feedDate);
+    if (nextKey !== 'today' && ARCHIVES.dates.includes(nextKey)) loadArchiveDate(nextKey);
   },
   'feed-simple': () => {
     state.ui.feedSimple = !feedSimpleOn();
@@ -12584,6 +12945,28 @@ const ACTIONS = {
     saveState();
     render();
   },
+  // v3.3.30 — MY 관심 팀 고르기: 종목 칩 → 리그 칩(남녀 구분) → 리그 접기/펴기
+  'my-fav-sport': (el) => {
+    const v = el.dataset.value || 'all';
+    state.ui.myFavSport = v === 'all' || SPORTS.some((s) => s.id === v) ? v : 'all';
+    state.ui.myFavLeague = 'all';
+    saveState();
+    render();
+  },
+  'my-fav-league': (el) => {
+    state.ui.myFavLeague = el.dataset.value || 'all';
+    saveState();
+    render();
+  },
+  'my-fav-league-toggle': (el) => {
+    const key = el.dataset.league;
+    if (!key) return;
+    const grp = el.closest('.my-fav-league');
+    const isOpen = !!(grp && grp.classList.contains('is-open'));
+    state.ui.myFavOpen = { ...(state.ui.myFavOpen && typeof state.ui.myFavOpen === 'object' ? state.ui.myFavOpen : {}), [key]: !isOpen };
+    saveState();
+    render();
+  },
   'my-toggle-teams': () => {
     state.ui.myTeamsExpanded = !state.ui.myTeamsExpanded;
     saveState();
@@ -12630,14 +13013,27 @@ const ACTIONS = {
     render();
     toast(`${FAN_NOTIF_PREF_LABEL[key]} 알림을 ${next ? '켰어요' : '껐어요'}`);
   },
-  // v3.3.3 — 알림음 미리 듣기: 알림음이 켜져 있으면 골 팡파르를 즉시 재생 (꺼져 있으면 토글을 그대로 존중해 조용히 안내)
-  'sound-preview': () => {
+  // v3.3.30 — 알림음 고르기: 4종 중 하나를 선택 (알림음이 켜져 있으면 바로 그 소리로 들려준다)
+  'sound-select': (el) => {
+    const id = el.dataset.value;
+    const meta = ALERT_SOUNDS.find((s) => s.id === id);
+    if (!meta) return;
+    state.ui.feedSoundId = meta.id;
+    saveState();
+    if (feedSoundOn()) playAlertSound(meta.id);
+    rerenderKeepScroll();
+    toast(feedSoundOn() ? `알림음을 「${meta.name}」${josaRo(meta.name)} 바꿨어요` : `알림음을 「${meta.name}」${josaRo(meta.name)} 골랐어요 · 스위치를 켜면 이 소리로 울려요`);
+  },
+  // v3.3.3 — 알림음 미리 듣기: 알림음이 켜져 있으면 그 알림음을 즉시 재생 (꺼져 있으면 토글을 그대로 존중해 조용히 안내)
+  'sound-preview': (el) => {
+    const id = el && el.dataset ? el.dataset.value : '';
+    const meta = alertSoundMeta(id || alertSoundId());
     if (!feedSoundOn()) {
       toast('알림음이 꺼져 있어요 · 알림음을 켜면 미리 들을 수 있어요');
       return;
     }
-    const ok = playFeedChime();
-    toast(ok ? '골 팡파르를 미리 들려드려요' : '이 브라우저에서는 알림음을 재생할 수 없어요');
+    const ok = playAlertSound(meta.id);
+    toast(ok ? `${meta.name}${josaRo(meta.name)} 미리 들려드려요` : '이 브라우저에서는 알림음을 재생할 수 없어요');
   },
   'notif-test': () => {
     if (typeof Notification === 'undefined') {
@@ -13296,6 +13692,10 @@ document.addEventListener('input', (e) => {
     const clr = document.querySelector('.search-clear');
     if (clr) clr.hidden = !t.value;
     renderSearchResults(ui.searchQuery);
+  } else if (t.id === 'myFavSearch') {
+    // v3.3.30 — MY 관심 팀 검색: 렌더 없이 DOM 필터만 (입력 포커스 유지)
+    state.ui.myFavQuery = t.value;
+    applyMyFavFilter();
   } else if (t.classList && t.classList.contains('chat-input')) {
     syncComposerState(t);
   } else if (t.id === 'v3ReasonInput') {
@@ -14196,10 +14596,13 @@ window.__teamlook = {
     chimeFilePlays: feedChime.filePlays,
     chimeSynthPlays: feedChime.synthPlays,
   }),
-  // v3.3.3 — 골 팡파르 알림음 검증용
+  // v3.3.3 — 알림음 검증용 (v3.3.30 — 4종 선택 · lastSound 추가)
   soundInfo: () => ({
     url: GOAL_FANFARE_URL,
     notes: GOAL_FANFARE_NOTES.map((n) => ({ freq: n.freq, at: n.at, len: n.len, amp: n.amp })),
+    soundId: alertSoundId(),
+    lastSound: feedChime.lastSound,
+    sounds: ALERT_SOUNDS.map((s) => ({ id: s.id, name: s.name, desc: s.desc })),
     plays: feedChime.plays,
     filePlays: feedChime.filePlays,
     synthPlays: feedChime.synthPlays,
@@ -14218,6 +14621,8 @@ window.__teamlook = {
     } : null,
   }),
   soundPlay: () => playFeedChime(),
+  soundPlayById: (id) => playAlertSound(id),
+  soundSelect: (id) => { const m = ALERT_SOUNDS.find((s) => s.id === id); if (!m) return false; state.ui.feedSoundId = m.id; saveState(); return true; },
   livePollNow: () => livePollNow(),
   clearLivePopups: () => dismissAllLivePopups(),
   // v3.3.14 — 경기시작 30분 전 알림 검증용(알림 1회 기록 포함)

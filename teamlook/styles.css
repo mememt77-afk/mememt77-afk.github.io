@@ -3567,7 +3567,7 @@ html[data-theme="dark"] .fc-badge { background: #5B6676; color: #F4F7FB; }
 .scroll-top-fab.show { opacity: 0.94; transform: translateY(0); pointer-events: auto; }
 /* v3.3.28 — 플로팅 맨 위로 화살표도 더 두껍고 크게(2.6 · 20px) */
 .scroll-top-fab .ico { width: 20px; height: 20px; stroke-width: 2.6; }
-body[data-view="match"] .scroll-top-fab, body[data-view="search"] .scroll-top-fab { display: none; }
+body[data-view="match"] .scroll-top-fab, body[data-view="search"] .scroll-top-fab, body[data-view="my"] .scroll-top-fab { display: none; }
 html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E3D57; color: #E6EDF8; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
 
 @media (max-width: 360px) {
@@ -4269,3 +4269,60 @@ html[data-theme="dark"] .ftl-row.is-red .ftl-badge { background: #E5484D; border
 .src-foot { margin-top: 2px; padding: 12px 4px 6px; border-top: 1px solid var(--line); text-align: center; font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; color: var(--muted); line-height: 1.5; }
 html[data-theme="dark"] .lu-rule b { color: #D6E4FF; }
 html[data-theme="dark"] .lu-rule .mi-ico { color: #8AB8FF; }
+/* v3.3.30 — 일정 날짜 탭: 날짜가 5개 이상(오늘·내일·D+2·D+3·전체 …)일 때 360px 폭에서도 라벨이 잘리거나 넘치지 않게 밀도를 조금 줄인다 */
+.seg-row.seg-dense { grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; }
+.seg-row.seg-dense .seg { padding: 0 2px; font-size: calc(12px * var(--fs, 1)); letter-spacing: -0.02em; }
+/* v3.3.30 — MY 알림음 4종 선택 (이름 + 한 줄 설명 + 선택 표시 + 줄마다 미리 듣기) */
+.sound-list-head { margin-top: 12px; }
+.sound-list { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.sound-opt { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.sound-opt.is-active { border-color: var(--navy); background: var(--navy-tint); box-shadow: inset 0 0 0 1px var(--navy); }
+.sound-opt-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 3px 0; border: none; background: transparent; color: var(--ink); text-align: left; }
+.sound-radio { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid var(--line-strong, var(--line)); background: var(--card); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.sound-opt.is-active .sound-radio { background: var(--navy); border-color: var(--navy); }
+.sound-opt-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sound-opt-text strong { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.sound-opt-text > span { font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; }
+.sound-now { font-style: normal; padding: 1px 6px; border-radius: 999px; background: var(--navy); color: #fff; font-size: calc(9.5px * var(--fs, 1)); font-weight: 800; line-height: 1.5; }
+.sound-listen { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--navy); background: var(--card); color: var(--navy); font-size: calc(11px * var(--fs, 1)); font-weight: 800; white-space: nowrap; }
+.sound-listen:active { opacity: 0.75; }
+.sound-listen:disabled { opacity: 0.42; border-color: var(--line-strong, var(--line)); color: var(--sub); }
+html[data-theme="dark"] .sound-opt.is-active .sound-radio { color: #0E1420; }
+html[data-theme="dark"] .sound-opt.is-active .sound-now { color: #0E1420; }
+html[data-theme="dark"] .sound-listen { background: #16202F; }
+html[data-theme="dark"] .sound-listen:disabled { background: #131C2A; }
+/* v3.3.30 — MY 관심 종목·팀: 종목 → 리그(남녀 구분) 묶음 · 검색 · 접기/펴기 */
+.my-fav-now { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: -2px 0 10px; padding: 8px 11px; border-radius: 11px; background: var(--navy-tint); color: var(--navy); font-size: calc(12px * var(--fs, 1)); font-weight: 700; }
+.my-fav-now b { font-weight: 800; }
+.my-fav-now .sub { margin-left: 1px; font-weight: 600; color: var(--sub); }
+.my-fav-filter { display: flex; flex-direction: column; gap: 7px; }
+.my-fav-filter-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.my-fav-filter-line .sched-filter-label { flex: 0 0 auto; width: 28px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; color: var(--sub); }
+.my-fav-filter-line .chips { flex: 1 1 auto; min-width: 0; }
+.my-fav-search-wrap { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--sub); }
+.my-fav-search { flex: 1 1 auto; min-width: 0; height: 38px; border: none; background: transparent; color: var(--ink); font-size: calc(13px * var(--fs, 1)); font-weight: 600; outline: none; }
+.my-fav-search::placeholder { color: var(--muted); font-weight: 600; }
+html[data-theme="dark"] .my-fav-search-wrap { background: #131C2A; border-color: #263147; }
+.my-fav-list { margin-top: 10px; }
+.my-fav-list [hidden] { display: none !important; }
+.my-fav-list.is-searching .my-fav-teams[hidden] { display: grid !important; }
+.my-fav-sport-sec { margin-top: 12px; }
+.my-fav-sport-sec:first-child { margin-top: 0; }
+.my-fav-sport-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 2px 4px; }
+.my-fav-sport-name { font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.my-fav-sport-meta { font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--sub); }
+.my-fav-league { overflow: hidden; margin-top: 6px; border: 1px solid var(--line); border-radius: 13px; background: var(--soft); }
+.my-fav-sport-sec > .my-fav-league:first-of-type { margin-top: 0; }
+.my-fav-league.is-open { background: var(--card); }
+.my-fav-league-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 42px; padding: 8px 11px; border: none; background: transparent; text-align: left; }
+.my-fav-chev { transition: transform 0.15s ease; color: var(--sub); }
+.my-fav-league.is-open .my-fav-chev { transform: rotate(90deg); }
+.my-fav-league-name { min-width: 0; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.my-fav-league-meta { flex: 0 0 auto; margin-left: auto; font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; }
+.my-fav-league-hits { flex: 0 0 auto; font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--navy); }
+.my-fav-league-hits:empty { display: none; }
+.my-fav-teams { grid-template-columns: 1fr; gap: 5px; margin-top: 0; padding: 0 9px 9px; }
+.my-fav-teams .team-opt { height: 42px; background: var(--soft); }
+.my-fav-teams .team-opt.active { background: var(--navy-tint); }
+.my-fav-league-head:focus-visible, .my-fav-teams .team-opt:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.my-fav-empty { margin-top: 12px; padding: 16px; border: 1px dashed var(--line-strong, var(--line)); border-radius: 12px; text-align: center; font-size: calc(12px * var(--fs, 1)); font-weight: 600; color: var(--sub); word-break: keep-all; }
