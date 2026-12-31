@@ -4079,3 +4079,25 @@ html[data-theme="dark"] .mi-env-top { background: #1A2537; border-color: #2C3A52
 html[data-theme="dark"] .mi-env-item.is-weather,
 html[data-theme="dark"] .mi-inj-col.is-away { border-color: #2C3A52; }
 html[data-theme="dark"] .mi-card-env .injury-row { border-color: #263147; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.25 — 옛 `라인업` 탭 자리 → `프리뷰`(준비 중) 탭 · 경기 정보 탭 안 스페셜 · 예상/확정 라인업(전술판 + 대칭 표) 통합
+   · 예정 2탭(경기 정보 · 프리뷰) · 진행 중 3탭(중계 · 경기 정보 · 프리뷰) · 종료 3탭(결과 · 경기 정보 · 프리뷰)
+   ───────────────────────────────────────────────────────────────────────────── */
+.room-tabs-v3.room-tabs-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mi-card-lineup.card-fbl-lineup { padding: 12px 10px 12px; }
+.mi-card-lineup > .card-head { align-items: center; margin-bottom: 10px; padding: 0 4px; }
+.mi-card-lineup > .card-head .sub { flex: 0 0 auto; }
+.mi-card-lineup .lineup-wrap.lineup-wrap-fbl { padding: 0; }
+.mi-card-special .card-head { align-items: center; margin-bottom: 10px; }
+.mi-card-special .mi-head-ico { width: 24px; height: 24px; }
+.mi-card-special .sp-bars .stat-rows { display: flex; flex-direction: column; gap: 10px; }
+.mi-card-special .stat-row { margin-bottom: 0; }
+.mi-card-special .stat-head { margin-bottom: 4px; }
+.mi-card-special .stat-val { font-size: min(calc(13.5px * var(--fs, 1)), 14px); }
+.mi-card-special .stat-name { font-size: min(calc(11.5px * var(--fs, 1)), 12px); }
+.mi-card-special .sp-firsts + .sp-bars { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.preview-placeholder .card-head { align-items: center; margin-bottom: 6px; }
+.preview-placeholder .mi-head-ico { width: 24px; height: 24px; }
+.preview-placeholder .preview-empty { padding: 30px 10px 34px; text-align: center; font-size: min(calc(13px * var(--fs, 1)), 13.5px); font-weight: 600; color: var(--sub); line-height: 1.5; word-break: keep-all; }
