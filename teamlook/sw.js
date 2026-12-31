@@ -17,8 +17,8 @@
 // v3.3.19 — 축구 라인업 양쪽 대칭 2열(홈 | 원정) 개편 (캐시 버전 갱신)
 // v3.3.20 — 순위표 진입 시 항상 '기본' 보기 고정 (캐시 버전 갱신)
 // v3.3.21 — 축구 라인업 전술판 피치(시안 A/B · [피치|대칭 표]) (캐시 버전 갱신)
-// v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 링크 6 vs 6 · 스페셜 하키 기록) (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.26';
+// v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱+퍽 (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.27';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

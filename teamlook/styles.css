@@ -4117,3 +4117,44 @@ html[data-theme="dark"] .mi-card-env .injury-row { border-color: #263147; }
 .ct-pitch.is-hockey .ct-empty { transform: translate(-50%, 46px); }
 .ct-pitch.is-hockey .pt-node .pt-rate.ct-pts { border-color: rgba(255, 255, 255, 0.5); }
 .ct-board[data-sport="hockey"] .pt-note { color: #8FA3C2; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.27 — 종료 결과 탭 '득점 · 카드' 타임라인 (축구 · 실제 scoringLog 핵심 이벤트)
+   ───────────────────────────────────────────────────────────────────────────── */
+.ftl-card { padding: 14px 16px; }
+.ftl-list { display: flex; flex-direction: column; margin-top: 10px; }
+.ftl-row {
+  display: grid;
+  grid-template-columns: 46px 22px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 9px 0 9px 9px;
+  border-left: 3px solid var(--line);
+  border-bottom: 1px dashed var(--line);
+  min-width: 0;
+}
+.ftl-row:last-child { border-bottom: none; padding-bottom: 2px; }
+.ftl-row.is-goal { border-left-color: #E8A317; background: linear-gradient(90deg, rgba(245, 188, 74, 0.16), rgba(245, 188, 74, 0) 78%); }
+.ftl-row.is-yellow { border-left-color: #E5C100; }
+.ftl-row.is-red { border-left-color: #E5484D; }
+.ftl-min { font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 900; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ftl-row.is-goal .ftl-min { color: #B7791F; }
+html[data-theme="dark"] .ftl-row.is-goal .ftl-min { color: #FFC46B; }
+.ftl-emblem { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+.ftl-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ftl-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.ftl-name { font-size: min(calc(13px * var(--fs, 1)), 13.5px); font-weight: 800; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
+.ftl-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--soft); color: var(--sub); font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; line-height: 1; white-space: nowrap; }
+.ftl-row.is-goal .ftl-badge { background: linear-gradient(180deg, #FFE3A3, #F5BC4A); border-color: #D6991F; color: #4A2C00; }
+.ftl-row.is-yellow .ftl-badge { background: #FFF6C2; border-color: #E5C100; color: #6B5A00; }
+.ftl-row.is-red .ftl-badge { background: #FFE1E1; border-color: #E5484D; color: #A01818; }
+html[data-theme="dark"] .ftl-badge { background: #1C2738; border-color: #2C3A52; color: #AAB4C3; }
+html[data-theme="dark"] .ftl-row.is-goal .ftl-badge { background: linear-gradient(180deg, #FFD98A, #E8A317); border-color: #B77D0E; color: #2E1B00; }
+html[data-theme="dark"] .ftl-row.is-yellow .ftl-badge { background: #FFF2A8; border-color: #D9BC00; color: #4A3F00; }
+html[data-theme="dark"] .ftl-row.is-red .ftl-badge { background: #E5484D; border-color: #FF7B7F; color: #FFFFFF; }
+.ftl-sub { display: block; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 600; color: var(--sub); line-height: 1.35; overflow-wrap: anywhere; word-break: keep-all; }
+.ftl-score { display: inline-flex; align-items: baseline; gap: 1px; font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ftl-score i { font-style: normal; color: var(--sub); font-weight: 700; }
+.ftl-score.is-empty { display: none; }
+.leader-row.is-none .key-body strong { color: var(--sub); }
