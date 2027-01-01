@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.47';
+} from './data_source.js?v=3.3.48';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.47';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.48';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -42,7 +42,7 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.47';
+const APP_VERSION = '3.3.48';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -10012,6 +10012,7 @@ function lbCourtHtml(m) {
   const trailCol = sport === 'hockey' ? '#1E3A5F' : '#FFF6DA';
   return `<div class="lb-court-frame" data-sport="${esc(sport)}">
       <img class="lb-court-img" src="${src}" alt="${esc(alt)}" width="${LB_W}" height="${LB_H}" draggable="false" decoding="async" data-testid="lb-court-img" data-sport="${esc(sport)}">
+      ${lbTerritoryHtml(m)}
       <svg class="lb-court-svg" viewBox="0 0 ${LB_W} ${LB_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-testid="lb-court-svg">
         <path class="lb-trail" data-role="lb-trail" fill="none" stroke="${trailCol}" stroke-width="7.6" stroke-linecap="round" opacity="0"/>
         <g data-role="lb-ground"></g>
@@ -10275,6 +10276,193 @@ function lbCourtCardsHtml(m) {
   const num = (v, kind) => `<b data-card="${kind}"${v ? '' : ' class="is-zero"'}>${v}</b>`;
   const pill = (side, s, tm, fallback) => `<span class="lb-cards-pill ${side}" data-testid="lb-cards-${side}" data-side="${side}" data-y="${s.y}" data-r="${s.r}" aria-label="${esc(tm.short || fallback)} 옐로 ${s.y} 레드 ${s.r}"><i class="lb-mini is-y" aria-hidden="true"></i>${num(s.y, 'y')}<i class="lb-mini is-r" aria-hidden="true"></i>${num(s.r, 'r')}</span>`;
   return `<div class="lb-cards" data-testid="lb-cards" data-split="home-left-away-right" data-home-y="${c.home.y}" data-home-r="${c.home.r}" data-away-y="${c.away.y}" data-away-r="${c.away.r}" aria-label="카드 현황 · ${esc(h.short || '홈')} 옐로 ${c.home.y} 레드 ${c.home.r}, ${esc(a.short || '원정')} 옐로 ${c.away.y} 레드 ${c.away.r}">${pill('home', c.home, h, '홈')}${pill('away', c.away, a, '원정')}</div>`;
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// v3.3.48 — 중계판 실시간 영역 오버레이 (축구 점유율 · 하키 유효슈팅/페이스오프)
+//   · 값은 실제 /detail/ team_stats 원문만 — 없으면(null · 합계 0) 오버레이를 통째로 숨긴다(허구 수치 0)
+//   · 홈(왼쪽) 글로우 틴트 + 원정(오른쪽) 글로우 틴트 · 경계선은 원화 1344×756 의 원근 사다리꼴 분할선 그대로
+//   · 경계선 위 줄다리기 화살표: homePct 만큼 긴 홈 화살표(▶)와 awayPct 만큼 긴 원정 화살표(◀)가 경계선에서 맞선다
+//   · 값이 바뀌면 clip-path · left · width 가 1.1s cubic-bezier(.22,1,.36,1) 로 부드럽게 이동
+//   · 예정 경기 · 값 없음 = 숨김 · 3D 연출(body.lb-fx-live) 중 자동 숨김
+// ═════════════════════════════════════════════════════════════════════════════
+const LB_TERR_W = 1344;
+const LB_TERR_H = 756;
+// 하키 링크 안쪽 아이스 경계(둥근 캡) — court-hockey.png(1344×756)에서 직접 잰 경계점 그대로
+const LB_TERR_HK_RINK = 'M320 237 L1030 237 L1051 239 L1080 248 L1112 262 L1139 280 L1153 300 L1160 320 L1167 340 L1175 360 L1182 380 L1189 400 L1195 420 L1198 440 L1193 460 L1175 480 L1139 500 L1102 510 L1040 512 L310 512 L240 510 L204 500 L168 480 L155 460 L150 440 L147 420 L154 400 L161 380 L168 360 L176 340 L183 320 L190 300 L204 280 L232 260 L293 240 Z';
+const LB_TERR_HK_CLIP = 'polygon(23.810% 31.349%, 76.637% 31.349%, 78.199% 31.614%, 80.357% 32.804%, 82.738% 34.656%, 84.747% 37.037%, 85.789% 39.683%, 86.310% 42.328%, 86.830% 44.974%, 87.426% 47.619%, 87.946% 50.265%, 88.467% 52.910%, 88.914% 55.556%, 89.137% 58.201%, 88.765% 60.847%, 87.426% 63.492%, 84.747% 66.138%, 81.994% 67.460%, 77.381% 67.725%, 23.065% 67.725%, 17.857% 67.460%, 15.179% 66.138%, 12.500% 63.492%, 11.533% 60.847%, 11.161% 58.201%, 10.938% 55.556%, 11.458% 52.910%, 11.979% 50.265%, 12.500% 47.619%, 13.095% 44.974%, 13.616% 42.328%, 14.137% 39.683%, 15.179% 37.037%, 17.262% 34.392%, 21.801% 31.746%)';
+// 분할 사다리꼴: tl·tr = 위 기준선 양 끝, bl·br = 아래 기준선 양 끝 (f=0 왼쪽 끝 → f=1 오른쪽 끝)
+const LB_TERR_GEO = {
+  football: {
+    tl: [331, 249], tr: [1012, 249], br: [1129, 545], bl: [214, 545],
+    barY: 297, dotY: 377,
+    outline: 'M331 249 L1012 249 L1129 545 L214 545 Z',
+    clip: 'polygon(24.628% 32.937%, 75.298% 32.937%, 84.003% 72.090%, 15.923% 72.090%)',
+  },
+  hockey: {
+    tl: [147, 237], tr: [1198, 237], br: [1198, 512], bl: [147, 512],
+    barY: 300, dotY: 379,
+    outline: LB_TERR_HK_RINK,
+    clip: LB_TERR_HK_CLIP,
+  },
+};
+const LB_TERR_MEM = {};
+
+// 실제 /detail/ team_stats → { pct(홈 0~100), ht/at(표시 정수), label, src } · 값이 없으면 null
+//   축구 = team_stats.home/away.possession (합 100 정규화) · 하키 = shots 비율(둘 다 > 0) → 없으면 faceoffPercent
+function lbMomentumOf(m) {
+  if (!m || (m.sport !== 'football' && m.sport !== 'hockey')) return null;
+  const st = effectiveStatus(m);
+  if (st !== 'live' && st !== 'finished') return null;
+  const d = detailOf(m.id);
+  const ts = d && d.team_stats;
+  if (!ts || typeof ts !== 'object') return null;
+  const h = ts.home || {};
+  const a = ts.away || {};
+  const num = (v) => (v === null || v === undefined || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);
+  const pair = (k) => {
+    const hv = num(h[k]);
+    const av = num(a[k]);
+    return hv !== null && av !== null ? [hv, av] : null;
+  };
+  let hp = null;
+  let ap = null;
+  let label = '';
+  let src = '';
+  if (m.sport === 'football') {
+    const p = pair('possession');
+    if (p && p[0] >= 0 && p[1] >= 0 && p[0] + p[1] > 0) { hp = p[0]; ap = p[1]; label = '점유율'; src = 'possession'; }
+  } else {
+    const s = pair('shots');
+    if (s && s[0] > 0 && s[1] > 0) { hp = s[0]; ap = s[1]; label = '유효슈팅'; src = 'shots'; }
+    else {
+      const fo = pair('faceoffPercent');
+      if (fo && fo[0] >= 0 && fo[1] >= 0 && fo[0] + fo[1] > 0) { hp = fo[0]; ap = fo[1]; label = '페이스오프'; src = 'faceoffPercent'; }
+    }
+  }
+  if (hp === null || ap === null) return null;
+  const sum = hp + ap;
+  if (!(sum > 0)) return null;
+  const pct = (hp / sum) * 100;
+  const ht = Math.round(pct);
+  return { pct, ht, at: 100 - ht, label, src };
+}
+
+// 줄다리기 화살표 가로행(그 y 에서의 필드 왼끝~오른끝) — 화살표 접합점이 경계선과 정확히 같아진다
+function lbTerritoryTugBox(sport) {
+  const g = LB_TERR_GEO[sport] || LB_TERR_GEO.football;
+  const y = g.barY;
+  const xl = sport === 'hockey' ? g.bl[0] : lbX(sport, 0, y);
+  const xr = sport === 'hockey' ? g.br[0] : lbX(sport, 1, y);
+  return {
+    left: `${((xl / LB_TERR_W) * 100).toFixed(3)}%`,
+    width: `${(((xr - xl) / LB_TERR_W) * 100).toFixed(3)}%`,
+    top: `${((y / LB_TERR_H) * 100).toFixed(3)}%`,
+  };
+}
+
+function lbTerritoryHtml(m) {
+  const mo = lbMomentumOf(m);
+  if (!mo) return '';
+  const sport = m.sport;
+  const g = LB_TERR_GEO[sport];
+  const box = lbTerritoryTugBox(sport);
+  const h = TEAMS[m.homeId] || {};
+  const a = TEAMS[m.awayId] || {};
+  const edge = `<svg class="lb-terr-edge" viewBox="0 0 ${LB_TERR_W} ${LB_TERR_H}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="lb-terr-halo" d="${g.outline}"/><path class="lb-terr-line" d="${g.outline}"/></svg>`;
+  return `<div class="lb-terr" data-testid="lb-momentum" data-sport="${esc(sport)}" data-match="${esc(m.id)}" data-label="${esc(mo.label)}" data-kind="${esc(mo.src)}" data-home-pct="${mo.pct.toFixed(1)}" data-away-pct="${(100 - mo.pct).toFixed(1)}" data-home-text="${mo.ht}" data-away-text="${mo.at}" role="img" aria-label="실시간 ${esc(mo.label)} · ${esc(h.short || '홈')} ${mo.ht}% 대 ${esc(a.short || '원정')} ${mo.at}%">
+      <div class="lb-terr-clip" style="clip-path:${g.clip}">
+        <div class="lb-terr-side home"><i class="lb-terr-glow"></i>${edge}</div>
+        <div class="lb-terr-side away"><i class="lb-terr-glow"></i>${edge}</div>
+        <div class="lb-terr-tug" style="left:${box.left};width:${box.width};top:${box.top}">
+          <div class="lb-tug-arrow home" data-testid="lb-tug-home" data-side="home"><i class="lb-tug-shaft"></i><i class="lb-tug-head"></i></div>
+          <div class="lb-tug-arrow away" data-testid="lb-tug-away" data-side="away"><i class="lb-tug-head"></i><i class="lb-tug-shaft"></i></div>
+        </div>
+        <div class="lb-terr-div" data-testid="lb-terr-div"></div>
+        <i class="lb-terr-dot" data-testid="lb-terr-dot"></i>
+      </div>
+      <div class="lb-terr-pill" data-testid="lb-terr-pill"><b class="lb-tp home">${mo.ht}%</b><span class="lb-tl">${esc(mo.label)}</span><b class="lb-tp away">${mo.at}%</b></div>
+    </div>`;
+}
+
+// 값 f(홈 %) 하나로 모든 기하(밴드 clip-path · 경계선 · 중심 점 · 줄다리기 화살표 · 글로우 폭)를 맞춘다
+function lbTerritoryPaint(el, pct) {
+  if (!el) return;
+  const g = LB_TERR_GEO[el.dataset.sport] || LB_TERR_GEO.football;
+  const f = lbClamp(Number(pct) / 100, 0, 1);
+  const xT = g.tl[0] + (g.tr[0] - g.tl[0]) * f;
+  const xB = g.bl[0] + (g.br[0] - g.bl[0]) * f;
+  const yT = g.tl[1];
+  const yB = g.bl[1];
+  const k = (xB - xT) / (yB - yT);
+  const px = (x) => `${((x / LB_TERR_W) * 100).toFixed(3)}%`;
+  const py = (y) => `${((y / LB_TERR_H) * 100).toFixed(3)}%`;
+  // 1) 홈(왼쪽)·원정(오른쪽) 밴드 — 경계선은 위 기준선 (xT,yT) 에서 아래 기준선 (xB,yB) 로 잇는 원근 직선
+  const x0 = xT - k * yT;
+  const x1 = xT + k * (LB_TERR_H - yT);
+  const home = el.querySelector('.lb-terr-side.home');
+  const away = el.querySelector('.lb-terr-side.away');
+  if (home) home.style.clipPath = `polygon(0% 0%, ${px(x0)} 0%, ${px(x1)} 100%, 0% 100%)`;
+  if (away) away.style.clipPath = `polygon(${px(x0)} 0%, 100% 0%, 100% 100%, ${px(x1)} 100%)`;
+  // 2) 글로우 틴트 — 폭이 경계선(중간 높이)까지 차오른다
+  const xM = (xT + xB) / 2;
+  const glowH = el.querySelector('.lb-terr-side.home .lb-terr-glow');
+  const glowA = el.querySelector('.lb-terr-side.away .lb-terr-glow');
+  if (glowH) glowH.style.width = px(xM);
+  if (glowA) glowA.style.width = px(LB_TERR_W - xM);
+  // 3) 경계선(발광 세로선) — (xT,yT) 와 (xB,yB) 를 잇는다
+  const div = el.querySelector('.lb-terr-div');
+  if (div) {
+    const cx = (xT + xB) / 2;
+    const cy = (yT + yB) / 2;
+    const len = Math.hypot(xB - xT, yB - yT);
+    const deg = (Math.atan2(-(xB - xT), yB - yT) * 180) / Math.PI;
+    div.style.left = px(cx);
+    div.style.top = py(cy);
+    div.style.height = py(len);
+    div.style.transform = `translate(-50%, -50%) rotate(${deg.toFixed(3)}deg)`;
+  }
+  // 4) 중심 점 — 필드 한가운데(원근 중심 y=dotY)에서 경계선 위
+  const dot = el.querySelector('.lb-terr-dot');
+  if (dot) {
+    dot.style.left = px(xT + k * (g.dotY - yT));
+    dot.style.top = py(g.dotY);
+  }
+  // 5) 줄다리기 화살표 — 홈은 왼쪽 끝에서 경계선까지(homePct), 원정은 오른쪽 끝에서 경계선까지(awayPct)
+  const hp = el.querySelector('.lb-tug-arrow.home');
+  const ap = el.querySelector('.lb-tug-arrow.away');
+  if (hp) hp.style.width = `${(f * 100).toFixed(2)}%`;
+  if (ap) ap.style.width = `${((1 - f) * 100).toFixed(2)}%`;
+}
+
+// 렌더 직후: 첫 값은 바로 적용 · 이전 값이 있고 실제로 달라졌으면 이전 위치에서 시작해 현재 값으로 transition
+function lbTerritoryMount(m) {
+  const el = document.querySelector('[data-testid="lb-momentum"]');
+  if (!el) return;
+  const key = el.dataset.match || '';
+  const pct = Number(el.dataset.homePct);
+  if (!Number.isFinite(pct)) return;
+  const label = el.dataset.label || '';
+  const prev = LB_TERR_MEM[key];
+  lbTerritoryPaint(el, pct);
+  const changed = !!(prev && prev.label === label && Math.abs(prev.pct - pct) >= 0.05);
+  if (changed && !lbReduced()) {
+    // 이전 값 스타일을 먼저 확정(강제 리플로) → 다음 프레임에 현재 값 → CSS transition 이 그 사이를 부드럽게 이동
+    lbTerritoryPaint(el, prev.pct);
+    void el.offsetWidth;
+    requestAnimationFrame(() => {
+      const cur = document.querySelector('[data-testid="lb-momentum"]');
+      if (cur === el) lbTerritoryPaint(el, pct);
+    });
+    LB_TERR_MEM[key] = { pct, label, moves: (prev.moves || 0) + 1, from: prev.pct, at: Date.now() };
+  } else {
+    LB_TERR_MEM[key] = { pct, label, moves: prev && prev.label === label ? prev.moves || 0 : 0, at: Date.now() };
+  }
+  el.dataset.moves = String(LB_TERR_MEM[key].moves || 0);
+}
+if (typeof window !== 'undefined') {
+  // 검증용 훅 — v3.3.45 __tlPlayFx 와 같은 내부 재생 API
+  window.__tlTerritory = { paint: lbTerritoryPaint, mount: lbTerritoryMount, mem: LB_TERR_MEM, of: lbMomentumOf };
 }
 
 function liveBoardHtml(m, sim) {
@@ -12118,6 +12306,7 @@ function render() {
   if (prevRoute && prevRoute.name === 'match' && (route.name !== 'match' || String(route.id || '') !== String(prevRoute.id || ''))) {
     delete LB_MEM[prevRoute.id];
     delete LB_FX_MEM[prevRoute.id];
+    delete LB_TERR_MEM[prevRoute.id];
     if (LB_FX.active || LB_FX.queue.length) { LB_FX.queue.length = 0; clearTimeout(LB_FX.timer); LB_FX.timer = 0; lbFxHide(); }
   }
   // v3.2.9 — 같은 라우트 상태 재렌더(체크박스·토글·탭 등)에서는 보던 스크롤 위치를 그대로 유지한다.
@@ -12492,6 +12681,11 @@ function afterRender(route) {
       if (m) mountLiveBoard(m);
     } catch (err) {
       /* 중계판 애니메이션 실패는 화면 표시에 영향을 주지 않는다 */
+    }
+    try {
+      if (m) lbTerritoryMount(m);
+    } catch (err) {
+      /* v3.3.48 영역 오버레이 초기화 실패는 화면 표시에 영향을 주지 않는다 */
     }
     try {
       if (LB_FX.active) lbFxAnchor();
@@ -17398,6 +17592,8 @@ window.__teamlook = {
   vbAcePath: (side) => lbVbAcePath(side === 'away' ? 'away' : 'home'),
   playFx: (id, opts) => lbFxPlayById(id, opts || {}),
   cardsProbe: (id) => lbCardsOf(MATCH_MAP[id] || null),
+  // v3.3.48 — 실시간 영역 오버레이(축구 점유율 · 하키 유효슈팅/페이스오프) 검증용
+  territoryInfo: (id) => { const mm = MATCH_MAP[id] || null; const mo = mm ? lbMomentumOf(mm) : null; return mo ? { pct: mo.pct, ht: mo.ht, at: mo.at, label: mo.label, src: mo.src, moves: LB_TERR_MEM[id] ? LB_TERR_MEM[id].moves || 0 : 0 } : null; },
   // v3.3.39 — 성우 구간별 클립 매핑 검증용 (순수 함수 · 재생 없음)
   voiceClipProbe: (ev) => voiceClipForEvent(ev),
   voiceClipUrlProbe: (id, clip) => voiceClipUrl(id, clip),

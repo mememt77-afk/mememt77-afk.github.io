@@ -35,7 +35,8 @@
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱+퍽 (캐시 버전 갱신)
 // v3.3.46 — 축구 중계판 카드 배지 좌(홈)·우(원정) 분리 (캐시 버전 갱신)
 // v3.3.47 — 경기 첫 진입 시 가짜 GOAL 배지·입장 연출 제거(기준선만 기록) (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.47';
+// v3.3.48 — 축구 점유율·하키 유효슈팅 중계판 실시간 영역 오버레이(줄다리기 화살표·하단 알약) (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.48';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

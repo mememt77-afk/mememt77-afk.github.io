@@ -4406,6 +4406,68 @@ html[data-theme="light"] .lb-court-frame { box-shadow: 0 10px 22px rgba(13, 28, 
 .lb-mini.is-r { background: linear-gradient(140deg, #FFC0C2 0%, #F2454F 42%, #C91622 78%, #8C0A14 100%); box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5); }
 body.lb-fx-live .lb-cards { display: none; }
 
+/* ============================================================================
+   v3.3.48 — 중계판 실시간 영역 오버레이 (축구 점유율 · 하키 유효슈팅/페이스오프)
+   · 승인 시안(downloads/teamlook-momentum-tug-of-war-mockup.png) 그대로:
+     홈 에메랄드-시안 / 원정 코랄-앰버 글로우 틴트 · 흰-시안 발광 경계선 + 중심 점 ·
+     경계선에서 맞서는 줄다리기 화살표(더 높은 % 쪽 꼬리가 더 길다) · 하단 프로스티드 알약
+   · 실데이터(/detail/ team_stats)가 바뀔 때만 1.1s cubic-bezier(.22,1,.36,1) 로 이동
+   ============================================================================ */
+.lb-court-frame { container-type: inline-size; }
+.lb-terr { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  --terr-h: 79, 240, 204; --terr-a: 255, 132, 78;
+  --terr-hg: linear-gradient(180deg, #E6FFF8 0%, #7DF5DB 36%, #2FD4B8 76%, #0FA890 100%);
+  --terr-ag: linear-gradient(180deg, #FFE8D9 0%, #FFAA7A 36%, #F67F46 76%, #D75B27 100%); }
+.lb-terr[data-sport="hockey"] { --terr-h: 96, 220, 247; --terr-a: 255, 122, 99;
+  --terr-hg: linear-gradient(180deg, #E8FBFF 0%, #8AE6FB 36%, #33C8EA 76%, #109CC0 100%);
+  --terr-ag: linear-gradient(180deg, #FFE6DE 0%, #FFAE9A 36%, #FF7A63 76%, #D9553F 100%); }
+body.lb-fx-live .lb-terr { display: none; }
+.lb-terr-clip { position: absolute; inset: 0; }
+.lb-terr-side { position: absolute; inset: 0; transition: clip-path 1.1s cubic-bezier(.22,1,.36,1); }
+.lb-terr-glow { position: absolute; top: 0; bottom: 0; display: block; pointer-events: none; transition: width 1.1s cubic-bezier(.22,1,.36,1); }
+/* 축구 — 잔디 위 에메랄드-시안(홈)·코랄-앰버(원정) 워시 */
+.lb-terr[data-sport="football"] .lb-terr-side.home .lb-terr-glow { left: 0; background: linear-gradient(90deg, rgba(var(--terr-h), .15) 0%, rgba(var(--terr-h), .08) 46%, rgba(var(--terr-h), .27) 100%); }
+.lb-terr[data-sport="football"] .lb-terr-side.away .lb-terr-glow { right: 0; background: linear-gradient(90deg, rgba(var(--terr-a), .17) 0%, rgba(var(--terr-a), .24) 46%, rgba(var(--terr-a), .33) 100%); }
+/* 하키 — 흰 아이스 위 일렉트릭 시안(홈)·크림슨-오렌지(원정) 워시 (경계선 쪽이 가장 진하다) */
+.lb-terr[data-sport="hockey"] .lb-terr-side.home .lb-terr-glow { left: 0; background: linear-gradient(90deg, rgba(var(--terr-h), 0) 0%, rgba(var(--terr-h), 0) 16%, rgba(var(--terr-h), .14) 46%, rgba(var(--terr-h), .28) 76%, rgba(var(--terr-h), .46) 100%); }
+.lb-terr[data-sport="hockey"] .lb-terr-side.away .lb-terr-glow { right: 0; background: linear-gradient(90deg, rgba(var(--terr-a), .66) 0%, rgba(var(--terr-a), .42) 36%, rgba(var(--terr-a), .27) 70%, rgba(var(--terr-a), .22) 100%); }
+/* 필드 외곽선 — 축구 흰 선을 팀 글로우 색으로 물들인다 (하키는 아이스 경계라 아주 옅게) */
+.lb-terr-edge { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.lb-terr-halo { fill: none; stroke: rgba(var(--terr-h), .20); stroke-width: 18; stroke-linejoin: round; stroke-linecap: round; }
+.lb-terr-line { fill: none; stroke: rgba(var(--terr-h), .95); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.lb-terr-side.away .lb-terr-halo { stroke: rgba(var(--terr-a), .20); }
+.lb-terr-side.away .lb-terr-line { stroke: rgba(var(--terr-a), .95); }
+.lb-terr[data-sport="hockey"] .lb-terr-halo { stroke: rgba(255, 255, 255, .08); stroke-width: 10; }
+.lb-terr[data-sport="hockey"] .lb-terr-line { stroke: rgba(255, 255, 255, .30); stroke-width: 2.4; }
+.lb-terr[data-sport="hockey"] .lb-terr-side.away .lb-terr-halo { stroke: rgba(255, 255, 255, .08); }
+.lb-terr[data-sport="hockey"] .lb-terr-side.away .lb-terr-line { stroke: rgba(255, 255, 255, .30); }
+/* 경계선 · 중심 점 */
+.lb-terr-div { position: absolute; width: clamp(1px, .17cqw, 2.6px); border-radius: 999px; background: linear-gradient(180deg, rgba(233, 255, 248, 0) 0%, #E9FFF8 4%, #F4FFFB 96%, rgba(233, 255, 248, 0) 100%); box-shadow: 0 0 clamp(2px, .55cqw, 8px) rgba(var(--terr-h), .95), 0 0 clamp(6px, 1.5cqw, 20px) rgba(var(--terr-h), .55); transition: left 1.1s cubic-bezier(.22,1,.36,1), top 1.1s cubic-bezier(.22,1,.36,1), height 1.1s cubic-bezier(.22,1,.36,1), transform 1.1s cubic-bezier(.22,1,.36,1); }
+.lb-terr-dot { position: absolute; display: block; width: clamp(5.5px, .95cqw, 13px); height: clamp(5.5px, .95cqw, 13px); border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #E6FFF7 45%, rgba(var(--terr-h), .95) 100%); box-shadow: 0 0 0 clamp(2px, .5cqw, 7px) rgba(var(--terr-h), .22), 0 0 clamp(4px, 1cqw, 14px) clamp(1px, .2cqw, 3px) rgba(var(--terr-h), .85); transition: left 1.1s cubic-bezier(.22,1,.36,1), top 1.1s cubic-bezier(.22,1,.36,1); }
+/* 줄다리기 화살표 — 더 높은 % 쪽 꼬리가 더 길고, 두 화살촉이 경계선에서 맞선다 */
+.lb-terr-tug { position: absolute; height: 4.6cqw; transform: translateY(-50%); }
+.lb-tug-arrow { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; transition: width 1.1s cubic-bezier(.22,1,.36,1), left 1.1s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 1px 1.6px rgba(2, 10, 14, .82)) drop-shadow(0 0 5px rgba(var(--terr-h), .55)); }
+.lb-tug-arrow.away { filter: drop-shadow(0 1px 1.6px rgba(2, 10, 14, .82)) drop-shadow(0 0 5px rgba(var(--terr-a), .55)); }
+.lb-tug-arrow.home { left: 0; justify-content: flex-end; }
+.lb-tug-arrow.away { right: 0; justify-content: flex-start; }
+.lb-tug-shaft { flex: 1 1 0; min-width: 0; height: 1.4cqw; border-radius: 999px; }
+.lb-tug-arrow.home .lb-tug-shaft { background: linear-gradient(90deg, rgba(var(--terr-h), 0) 0%, rgba(var(--terr-h), .26) 24%, rgba(var(--terr-h), .72) 70%, rgba(var(--terr-h), .92) 100%); box-shadow: inset 0 .18cqw 0 rgba(236, 255, 250, .55), inset 0 -.18cqw 0 rgba(222, 255, 246, .42); }
+.lb-tug-arrow.away .lb-tug-shaft { background: linear-gradient(270deg, rgba(var(--terr-a), 0) 0%, rgba(var(--terr-a), .26) 24%, rgba(var(--terr-a), .72) 70%, rgba(var(--terr-a), .92) 100%); box-shadow: inset 0 .18cqw 0 rgba(255, 240, 230, .5), inset 0 -.18cqw 0 rgba(255, 228, 214, .4); }
+.lb-tug-head { flex: 0 0 auto; display: block; width: 3.9cqw; max-width: 100%; height: 3.5cqw; }
+.lb-tug-arrow.home .lb-tug-head { clip-path: polygon(0 0, 100% 50%, 0 100%); background: var(--terr-hg); }
+.lb-tug-arrow.away .lb-tug-head { clip-path: polygon(100% 0, 0 50%, 100% 100%); background: var(--terr-ag); }
+/* 하단 프로스티드 알약 — {homePct}%  ·  점유율/유효슈팅/페이스오프  ·  {awayPct}% */
+.lb-terr-pill { position: absolute; left: 50%; bottom: 19.3%; transform: translateX(-50%); display: flex; align-items: center; justify-content: space-between; gap: clamp(6px, 2.1cqw, 30px); min-width: 23.66%; padding: 0 clamp(8px, 1.6cqw, 22px); height: clamp(20px, 3.87cqw, 52px); box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(10, 18, 26, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(3, 9, 16, .45), inset 0 1px 0 rgba(255, 255, 255, .14); color: #F4F9FC; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lb-terr-pill .lb-tp { font-size: clamp(13px, 2.9cqw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1; color: #FFFFFF; }
+.lb-terr-pill .lb-tl { font-size: clamp(9px, 1.55cqw, 21px); font-weight: 600; letter-spacing: -.01em; line-height: 1; color: rgba(224, 234, 238, .82); }
+.lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tp.home { color: #7FE0F5; }
+.lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tp.away { color: #FF8A72; }
+.lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tl { color: rgba(228, 236, 244, .96); }
+@media (prefers-reduced-motion: reduce) {
+  .lb-terr-side, .lb-terr-glow, .lb-terr-div, .lb-terr-dot, .lb-tug-arrow { transition: none !important; }
+}
+
+
 /* 3) 컴팩트 점수 바 — 공식 엠블럼 · 팀명 · 큰 점수 · 빨간 상태 배지 · 관심 경기 종 */
 .lb-scorebar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2px 6px; padding: 5px 12px 8px; }
 .lb-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
