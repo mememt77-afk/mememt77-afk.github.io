@@ -4184,15 +4184,15 @@ html[data-theme="dark"] .ftl-row.is-red .ftl-badge { background: #E5484D; border
 .stat-sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 1px; font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--sub); }
 .stat-sub span { white-space: nowrap; }
 .up-card .bars { margin-top: 5px; }
-/* 카드 2 — 최근 5경기 흐름 */
+/* 카드 2 — 최근 10경기 흐름 (v3.3.36 — 승패 칩 10개 한 줄 정렬 · 좁은 화면에서도 칸이 줄어들어 넘침 0) */
 .form-blk + .form-blk { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .form-blk-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .form-blk-head img { width: 22px; height: 22px; object-fit: contain; flex: 0 0 auto; }
 .form-blk-head strong { font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .form-blk-head .rec { margin-left: auto; flex: 0 0 auto; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); white-space: nowrap; }
 .form-blk-head .rec b { color: var(--ink); font-weight: 800; }
-.up-card .fb-row { display: flex; gap: 6px; margin-top: 8px; }
-.up-card .fb-row .fb { width: 26px; height: 26px; border-radius: 50%; font-size: calc(11.5px * var(--fs, 1)); }
+.up-card .fb-row { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 28px)); gap: 5px; margin-top: 8px; justify-content: start; }
+.up-card .fb-row .fb { width: 100%; height: auto; max-width: 28px; aspect-ratio: 1 / 1; border-radius: 50%; font-size: calc(11.5px * var(--fs, 1)); }
 .f5 { margin-top: 6px; }
 .f5 li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: calc(12.5px * var(--fs, 1)); }
 .f5 li:first-child { border-top: none; }

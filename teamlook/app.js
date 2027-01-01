@@ -31,14 +31,14 @@ import {
 // v3.3.12 — 인앱 알림음·상단 캡슐 팝업·백그라운드 푸시는 종(관심 경기 state.subscribedMatches)을 켠 경기만 울린다 · 종 안 붙인 경기는 조용히 점수·시계만 갱신 · 전체 경기 알림(allLive) 예외 완전 제거
 // v3.3.31 — 종목별 똑똑한 실시간 알림: 농구는 점수마다 X(쿼터 종료·하프타임·연장 진입만) · 배구는 랠리마다 X(세트 종료·5세트 진입만) · 축구·하키·야구는 골·득점 + 퇴장·연장·하프타임·변수(last_cast) · 팝업에 쿼터·세트 점수 한 줄
 // v3.3.30 — 일정·상세 빈 날짜 탭 제거: 예정 경기가 1경기 이상 있는 날짜만 날짜 탭으로 표시(오늘·내일·D+2·D+3 … 동적) · 전체 탭 항상 유지 · 빈 날짜 페이지 0 · 홈 날짜 화살표 빈 기록 날짜 차단
-// v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목): 현재 순위·시즌 성적 → 최근 5경기 흐름 → 올 시즌 맞대결 → 양 팀 핵심 기록 리더 → 경기 환경·결장 → 예상 라인업(A안) → 출처 1줄 · 100% 사실 데이터(예측·확률 0건) · Worker v2.5.0
+// v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목): 현재 순위·시즌 성적 → 최근 경기 흐름 → 올 시즌 맞대결 → 양 팀 핵심 기록 리더 → 경기 환경·결장 → 예상 라인업(A안) → 출처 1줄 · 100% 사실 데이터(예측·확률 0건) · Worker v2.5.0
 // v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 stroke-width 2.6 · 크기 20/18px · 밝은 톤으로 강화
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · 최종 통계 team_stats 전부 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 배열 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
 // v3.3.33 — 잠금화면·백그라운드 알림 강화: Worker Push Urgency high 확대(쿼터·세트·주요·시작·종료) + SW 진동·무음 해제
 // v3.3.34 — 화면에서 데이터 출처 문구 전부 제거(뉴스 메뉴만 유지): (무료 … 원문 기준) · 데이터 출처 1줄 · ESPN 공개 API/원문 안내 · 부상자 출처 · PITCH/COURT 안내 무료·원문 문구 · 홈 하단 출처 문구
 // v3.3.35 — 예정 경기 '경기 정보' 하단에 자동 갱신 주기 안내 1줄(1시간마다 자동 갱신 · 예측·배당 미포함)
-// v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시 공개) · 전 종목 공통
+// v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시 공개 · 전 종목) · 예정 경기 최근 경기 흐름 5→10경기(전 종목 · 실제 N경기 표기 · Worker v2.6.3)
 const APP_VERSION = '3.3.36';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
@@ -7229,7 +7229,7 @@ function upcomingRankCardHtml(m) {
 }
 // ─────────────────────────────────────────────────────────────────────────────
 // v3.3.29 — 예정 경기 `경기 정보` 탭 (승인 시안 그대로 · 100% 사실 데이터 · 예측 0건)
-//   카드 순서: ① 현재 순위 · 시즌 성적 ② 최근 5경기 흐름 ③ 올 시즌 맞대결
+//   카드 순서: ① 현재 순위 · 시즌 성적 ② 최근 10경기 흐름 ③ 올 시즌 맞대결
 //              ④ 양 팀 핵심 기록 리더 ⑤ 경기 환경 · 결장 ⑥ 예상 라인업 ⑦ 최하단 출처 1줄
 //   데이터: Worker v2.5.0 `/detail/{id}` → detail.upcomingInfo (ESPN 공개 API · KBL/WKBL/KOVO 공식 공개 · 0원)
 //   없는 항목은 빈 박스 대신 1줄 정직 표기 — 예측·확률·배당·핸디·언오버·자체 평점 0건
@@ -7287,7 +7287,7 @@ function upStandingsCardHtml(m, info) {
     ${rowsHtml}
   </section>`;
 }
-// 카드 2 — 최근 5경기 흐름
+// 카드 2 — 최근 10경기 흐름 (v3.3.36 — 실제 경기 수 N경기 동적 표기 · 승패 칩 10개 한 줄 정렬)
 function upFormBlockHtml(side, f) {
   if (!f || !Array.isArray(f.events) || !f.events.length) return '';
   const ko = { W: '승', D: '무', L: '패' };
@@ -7299,18 +7299,21 @@ function upFormBlockHtml(side, f) {
     return `<li><span class="f5-d">${esc(dayTxt)}</span><span class="f5-op"><strong>${esc(e.opp || '')}</strong><em>${e.side === 'home' ? '홈' : '원정'}</em>${e.cup ? '<i class="f5-tag">컵</i>' : ''}</span><span class="f5-sc ${esc(cls)}">${esc(String(e.ts))}-${esc(String(e.os))}</span></li>`;
   }).join('');
   return `<div class="form-blk" data-testid="up-form-${side}">
-    <div class="form-blk-head">${f.logo ? `<img src="${esc(f.logo)}" alt="" loading="lazy">` : ''}<strong>${esc(f.name || '')}</strong><span class="rec">최근 5경기 <b>${esc(f.record || '')}</b></span></div>
-    <div class="fb-row">${badges}</div>
+    <div class="form-blk-head">${f.logo ? `<img src="${esc(f.logo)}" alt="" loading="lazy">` : ''}<strong>${esc(f.name || '')}</strong><span class="rec">최근 ${f.events.length}경기 <b>${esc(f.record || '')}</b></span></div>
+    <div class="fb-row" style="--n:${f.events.length}" data-count="${f.events.length}">${badges}</div>
     <ul class="f5">${rows}</ul>
   </div>`;
 }
 function upFormCardHtml(m, info) {
   const f = info && info.form;
+  const cntOf = (x) => (x && Array.isArray(x.events) ? x.events.length : 0);
+  const n = Math.max(cntOf(f && f.home), cntOf(f && f.away)) || 10;
+  const title = `최근 ${n}경기 흐름`;
   if (!f || (!upFormBlockHtml('home', f.home) && !upFormBlockHtml('away', f.away))) {
-    return upEmptyLineCardHtml('poll', '최근 5경기 흐름', '최근 경기 결과 미제공', 'up-card-form');
+    return upEmptyLineCardHtml('poll', '최근 10경기 흐름', '최근 경기 결과 미제공', 'up-card-form');
   }
   return `<section class="card mi-card up-card" data-testid="up-card-form">
-    ${upCardHead('poll', '최근 5경기 흐름', '최근 경기부터 · 공식 결과')}
+    ${upCardHead('poll', title, '최근 경기부터 · 공식 결과')}
     ${upFormBlockHtml('home', f.home)}${upFormBlockHtml('away', f.away)}
   </section>`;
 }
@@ -7439,11 +7442,13 @@ function upLineupSubOf(m, info) {
   if (!upLineupHasPlayers(m)) return '확정 라인업은 데이터 확인 시 공개';
   if (m.sport === 'football') return '직전 공식 경기 선발 11명 · A안';
   if (m.sport === 'hockey') return '확정 라인업 확인 전 · 직전 경기 선발 6명';
+  if (m.sport === 'volleyball') return '확정 라인업 확인 전 · 직전 경기 스타팅 6명';
   return '확정 라인업 확인 전 · 직전 경기 선발 5명';
 }
 function upcomingLineupRuleHtml(m, info) {
   if (!upLineupHasPlayers(m)) return '';
-  const n = m.sport === 'football' ? 11 : (m.sport === 'hockey' ? 6 : 5);
+  const n = m.sport === 'football' ? 11 : (m.sport === 'hockey' || m.sport === 'volleyball' ? 6 : 5);
+  if (m.sport === 'volleyball') return `<div class="lu-rule" data-testid="lineup-rule"><span class="mi-ico">${ico('info', 14)}</span><div><b>직전 공식 경기 스타팅 · 출전 세트 기록</b><span class="lu-txt">직전 공식 경기 스타팅 ${n}명을 그대로 A안으로 배치 · 확정 라인업은 데이터 확인 시 공개</span></div></div>`;
   return `<div class="lu-rule" data-testid="lineup-rule"><span class="mi-ico">${ico('info', 14)}</span><div><b>직전 공식 경기 선발 · 결장/징계 자동 반영</b><span class="lu-txt">직전 공식 경기 선발 ${n}명을 그대로 A안으로 배치 · 결장·징계가 확정되면 교체 1순위로 자동 대체 · 확정 라인업은 데이터 확인 시 공개</span></div></div>`;
 }
 // ⑦ 최하단 안내 1줄 (v3.3.34 — 데이터 출처 문구 제거 · v3.3.35 — 자동 갱신 주기 안내 추가)
