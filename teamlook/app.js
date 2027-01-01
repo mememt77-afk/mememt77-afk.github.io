@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.46';
+} from './data_source.js?v=3.3.47';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.46';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.47';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -42,7 +42,7 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.46';
+const APP_VERSION = '3.3.47';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -10201,13 +10201,11 @@ function lbPlanPlay(m, sim, info) {
     points = mem.playing.points;
     soft = mem.playing.soft;
   } else if (!mem.sig) {
-    play = 'first';
-    soft = true;
-    side = info.softSide;
-    points = info.softPoints;
+    // v3.3.47 — 첫 진입은 기준선만 기록한다. 입장 연출·가짜 GOAL 배지·is-pop 없음(0:0 경기에서도).
+    //   실제 득점 델타(mem.sig !== sig && dh>0 || da>0)가 생길 때만 play='score' 로 재생한다.
     mem.sig = sig;
     mem.prev = { home: big.home, away: big.away, setNo };
-    mem.playing = { side, points, soft: true, until: now + 1700 };
+    mem.playing = null;
   } else if (mem.sig !== sig) {
     const prev = mem.prev || { home: big.home, away: big.away, setNo };
     const dh = big.home - prev.home;
