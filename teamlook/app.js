@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.34';
+} from './data_source.js?v=3.3.35';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.34';
-import { teamKo } from './team_ko.js?v=3.3.34';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.35';
+import { teamKo } from './team_ko.js?v=3.3.35';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -37,7 +37,8 @@ import {
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
 // v3.3.33 — 잠금화면·백그라운드 알림 강화: Worker Push Urgency high 확대(쿼터·세트·주요·시작·종료) + SW 진동·무음 해제
 // v3.3.34 — 화면에서 데이터 출처 문구 전부 제거(뉴스 메뉴만 유지): (무료 … 원문 기준) · 데이터 출처 1줄 · ESPN 공개 API/원문 안내 · 부상자 출처 · PITCH/COURT 안내 무료·원문 문구 · 홈 하단 출처 문구
-const APP_VERSION = '3.3.34';
+// v3.3.35 — 예정 경기 '경기 정보' 하단에 자동 갱신 주기 안내 1줄(1시간마다 자동 갱신 · 예측·배당 미포함)
+const APP_VERSION = '3.3.35';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -7444,9 +7445,10 @@ function upcomingLineupRuleHtml(m, info) {
   const n = m.sport === 'football' ? 11 : (m.sport === 'hockey' ? 6 : 5);
   return `<div class="lu-rule" data-testid="lineup-rule"><span class="mi-ico">${ico('info', 14)}</span><div><b>직전 공식 경기 선발 · 결장/징계 자동 반영</b><span class="lu-txt">직전 공식 경기 선발 ${n}명을 그대로 A안으로 배치 · 결장·징계가 확정되면 교체 1순위로 자동 대체 · 확정 라인업은 경기 시작 약 1시간 전 공개</span></div></div>`;
 }
-// ⑦ 최하단 안내 1줄 (v3.3.34 — 데이터 출처 문구 제거)
+// ⑦ 최하단 안내 1줄 (v3.3.34 — 데이터 출처 문구 제거 · v3.3.35 — 자동 갱신 주기 안내 추가)
+const UP_FOOT_TEXT = '1시간마다 자동 갱신 · 예측·배당 미포함';
 function upSourceFootHtml(m, info) {
-  return `<footer class="src-foot" data-testid="up-source-foot">예측/배당/확률 미포함</footer>`;
+  return `<footer class="src-foot" data-testid="up-source-foot">${UP_FOOT_TEXT}</footer>`;
 }
 // v3.3.0 — 예정 경기 '경기 정보' 탭: 10항목 프리뷰 + H2H · 최근 폼 · 순위 · 경기장 · 날씨 · 부상자 · 예상 라인업
 function upcomingPreviewPanelHtml(m) {
@@ -7475,7 +7477,8 @@ function upcomingPreviewPanelHtml(m) {
       ${upcomingFormCardHtml(m)}
       ${upcomingRankCardHtml(m)}
       ${matchInfoEnvCardHtml(m)}
-      ${matchInfoLineupCardHtml(m)}`;
+      ${matchInfoLineupCardHtml(m)}
+      ${upSourceFootHtml(m, null)}`;
   }
   // 데모 데이터(실데이터 로드 실패 시에만): 기존 분석 카드 유지 (승부 예상 · 응원톡 없음)
   const h = TEAMS[m.homeId];
