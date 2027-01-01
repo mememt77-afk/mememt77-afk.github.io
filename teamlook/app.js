@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.49';
+} from './data_source.js?v=3.3.50';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.49';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.50';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -42,8 +42,8 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-// v3.3.49 — 경기 중 부상·부상 교체 시각을 `부상자 · 결장` 카드에 자동 연동(문자 중계 scoringLog 원문 · 전 종목)
-const APP_VERSION = '3.3.49';
+// v3.3.50 — 경기 중 부상 배지 구분: 교체 아웃까지 됐으면 '부상 교체'(빨강), 부상만 났으면 '부상 발생'(주황) (전 종목)
+const APP_VERSION = '3.3.50';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -13991,6 +13991,11 @@ function liveInjurySummary(row) {
   const moved = `${row.subOutTime ? `${row.subOutTime} ` : ''}교체 아웃${row.playerIn ? ` (${row.playerIn} 투입)` : ''}`;
   return `${a} · ${moved}`;
 }
+// v3.3.50 — 배지 구분: 교체 아웃까지 됐으면 '부상 교체'(빨강 · out), 부상만 났으면 '부상 발생'(주황 · doubt) (전 종목)
+function liveInjuryTag(row) {
+  const isSub = !!(row && (row.subOutTime || row.playerIn)) && !(row && row.verbatim);
+  return isSub ? { cls: 'out', text: '부상 교체' } : { cls: 'doubt', text: '부상 발생' };
+}
 function liveInjuriesFromLog(m, detail) {
   const d = detail || (m && m.id != null ? detailOf(m.id) : null);
   const log = d && Array.isArray(d.scoringLog) ? d.scoringLog : [];
@@ -14127,8 +14132,9 @@ function matchInfoEnvCardHtml(m) {
     .map((x) => {
       const teamName = liveInjTeam(x.side, x.teamText);
       const sum = liveInjurySummary(x);
+      const tag = liveInjuryTag(x);
       return `<li class="injury-row mi-inj-live-row" data-testid="mi-inj-live-row" data-side="${esc(x.side || '')}">
-        <div class="inj-top"><span class="inj-tag ${!x.verbatim && x.subOutTime ? 'out' : 'doubt'}">부상</span><strong>${esc(x.verbatim || x.name)}</strong>${teamName ? `<span class="inj-team">${esc(teamName)}</span>` : ''}</div>
+        <div class="inj-top"><span class="inj-tag ${tag.cls}" data-testid="mi-inj-live-tag">${tag.text}</span><strong>${esc(x.verbatim || x.name)}</strong>${teamName ? `<span class="inj-team">${esc(teamName)}</span>` : ''}</div>
         ${sum ? `<p class="inj-reason" data-testid="mi-inj-live-reason">${esc(sum)}</p>` : ''}
       </li>`;
     })
@@ -17777,6 +17783,8 @@ window.__teamlook = {
     return liveInjuriesFromLog(m, detail);
   },
   liveInjuriesSummaryProbe: (row) => liveInjurySummary(row),
+  // v3.3.50 — 부상 배지 구분(부상 교체 / 부상 발생) 검증용 (전 종목 · 순수 함수)
+  liveInjuryTagProbe: (row) => liveInjuryTag(row),
   // v3.3.48 — 실시간 영역 오버레이(축구 점유율 · 하키 유효슈팅/페이스오프) 검증용
   territoryInfo: (id) => { const mm = MATCH_MAP[id] || null; const mo = mm ? lbMomentumOf(mm) : null; return mo ? { pct: mo.pct, ht: mo.ht, at: mo.at, label: mo.label, src: mo.src, moves: LB_TERR_MEM[id] ? LB_TERR_MEM[id].moves || 0 : 0 } : null; },
   // v3.3.39 — 성우 구간별 클립 매핑 검증용 (순수 함수 · 재생 없음)

@@ -37,7 +37,8 @@
 // v3.3.47 — 경기 첫 진입 시 가짜 GOAL 배지·입장 연출 제거(기준선만 기록) (캐시 버전 갱신)
 // v3.3.48 — 축구 점유율·하키 유효슈팅 중계판 실시간 영역 오버레이(줄다리기 화살표·하단 알약) (캐시 버전 갱신)
 // v3.3.49 — 경기 중 부상·부상 교체 시각을 부상자·결장 카드에 자동 연동(문자 중계 원문 · 전 종목) (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.49';
+// v3.3.50 — 경기 중 부상 배지 구분: 부상 교체(빨강) / 부상 발생(주황) (전 종목) (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.50';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
