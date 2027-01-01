@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.36';
+} from './data_source.js?v=3.3.37';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.36';
-import { teamKo } from './team_ko.js?v=3.3.36';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.37';
+import { teamKo } from './team_ko.js?v=3.3.37';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -39,7 +39,8 @@ import {
 // v3.3.34 — 화면에서 데이터 출처 문구 전부 제거(뉴스 메뉴만 유지): (무료 … 원문 기준) · 데이터 출처 1줄 · ESPN 공개 API/원문 안내 · 부상자 출처 · PITCH/COURT 안내 무료·원문 문구 · 홈 하단 출처 문구
 // v3.3.35 — 예정 경기 '경기 정보' 하단에 자동 갱신 주기 안내 1줄(1시간마다 자동 갱신 · 예측·배당 미포함)
 // v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시 공개 · 전 종목) · 예정 경기 최근 경기 흐름 5→10경기(전 종목 · 실제 N경기 표기 · Worker v2.6.3)
-const APP_VERSION = '3.3.36';
+// v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
+const APP_VERSION = '3.3.37';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2875,6 +2876,20 @@ function livePeriodBreakdown(m, upto) {
   }).join(' / ');
   return text.length > 96 ? '' : text;
 }
+// v3.3.37 — 방금 끝난 구간 1개의 점수만(예: 농구 3Q `23-29` · 하키 1P `2-1` · 배구 2세트 `25-21`) — 그 구간 점수가 없으면 ''
+function livePeriodScore(m, idx) {
+  const p = m && m.periods;
+  if (!p || typeof p !== 'object' || !Array.isArray(p.home) || !Array.isArray(p.away)) return '';
+  const i = Number(idx);
+  if (!Number.isFinite(i) || i < 0 || i >= p.home.length || i >= p.away.length) return '';
+  const hv = p.home[i];
+  const av = p.away[i];
+  if (hv === null || hv === undefined || av === null || av === undefined) return '';
+  const h = Number(hv);
+  const a = Number(av);
+  if (!Number.isFinite(h) || !Number.isFinite(a)) return '';
+  return `${h}-${a}`;
+}
 function detectLiveChanges(matches) {
   const next = {};
   for (const m of matches || []) if (m && m.id) next[m.id] = liveSnapOf(m);
@@ -2912,12 +2927,11 @@ function detectLiveChanges(matches) {
       const clock = liveClockStr(m);
       const pushGoal = (ev) => out.push({ type: 'score', key: 'goal', matchId: m.id, sport, icon: 'soundOn', ...ev });
       if ((ps === 'upcoming' || ps === 'live') && ns === 'finished') {
-        // v3.3.14 — 배구·농구·야구는 무승부가 없다 → 동점 종료(예: 잘못된 0:0)에 '무'를 붙이지 않는다
-        const res = nh > na ? '홈승' : nh < na ? '홈패' : (sport === 'football' ? '무' : '');
-        // v3.3.31 — 농구·배구 종료 팝업에는 쿼터·세트 점수를 함께(있으면)
-        const bd = (sport === 'basketball' || sport === 'volleyball') ? livePeriodBreakdown(m, 0) : '';
-        const body = `${res ? `경기 종료 · ${res}` : '경기 종료'}${bd ? ` · ${bd}` : ''}`;
-        out.push({ type: 'finish', key: 'end', matchId: m.id, sport, kind: 'finish', title: `${shortHome} ${nh} : ${na} ${shortAway}`, body, text: `${home} ${nh} : ${na} ${away} 경기 종료${res ? ` (${res})` : ''}${bd ? ` · ${bd}` : ''}`, icon: 'flag' });
+        // v3.3.37 — 경기 종료 팝업은 최종 점수 + 누구 승(축구 무승부)만 · 쿼터·세트별 점수 나열 금지
+        //   배구·농구·야구는 무승부가 없다 → 동점 종료(예: 잘못된 0:0)에 승자 표기를 붙이지 않는다
+        const res = nh > na ? `${shortHome} 승` : nh < na ? `${shortAway} 승` : (sport === 'football' ? '무승부' : '');
+        const line = `${shortHome} ${nh}:${na} ${shortAway}${res ? ` (${res})` : ''}`;
+        out.push({ type: 'finish', key: 'end', matchId: m.id, sport, kind: 'finish', title: '경기 종료', body: line, text: `경기 종료 · ${line}`, icon: 'flag' });
         continue;
       }
       if (ps === 'upcoming' && ns === 'live') {
@@ -2936,9 +2950,9 @@ function detectLiveChanges(matches) {
         const pp = p.per || ''; const np = cur.per || '';
         if (np && np !== pp) {
           if ((np === 'HT' && pp !== 'HT') || (pp === '1H' && np === '2H')) {
-            pushGoal({ kind: 'halftime', kicker: '하프타임', title: `하프타임 · ${sc}`, body: teamLine, text: `${teamLine} 하프타임 (${sc})` });
+            pushGoal({ kind: 'halftime', kicker: '하프타임', title: '하프타임', body: `${shortHome} ${nh}:${na} ${shortAway}`, text: `하프타임 · ${shortHome} ${nh}:${na} ${shortAway}` });
           } else if (np === 'ET' && pp !== 'ET') {
-            pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: teamLine, text: `${teamLine} 연장 진입 (${sc})` });
+            pushGoal({ kind: 'ot', kicker: '연장', title: '연장 돌입', body: `${shortHome} ${nh}:${na} ${shortAway}`, text: `연장 돌입 · ${shortHome} ${nh}:${na} ${shortAway}` });
           }
         }
         const pr = String(p.red || '0:0').split(':').map((x) => Number(x) || 0);
@@ -2955,13 +2969,13 @@ function detectLiveChanges(matches) {
         const tr = hockeyTransition(pp, np);
         if (tr) {
           if (tr.so) {
-            pushGoal({ kind: 'so', kicker: '승부차기', title: `승부차기 진입 · ${sc}`, body: teamLine, text: `${teamLine} 승부차기 진입 (${sc})` });
+            pushGoal({ kind: 'so', kicker: '승부차기', title: '승부차기 돌입', body: `${shortHome} ${nh}:${na} ${shortAway}`, text: `승부차기 돌입 · ${shortHome} ${nh}:${na} ${shortAway}` });
           } else if (tr.ot) {
-            const prevLab = String(pp || '').replace(/E$/, '');
-            pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: prevLab ? `${prevLab} 종료 · ${teamLine}` : teamLine, text: `${teamLine} 연장 진입 (${sc})` });
+            pushGoal({ kind: 'ot', kicker: '연장', title: '연장 돌입', body: `${shortHome} ${nh}:${na} ${shortAway}`, text: `연장 돌입 · ${shortHome} ${nh}:${na} ${shortAway}` });
           } else if (tr.ended) {
-            const bd = livePeriodBreakdown(m, tr.ended);
-            pushGoal({ kind: 'qend', kicker: '피리어드 종료', title: bd ? `${tr.ended}P 종료` : `${tr.ended}P 종료 · ${sc}`, body: bd || teamLine, text: `${teamLine} ${tr.ended}P 종료 ${bd || sc}` });
+            // v3.3.37 — 방금 끝난 그 피리어드 점수 1개만
+            const seg = livePeriodScore(m, tr.ended - 1);
+            pushGoal({ kind: 'qend', kicker: '피리어드 종료', title: `${tr.ended}P 종료`, body: `${seg ? `${seg} · ` : ''}${shortHome} ${nh}:${na} ${shortAway}`, text: `${tr.ended}P 종료 · ${seg ? `${seg} · ` : ''}${shortHome} ${nh}:${na} ${shortAway}` });
           }
         }
       } else if (sport === 'baseball') {
@@ -2973,18 +2987,19 @@ function detectLiveChanges(matches) {
         const pp = p.per || ''; const np = cur.per || '';
         const tr = bkbTransition(pp, np);
         if (tr) {
+          const scoreLine = `${shortHome} ${nh}:${na} ${shortAway}`;
           if (tr.ot) {
-            const bd = livePeriodBreakdown(m, 4);
-            const parts = [];
-            if (pp === 'Q4') parts.push('4Q 종료');
-            if (bd) parts.push(bd);
-            pushGoal({ kind: 'ot', kicker: '연장', title: `연장 진입 · ${sc}`, body: parts.join(' · ') || teamLine, text: `${teamLine} 연장 진입 (${sc})${bd ? ` · ${bd}` : ''}` });
+            pushGoal({ kind: 'ot', kicker: '연장', title: '연장 돌입', body: scoreLine, text: `연장 돌입 · ${scoreLine}` });
           } else if (tr.ended === 2) {
-            const bd = livePeriodBreakdown(m, 2);
-            pushGoal({ kind: 'halftime', kicker: '하프타임', title: bd ? '2Q 종료 (하프타임)' : `하프타임 · ${sc}`, body: bd || teamLine, text: `${teamLine} 2Q 종료 (하프타임) ${bd || sc}` });
+            // v3.3.37 — 방금 끝난 2Q 점수 1개만
+            const seg = livePeriodScore(m, 1);
+            const tail = `${seg ? `${seg} · ` : ''}${scoreLine}`;
+            pushGoal({ kind: 'halftime', kicker: '하프타임', title: '2Q 종료 (하프타임)', body: tail, text: `2Q 종료 (하프타임) · ${tail}` });
           } else if (tr.ended === 1 || tr.ended === 3 || tr.ended === 4) {
-            const bd = livePeriodBreakdown(m, tr.ended);
-            pushGoal({ kind: 'qend', kicker: '쿼터 종료', title: bd ? `${tr.ended}Q 종료` : `${tr.ended}Q 종료 · ${sc}`, body: bd || teamLine, text: `${teamLine} ${tr.ended}Q 종료 ${bd || sc}` });
+            // v3.3.37 — 방금 끝난 그 쿼터 점수 1개만
+            const seg = livePeriodScore(m, tr.ended - 1);
+            const tail = `${seg ? `${seg} · ` : ''}${scoreLine}`;
+            pushGoal({ kind: 'qend', kicker: '쿼터 종료', title: `${tr.ended}Q 종료`, body: tail, text: `${tr.ended}Q 종료 · ${tail}` });
           }
         }
       } else if (sport === 'volleyball') {
@@ -2992,23 +3007,30 @@ function detectLiveChanges(matches) {
         const gained = (nh + na) > ((Number(p.home) || 0) + (Number(p.away) || 0));
         const prevSetNo = Number(p.setNo) || 0;
         const curSetNo = Number(cur.setNo) || 0;
+        const scoreLine = `${shortHome} ${nh}:${na} ${shortAway}`;
+        const finalSetPush = () => {
+          // v3.3.37 — 4세트(파이널 세트 진입) 종료 · 그 세트 점수 1개만
+          const seg = livePeriodScore(m, 3);
+          const tail = `${seg ? `${seg} · ` : ''}${scoreLine}`;
+          pushGoal({ kind: 'set5', kicker: '세트 종료', title: '4세트 종료 (파이널 세트)', body: tail, text: `4세트 종료 (파이널 세트) · ${tail}` });
+        };
         if (setsChanged && gained) {
           const ended = (prevSetNo >= 1 && prevSetNo <= 5) ? prevSetNo : Math.min(5, nh + na);
           if (nh === 2 && na === 2) {
             if (!LIVE_WATCH.set5Seen[m.id]) {
               LIVE_WATCH.set5Seen[m.id] = nowMs;
-              const bd = livePeriodBreakdown(m, 4);
-              pushGoal({ kind: 'set5', kicker: '5세트 진입', title: `5세트 진입 · ${sc}`, body: bd ? `4세트 종료 · ${bd}` : teamLine, text: `${teamLine} 5세트 진입 (${sc})${bd ? ` · 4세트 종료 · ${bd}` : ''}` });
+              finalSetPush();
             }
           } else {
-            const bd = livePeriodBreakdown(m, ended);
-            pushGoal({ kind: 'setend', kicker: '세트 종료', title: `${ended}세트 종료 · ${sc}`, body: bd || teamLine, text: `${teamLine} ${ended}세트 종료 (${sc})${bd ? ` · ${bd}` : ''}` });
+            // v3.3.37 — 방금 끝난 그 세트의 점수 1개만
+            const seg = livePeriodScore(m, ended - 1);
+            const tail = `${seg ? `${seg} · ` : ''}${scoreLine}`;
+            pushGoal({ kind: 'setend', kicker: '세트 종료', title: `${ended}세트 종료`, body: tail, text: `${ended}세트 종료 · ${tail}` });
           }
         } else if (!setsChanged && curSetNo === 5 && prevSetNo && prevSetNo !== 5 && nh === 2 && na === 2) {
           if (!LIVE_WATCH.set5Seen[m.id]) {
             LIVE_WATCH.set5Seen[m.id] = nowMs;
-            const bd = livePeriodBreakdown(m, 4);
-            pushGoal({ kind: 'set5', kicker: '5세트 진입', title: `5세트 진입 · ${sc}`, body: bd ? `4세트 종료 · ${bd}` : teamLine, text: `${teamLine} 5세트 진입 (${sc})` });
+            finalSetPush();
           }
         }
       }

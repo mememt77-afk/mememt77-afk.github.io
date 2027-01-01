@@ -22,9 +22,10 @@
 // v3.3.32 — 알림음 「골 팡파르」 설명에서 음표 표기(C5→E5→G5→C6) 제거 · 성우 알림음 3종(열혈 캐스터·차분한 아나운서·유쾌한 아재) MP3 18개 프리캐시 추가 (캐시 버전 갱신)
 // v3.3.33 — 잠금화면·백그라운드 푸시 강화: silent: false 명시 · 점수·쿼터·세트·주요 이벤트·경기 종료는 강한 진동 [180, 60, 120] (캐시 버전 갱신)
 // v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시) (캐시 버전 갱신)
+// v3.3.37 — 알림 제목 중복 제거([팀룩 스포츠] 팀룩 스포츠 → 팀룩 스포츠 1회) (캐시 버전 갱신)
 // v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목 · 사실 데이터 카드 6장 + 출처 1줄) (캐시 버전 갱신)
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱+퍽 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.36';
+const CACHE_VERSION = 'teamlook-app-v3.3.37';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -141,9 +142,10 @@ self.addEventListener('push', (event) => {
     try { data = { title: '팀룩 스포츠', body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
   }
   if (!data || typeof data !== 'object') data = {};
-  // v3.3.0 — 알림 제목 맨 앞에 [팀룩 스포츠] 고정 표기 (예: [팀룩 스포츠] 덴버 vs 미네소타)
-  const rawTitle = String(data.title || '팀룩 스포츠');
-  const title = rawTitle.indexOf('[팀룩 스포츠]') === 0 ? rawTitle : `[팀룩 스포츠] ${rawTitle}`;
+  // v3.3.37 — 제목 중복 제거: Worker 가 보낸 `팀룩 스포츠`(또는 `[팀룩 스포츠] …`)를 그대로 쓰고 브랜드명을 두 번 붙이지 않는다
+  //   (예: 팀룩 스포츠 · [팀룩 스포츠] 경기시작 30분전)
+  const rawTitle = String(data.title || '').trim().replace(/^\[팀룩 스포츠\]\s*/, '');
+  const title = !rawTitle || rawTitle === '팀룩 스포츠' ? '팀룩 스포츠' : `[팀룩 스포츠] ${rawTitle}`;
   const body = String(data.body || '');
   const scope = self.registration.scope;
   const icon = new URL('./icons/icon-192.png', scope).href;
