@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T21:41:26Z",
+ "updatedAt": "2027-01-01T02:21:37Z",
  "sources": {
   "news": "Google News KR RSS",
   "highlight": "YouTube 공식 채널 RSS",
@@ -9,8 +9,8 @@
   "news": 40,
   "highlight": 12,
   "total": 52,
-  "newsWithImage": 34,
-  "newsFallbackImage": 6,
+  "newsWithImage": 32,
+  "newsFallbackImage": 8,
   "bySport": {
    "football": {
     "news": 8,
@@ -36,92 +36,92 @@
  },
  "items": [
   {
-   "id": "news-dcb0ff34eb",
+   "id": "news-7d83ea2405",
    "sport": "football",
    "type": "news",
-   "title": "'대전·전북·울산·서울 밖에 없다' 수원삼성·대구보다 돈 많이 쓴 구단 단 4팀...무서운 승격팀들이 온다",
-   "source": "미주중앙일보",
-   "publishedAt": "2026-12-31T21:14:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9IR2gyTWFkVTlTWTJ6UHQ2S1otVGlnSERCeUgybWhnaU1LSW9lMk8zS19FLVZVTkxIRTJWRUFNNEt4SFU1anlJUEJGaVNYZ3pISFI5NHlLUFhVU3BPdEwwbDNn?oc=5",
+   "title": "대전하나시티즌, K리그 영플 후보 문민서 영입",
+   "source": "톱스타뉴스",
+   "publishedAt": "2027-01-01T02:07:51Z",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5sbDVmemlrWGR6OTR6U0V0SktZUXoyRlpEXzNTMllxUnhzdzB5T1ZlMFp2TlBqYk5rV2FFWlV2VTN5TkVSdFNweHo2bE9LYmJBUjVfbGw5cDFzbnZSSFVLNUVVWHZKYm5JYWwzUmxfdDdlZw?oc=5",
    "summary": "",
-   "image": "https://www.koreadaily.com/data/photo/thumbnail/2027/01/01/87c410c0-af09-42ff-bb13-80edaaab31c1.jpg"
+   "image": "https://cdn.topstarnews.net/news/photo/202701/16315935_2134186_743_crop.jpg"
   },
   {
-   "id": "news-eca1448c0e",
+   "id": "news-a095bd30a9",
    "sport": "football",
    "type": "news",
-   "title": "K리그1 우승팀 서울 대전보다 66억 덜썼다",
-   "source": "국민일보",
-   "publishedAt": "2026-12-31T15:38:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE44enNKRjMxWC15Z1hLb1RsajltUWZWMFhIVzA4Mi1GMmNFNW1GR1BBcWNsSWJ0RTlEV3NyTm8tWXAzbVd5dDVkWlFfT201ZGlGSEhNVFlWX0M?oc=5",
+   "title": "K리그1 대전, 광주 중원 누빈 문민서 영입",
+   "source": "연합뉴스",
+   "publishedAt": "2027-01-01T01:58:53Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5VVm5aY2JFSmpxZVdpWWRJLTlYLVk3a29PMTRsUTRnclBqMi14ZXNsaTdsNGNnMUQweks0aGhtSmdRQndsQ0pIQmFTUDRXZnhQQ2lRYmNxN190d03SAWBBVV95cUxQc25kRDdEM2ZSWGxzeEpFM2dRNGNqRElQang0MXo3anB6VkxKbmE3ZlBHd0dkMUhUeEZaampVcWxBUWpKME4xcUh0VHFPb1FCUFo5VEJkY25RWWt6OFlVd2k?oc=5",
    "summary": "",
-   "image": "https://3f3bm4nnaefgwrtq8izg16625.edge.naverncp.com/data2/content/image/2026/12/31/.cache/512/20261231501657.jpg"
+   "image": "https://img7.yna.co.kr/etc/inner/KR/2027/01/01/AKR20270101034700007_01_i_P4.jpg"
   },
   {
-   "id": "news-827083ef9e",
+   "id": "news-adf2ecce39",
    "sport": "football",
    "type": "news",
-   "title": "K리그1 부천, 안재준 재영입…서울, ’작은 거인’ 김현욱 품어",
-   "source": "연합뉴스TV",
-   "publishedAt": "2026-12-31T12:56:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5JNndiUzV5QktqTkRaNXE4TXgxZEtXNTVYRmVtTkhvRjB4MlkxLW1PNVJ0SV9odEhOdFdDTUx2U0I3cDd6ZlQ5dXhFc0hzR1h5ZXpsRGNBbEozTl9LSUNVVm5vVkZSWHM?oc=5",
+   "title": "[오피셜] 우승 노리는 대전, K리그 대표 영건 문민서 영입...\"대전과 새로운 시작 함께 해 영광\"",
+   "source": "인터풋볼",
+   "publishedAt": "2027-01-01T01:53:43Z",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9LTjZYWHltX1gzWWF4SllxYk4zWE1zMnVkSV9oTEFQWVRYdjIyZHpxTC0yRjViUGt2aXZranlhUVVlR2EtNFVKakZEOWVkdTgyMFUyRm15Tl9WNndVS1Y0OUcyc2o2TDQ5SEJjLW15M3NCc3hH?oc=5",
    "summary": "",
-   "image": "https://media.yonhapnewstv.co.kr/article/AKR/20261231/AKR20261231215618oLb_02_i.jpg"
+   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202701/701909_839183_5238_v150.jpg"
   },
   {
-   "id": "news-258b88ec92",
+   "id": "news-a50fc6a083",
    "sport": "football",
    "type": "news",
-   "title": "울산, 호주 국대 감독 출신 포포비치 선임...K리그1 외인 사령탑 4명",
-   "source": "중앙일보",
-   "publishedAt": "2026-12-31T12:55:14Z",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFA3M3h3bm9EYUhkdG1uQ0pkUmhuS1dMdjF6TEtaaDB6OTNfOXUxY0R5VGh3cXhKY0NGdzBrQVRON2xPSDRrcjJZZFowMlhhMl8xWktjRUNB?oc=5",
+   "title": "배정한 SK에너지 부문장, K리그1 제주 SK 새 대표이사 선임",
+   "source": "톱스타뉴스",
+   "publishedAt": "2027-01-01T01:42:33Z",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1FYm5vYUdUTmI0cENrVm1MMVhlRmtWZU5fQWo2ZllrYmY0d0V1Y0hmVUNUOFBBSFIxVFAxRjBEOC05SnZlaWRXNmItZGx2OS02OUItUzZXTnVTV2dGQ21XVkhnSjRPT1huaUhLVVVVSFNndw?oc=5",
    "summary": "",
-   "image": "https://pds.joongang.co.kr/news/component/htmlphoto_mmdata/202612/31/7de2c9d9-b657-4048-a5a6-666c777551e8.jpg"
+   "image": "https://cdn.topstarnews.net/news/photo/202701/16315921_2134164_4225_crop.jpg"
   },
   {
-   "id": "news-3f1a858189",
+   "id": "news-a0dc08070f",
    "sport": "football",
    "type": "news",
-   "title": "[오피셜] 160cm 작은 체구에 담긴 232경기 내공…FC서울 'K리그 베테랑' 김현욱 영입",
-   "source": "네이트",
-   "publishedAt": "2026-12-31T12:36:00Z",
-   "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5qaDJ1bHZybjd3cDJEdXdPcnVFdjA1V2JjLWcwdFplaXo0TzdmTmFuUFcwV2hTUDFacFJ6amdQRWNNLXVvS1g4RmZYczM2dWpuVl9OczVlUDN5Qmx6OV9JcnJ0M1BseFQxM3ZXREVLekVPRlN3WnZ6Qw?oc=5",
+   "title": "K리그1 제주 대표이사에 배정한 SK에너지 부문장 선임",
+   "source": "연합뉴스",
+   "publishedAt": "2027-01-01T01:34:35Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80MGpMU1VXYjdRTFRCT1d6clRBN2hfVW1uX3p1bjg1cmpMdFdyOFcxZkZwSHlkcWhHc21Oay13c1Y1RThTcW8wQV9oNmVNS2t5WmRodDV1WEpTU03SAWBBVV95cUxNN1F2dkYwcHhQOUpkSVM4em9WZTJVTFNVdnhfcTBCR0NsZC1fMjRINGRRdFBCcGp1NlJ6UGhaLTRaakFjQnZWTUw4QW5VOERKampfQkFpdW1YMktPekNFS0s?oc=5",
    "summary": "",
-   "image": "https://news.nateimg.co.kr/orgImg/hs/2026/12/31/26c07ef4-4561-4c1a-ae6e-316e92673152.jpg"
+   "image": "https://img9.yna.co.kr/etc/inner/KR/2027/01/01/AKR20270101033000007_01_i_P4.jpg"
   },
   {
-   "id": "news-bedb44f5e5",
+   "id": "news-1fb2af5d0d",
    "sport": "football",
    "type": "news",
-   "title": "‘대전보다 66억 덜 쓰고 우승’ FC서울…연봉킹은 세징야 20억 5천",
-   "source": "제민일보",
-   "publishedAt": "2026-12-31T12:06:10Z",
-   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBjZ1Zwek5yMU8zeWk5Tnl0cWI3NjJNTmtoRDU5azZtcnNPNXdaSGFfTG9NUEdpVTdENnpyWEYwM1QyWURyNktRc2JPazZ3a1NENnFBT2Ezc21ZVEluZUhmN0xvR0RiMzA?oc=5",
+   "title": "K리그1 강원, 195㎝ 크로아티아 중앙수비수 마트코 영입",
+   "source": "연합뉴스",
+   "publishedAt": "2027-01-01T01:20:03Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBWblFLeUtKRUsydVBfNW5jbnlBczJRZDBsUjR2djluck8wZVZ5YXBWRndRNnFIQUlFaWx5cHBHc0JaZU9EOWJZZnFjRFdNa2xkTU5KRmhSZTRqRFnSAWBBVV95cUxOWUZjNzZKNktiV1lYZ0ZSUEtqVTlaMkxMTXhnd1p1c0ZFMGY5R1EwU19sakpqenFiYy1SUnlCU1VqVHNQTGVrYVBoMTFlTlVJN2dLQy1PWUN5UzBSa0l3X2I?oc=5",
    "summary": "",
-   "image": "https://cdn.jemin.com/news/thumbnail/202612/856578_444753_412_v150.jpg"
+   "image": "https://img0.yna.co.kr/etc/inner/KR/2027/01/01/AKR20270101032000007_01_i_P4.jpg"
   },
   {
-   "id": "news-809f9d87e4",
+   "id": "news-a5f27ee31a",
    "sport": "football",
    "type": "news",
-   "title": "울산, 호주 대표팀 출신 포포비치 감독 선임…K리그1 외국인 사령탑 4명",
-   "source": "SBS 뉴스",
-   "publishedAt": "2026-12-31T11:23:02Z",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNUFdidktHMzhIRkxwQklVandhS2tCT0U3ZEhnbkRNNzNaZ1R0SWF6b0tHVXBDMWRGU3VRSjhJOXhWcHNYVHEwSjhlUEFZVWE0LWZhUHBRakdRM0V5dlVUODZITmRZenZpY2NwR3FEcHY0b3BJbjN6MTFnY1pjQnd6cUlKZWQ3R3VuV29XYURpTQ?oc=5",
+   "title": "[단독] ‘K리그1 챔피언 등극’ 서울의 공격 보강→이건희 영입, ‘새로운 시즌 화력 강화 착수’",
+   "source": "Goal.com",
+   "publishedAt": "2027-01-01T01:12:10Z",
+   "url": "https://news.google.com/rss/articles/CBMi6ghBVV95cUxOU3RzcGVhcWZFdGZ4VFl3QnJpNTdvSENfekd2eTg1LVU2RjQ4M0dOeFRYN2Ffdk4zaVhpUTdUcFNhaWFIMnpxZm5iY0xvSHYwV0JRd0xqbUEtajk0NldtbHRsSmMzMHdIU3F0UVhIT1hZTGQyZ2VVSW5vUnNzSjE3dUQ3ZV9PMG1obDl6MWhLZ3NlRUw3eDM4OTNOaUtxMlBTT0E1WnJUbTNlNHVmaHpLeF9QNmNZczE3VFd5cXljY1NrQ0g3dnUzNGEyMU1MLTJlUjJ2NU1UdHRoeXNBNGFOd1RRNmotR3l6dTRUUHpaenpndGd5NGx4RVcydXlhT2J3NjNMc3Y1N1Z0VlVkbVFCNnBVUUROTlBQdUdXb1VOUnVBclFwMG9rYkFlWDRqNXlVMDg3SzlGWjZfLW1tbGROWTJoaHVEZFlhRVhtTW4zLW1QSm5wcVFQeTd2WUMtblhVNHNwOVFoOHdyU3dGbkEyZ3I2NVo5dkFFT3I2dFItajhURzlpaVhtb1JNaUVGR3ZQM0hRX0QybDd3cVJzME1aRlA4NjVEeGRULUp4NEtHdkJjVHY5djBxb05EN2p1cGNud0NWc2pUTWZEVnkzelhwN202NVlFSWo4dVQ4UVhkV0RFSFdHRlJrOG5ENm9JS2EzTENOTkFWamFMa3F6N2JRNnVQMWZOLVhZeGdmUDhabnZNNG8xWXJ5bVpublBtdms4N1JnV1dzcmhTTHplQ01DMklCQ29TTVJOdV9VU3dkdnhhYkFodnZBb0w0VWJzVGY2Ymx6Mm9tZHBCRmhBR0xLSVUwLW9DR2REYld1d3JsRWVwSjRVRXItYUU5TW5acl9UQUdrdWZ0a2dJN0N0VmhCVmR1M1FwUWU3YzhpNDFBemFFNEYyTlpPNlYwSEd3MDJqR3lYZE05dXFyTHRHT0dvMnRuYkRKSEJzdFN4LVZjRTVnUW41NWJHbjJtX24wcUJGTTg2QW9YWnZIb1U1dXlpTS1SN1Q4V1lpb3g2SFZPQXRxVWVBVkpacXhxb0I2Y2xEVjBuYlVEeFU1b1hWWUhiekhhMTdCd1BJVW80TXRJbDV2Q256dUk2YjhDb1hrM01lS09TZ1p6bzkyLWFWZ2ZCVkNROUtNb09MMU4tRVF5dUlsU3d3RXhKOERvY3M4SFBxbUNvcmtRbTBjOXRmQ2tFTC1sM2w5U2dUT2h0VU9zNXBWeklaQkZzbWtvNHNpRUQ1bEc3Z2hiU0NRRzBfTG1wUjVGSHFNUlJNd0lzY1p5TXloeEQ1MjZyREpwSFVSZGNEUjBUSEMtaW9KT0k0bFVZY3JjOEl0TDd1RGdjbEVPZlkwNHdaa1E1U3l5SmxSeU9ZNmlMbFpCTmhNNzdCVFdjYkk5TFpmMDJ1VGVac0lSZTl1bk14V1lNRV9MaGVJZk84XzJha1FNWlE5TFNYbDVUQnhzMTBFQ2QxcEJHVXVRa1JPZ0dyWkJQT0l1eE82dU9YakhOcE5kVHBrQQ?oc=5",
    "summary": "",
-   "image": "https://img.sbs.co.kr/newimg/news/20261231/202255382_1280.jpg"
+   "image": "https://assets.goal.com/images/v3/blt79f14e60291cf087/h67748.jpg"
   },
   {
-   "id": "news-e6317357e5",
+   "id": "news-6ff018bafb",
    "sport": "football",
    "type": "news",
-   "title": "울산, 호주대표팀 이끈 포포비치 영입…K리그1, 외인 사령탑 4명으로",
-   "source": "한겨레",
-   "publishedAt": "2026-12-31T11:19:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5DZHNBWVhYV0VoZElyRWdBNVFNd1UydnlwZE5zVGlkOEtuSDlhZVRPWTVkMTByaHFTQ0JqSU0wV1lPR0UwLWpiRjBQOXFiQ0o2Z1kwYjFYaXp0R0wwVTVNN2piakQ?oc=5",
+   "title": "[오피셜] 서울 이랜드 ‘K리그2 최다 클린시트’ 베테랑 GK 구상민 영입",
+   "source": "스포츠경향",
+   "publishedAt": "2027-01-01T01:09:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1ncUdsWUxFVzl6eFZGeHh1ZFlqZGpyMHRSdWlfaTZxRFN6azNnN1IxTGVDSmRfU05Jbm5Ob3dZT2NKUDRmNlVJcmRQdEtDb3FzUTdZQTZ4OUlhTkNIdGfSAWNBVV95cUxNbnBzMDRmYmdYanl5UzF0Rl9qa052aEFBMDRCSmJydzZPOXFlbDlIeDJySmJ4UThRTllnQmZCRWRfdEJRaEpuTEYtdFZFcXNoeE5wUExJYnE2QklJSXctR01pRzg?oc=5",
    "summary": "",
-   "image": "https://flexible.img.hani.co.kr/flexible/normal/600/750/imgdb/original/2026/1231/20261231502913.webp"
+   "image": "https://images.khan.co.kr/article/2027/01/01/news-p.v1.20270101.166c6029ee434c798403ddf5e8a3fd99_P1.png"
   },
   {
    "id": "hl-FidO4tU92a4",
@@ -283,6 +283,17 @@
    "image": ""
   },
   {
+   "id": "news-43c048f38e",
+   "sport": "volleyball",
+   "type": "news",
+   "title": "女배구 '전설' 황연주, 정든 코트와 작별…22시즌 여정 마침표",
+   "source": "뉴시스",
+   "publishedAt": "2026-12-31T13:02:47Z",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9zdHdKQ3JWcTBpS0FrUTM0MTdsZHRlOC1ZS2tpd0NmS09XSS13ZElGbjlBUTY0WXNlMFRpN1RTSWJEZlYwMUVWT2hINzRDcEdBazdod0wzclJGckZfclRmONIBeEFVX3lxTE94R1BMZVdBSUdxMEh5MjEyU0pDalVVYXBXWEwzTFAxTFVkQTBPSS16ajF5a2ZORkxfZ3lWQlBZdC1FUGYtUWJNZl9XNElGSl9EVklRYmV1aXpaMkswcXpPQWNDV0FDdG5DWnBRcWVqUmVhYU9Ud1FvUA?oc=5",
+   "summary": "",
+   "image": "https://img1.newsis.com/2026/12/31/NISI20261231_0002339075_web.jpg"
+  },
+  {
    "id": "news-c453488907",
    "sport": "volleyball",
    "type": "news",
@@ -338,26 +349,25 @@
    "image": "https://cdn.hansbiz.co.kr/news/thumbnail/202612/900033_927856_4120_v150.jpg"
   },
   {
-   "id": "news-c7d0b4e45e",
+   "id": "news-6c1fd9f44b",
    "sport": "volleyball",
    "type": "news",
-   "title": "[핌in수원] 'KOVO와 갈등' OK저축 김재헌 대행 \"선수단은 어떤 상황에서든 최선 다해야\"",
-   "source": "뉴스핌",
-   "publishedAt": "2026-12-30T09:55:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFAwNVpIZE1zbTk5R1B3elZtTF9LdGZabWdRMmFLWTJnTllaUDZFOXVPQUNmcTI0bXlPYUo2b29kc2pqcl9oNzlDVWdFLWZja2FXNHZnemlyRlNHa3B5?oc=5",
+   "title": "'KOVO와 코트 밖 대충돌' 영향 컸을까.. OK저축 3연패 수렁 → 한국전력 4연승으로 독주 시동 [수원 현장]",
+   "source": "스포츠조선",
+   "publishedAt": "2026-12-30T11:39:29Z",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQUVFuREpIUzNuWWVlTDRIYmNHZXBKV21vQ2JwQmJKVkVYdnVDRmQ5ejVtSmx5c3V0UV9WdUstWF9OUkZTc2RudWVYNW9HUkFxVEs1N0JESXZqbEhlTF9oUmQxVlBoaUM4OTlwa2lrRUtteno1SFFuc3FUbHFhb2JLWQ?oc=5",
    "summary": "",
-   "image": "https://img.newspim.com/news/2026/12/30/2612301833196770_235_tc.jpg"
+   "image": "https://www.sportschosun.com/article/html/2026/12/30/2026123001001764500131081_w.jpg"
   },
   {
-   "id": "news-e75643b892",
+   "id": "hl-gxxGPWpySgE",
    "sport": "volleyball",
-   "type": "news",
-   "title": "남자배구 OK저축은행 \"'구단 해체'는 말도 안 되는 낭설\"",
-   "source": "아주경제",
-   "publishedAt": "2026-12-30T08:13:52Z",
-   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB4bVlFOFpVNk1heHJWQ2FubHlSN3R5ZHpjOGt6dXBOYTN2ZXE5NWdodGM1SUhCdnh5RkNoelRJLWNseDVZOEpOMFFzX0dsVVRtdlN3Q1dnRXlGdw?oc=5",
-   "summary": "",
-   "image": "https://image.ajunews.com/content/image/2026/12/30/20261230171211698966.jpg"
+   "type": "highlight",
+   "title": "[TEAM KOVO] HAPPY NEW YEAR✨",
+   "source": "KOVO",
+   "publishedAt": "2027-01-01T00:01:43Z",
+   "url": "https://www.youtube.com/watch?v=gxxGPWpySgE",
+   "thumb": "https://i.ytimg.com/vi/gxxGPWpySgE/hqdefault.jpg"
   },
   {
    "id": "hl-kHniM_F-lFw",
@@ -380,102 +390,92 @@
    "thumb": "https://i.ytimg.com/vi/Acr5NliE0FE/hqdefault.jpg"
   },
   {
-   "id": "hl-slAx0dHF_n0",
-   "sport": "volleyball",
-   "type": "highlight",
-   "title": "2026 마지막까지 포기란 없다⭐",
-   "source": "KOVO",
-   "publishedAt": "2026-12-31T14:11:48Z",
-   "url": "https://www.youtube.com/watch?v=slAx0dHF_n0",
-   "thumb": "https://i.ytimg.com/vi/slAx0dHF_n0/hqdefault.jpg"
-  },
-  {
-   "id": "news-65e685b5c4",
+   "id": "news-0efd407c63",
    "sport": "baseball",
    "type": "news",
-   "title": "티빙 프로야구 독점 5년 늘고 요금 동결 풀렸다, 최주희 불어난 중계권 비용 회수 시험대",
-   "source": "비즈니스포스트",
-   "publishedAt": "2026-12-31T21:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9mSWZhSXhfQldoejQ0OGJneE83clhSUzBXek9XU3NsWWI1bU50d0EtSXdMd08xNXVsT2V2U3J0ZGlicUhESmZmTVRGZkdYOE9FM0MzNERza1pMeVVLbUhLS1FvT1d5REg5UTM1MXVoWVZPWU0?oc=5",
+   "title": "관중 신기록부터 선수 대기록까지…2026 KBO리그 빛낸 26가지 기록",
+   "source": "한국공공정책신문",
+   "publishedAt": "2027-01-01T01:00:59Z",
+   "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE5NTy14RnNQckE5NmEzUFNVam5XYXhDRUhpeEpES3Q5QU9oZm5jY1Q2Wkc5Tjh4dVNsMWZVSFIzRTYyUGpJ?oc=5",
    "summary": "",
-   "image": ""
+   "image": "https://img.ehom.kr/news/2026/12/31/b90e53287650afb759644db187eeec31230929.jpg"
   },
   {
-   "id": "news-979466beb5",
+   "id": "news-aabbda7831",
    "sport": "baseball",
    "type": "news",
-   "title": "'KBO MVP' 김도영부터 배준호·황유민까지…2027년 빛낼 양띠 스타는",
-   "source": "뉴스1",
-   "publishedAt": "2026-12-31T21:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1WcG1Vclo0NERJcmNaUDF6VElROVV5TTRXZ2NkYXJhcERJMDd4SzlmbHNJSHUwcTJqb1hLTVdjaE9lNkNXQVctb2RnMmZJZXRnODNUcWZqUQ?oc=5",
+   "title": "“라임 알아요? 랩 한다면서요” 딘딘, 06년생 박재현에 긁혔다(1박2일)",
+   "source": "뉴스엔",
+   "publishedAt": "2027-01-01T00:11:24Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5yWTBVRkZpTV9rNXhlaGExdkNOUk9IRWFiOTBkdFpmV2syNE9QX0hSMUlwVDItUWdDNWVaX1U5cXFPMHdhYzRtTk9sSXhnN0NWN3l6dDB0MFNlLUdnbU5XbHUxczBlQQ?oc=5",
    "summary": "",
-   "image": ""
+   "image": "https://photo.newsen.com/news_photo/2027/01/01/202701010848221910_1.jpg"
   },
   {
-   "id": "news-fea9e78de2",
+   "id": "news-5bb8664f72",
    "sport": "baseball",
    "type": "news",
-   "title": "프로야구 FA 김민혁, KT와 4년 20억원 계약",
-   "source": "프리진뉴스",
-   "publishedAt": "2026-12-31T18:47:06Z",
-   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE50NXBoVC1fLUp4N2lpYW1MT2tWRFpzYmdNMEdXNTcwbjhiN1VMVVllWm1JNGRqS1JOUmhrZ1RwbkxJZ1ZKSWdNcWF4LUUxNDlpWGxPZUd3UFNMZm43YW1LcXp1b0gzT2FjT0JOZmM1VQ?oc=5",
+   "title": "[양띠들의 키워드④] 신인왕 허인서 “만족은 없죠… 더 좋은 성적 내겠습니다”",
+   "source": "스포츠월드",
+   "publishedAt": "2027-01-01T00:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBWLVRIUjQtbGQtaGRDNWZKSDVZaHZVLTJKSl8yZWVIaDVtSk1GeXNnNkZScXlxRjkzMU16V01oUUkzWjRzWmVCOERwVTlTb296RlNfRUo5ZjdiNmluUDVtaTdn?oc=5",
    "summary": "",
-   "image": "https://cdn.freezinenews.com/news/thumbnail/202701/32999_54482_2426_v150.jpg"
+   "image": "https://www.sportsworldi.com/content/image/2027/01/01/20270101504410.jpg"
   },
   {
-   "id": "news-ed8d96edba",
+   "id": "news-99bc3137f8",
    "sport": "baseball",
    "type": "news",
-   "title": "\"야구 선수들의 무덤\" KBO 출신도 비극…대체 몇 명의 목숨 앗아갔나, 도미니카共 '죽음의 도로'",
-   "source": "머니투데이",
-   "publishedAt": "2026-12-31T18:39:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5RSDRRcG8zbXlkWkx0Qk5jTnNYYmhVdHRXajQyLV82OFJkOEdxSnpQa2Z2WTJMODEzV0Y4eE1yYTA3aEl0WElPZW94bmcxb3ZsX0QwQXBVTFlka2JyU1ZCWGExZksyZ0Z5WXfSAW9BVV95cUxOUXdUVUtERDRoSlp0Smo5NWVHSmVpc25vNGlCSUJZZ3VRcHREUjBDeXVWd2ljTjQta0lrQkFGMGUwNTYtZWVNRmxDdGtQZFNsTVVuOTU1a1dyUHBUVHhEWTlYSlVtNVNyVERIZzN4cGs?oc=5",
+   "title": "프로야구 KT, 외야수 김민혁과 재계약…4년 총액 20억 원",
+   "source": "연합뉴스TV",
+   "publishedAt": "2026-12-31T23:55:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE80SHAzWTNiTTRjT2RHT0NGeE1PMUtSbXNieHJCancxRGdDTzhFR1FyLS1HUUpzQUNwRjlPNk43UnUxMVBCMVlyaDB5VDlsVzd5aVlxMEhwY0VCUzdlVjB0SENhTlRQN0E?oc=5",
    "summary": "",
-   "image": "https://menu.mt.co.kr/cdn-cgi/image/w=1200,h=1604,fit=cover,bg=white,f=auto,quality=high,sharpen=2,g=face/mobile/osen/data/2026/12/31/202612310037778828_1.jpg"
+   "image": "https://media.yonhapnewstv.co.kr/article/MYH/20261231/MYH20270101085551svn.jpg"
   },
   {
-   "id": "news-32f2535c82",
+   "id": "news-8906e4da0a",
    "sport": "baseball",
    "type": "news",
-   "title": "[오피셜] 전격 은퇴 '공식발표'…日 프로야구 최초 기록 세웠는데→'육성 선수의 기적' 주인공, 27세에 결단 \"야구계 떠날 것\"",
-   "source": "www.xportsnews.com",
-   "publishedAt": "2026-12-31T17:21:44Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE83Z3Z4UGFvblNCSmFzazR6SENTU2NiN19KU18zR3hCU21nMFYxMWtDTmJBNlpURjh3aGpxSldUYVN1aDdocnMzUDlyWld4TWtwWUd6NA?oc=5",
-   "summary": "",
-   "image": ""
-  },
-  {
-   "id": "news-d2497949fe",
-   "sport": "baseball",
-   "type": "news",
-   "title": "[신년기획] '308억 대박' 구자욱-'MLB 도전' 곽빈, KBO리그 주목할 한국인 선수 공동 1위!…'유격수 변신' 김도영도 핫 이슈→안우진·구창모도 표 얻었다",
+   "title": "청라돔→잠실돔→북항돔 확정! 이제 韓 절반이 돔구장…KBO리그 새로운 과제 등장, '혹서기 맞춤' 특별 편성 필요",
    "source": "엑스포츠뉴스",
-   "publishedAt": "2026-12-31T15:59:08Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBJNV9PNGRpTWdvcXpHNmEyLVlXOEVjS2NvOHhuaWUzV0lybEQ3ZmthRDJyQmlGZUhVazR0Szk2SU5hTnJtbmExQjJNc2lJbThyVzVsYg?oc=5",
+   "publishedAt": "2026-12-31T23:51:12Z",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5OekJGVkNKUmF0MnlKMmQ1WUpzRlpUVFhvaGFuUUQ1WTQxakNtQVc2NmMwa1RQUHkxcGNUdGJxc3VxaTc3UTNXemhiWk5lS0hOcWJWWA?oc=5",
    "summary": "",
    "image": ""
   },
   {
-   "id": "news-0b06575e00",
+   "id": "news-be364f5680",
    "sport": "baseball",
    "type": "news",
-   "title": "'2점대 ERA 유일' 600점 넘어 압도적 1위…美매체 KBO투수 순위→올러·라일리 가뿐히 제쳤다",
-   "source": "스포츠조선",
-   "publishedAt": "2026-12-31T15:12:48Z",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFB4Nzhud3J0WTJTYlV0TUI5RE9rRjhqcFI2cDU5ZEJfZ3BnZ1E0UlBGQll2SkpueWlqWDlFSFduR2NZeW1hN2ZENmdrZnFuZWRZVFdyMFpDaGZuNmdiRFN6WndWR0Z6R3Q5U29ESUxQVm1wRF9feUc2LW1rSzUtdw?oc=5",
+   "title": "[양띠들의 키워드③] 윤동희가 ‘현재’에 집중하는 이유…비우고, 채우고, 다시 나아간다",
+   "source": "스포츠월드",
+   "publishedAt": "2026-12-31T23:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE05WGkyY0Y1ZzdiMnc1Z285QjY4SXgtVDRwamdmLXNCVGZnaVhxcWRLU3I2TEs3OUtvVU83Rkh4M0ZzSEJFbVRXRTVMU2RoV0Y3TlN4a0hFeGt4WFhLa19ZZ0tn?oc=5",
    "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2026/12/31/2027010101000016500135641_w.jpg"
+   "image": "https://www.sportsworldi.com/content/image/2026/12/31/20261231514711.jpg"
   },
   {
-   "id": "news-55b9f4063d",
+   "id": "news-543acd5f69",
    "sport": "baseball",
    "type": "news",
-   "title": "[스포츠 영상] 프로야구 kt 김민혁 4년 최대 20억 원‥FA '1천억 시대'",
-   "source": "MBC 뉴스",
-   "publishedAt": "2026-12-31T11:44:34Z",
-   "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5xaUp1UXkyS2VYbjh3ODAydUtNUkZmdkc5eVY3ZFV4OWF1NEgzLUx0RGJJbUp5ckIzV1gzYTRkZ0lvaTFUSjd5S2sxMURmZmExSEo5ZjZTb2paV0ItWDRUaDZnQU5XelE3dXhBNE5BWWdUSWpybnhiTnh30gF6QVVfeXFMT0Uwb3dvZVlxWEVERzNubllCLUlVWUJTRzRqbTgtc0x5NnhNZnJsM0R3YWNEM1VOM29uNmVvdGRmVl9ZNzJkT29rdWpRcHNEQmhVZXFKUEU5TUt6R2twR1drUkFIVWFTMk16c3hjN1ZIVHpDeklyTUsxX2c?oc=5",
+   "title": "데이터로 예측한 새해 KBO 순위, KT가 또 1위…'308억 구자욱' 품은 SSG는 5강, LG는 가을야구 탈락",
+   "source": "MHN스포츠",
+   "publishedAt": "2026-12-31T22:13:08Z",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1CTDFLUnZtUEpKMjFXQkhWZGlqV0QwclBrVzF1ZVZfTzdjWndqZ3pvMzZuZjdiQjJpcEt1bHN1N05sZXhnRFVYRjc4dnBYYXhvOG1yZG41YjZFYmp0OTZSakdIMA?oc=5",
    "summary": "",
-   "image": "https://image.imnews.imbc.com/replay/2026/nwdesk/article/__icsFiles/afieldfile/2026/12/31/desk_20261231_204411_1_29_Large.jpg"
+   "image": ""
+  },
+  {
+   "id": "news-f91c130ac5",
+   "sport": "baseball",
+   "type": "news",
+   "title": "티빙 KBO·쿠팡플레이 EPL…넷플릭스 가세 OTT 스포츠 전쟁",
+   "source": "뉴스1",
+   "publishedAt": "2026-12-31T21:34:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5QTzBFWWZ4VzBIa2hMcUlvZmg4a2I1UGtOTlZ4SVFOaU5oTGtxZy1uSmNrSlY1LWZXM2pOcWp3ZTVaeHU2VDZpT25uY3dreDBOcVhrRVpGSVY2dmlYOVBTeQ?oc=5",
+   "summary": "",
+   "image": ""
   },
   {
    "id": "hl-ZEqHC1RnSnU",
@@ -508,92 +508,92 @@
    "thumb": "https://i.ytimg.com/vi/cwMpj_XhDfw/hqdefault.jpg"
   },
   {
-   "id": "news-10e59283b9",
+   "id": "news-fdb2d02f30",
    "sport": "world",
    "type": "news",
-   "title": "‘극적인 승리’ GSW, 그러나 새로운 부상 발생?",
-   "source": "루키",
-   "publishedAt": "2026-12-31T21:30:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5uOEd0NlRGMzBSblU5aGdxMjhHakViX3pCU3lGdlBzNFE3N1cxbTRCS0ZlbnBodnViWXYxT2JnRkc5aWwtVmFkeXVxQ0F3OUhnX0hCcDVZWGR6bUUwQTVMY3lBNzlPaW8?oc=5",
+   "title": "NBA 입성 기회까지 이제 닷새…이현중, 2경기 3점슛 성공률 무려 87.5%",
+   "source": "MHN스포츠",
+   "publishedAt": "2027-01-01T02:13:35Z",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE10VTNWaWp1ZURsaTJZclRqWmNUQzY3eUg1Wk00NnFlLV9lWlpVby14SEVTYWJrYVdCcGhNemIwT2dlZjdWb0FvVXAxNjJnekhfSGE1UDl5RGY3cnpfUU1GN1NlOA?oc=5",
    "summary": "",
-   "image": "https://cdn.rookie.co.kr/news/thumbnail/202701/133642_175193_2827_v150.jpg"
+   "image": ""
   },
   {
-   "id": "news-90a39664f7",
+   "id": "news-b7ebd10b95",
    "sport": "world",
    "type": "news",
-   "title": "‘결국 트레이드 카드 전락?’ 레이커스, 브로니 제임스와 결별 준비",
-   "source": "루키",
-   "publishedAt": "2026-12-31T21:30:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1mTDRrT3k3MmVpaXljVzFiLVRzaWQ2S2VlZFBEYWRGRm1MVUx2VlZvSHlreGYxX0laMGtxWHliSE1qNUl6RTNocy15aE5nRmlNa0VKWmpDTGxpNjRHTnBvWkhzTkZrcEk4VkE?oc=5",
+   "title": "’NBA 도전’ 이현중, 새해 첫날부터 ’3점슛 4방’",
+   "source": "연합뉴스TV",
+   "publishedAt": "2027-01-01T02:10:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE00S3FmQUx4QVVUR3V0SFFRQlZjRzlEbExpVGtFYmRqN1Z0Q3lJLVREVVJYOUJzU2hBNmlTVkpIYVdpTlB1NzhGN1BZSkNDTC1GeTFjU0tPbXl5WWZlQzNTNTFSMDVtY2M?oc=5",
    "summary": "",
-   "image": "https://cdn.rookie.co.kr/news/thumbnail/202612/133630_175179_3543_v150.jpg"
+   "image": "https://media.yonhapnewstv.co.kr/article/MYH/20270101/MYH20270101111045igU.jpg"
   },
   {
-   "id": "news-8e577a1b4e",
+   "id": "news-692679f43e",
    "sport": "world",
    "type": "news",
-   "title": "혈 뚫리니 어떻게든 넣는다! '손흥민 뒤를 이을 韓 최고 재능' 김민수, 던디전 멀티골로 최근 4경기 연속 득점+6경기 6골 '미친 득점 페이스'",
-   "source": "인터풋볼",
-   "publishedAt": "2026-12-31T21:10:00Z",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE12RkJ2UWFZMWxjU2wxU3RwUVVpNGtseDF1dHB2Qk1Rbk0zOXF1N1NSX2FaN3pydnpEWWtLNHowQ1R6UEY0aW9OejRMWkg3TTNuUG5ycUpzdGpEaHZkMDMyZWJqdjlYemVCWjlOVlBoWDFPRDJR?oc=5",
+   "title": "'NBA 도전' 이현중, 새해 첫 경기서 3점슛 4개…팀 승리 보태",
+   "source": "뉴스핌",
+   "publishedAt": "2027-01-01T02:07:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE4zT1dqa21WWXFmbTVDSVdPR1plempIS2N6clVYOUhmVVppUlZ6TmxWdkxza3RVVks0b0c5MVJzR2lHclNYTW5NU0wxRkJGQ1J1a1FEUXpXLXVVbzBp?oc=5",
    "summary": "",
-   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202701/701889_839146_1013_v150.jpg"
+   "image": "https://img.newspim.com/news/2026/12/17/2612170807128140_694_tc.jpg"
   },
   {
-   "id": "news-ae0e84c273",
+   "id": "news-910ad5c2a7",
    "sport": "world",
    "type": "news",
-   "title": "'새해 첫승·첫골' 노리는 이강인...2027년 첫 경기부터 주전 경쟁 '후끈'",
-   "source": "더팩트",
-   "publishedAt": "2026-12-31T21:06:45Z",
-   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE8xeXpCYnhRQXNSX3ZqTWVrQURzSnVYMVZVck45V1FsVHQweUxmNE5aXzNnbUtKM2VPOGo1ZnNWMGNtY1RnSlhwTUR0eGE2UlNaSEh0UVVaUXPSAVNBVV95cUxPUFVDWFhrRHVUYWhBYk9qd2k5ejdLbzF0cTF0ajNkRFh0ajZ4MEZIaFZjSDdra0JQZGpmY1NpME44bFo3UThiMFlMazRHX0dDMTlqNA?oc=5",
-   "summary": "",
-   "image": "https://img.tf.co.kr/article/home/2027/01/01/202729151798750281.jpg"
-  },
-  {
-   "id": "news-1ab32e938a",
-   "sport": "world",
-   "type": "news",
-   "title": "야구만 잘하면 뭐해? \"끔찍한 인성! 트럼프보다 더해\" MLB 홈런왕 본즈가 '명예의 전당' 못 가는 이유였나",
-   "source": "머니투데이",
-   "publishedAt": "2026-12-31T21:06:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE0tTXdrNzRIWEJURHVLOE9TbGdTS3hIU3F3eUJFbjVIeXllTHpfeXJ0WmF6d3BOdWdydS00TDRhdmNXT3YwMnpueTlTNkpJSkV1OU56TGhsb0Q5VzQ1Yi1hWXJ1clpKaXhWbmfSAW9BVV95cUxPWmgxOVVqbWZsSDE4UEJDamlsLWhUTmRsZXJYeTdWcEtnM19EbjZpY1ZUQzMweXNlc1pfejVoal9OMkF2d24wQ2tVNFI2TWRlVkw5cDZ0WjR4cUhXNUVoYmc1MHBnUWdndkNQaS1PSVU?oc=5",
-   "summary": "",
-   "image": "https://thumb.mt.co.kr/cdn-cgi/image/w=1200,h=885,fit=cover,bg=white,f=auto,quality=high,sharpen=2,g=face/21/2027/01/2027010104480771848_2.jpg"
-  },
-  {
-   "id": "news-8c871048af",
-   "sport": "world",
-   "type": "news",
-   "title": "“이정후 트레이드 유력후보, 1억1300만달러 계약 끝내길 원해” SF 진짜 실망했나…2027 대반전 절실",
+   "title": "정미년 첫날부터 초대박 소식! 이현중 NBA 가나? 전반에만 12점→3점 성공률 80% 미쳤다",
    "source": "마이데일리",
-   "publishedAt": "2026-12-31T21:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE51TXlSZlBObl80cEVYcTNVUXdOZFJIUWdtVkt1VG00Y3RONEZVLU9tdVFvczI2cUcxRzMxenl5dEQ2UzFrWXgySzNTcmFha3Vzek8yMzJaM3BmbFEybWVmQjd3SHA4QQ?oc=5",
+   "publishedAt": "2027-01-01T01:56:09Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBHTUtzZmFEZ0xWRWQwS2FPTlFYcEN6QUpFanoyblhGTEN2cjZpRmNoTjg5eFV2M1E5RVJ4YlNSRU1SRFhWblh5TWZGcGFhTFVPR3ZkdW10NTNlWlR0VTNxd05Ta1o5dw?oc=5",
    "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2026/09/22/2026092210255685359_x.jpg"
+   "image": "https://img.mydaily.co.kr/photos/2026/12/30/2026123011154390955_x.png"
   },
   {
-   "id": "news-769b9d8dce",
+   "id": "news-b93039cc6b",
    "sport": "world",
    "type": "news",
-   "title": "\"日 선수 30명은 EPL·스페인 명문서 뛰어야\" 일본축구에 더 높은 수준 요구한 모리야스 감독, 자신부터 유럽 간다…벨기에 1부리그 부임 유력",
-   "source": "SPOTV NEWS",
-   "publishedAt": "2026-12-31T20:36:26Z",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9SS0JlNEc4N3U4bjhFR01VVm8yaEx1SlBRa0prR29Pb0pDeWp6dEhHR194Z1ZvXzlRbjE4UGUxek93SnBieGo5ZHdGQzRWTjI0MTdtOERlWDJ2ZTlIT25rRkV4dTNXRDVjMm9kbVdXNmI?oc=5",
+   "title": "이강인 이게 무슨 날벼락! 3연속 주전조→하루 아침에 제외…시메오네 감독 돌연 공격진 구상 변경→캐나다 특급 FW 투입",
+   "source": "www.xportsnews.com",
+   "publishedAt": "2027-01-01T01:55:28Z",
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5hYnRWaG1XQncwc3hqLThGWi1FV1JtSHk1c0ZhOXFPbUJXV1ZBTGYyRGI4QkRQNEtOemY3RkhLTFpmRFUwVGh5bjFQckRUc0hKTGZjNg?oc=5",
    "summary": "",
-   "image": "https://7lgigmttrjuyfehsudec15072.edge.naverncp.com/news/photo/202701/1028080_2060091_9019.jpg"
+   "image": ""
   },
   {
-   "id": "news-e8edbcaf5e",
+   "id": "news-7924e6e309",
    "sport": "world",
    "type": "news",
-   "title": "이강인 새해부터 날벼락…3차례 선발조 훈련했는데 돌연 벤치 위기, 西 매체 “데이비드 선발 기용 고민”",
-   "source": "포포투",
-   "publishedAt": "2026-12-31T20:35:00Z",
-   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1nVFlVRm5Wd3pXb3BDTTY1ZloxZ1ZUWHRZcVpRMUttWTYtN290c2llaUliNzVvai1zTFB3VXRkaTlHc0ZmRVRXSlpBTV9EQ0QwRFRMemtvMDVKUVFib3Y2RFozTTI0aF9KYzc5R1h0M2JjZw?oc=5",
+   "title": "870억 원은 다 어디로 갔나…유니폼까지 내다 파는 NBA 스타, 또 25억 원 소송",
+   "source": "MHN스포츠",
+   "publishedAt": "2027-01-01T01:52:30Z",
+   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9fQnhTQllDdmZxRjlJbDlWVGxGb2hVUDFXZVhPTnh0eTI4MWxDQXphM3ZYenBpdlpHQW1WUXRLMXR2NGhLNFBFbjctbGJtdHBERFpJQVZtbFAyUk1HS2RBaHdrRQ?oc=5",
    "summary": "",
-   "image": "https://cdn.fourfourtwo.co.kr/news/thumbnail/202701/103123_284736_2351_v150.jpg"
+   "image": ""
+  },
+  {
+   "id": "news-10f8e9c81e",
+   "sport": "world",
+   "type": "news",
+   "title": "스코틀랜드도 푹 빠졌다! 손흥민 이을 ‘韓 최고 재능’ 김민수, 12월에만 6골 맹활약에 \"바르셀로나급 재능\"",
+   "source": "인터풋볼",
+   "publishedAt": "2027-01-01T01:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1ZYklJeGdXQVRGMnNXSUV6d19WaDNiVl9wdDRHSTN4UjBfOGVsUS03YkU3cTBlc1NvOGFBaTJZbURJN3lZYnU2UW9oZW52QmhlNUFidVdWRm9ucXRJdlBMQXRfVnhlY3lCNHBEckd3c0VnWUht?oc=5",
+   "summary": "",
+   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202701/701907_839179_5739_v150.jpg"
+  },
+  {
+   "id": "news-1a0f541b79",
+   "sport": "world",
+   "type": "news",
+   "title": "이현중, NBA G리그 경기서 3점슛 4방으로 12득점",
+   "source": "뉴시스",
+   "publishedAt": "2027-01-01T00:54:03Z",
+   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE4yM25wTnpsb3FIZjRWYWpQZ1UwWndySXBhNXRiMVNHNEZQOTZNamQxa1BnVmtKN2hjcXFIMFd1Z1pVc29zMzNyVUl0Q3VISENXbHZ6ZF9UaWNVQlFUMnVFeNIBeEFVX3lxTE1XU195dV9ySjdJVTZxTVZ0b3ZFRXhNSlZrMzRMcU51T1YyVkxSTzhoTVp3dGRlRkU4WWJILUFta1A5ZjFSa3BxalZHNEhMYndsc3lENGR2UlA4RnAyc2xWWEpJN2dva1c0aHlGRjZfYzlTejBzc0lPWQ?oc=5",
+   "summary": "",
+   "image": "https://img1.newsis.com/2026/09/20/NISI20260920_0021447129_web.jpg"
   }
  ]
 }
