@@ -42,7 +42,7 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.39';
+const APP_VERSION = '3.3.40';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -4277,14 +4277,15 @@ const GOAL_FANFARE_NOTES = [
 //   · 1번 골 팡파르는 기존 그대로 sounds/goal-fanfare.mp3 + Web Audio 합성 폴백
 //   · 나머지 3종은 Web Audio 합성이라 0원 · 즉시 · 오프라인에서도 울린다
 //   · v3.3.32 성우 3종은 짧은 MP3 클립(sounds/voice_*.mp3) · 앱이 열려 있을 때만 들린다
+//   · v3.3.40 — 각 알림음 설명을 모바일 1줄에 들어오는 짧은 한글로 통일(반복되는 '· 앱 열려 있을 때' 제거 · id·순서·매핑 그대로)
 const ALERT_SOUNDS = [
-  { id: 'fanfare', name: '골 팡파르', desc: '밝고 경쾌한 4음 상승 팡파르 · 기본' },
-  { id: 'whistle', name: '휘슬', desc: '경기장 심판 호각 느낌의 또렷한 짧은 휘슬' },
-  { id: 'chime', name: '깔끔한 차임벨', desc: '조용한 사무실·밤에 듣기 좋은 부드러운 벨 2음' },
-  { id: 'horn', name: '스타디움 호른', desc: '득점 순간 묵직하게 울리는 짧은 경기장 호른' },
-  { id: 'voice_caster', name: '열혈 캐스터', desc: '골·쿼터·세트·연장을 구간마다 다르게 힘차게 외쳐 주는 캐스터 목소리 · 앱 열려 있을 때' },
-  { id: 'voice_announcer', name: '차분한 아나운서', desc: '구간마다 차분하게 상황을 알려 주는 아나운서 목소리 · 앱 열려 있을 때' },
-  { id: 'voice_uncle', name: '유쾌한 아재', desc: '구간마다 익살스럽게 끌어 주는 아재 목소리 · 앱 열려 있을 때' },
+  { id: 'fanfare', name: '골 팡파르', desc: '밝고 경쾌한 4음 팡파르' },
+  { id: 'whistle', name: '휘슬', desc: '심판 휘슬 · 짧은 알림' },
+  { id: 'chime', name: '깔끔한 차임벨', desc: '부드럽고 조용한 벨 2음' },
+  { id: 'horn', name: '스타디움 호른', desc: '묵직한 경기장 호른' },
+  { id: 'voice_caster', name: '열혈 캐스터', desc: '힘찬 캐스터 구간별 음성' },
+  { id: 'voice_announcer', name: '차분한 아나운서', desc: '차분한 아나운서 구간별 음성' },
+  { id: 'voice_uncle', name: '유쾌한 아재', desc: '익살스러운 아재 구간별 음성' },
 ];
 const DEFAULT_ALERT_SOUND = 'fanfare';
 function alertSoundId() {
@@ -6141,8 +6142,7 @@ function renderMy() {
         ${swRow('sound', '알림음', `주요 이벤트·종료 때 ${alertMeta.name}${josaRo(alertMeta.name)} 울려요`, { act: 'toggle-sound', on: alertOnNow, testid: 'switch-sound' })}
         <div class="notif-sec-head sound-list-head" data-testid="sound-list-head"><h3>알림음 고르기</h3><span class="notif-sec-tag">${ALERT_SOUNDS.length}가지 · 직접 들어 보고 선택</span></div>
         <div class="sound-list" data-testid="sound-list" role="radiogroup" aria-label="알림음 고르기">${alertOptionsHtml}</div>
-        <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${alertOnNow ? `지금 선택한 알림음은 「${esc(alertMeta.name)}」이에요 — ${esc(alertMeta.desc)} · 각 줄의 미리 듣기로 바로 들어 볼 수 있어요` : `알림음이 꺼져 있어요 · 스위치를 켜면 ${ALERT_SOUNDS.length}가지 알림음을 미리 들을 수 있어요 (지금 고른 소리: ${esc(alertMeta.name)})`}</p>
-        <p class="notif-sec-note" data-testid="sound-voice-note">${ico('info', 13)} 성우 알림음(열혈 캐스터·차분한 아나운서·유쾌한 아재)은 골·쿼터·세트·연장 등 구간마다 다른 멘트로 들려요 · 앱이 열려 있을 때만 들리고, 폰 백그라운드 알림은 휴대폰 기본 알림 소리로 울려요</p>
+        <!-- v3.3.40 — 알림음 목록 아래 ⓘ 안내문 2개 제거(카드 설명 1줄로 대체) -->
         <div class="notif-test-row">
           <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
           <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
