@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.35';
+} from './data_source.js?v=3.3.36';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.35';
-import { teamKo } from './team_ko.js?v=3.3.35';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.36';
+import { teamKo } from './team_ko.js?v=3.3.36';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -38,7 +38,8 @@ import {
 // v3.3.33 — 잠금화면·백그라운드 알림 강화: Worker Push Urgency high 확대(쿼터·세트·주요·시작·종료) + SW 진동·무음 해제
 // v3.3.34 — 화면에서 데이터 출처 문구 전부 제거(뉴스 메뉴만 유지): (무료 … 원문 기준) · 데이터 출처 1줄 · ESPN 공개 API/원문 안내 · 부상자 출처 · PITCH/COURT 안내 무료·원문 문구 · 홈 하단 출처 문구
 // v3.3.35 — 예정 경기 '경기 정보' 하단에 자동 갱신 주기 안내 1줄(1시간마다 자동 갱신 · 예측·배당 미포함)
-const APP_VERSION = '3.3.35';
+// v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시 공개) · 전 종목 공통
+const APP_VERSION = '3.3.36';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -7424,7 +7425,7 @@ function upcomingEnvCardHtml(m, info) {
     </div>
   </section>`;
 }
-// 카드 6 — 예상 라인업 규칙 안내 (결장/징계 자동 반영 · 확정 1시간 전)
+// 카드 6 — 예상 라인업 규칙 안내 (결장/징계 자동 반영 · 확정 라인업은 데이터 확인 시)
 function upLineupHasPlayers(m) {
   const d = detailOf(m.id);
   if (!d || !d.players) return false;
@@ -7435,15 +7436,15 @@ function upLineupHasPlayers(m) {
   return false;
 }
 function upLineupSubOf(m, info) {
-  if (!upLineupHasPlayers(m)) return '확정 라인업은 경기 시작 약 1시간 전 공개';
+  if (!upLineupHasPlayers(m)) return '확정 라인업은 데이터 확인 시 공개';
   if (m.sport === 'football') return '직전 공식 경기 선발 11명 · A안';
-  if (m.sport === 'hockey') return '확정 라인업 발표 전 · 직전 경기 선발 6명';
-  return '확정 라인업 발표 전 · 직전 경기 선발 5명';
+  if (m.sport === 'hockey') return '확정 라인업 확인 전 · 직전 경기 선발 6명';
+  return '확정 라인업 확인 전 · 직전 경기 선발 5명';
 }
 function upcomingLineupRuleHtml(m, info) {
   if (!upLineupHasPlayers(m)) return '';
   const n = m.sport === 'football' ? 11 : (m.sport === 'hockey' ? 6 : 5);
-  return `<div class="lu-rule" data-testid="lineup-rule"><span class="mi-ico">${ico('info', 14)}</span><div><b>직전 공식 경기 선발 · 결장/징계 자동 반영</b><span class="lu-txt">직전 공식 경기 선발 ${n}명을 그대로 A안으로 배치 · 결장·징계가 확정되면 교체 1순위로 자동 대체 · 확정 라인업은 경기 시작 약 1시간 전 공개</span></div></div>`;
+  return `<div class="lu-rule" data-testid="lineup-rule"><span class="mi-ico">${ico('info', 14)}</span><div><b>직전 공식 경기 선발 · 결장/징계 자동 반영</b><span class="lu-txt">직전 공식 경기 선발 ${n}명을 그대로 A안으로 배치 · 결장·징계가 확정되면 교체 1순위로 자동 대체 · 확정 라인업은 데이터 확인 시 공개</span></div></div>`;
 }
 // ⑦ 최하단 안내 1줄 (v3.3.34 — 데이터 출처 문구 제거 · v3.3.35 — 자동 갱신 주기 안내 추가)
 const UP_FOOT_TEXT = '1시간마다 자동 갱신 · 예측·배당 미포함';
@@ -11576,7 +11577,7 @@ function matchInfoLineupBodyHtml(m) {
     // v3.3.29 — 예정 경기: 상세는 왔는데 선발 데이터가 없으면 빈 코트 대신 1줄 정직 표기 (빈 박스 0건)
     const d = detailOf(m.id);
     if (d && !upLineupHasPlayers(m)) {
-      return `<p class="mi-empty up-lineup-empty" data-testid="lineup-empty">예상 라인업 정보 미제공 · 확정 라인업은 경기 시작 약 1시간 전 공개</p>`;
+      return `<p class="mi-empty up-lineup-empty" data-testid="lineup-empty">예상 라인업 정보 미제공 · 확정 라인업은 데이터 확인 시 공개</p>`;
     }
   }
   if (m.sport === 'football') {
