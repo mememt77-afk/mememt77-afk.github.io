@@ -1,4 +1,4 @@
-<!-- TEAMLOOK SPORTS v3.3.44 — 축구·하키 대형 3D 입체 연출 6종(GOAL·YELLOW·RED·VAR·PUCK·POWER PLAY) + 효과음 · J리그1·호주 A-리그·잉글랜드 챔피언십 · 농구·배구 점수표 총점 -->
+<!-- TEAMLOOK SPORTS v3.3.45 — 축구 PENALTY(골대 정면)·배구 SERVICE ACE·농구 3-POINTER 장면형 3D + 효과음 · ESPN 축구 전반/후반 점수표 폴백 -->
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -30,7 +30,7 @@
       syncVh();
     })();
   </script>
-  <meta name="app-version" content="3.3.44">
+  <meta name="app-version" content="3.3.45">
   <meta name="description" content="TEAMLOOK SPORTS — 국내 4대 종목 일정, 실시간 스코어·문자중계, 예정 경기 프리뷰와 공식 순위표">
   <title>TEAMLOOK SPORTS</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -38,14 +38,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="preload" href="./fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=3.3.44">
+  <link rel="stylesheet" href="./styles.css?v=3.3.45">
 </head>
 <body data-view="home" data-route="home">
   <div class="app-shell" id="appShell" data-ready="0">
     <header class="appbar" id="appbar"></header>
     <!-- v3.2.7 — 실시간 점수 변동 상단 슬라이드 팝업(인앱 토스트) -->
     <div class="live-pops" id="livePops" aria-live="polite" data-testid="live-pops"></div>
-    <!-- v3.3.44 — 대형 3D 입체 연출 레이어(경기판 위에 고정 · 렌더가 바뀌어도 애니메이션 유지) -->
+    <!-- v3.3.44 — 대형 3D 입체 연출 레이어(경기판 위에 고정 · 렌더가 바뀌어도 애니메이션 유지) · v3.3.45 장면형 3종 추가 -->
     <div class="lb-fx3d" id="lbFxHost" data-role="lb-fx3d" data-testid="lb-fx3d" aria-hidden="true" hidden></div>
     <div class="ptr" id="ptr" aria-hidden="true" data-testid="ptr">
       <span class="ptr-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4.5V9h-4.5"/></svg></span>
@@ -61,6 +61,6 @@
     </div>
   </div>
   <noscript>TEAMLOOK SPORTS는 자바스크립트가 필요합니다.</noscript>
-  <script type="module" src="./app.js?v=3.3.44"></script>
+  <script type="module" src="./app.js?v=3.3.45"></script>
 </body>
 </html>

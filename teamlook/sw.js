@@ -30,9 +30,10 @@
 // v3.3.42 — 고화질 2.5D 코트 원화 4종(court-volleyball·basketball·football·hockey.png) 프리캐시 + 궤적 오버레이 · 배구 세트 승수 표시 · 하단 응원 바 제거 (캐시 버전 갱신)
 // v3.3.43 — 배구 홈 카드 세트 점(●)을 엠블럼 위에서 팀명 열 위 일반 흐름으로 이동(엠블럼·팀명·순위 겹침 0) (캐시 버전 갱신)
 // v3.3.44 — 축구·하키 대형 3D 입체 연출 6종 + Web Audio 효과음 · J리그1·호주 A-리그·잉글랜드 챔피언십 · 농구·배구 점수표 총점 (캐시 버전 갱신)
+// v3.3.45 — 축구 PENALTY(골대 정면) · 배구 SERVICE ACE · 농구 3-POINTER 장면형 3D + 효과음 · ESPN 축구 전반/후반 점수표 폴백 (캐시 버전 갱신)
 // v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목 · 사실 데이터 카드 6장 + 출처 1줄) (캐시 버전 갱신)
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱+퍽 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.44';
+const CACHE_VERSION = 'teamlook-app-v3.3.45';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
