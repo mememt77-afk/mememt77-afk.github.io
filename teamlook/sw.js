@@ -26,9 +26,10 @@
 // v3.3.38 — 진행 중 5초 폴링 · 배구 카드 세트 스코어 알약 제거 (캐시 버전 갱신)
 // v3.3.39 — 성우 알림음 구간별 전용 멘트 36개 추가(농구 q1_end·ht·q3_end·ot / 배구 s1_end~s4_end·s5_start / 하키 p1_end~p3_end · 성우 3종) + 프리캐시 등록 (캐시 버전 갱신)
 // v3.3.40 — MY 알림음 설명 1줄 정리 · 알림음 아래 ⓘ 안내문 2개 제거 (캐시 버전 갱신)
+// v3.3.41 — 움직이는 경기 중계판(2.5D 코트 + 공·퍽 궤적 애니메이션 · 구간 점수표 고정 열 수정 · 팀 응원 바) (캐시 버전 갱신)
 // v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목 · 사실 데이터 카드 6장 + 출처 1줄) (캐시 버전 갱신)
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱+퍽 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.40';
+const CACHE_VERSION = 'teamlook-app-v3.3.41';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)

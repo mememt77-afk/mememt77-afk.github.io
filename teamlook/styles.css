@@ -4327,3 +4327,123 @@ html[data-theme="dark"] .my-fav-search-wrap { background: #131C2A; border-color:
 .my-fav-teams .team-opt.active { background: var(--navy-tint); }
 .my-fav-league-head:focus-visible, .my-fav-teams .team-opt:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 .my-fav-empty { margin-top: 12px; padding: 16px; border: 1px dashed var(--line-strong, var(--line)); border-radius: 12px; text-align: center; font-size: calc(12px * var(--fs, 1)); font-weight: 600; color: var(--sub); word-break: keep-all; }
+
+/* ============================================================================
+   v3.3.41 — 움직이는 경기 중계판 (구간 점수표 HTML table 고정 열 · 2.5D 코트 SVG ·
+   점수 반응형 공·퍽 궤적 애니메이션 · 컴팩트 점수 바 · 하단 팀 응원 바)
+   ============================================================================ */
+.lb-board {
+  --lb-home: #1FA99A;
+  --lb-away: #4C84F3;
+  --lb-hnum: #E6495A;
+  --lb-live: #E5484D;
+  background: var(--card);
+  padding-top: 6px;
+}
+html[data-theme="dark"] .lb-board { --lb-home: #45D3C2; --lb-away: #7FA8FF; --lb-hnum: #FF7A7A; --lb-live: #E5484D; }
+.lb-head { background: var(--card); border-bottom: 1px solid var(--line); }
+.lb-head .lb-board { padding-bottom: 2px; }
+.lb-eyebrow { display: flex; align-items: center; gap: 6px; padding: 0 14px 5px; min-width: 0; }
+.lb-league { display: inline-flex; align-items: center; min-width: 0; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-league .league-logo { margin-right: 5px; }
+
+/* 1) 구간 점수표 — HTML table + table-layout: fixed + colgroup(백분율) 로 열 밀림 원천 차단 */
+.lb-ptable-wrap { margin: 0 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--soft); }
+.lb-ptable { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.lb-ptable th, .lb-ptable td { padding: 4px 0; text-align: center; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 600; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.lb-ptable thead th { padding-top: 6px; padding-bottom: 4px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); }
+.lb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lb-th.is-cur { color: var(--lb-away); font-weight: 800; }
+.lb-th.is-cur::after { content: ''; display: block; width: 58%; height: 2px; margin: 2px auto 0; border-radius: 2px; background: currentColor; }
+.lb-th-total { color: var(--sub); }
+.lb-td-team { text-align: left !important; padding-left: 9px !important; font-weight: 700; color: var(--ink) !important; }
+.lb-tshort { display: inline-block; max-width: calc(100% - 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-size: min(calc(11px * var(--fs, 1)), 11.5px); }
+.lb-tdot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; vertical-align: middle; }
+.lb-tdot.home { background: var(--lb-home); }
+.lb-tdot.away { background: var(--lb-away); }
+.lb-td { color: var(--ink); font-weight: 700; padding-bottom: 6px !important; }
+.lb-td.is-empty { color: var(--muted); font-weight: 500; }
+.lb-td.is-cur { color: var(--lb-away); }
+.lb-td-total { font-weight: 800; color: var(--ink); }
+
+/* 2) 2.5D 코트 + 공·퍽 애니메이션 */
+.lb-stage { position: relative; margin: 7px 10px 0; }
+.lb-court-svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.lb-badge { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0; padding: 3px 9px; border-radius: 999px; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; color: #231703; background: linear-gradient(180deg, #FFE493, #FFC53D); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lb-badge.show { animation: lbBadgePop 1.5s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes lbBadgePop {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.55); }
+  16% { opacity: 1; transform: translate(-50%, -62%) scale(1.1); }
+  30% { transform: translate(-50%, -62%) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -66%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -85%) scale(.98); }
+}
+.lb-replay { position: absolute; right: 6px; top: 6px; z-index: 4; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(8, 15, 26, 0.58); color: #F2F6FB; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.lb-replay:active { background: rgba(8, 15, 26, 0.8); }
+
+/* 3) 컴팩트 점수 바 — 공식 엠블럼 · 팀명 · 큰 점수 · 빨간 상태 배지 · 관심 경기 종 */
+.lb-scorebar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2px 6px; padding: 5px 12px 8px; }
+.lb-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lb-side.away { justify-content: flex-end; }
+.lb-emb { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; overflow: visible; }
+.lb-emb .emblem-real { width: 44px !important; height: 44px !important; background: transparent; }
+.lb-emb .emblem-real .emblem-fb { display: none; }
+.lb-emb .emblem-real .emblem-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.lb-emb > .emblem { width: 42px; height: 42px; }
+.lb-col { display: flex; flex-direction: column; min-width: 0; }
+.lb-side.away .lb-col { align-items: flex-end; }
+.lb-tline { display: flex; align-items: baseline; gap: 4px; max-width: 100%; min-width: 0; }
+.lb-side.away .lb-tline { flex-direction: row-reverse; }
+.lb-tname { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.lb-trank { flex: 0 0 auto; font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.lb-big { font-size: 34px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; transform-origin: 50% 60%; }
+.lb-big.home { color: var(--lb-hnum); }
+.lb-big.away { color: var(--ink); }
+.lb-big.is-pop { animation: lbNumPop 0.42s cubic-bezier(.22, .8, .24, 1); }
+@keyframes lbNumPop { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
+.lb-center { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.lb-pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; max-width: 104px; padding: 0 9px; border-radius: 999px; background: var(--lb-live); color: #fff; font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-dot { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: livePulse 1.6s ease-in-out infinite; }
+.lb-bell { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--sub); display: grid; place-items: center; }
+.lb-bell.on { color: var(--navy); border-color: var(--navy); background: var(--navy-tint); }
+.lb-fin-meta { margin: -2px 14px 8px; text-align: center; font-size: min(calc(11px * var(--fs, 1)), 11.5px); color: var(--sub); line-height: 1.4; }
+
+/* 4) 하단 팀 응원 바 (내 클릭 수 그대로 0부터 · 비율 바) */
+.room-foot.lb-cheer-foot { padding: 7px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--card); }
+.room-head-v3 + .room-tabs + .room-panels + .lb-cheer-foot { border-top: 1px solid var(--line); }
+.lb-cheer { display: flex; flex-direction: column; gap: 6px; }
+.lb-cheer-btns { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lb-cheer-btn { position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid; background: var(--card); font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 800; white-space: nowrap; }
+.lb-cheer-btn.home { border-color: rgba(31, 169, 154, 0.7); color: #178E82; }
+.lb-cheer-btn.away { border-color: rgba(76, 132, 243, 0.7); color: #3E71DE; }
+html[data-theme="dark"] .lb-cheer-btn.home { border-color: rgba(69, 211, 194, 0.65); color: #5FDACE; }
+html[data-theme="dark"] .lb-cheer-btn.away { border-color: rgba(127, 168, 255, 0.65); color: #8FB4FF; }
+.lb-cheer-name { overflow: hidden; text-overflow: ellipsis; }
+.lb-cheer-n { font-weight: 800; font-variant-numeric: tabular-nums; }
+.lb-cheer-btn .ico { flex: 0 0 auto; }
+.lb-cheer-btn.is-pop { animation: lbCheerPop 0.34s cubic-bezier(.22, .8, .24, 1); }
+@keyframes lbCheerPop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.lb-cheer-ratio { display: flex; height: 4px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.lb-cheer-fill { height: 100%; transition: width 0.35s cubic-bezier(.22, .8, .24, 1); }
+.lb-cheer-fill.home { background: var(--lb-home); }
+.lb-cheer-fill.away { background: var(--lb-away); }
+.lb-cheer[data-total="0"] .lb-cheer-fill { background: transparent; }
+.lb-cheer-heart { position: absolute; left: 50%; top: -2px; pointer-events: none; color: #FF5D7A; animation: lbHeartUp 0.85s ease-out forwards; }
+.lb-cheer-heart .ico { display: block; }
+@keyframes lbHeartUp {
+  0% { opacity: 0; transform: translate(-50%, 4px) scale(.6); }
+  25% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(1.05); }
+}
+
+/* 5) 실시간 기록 카드 (팀 주요 지표 비교 바) */
+.lb-record-card .card-head h2 { display: inline-flex; align-items: center; gap: 6px; }
+.lb-record-card.is-empty .lb-record-empty { padding: 12px 2px 4px; font-size: calc(12px * var(--fs, 1)); color: var(--sub); }
+.lb-record-empty { margin: 0; }
+
+/* 6) 모션 최소화 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  .lb-badge.show { animation: none !important; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .lb-big.is-pop, .lb-cheer-btn.is-pop, .lb-cheer-heart, .lb-dot { animation: none !important; }
+  .lb-cheer-fill { transition: none; }
+}
