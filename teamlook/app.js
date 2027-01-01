@@ -3800,12 +3800,29 @@ function footballClockBadge(m, snap) {
   const min = parseInt(String((snap && snap.clock) || ''), 10);
   return Number.isFinite(min) ? `${min}'` : 'LIVE';
 }
-// v3.3.42 — 배구 홈 카드: 큰 숫자(현재 세트 점수)는 그대로 두고, 그 아래 미니멀 '세트 1 : 1' 로 누가 몇 세트를 땄는지 표시
-function vbSetsLineHtml(m) {
-  const a = (m && m.live && m.live.anchorScore) || {};
-  const h = Math.max(0, Math.floor(Number(a.home) || 0));
-  const w = Math.max(0, Math.floor(Number(a.away) || 0));
-  return `<span class="vb-sets" data-testid="vb-sets-${esc(m.id)}" data-home="${h}" data-away="${w}" aria-label="세트 스코어 ${esc((TEAMS[m.homeId] || {}).short || '홈')} ${h} 대 ${w} ${esc((TEAMS[m.awayId] || {}).short || '원정')}"><em class="vb-sets-k">세트</em><b class="vb-sets-n home${h > w ? ' is-lead' : ''}" data-side="home" data-testid="vb-sets-home-${esc(m.id)}">${h}</b><i class="vb-sets-sep" aria-hidden="true">:</i><b class="vb-sets-n away${w > h ? ' is-lead' : ''}" data-side="away" data-testid="vb-sets-away-${esc(m.id)}">${w}</b></span>`;
+// v3.3.42 — 배구 홈 카드 세트 승수: 텍스트('세트 1 : 1') 대신 팀 엠블럼 안쪽(가운데 방향)에 빨간 점(●)을 딴 세트 수만큼 나란히
+//   · 진행 중 = live.anchorScore(세트 승수) · 종료 = result.score(세트 승수)
+function vbSetsOf(m) {
+  if (!m || m.sport !== 'volleyball') return { home: 0, away: 0 };
+  const st = effectiveStatus(m);
+  const sim = simStore[m.id];
+  const a = st === 'finished'
+    ? ((m.result && m.result.score) || (sim && sim.score) || {})
+    : ((m.live && m.live.anchorScore) || (sim && sim.score) || (m.result && m.result.score) || {});
+  return { home: Math.max(0, Math.floor(Number(a.home) || 0)), away: Math.max(0, Math.floor(Number(a.away) || 0)) };
+}
+function vbSetDotsHtml(m, side) {
+  if (!m || m.sport !== 'volleyball') return '';
+  const st = effectiveStatus(m);
+  if (st !== 'live' && st !== 'finished') return '';
+  const sets = vbSetsOf(m);
+  const n = side === 'away' ? sets.away : sets.home;
+  if (!n) return '';
+  const show = Math.min(n, 4);
+  const team = (TEAMS[side === 'away' ? m.awayId : m.homeId] || {}).short || '';
+  let dots = '';
+  for (let i = 0; i < show; i++) dots += '<i class="vb-dot" aria-hidden="true"></i>';
+  return `<span class="vb-dots ${side}" data-testid="vb-dots-${side}-${esc(m.id)}" data-side="${side}" data-count="${n}" role="img" aria-label="${esc(team)} ${n}세트 획득">${dots}</span>`;
 }
 function liveBigScoreHtml(m, snap) {
   const vb = m.sport === 'volleyball';
@@ -4172,8 +4189,6 @@ function feedCardHtml(m) {
   }
   const pill = feedPillInfo(m, st, snap);
   const hidePill = st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball'); // v3.3.38 — 농구(가운데 배지=시계) · 배구(배지=현재 세트, 큰 숫자=현재 세트 점수) 아래 회색 알약 숨김
-  // v3.3.42 — 배구 카드에 세트 승수 한 줄: 진행 중 '세트 1 : 1' · 종료(큰 숫자=세트 승수)엔 '세트' 단위 표기
-  const vbExtra = m.sport === 'volleyball' ? (st === 'live' ? vbSetsLineHtml(m) : st === 'finished' ? `<span class="vb-sets-unit" data-testid="vb-sets-${esc(m.id)}">세트</span>` : '') : '';
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
@@ -4197,9 +4212,9 @@ function feedCardHtml(m) {
     <div class="feed-top"><span class="feed-top-left">${bell}${interest ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
-      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
-      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}${vbExtra}</div>
-      <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
+      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}${vbSetDotsHtml(m, 'home')}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
+      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
+      <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}${vbSetDotsHtml(m, 'away')}</span></div>
     </a>
     <div class="feed-foot">${foot}</div>
   </article>`;
