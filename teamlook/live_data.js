@@ -126,7 +126,8 @@ const BANNED_RE = /프로토|토토|배트맨|베트맨|배당|핸디|언오버|
 //   · 축구 K리그1·2 · EPL · 라리가 · 분데스리가 · 세리에A · 리그1 · UEFA 챔피언스리그 · UEFA 유로파리그
 //   · 농구 KBL · WKBL · NBA / 배구 V리그 남자부 · 여자부 / 야구 KBO · MLB · NPB
 export const ALLOWED_LEAGUE_IDS = {
-  football: new Set(['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'api-fbl-l2', 'api-fbl-l3']),
+  // v3.3.44 — J리그1(jpn.1) · 호주 A-리그(aus.1) · 잉글랜드 챔피언십(eng.2) 추가 (Worker v2.7.2/v2.7.3)
+  football: new Set(['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'jpn.1', 'aus.1', 'eng.2', 'api-fbl-l2', 'api-fbl-l3']),
   basketball: new Set(['kbl', 'wkbl', 'nba']),
   volleyball: new Set(['api-vbl-l151', 'api-vbl-l152']),
   baseball: new Set(['kbo', 'mlb', 'npb', 'api-bsb-l1', 'api-bsb-l2', 'api-bsb-l5']),
@@ -134,7 +135,7 @@ export const ALLOWED_LEAGUE_IDS = {
   hockey: new Set(['nhl']),
 };
 export const ALLOWED_LEAGUE_NAMES = {
-  football: new Set(['k리그1', 'k리그2', 'epl', '라리가', '분데스리가', '세리에a', '리그1', 'uefa 챔피언스리그', 'uefa 유로파리그']),
+  football: new Set(['k리그1', 'k리그2', 'epl', '라리가', '분데스리가', '세리에a', '리그1', 'j리그1', '호주 a-리그', '잉글랜드 챔피언십', 'uefa 챔피언스리그', 'uefa 유로파리그']),
   basketball: new Set(['kbl', 'wkbl', 'nba']),
   volleyball: new Set(['v리그 남자부', 'v리그 여자부']),
   baseball: new Set(['kbo', 'mlb', 'npb', 'kbo 리그']),
@@ -426,6 +427,10 @@ const LEAGUE_KO_BY_ID = {
   'api-vbl-l151': 'V리그 남자부',
   'api-vbl-l152': 'V리그 여자부',
   'nhl': 'NHL',
+  // v3.3.44 — Worker v2.7.2/v2.7.3 신규 축구 3리그
+  'jpn.1': 'J리그1',
+  'aus.1': '호주 A-리그',
+  'eng.2': '잉글랜드 챔피언십',
 };
 
 // 리그 원문(영문) 소문자 → [국가명 접두 여부, 한글명]

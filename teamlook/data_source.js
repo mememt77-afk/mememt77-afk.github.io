@@ -608,6 +608,10 @@ export const LEAGUES_META = [
   { id: 'bundesliga', sport: 'football', name: '분데스리가' },
   { id: 'seriea', sport: 'football', name: '세리에A' },
   { id: 'ligue1', sport: 'football', name: '리그1' },
+  // v3.3.44 — Worker v2.7.2/v2.7.3 신규 축구 3리그 (ESPN 슬러그와 같은 id)
+  { id: 'jpn.1', sport: 'football', name: 'J리그1' },
+  { id: 'aus.1', sport: 'football', name: '호주 A-리그' },
+  { id: 'eng.2', sport: 'football', name: '잉글랜드 챔피언십' },
   { id: 'kbl', sport: 'basketball', name: 'KBL' },
   { id: 'wkbl', sport: 'basketball', name: 'WKBL' },
   { id: 'nba', sport: 'basketball', name: 'NBA' },
@@ -1082,7 +1086,7 @@ export const STANDINGS_ORDER = ['kleague1', 'kleague2', 'epl', 'laliga', 'bundes
 // -----------------------------------------------------------------------------
 // NBA는 동부/서부 두 표로 나눠 보여 준다 (STANDINGS.nba 16팀을 실제 컨퍼런스로 분리)
 export const STANDINGS_SPORTS = [
-  { sport: 'football', label: '축구', leagues: ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'] },
+  { sport: 'football', label: '축구', leagues: ['kleague1', 'kleague2', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'jpn.1', 'aus.1', 'eng.2'] },
   { sport: 'basketball', label: '농구', leagues: ['kbl', 'wkbl', 'nba_east', 'nba_west'] },
   { sport: 'volleyball', label: '배구', leagues: ['vleague_m', 'vleague_w'] },
   { sport: 'baseball', label: '야구', leagues: ['kbo', 'mlb'] },
@@ -1098,6 +1102,9 @@ export const STANDINGS_TAB_META = {
   bundesliga: { label: '분데스리가', season: '2026/2027 시즌' },
   seriea: { label: '세리에A', season: '2026/2027 시즌' },
   ligue1: { label: '리그1', season: '2026/2027 시즌' },
+  'jpn.1': { label: 'J리그1', season: '2026 시즌' },
+  'aus.1': { label: '호주 A-리그', season: '2026/2027 시즌' },
+  'eng.2': { label: '잉글랜드 챔피언십', season: '2026/2027 시즌' },
   kbl: { label: 'KBL', season: '2026/2027 시즌' },
   wkbl: { label: 'WKBL', season: '2026/2027 시즌' },
   nba_east: { label: 'NBA 동부', season: '2026/2027 시즌' },

@@ -3535,23 +3535,28 @@ html[data-theme="dark"] .feed-res-badge { background: #5B6676; color: #F4F7FB; }
 
 /* 4) 간단 모드 — 1줄 컴팩트 카드 */
 .feed-card-compact { padding: 0; border-radius: 12px; }
-.fc-line { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; color: inherit; text-decoration: none; min-width: 0; }
+/* v3.3.44 — 간단 모드 고정 열 그리드: [홈팀 1fr][점수 고정][배지 고정][원정팀 1fr][화살표] — 모든 행의 ':'·점수 끝·배지 테두리가 세로로 반듯하게 선다 */
+.fc-line { --fc-score-col: 74px; --fc-badge-col: 58px; display: grid; grid-template-columns: minmax(0, 1fr) var(--fc-score-col) var(--fc-badge-col) minmax(0, 1fr) 14px; align-items: center; column-gap: 3px; min-height: 44px; padding: 0 10px; color: inherit; text-decoration: none; min-width: 0; }
 .fc-line:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; border-radius: 12px; }
-.fc-side { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; gap: 5px; }
+.fc-side { min-width: 0; display: flex; align-items: center; gap: 4px; }
 .fc-side.home { justify-content: flex-start; }
 .fc-side.away { justify-content: flex-end; }
-.fc-side strong { min-width: 0; font-size: min(calc(12.5px * var(--fs, 1)), 13.5px); font-weight: 800; color: var(--feed-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
+.fc-side strong { flex: 0 1 auto; min-width: 0; font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; color: var(--feed-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
 .fc-emblem { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
 .fc-emblem .emblem-real { width: 22px !important; height: 22px !important; }
 .fc-emblem svg.emblem { width: 22px; height: 22px; }
-.fc-mid { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; font-size: min(calc(15px * var(--fs, 1)), 16px); font-weight: 900; color: var(--feed-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fc-mid { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: stretch; font-size: min(calc(15px * var(--fs, 1)), 16px); font-weight: 900; color: var(--feed-ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1; }
+.fc-mid .fc-val { display: block; min-width: 0; }
+.fc-mid .fc-val.home { text-align: right; }
+.fc-mid .fc-val.away { text-align: left; }
 .fc-mid.is-live { color: var(--live); }
-.fc-mid.is-up { color: var(--sub); font-weight: 800; font-size: min(calc(14px * var(--fs, 1)), 15px); }
+.fc-mid.is-up { display: flex; align-items: center; justify-content: center; color: var(--sub); font-weight: 800; font-size: min(calc(14px * var(--fs, 1)), 15px); }
 .fc-mid .is-win { color: #D92D20; }
 .fc-mid .is-lose { color: var(--muted); }
-.fc-colon { opacity: 0.35; font-weight: 800; padding: 0 1px; }
-.fc-badge { font-style: normal; display: inline-flex; align-items: center; height: 22px; padding: 0 6px; margin-left: 2px; border-radius: 6px; background: #7B848F; color: #fff; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 800; line-height: 1; }
-.fc-chev { flex: 0 0 auto; width: 14px; height: 14px; color: var(--muted); }
+.fc-colon { display: block; opacity: 0.35; font-weight: 800; padding: 0 2px; text-align: center; }
+.fc-badge { justify-self: stretch; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 2px; margin-left: 0; border-radius: 6px; background: #7B848F; color: #fff; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -0.01em; }
+.fc-badge.is-empty { visibility: hidden; }
+.fc-chev { justify-self: end; width: 14px; height: 14px; color: var(--muted); }
 html[data-theme="dark"] .fc-mid .is-win { color: #FF7B72; }
 html[data-theme="dark"] .fc-badge { background: #5B6676; color: #F4F7FB; }
 .feed-wrap[data-feed-simple="1"] .feed-group { gap: 5px; }
@@ -3577,7 +3582,8 @@ html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E
   .fd-simple { min-width: 42px; padding: 0 8px; }
   .feed-res-badge { min-width: 40px; height: 24px; padding: 0 6px; }
   .feed-score-fin { gap: 4px; }
-  .fc-line { gap: 6px; padding: 0 8px; }
+  .fc-line { --fc-score-col: 72px; --fc-badge-col: 56px; column-gap: 3px; padding: 0 8px; }
+  .fc-side strong { font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); }
 }
 
 /* ── v3.2.9 — 실시간 점수 변동 '상단 중앙 다크 플로팅 캡슐' (팀룩 · 한 줄 요약 · 큰 아이콘 없음) ── */
@@ -4435,3 +4441,211 @@ html[data-theme="dark"] .vb-dot { background: #FF6259; }
   .lb-badge.show { animation: none !important; opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .lb-big.is-pop, .lb-dot { animation: none !important; }
 }
+
+/* ============================================================================
+   v3.3.44 — 대형 3D 입체 연출 (축구 GOAL! · YELLOW CARD · RED CARD · VAR CHECK /
+   하키 GOAL! · POWER PLAY) — 2.5D 피치·링크 위 60fps CSS 3D (transform·opacity만 ·
+   펀치 스케일·원근 플립·스페큘러 스윕·둘레 글로우 ~2.2초) + 연출 미리보기 pill 줄
+   ============================================================================ */
+.lb-fx3d { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 30; pointer-events: none; border-radius: 18px; overflow: hidden; container-type: inline-size; }
+.lb-fx3d[hidden] { display: none !important; }
+body.lb-fx-live .lb-badge { display: none !important; }
+.lb-stage.is-fxopen .lb-replay { display: none; }
+.lb-stage.is-fxopen .lb-fxp-row { display: flex; }
+.lb-fxp-row { position: absolute; right: 8px; top: 8px; z-index: 7; display: none; align-items: center; gap: 4px; max-width: calc(100% - 16px); }
+.lb-fxp-row[hidden] { display: none !important; }
+.lb-fxp { height: 25px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(8, 15, 26, 0.72); color: #F2F6FB; font-size: 10.5px; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; backdrop-filter: blur(4px); }
+.lb-fxp:active { background: rgba(8, 15, 26, 0.94); }
+
+.fx3d { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; color: #fff; font-family: inherit; line-height: 1.1; }
+.fx3d > * { position: absolute; }
+.fx3d i { font-style: normal; }
+
+/* 1) 둘레 글로우 펄스 */
+.fx3d-glow { position: absolute; inset: 0; border-radius: 18px; opacity: 1; animation: fxGlowPulse 2.2s ease-out both; }
+.fx3d-glow.is-gold { box-shadow: inset 0 0 0 2px rgba(255, 214, 110, 0.95), inset 0 0 24px 2px rgba(255, 176, 44, 0.6), inset 0 0 70px rgba(255, 176, 44, 0.28); }
+.fx3d-glow.is-amber { box-shadow: inset 0 0 0 2px rgba(255, 210, 70, 0.95), inset 0 0 22px 2px rgba(255, 190, 40, 0.55), inset 0 0 64px rgba(255, 190, 40, 0.24); }
+.fx3d-glow.is-red { box-shadow: inset 0 0 0 2px rgba(255, 86, 96, 0.95), inset 0 0 24px 2px rgba(240, 44, 56, 0.62), inset 0 0 70px rgba(240, 44, 56, 0.3); }
+.fx3d-glow.is-cyan { box-shadow: inset 0 0 0 2px rgba(110, 228, 255, 0.92), inset 0 0 22px 2px rgba(70, 200, 255, 0.5), inset 0 0 64px rgba(70, 200, 255, 0.22); }
+.fx3d-glow.is-ice { box-shadow: inset 0 0 0 2px rgba(150, 226, 255, 0.92), inset 0 0 22px 2px rgba(90, 190, 255, 0.55), inset 0 0 64px rgba(90, 190, 255, 0.26); }
+@keyframes fxGlowPulse {
+  0% { opacity: 0; } 12% { opacity: 1; } 30% { opacity: 0.62; } 48% { opacity: 0.95; }
+  66% { opacity: 0.6; } 84% { opacity: 0.88; } 100% { opacity: 0; }
+}
+/* 피치·링크 가장자리를 따라 번지는 색 글로우 (원근으로 눕힌 라운드 사각형) */
+.fx3d-pitchglow { left: 15%; top: 21%; width: 70%; height: 59%; border-radius: 6px; border: 2px solid rgba(255, 86, 96, 0.95); box-shadow: 0 0 18px 3px rgba(240, 44, 56, 0.8), inset 0 0 20px rgba(240, 44, 56, 0.45); transform: perspective(320px) rotateX(53deg); animation: fxGlowPulse 2.2s ease-out both; }
+.fx3d-rinkglow { left: 11%; top: 23%; width: 78%; height: 52%; border-radius: 999px; border: 2px solid rgba(150, 226, 255, 0.95); box-shadow: 0 0 20px 4px rgba(90, 190, 255, 0.75), inset 0 0 22px rgba(90, 190, 255, 0.45); transform: perspective(320px) rotateX(52deg); animation: fxGlowPulse 2.2s ease-out both; }
+
+/* 2) 글래스 플레이트 (프로스트 글래스 + 금속 테두리 + 스페큘러 스윕) */
+.fx3d-plate {
+  left: var(--cx); top: var(--cy); width: var(--pw);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5cqw;
+  padding: 1.8cqw 2.6cqw 1.5cqw; border-radius: 1.5cqw; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: linear-gradient(165deg, rgba(66, 80, 104, 0.92) 0%, rgba(22, 31, 48, 0.94) 44%, rgba(10, 16, 27, 0.96) 100%);
+  box-shadow: 0 1cqw 2.6cqw rgba(0, 0, 0, 0.55), inset 0 0.2cqw 0 rgba(255, 255, 255, 0.34), inset 0 -0.25cqw 0.6cqw rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%) perspective(700px) rotateX(4deg) rotateY(calc(var(--ry, -22deg) * 0.5)) rotateZ(var(--rz, -4deg));
+  animation: fxPlateIn 2.2s cubic-bezier(0.18, 0.82, 0.28, 1) both;
+}
+.fx3d-accent { position: absolute; left: 8%; right: 8%; top: 0; height: 0.55cqw; min-height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, transparent, var(--acc, #FFC94A) 22%, #FFF6D8 50%, var(--acc, #FFC94A) 78%, transparent); opacity: 0.95; }
+.fx3d-title { position: relative; display: block; font-size: var(--ts, 10.6cqw); line-height: 0.94; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; color: #F8FBFF; text-shadow: 0 0.18cqw 0 rgba(176, 190, 212, 0.9), 0 0.55cqw 1.1cqw rgba(0, 0, 0, 0.6); }
+.fx3d-sub { position: relative; display: block; max-width: 100%; font-size: 2.9cqw; line-height: 1.22; font-weight: 700; letter-spacing: 0.005em; color: rgba(228, 238, 252, 0.94); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.fx3d-sheen { position: absolute; top: -12%; bottom: -12%; left: 0; width: 40%; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.5) 45%, rgba(255, 255, 255, 0.88) 50%, rgba(255, 255, 255, 0.4) 55%, rgba(255, 255, 255, 0) 100%); transform: translateX(-160%) skewX(-16deg); animation: fxSheenSweep 2.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+@keyframes fxSheenSweep {
+  0%, 22% { transform: translateX(-160%) skewX(-16deg); opacity: 0; }
+  28% { opacity: 1; }
+  56% { transform: translateX(360%) skewX(-16deg); opacity: 1; }
+  64%, 100% { transform: translateX(360%) skewX(-16deg); opacity: 0; }
+}
+@keyframes fxPlateIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) perspective(700px) rotateX(52deg) rotateY(var(--ry, -22deg)) rotateZ(var(--rz, -4deg)) scale(0.5); }
+  13% { opacity: 1; transform: translate(-50%, -50%) perspective(700px) rotateX(8deg) rotateY(calc(var(--ry, -22deg) * 0.38)) rotateZ(var(--rz, -4deg)) scale(1.14); }
+  23% { transform: translate(-50%, -50%) perspective(700px) rotateX(4deg) rotateY(calc(var(--ry, -22deg) * 0.5)) rotateZ(var(--rz, -4deg)) scale(1); }
+  33% { transform: translate(-50%, -50%) perspective(700px) rotateX(4deg) rotateY(calc(var(--ry, -22deg) * 0.56)) rotateZ(var(--rz, -4deg)) scale(1.035); }
+  78% { opacity: 1; transform: translate(-50%, -50%) perspective(700px) rotateX(4deg) rotateY(calc(var(--ry, -22deg) * 0.58)) rotateZ(var(--rz, -4deg)) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -50%) perspective(700px) rotateX(10deg) rotateY(calc(var(--ry, -22deg) * 0.5)) rotateZ(var(--rz, -4deg)) scale(1.07); }
+}
+
+/* 3) 축구 GOAL! — 메탈릭 화이트 3D 사커볼 + 골든 충격파 */
+.fx3d-ball { position: absolute; width: 13cqw; height: 13cqw; transform: translate(-50%, -50%); }
+.fx3d-ball-in { position: absolute; inset: 0; display: block; animation: fxBallIn 2.2s cubic-bezier(0.3, 0.08, 0.4, 1) both; }
+.fx3d-ball-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes fxBallIn {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(-70deg) scale(0.62); }
+  6% { opacity: 1; }
+  42% { transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5 - 2.2cqw)) rotate(30deg) scale(1.02); }
+  55% { transform: translate(0, 0) rotate(110deg) scale(1.16); }
+  63% { transform: translate(0.5cqw, -0.9cqw) rotate(128deg) scale(1); }
+  71% { transform: translate(0, 0) rotate(136deg) scale(0.95); }
+  86% { opacity: 1; transform: translate(0, 0) rotate(136deg) scale(1); }
+  100% { opacity: 0; transform: translate(0, 0) rotate(136deg) scale(1.08); }
+}
+.fx3d-shock { left: var(--gx); top: var(--gy); width: 0; height: 0; }
+.fx3d-flare { position: absolute; left: -9cqw; top: -9cqw; width: 18cqw; height: 18cqw; border-radius: 50%; background: radial-gradient(circle, rgba(255, 244, 200, 0.95) 0%, rgba(255, 200, 80, 0.75) 28%, rgba(255, 170, 40, 0.28) 55%, rgba(255, 170, 40, 0) 72%); opacity: 0; animation: fxFlare 1.15s ease-out 0.98s both; }
+.fx3d-ring { position: absolute; left: 0; top: 0; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%; border: 0.55cqw solid rgba(255, 214, 110, 0.95); box-shadow: 0 0 2.2cqw rgba(255, 170, 40, 0.85), inset 0 0 1.4cqw rgba(255, 220, 120, 0.55); opacity: 0; animation: fxRingOut 1.05s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.fx3d-ring.r1 { animation-delay: 1.06s; }
+.fx3d-ring.r2 { width: 12cqw; height: 12cqw; margin: -6cqw 0 0 -6cqw; animation-delay: 1.18s; }
+.fx3d-ring.r3 { width: 9cqw; height: 9cqw; margin: -4.5cqw 0 0 -4.5cqw; animation-delay: 1.32s; }
+@keyframes fxRingOut { 0% { opacity: 0; transform: scale(0.25); } 16% { opacity: 1; } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes fxFlare { 0% { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* 4) 축구 YELLOW / RED CARD — 베벨 글로시 3D 카드 플립 */
+.fx3d-card { position: absolute; display: block; transform-style: preserve-3d; }
+.fx3d-card.is-yellow { left: 30%; top: 51%; width: 14.4cqw; height: 20.2cqw; transform: translate(-50%, -50%) perspective(560px) rotateY(-18deg) rotateX(6deg) rotateZ(-9deg); animation: fxCardY 2.2s cubic-bezier(0.2, 0.78, 0.28, 1) both; }
+.fx3d-card.is-red { left: 50%; top: 36%; width: 16cqw; height: 22cqw; transform: translate(-50%, -50%) perspective(560px) rotateY(-10deg) rotateX(6deg) rotateZ(2deg); animation: fxCardR 2.2s cubic-bezier(0.2, 0.78, 0.28, 1) both; }
+.fx3d-card-face { position: absolute; inset: 0; display: block; border-radius: 1.5cqw; overflow: hidden; }
+.fx3d-card.is-yellow .fx3d-card-face { background: linear-gradient(140deg, #FFF2AE 0%, #FFD640 24%, #F0AC05 55%, #C88700 82%, #9A6600 100%); box-shadow: inset 0 0 0 0.42cqw rgba(255, 250, 214, 0.6), inset 0 0 0 1cqw rgba(255, 208, 50, 0.6), inset 0 -0.9cqw 1.4cqw rgba(110, 64, 0, 0.55), inset 0 0.8cqw 1.1cqw rgba(255, 255, 255, 0.5), 0 1.4cqw 2.4cqw rgba(0, 0, 0, 0.5); }
+.fx3d-card.is-red .fx3d-card-face { background: linear-gradient(140deg, #FF9498 0%, #F53B45 26%, #CF1522 58%, #8F0A15 100%); box-shadow: inset 0 0 0 0.42cqw rgba(255, 206, 206, 0.6), inset 0 0 0 1cqw rgba(255, 90, 96, 0.55), inset 0 -0.9cqw 1.4cqw rgba(60, 0, 6, 0.6), inset 0 0.8cqw 1.1cqw rgba(255, 255, 255, 0.45), 0 1.4cqw 2.6cqw rgba(0, 0, 0, 0.55); }
+.fx3d-card-gloss { position: absolute; left: 7%; right: 7%; top: 5%; height: 44%; display: block; border-radius: 1.1cqw; background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 100%); transform: skewY(-7deg); opacity: 0.8; }
+@keyframes fxCardY {
+  0% { opacity: 0; transform: translate(-50%, -50%) perspective(560px) rotateY(-112deg) rotateX(16deg) rotateZ(-18deg) scale(0.72); }
+  10% { opacity: 1; }
+  26% { transform: translate(-50%, -50%) perspective(560px) rotateY(-44deg) rotateX(8deg) rotateZ(-11deg) scale(1.08); }
+  38% { transform: translate(-50%, -50%) perspective(560px) rotateY(-14deg) rotateX(5deg) rotateZ(-9deg) scale(1); }
+  50% { transform: translate(-50%, -50%) perspective(560px) rotateY(-21deg) rotateX(6deg) rotateZ(-9deg) scale(1.025); }
+  80% { opacity: 1; transform: translate(-50%, -50%) perspective(560px) rotateY(-19deg) rotateX(6deg) rotateZ(-9deg) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -50%) perspective(560px) rotateY(-8deg) rotateX(8deg) rotateZ(-9deg) scale(1.07); }
+}
+@keyframes fxCardR {
+  0% { opacity: 0; transform: translate(-50%, -50%) perspective(560px) rotateY(104deg) rotateX(-14deg) rotateZ(10deg) scale(0.6); }
+  9% { opacity: 1; }
+  24% { transform: translate(-50%, -50%) perspective(560px) rotateY(32deg) rotateX(-4deg) rotateZ(0deg) scale(1.14); }
+  36% { transform: translate(-50%, -50%) perspective(560px) rotateY(-8deg) rotateX(6deg) rotateZ(2deg) scale(1); }
+  48% { transform: translate(-50%, -50%) perspective(560px) rotateY(-14deg) rotateX(6deg) rotateZ(2deg) scale(1.03); }
+  80% { opacity: 1; transform: translate(-50%, -50%) perspective(560px) rotateY(-11deg) rotateX(6deg) rotateZ(2deg) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -50%) perspective(560px) rotateY(0deg) rotateX(8deg) rotateZ(2deg) scale(1.08); }
+}
+
+/* 5) 축구 VAR CHECK — 메탈·글래스 3D 판독 프레임 + 시안 스캔광 */
+.fx3d-vset { left: 20%; top: 15%; width: 64%; height: 38%; transform: perspective(700px) rotateX(6deg) rotateY(20deg) rotateZ(-3deg); animation: fxVarIn 2.2s cubic-bezier(0.18, 0.82, 0.28, 1) both; }
+.fx3d-vset > i { position: absolute; display: block; }
+.fx3d-vback { left: 9%; top: 0; width: 82%; height: 100%; border-radius: 1.6cqw; border: 1.5px solid rgba(110, 228, 255, 0.55); background: linear-gradient(165deg, rgba(40, 70, 96, 0.42), rgba(10, 24, 40, 0.5)); box-shadow: 0 0 1.6cqw rgba(70, 200, 255, 0.35), inset 0 0 1.4cqw rgba(70, 200, 255, 0.18); transform: translateZ(-12px); }
+.fx3d-vframe { left: 0; top: 6%; width: 86%; height: 104%; border-radius: 1.6cqw; border: 1.5px solid rgba(130, 234, 255, 0.9); background: linear-gradient(165deg, rgba(36, 62, 86, 0.5), rgba(8, 20, 34, 0.55)); box-shadow: 0 0 2cqw rgba(70, 200, 255, 0.5), inset 0 0 1.8cqw rgba(70, 200, 255, 0.28); overflow: hidden; }
+.fx3d-vscan { position: absolute; top: -10%; bottom: -10%; left: 0; width: 26%; display: block; background: linear-gradient(90deg, rgba(90, 220, 255, 0), rgba(120, 235, 255, 0.55) 45%, rgba(220, 250, 255, 0.95) 50%, rgba(120, 235, 255, 0.55) 55%, rgba(90, 220, 255, 0)); transform: translateX(-120%) skewX(-12deg); animation: fxScanSweep 2.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+@keyframes fxScanSweep {
+  0%, 16% { transform: translateX(-120%) skewX(-12deg); opacity: 0; }
+  22% { opacity: 1; }
+  62% { transform: translateX(440%) skewX(-12deg); opacity: 1; }
+  70%, 100% { transform: translateX(440%) skewX(-12deg); opacity: 0; }
+}
+@keyframes fxVarIn {
+  0% { opacity: 0; transform: perspective(700px) rotateX(44deg) rotateY(34deg) rotateZ(-8deg) scale(0.6); }
+  14% { opacity: 1; }
+  26% { transform: perspective(700px) rotateX(8deg) rotateY(16deg) rotateZ(-2deg) scale(1.06); }
+  36% { transform: perspective(700px) rotateX(6deg) rotateY(20deg) rotateZ(-3deg) scale(1); }
+  80% { opacity: 1; transform: perspective(700px) rotateX(6deg) rotateY(21deg) rotateZ(-3deg) scale(1.015); }
+  100% { opacity: 0; transform: perspective(700px) rotateX(10deg) rotateY(17deg) rotateZ(-3deg) scale(1.06); }
+}
+
+/* 6) 하키 GOAL! — 매트 블랙 퍽 스냅 + 회전하는 붉은 사이렌 돔 */
+.fx3d-puck { position: absolute; width: 12cqw; height: 7.2cqw; transform: translate(-50%, -50%); }
+.fx3d-puck-in { position: absolute; inset: 0; display: block; animation: fxPuckIn 2.2s cubic-bezier(0.3, 0.1, 0.4, 1) both; }
+.fx3d-puck-svg { display: block; width: 100%; height: 100%; }
+@keyframes fxPuckIn {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.9); }
+  5% { opacity: 1; }
+  30% { transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55)) scale(1); }
+  46% { transform: translate(0, 0) scale(1.12); }
+  54% { transform: translate(0.4cqw, -1cqw) scale(1); }
+  62% { transform: translate(0, 0) scale(0.96); }
+  86% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(0, 0) scale(1.1); }
+}
+.fx3d-puck-trail { position: absolute; right: 46%; top: 42%; width: 24cqw; height: 1.4cqw; display: block; border-radius: 999px; background: linear-gradient(270deg, rgba(255, 120, 110, 0.92), rgba(255, 120, 110, 0.35) 45%, rgba(255, 120, 110, 0)); transform-origin: 100% 50%; opacity: 0; animation: fxTrailIn 2.2s ease-out both; }
+.fx3d-hk-goal.is-left .fx3d-puck-trail { left: 46%; right: auto; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(255, 120, 110, 0.92), rgba(255, 120, 110, 0.35) 45%, rgba(255, 120, 110, 0)); }
+@keyframes fxTrailIn { 0%, 6% { opacity: 0; transform: scaleX(0.2); } 18% { opacity: 0.9; transform: scaleX(1); } 44% { opacity: 0.85; transform: scaleX(0.9); } 60%, 100% { opacity: 0; transform: scaleX(0.2); } }
+.fx3d-creaselight { left: 68%; top: 40%; width: 26%; height: 20%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 70, 70, 0.42) 0%, rgba(255, 50, 60, 0.18) 46%, rgba(255, 50, 60, 0) 72%); animation: fxGlowPulse 2.2s ease-out both; }
+.fx3d-siren { width: 11cqw; height: 14cqw; transform: translate(-50%, -50%); animation: fxSirenIn 2.2s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.fx3d-siren > i { position: absolute; display: block; }
+.fx3d-siren-halo { left: 50%; top: 42%; width: 26cqw; height: 26cqw; margin: -13cqw 0 0 -13cqw; border-radius: 50%; background: radial-gradient(circle, rgba(255, 70, 70, 0.55) 0%, rgba(255, 40, 50, 0.28) 34%, rgba(255, 40, 50, 0) 68%); animation: fxGlowPulse 2.2s ease-out both; }
+.fx3d-siren-beam { left: 50%; top: 42%; width: 32cqw; height: 32cqw; margin: -16cqw 0 0 -16cqw; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255, 96, 76, 0) 0deg, rgba(255, 90, 70, 0.72) 24deg, rgba(255, 96, 76, 0) 56deg, rgba(255, 96, 76, 0) 180deg, rgba(255, 90, 70, 0.66) 204deg, rgba(255, 96, 76, 0) 236deg); animation: fxBeamSpin 1.15s linear infinite, fxBeamFade 2.2s ease-out both; }
+.fx3d-siren-beam.b2 { animation-duration: 1.7s, 2.2s; animation-direction: reverse, normal; }
+@keyframes fxBeamSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes fxBeamFade { 0%, 14% { opacity: 0; } 26% { opacity: 0.95; } 76% { opacity: 0.9; } 100% { opacity: 0; } }
+.fx3d-siren-dome { left: 16%; top: 4%; width: 68%; height: 46%; border-radius: 50% 50% 14% 14% / 82% 82% 18% 18%; background: radial-gradient(circle at 34% 30%, #FFD7C8 0%, #FF7B62 22%, #F0302E 52%, #A80F1C 82%, #6E0812 100%); box-shadow: inset 0 0 1.4cqw rgba(255, 240, 220, 0.7), inset 0 -0.5cqw 1cqw rgba(70, 0, 10, 0.6), 0 0 2.2cqw rgba(255, 60, 60, 0.8); }
+.fx3d-siren-dome::after { content: ''; position: absolute; left: 22%; top: 16%; width: 22%; height: 26%; border-radius: 50%; background: rgba(255, 255, 255, 0.8); }
+.fx3d-siren-base { left: 6%; top: 45%; width: 88%; height: 32%; border-radius: 1.2cqw 1.2cqw 1.6cqw 1.6cqw; background: linear-gradient(180deg, #3C4656 0%, #1A212C 55%, #0A0E15 100%); box-shadow: inset 0 0.25cqw 0 rgba(255, 255, 255, 0.3), 0 0.8cqw 1.4cqw rgba(0, 0, 0, 0.55); }
+@keyframes fxSirenIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) translateY(2.4cqw) scale(0.35) rotate(-10deg); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(4deg); }
+  24% { transform: translate(-50%, -50%) scale(0.97) rotate(-3deg); }
+  34% { transform: translate(-50%, -50%) scale(1.04) rotate(3deg); }
+  46% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
+  58% { transform: translate(-50%, -50%) scale(1.02) rotate(2deg); }
+  70% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  84% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+/* 7) 하키 POWER PLAY — 크롬·사파이어 글래스 3D 크레스트 실드 + 아이스 블루 링크 글로우 */
+.fx3d-shield { left: 50%; top: 38%; width: 24cqw; height: 25.5cqw; transform: translate(-50%, -50%); }
+.fx3d-shield-in { position: absolute; inset: 0; display: block; transform-style: preserve-3d; animation: fxShieldIn 2.2s cubic-bezier(0.18, 0.82, 0.28, 1) both; }
+.fx3d-shield-svg { display: block; width: 100%; height: 100%; }
+@keyframes fxShieldIn {
+  0% { opacity: 0; transform: perspective(600px) rotateY(-108deg) rotateX(12deg) scale(0.6); }
+  12% { opacity: 1; }
+  28% { transform: perspective(600px) rotateY(24deg) rotateX(4deg) scale(1.1); }
+  40% { transform: perspective(600px) rotateY(-8deg) rotateX(2deg) scale(1); }
+  50% { transform: perspective(600px) rotateY(6deg) rotateX(2deg) scale(1.02); }
+  82% { opacity: 1; transform: perspective(600px) rotateY(0deg) rotateX(2deg) scale(1); }
+  100% { opacity: 0; transform: perspective(600px) rotateY(0deg) rotateX(2deg) scale(1.06); }
+}
+
+/* 8) 모션 최소화 설정: 정지 상태(완성 프레임)만 1.4초 보여 주고 소리는 끈다 */
+.lb-fx3d.is-static .fx3d, .lb-fx3d.is-static .fx3d * { animation: none !important; }
+.lb-fx3d.is-static .fx3d-glow { opacity: 0.85; }
+.lb-fx3d.is-static .fx3d-ring { opacity: 0.85; transform: scale(0.9); }
+.lb-fx3d.is-static .fx3d-ring.r2 { opacity: 0.5; transform: scale(1.35); }
+.lb-fx3d.is-static .fx3d-ring.r3 { opacity: 0.35; transform: scale(1.8); }
+.lb-fx3d.is-static .fx3d-flare { opacity: 0.55; transform: scale(1); }
+.lb-fx3d.is-static .fx3d-sheen, .lb-fx3d.is-static .fx3d-vscan, .lb-fx3d.is-static .fx3d-puck-trail, .lb-fx3d.is-static .fx3d-pitchglow, .lb-fx3d.is-static .fx3d-rinkglow { display: none; }
+.lb-fx3d.is-static .fx3d-siren-beam { opacity: 0.6; }
+.lb-fx3d.is-static .fx3d-creaselight { opacity: 0.7; }
+
+/* 9) v3.3.44 — 구간 점수표 옆 '총점' (농구·배구: 홈+원정 합계 점수) */
+.lb-ptable-wrap.has-gt { display: flex; align-items: stretch; }
+.lb-ptable-wrap.has-gt .lb-ptable { flex: 1 1 0%; width: auto; min-width: 0; }
+.lb-gtotal { flex: 0 0 46px; width: 46px; display: grid; grid-template-rows: auto 1fr; border-left: 1px solid var(--line); background: var(--card); min-width: 0; }
+.lb-gt-head { display: flex; align-items: center; justify-content: center; padding: 6px 0 4px; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 700; line-height: normal; color: var(--sub); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.lb-gt-num { display: flex; align-items: center; justify-content: center; padding-bottom: 4px; font-size: min(calc(14px * var(--fs, 1)), 14.5px); font-weight: 800; line-height: 1; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-gt-num.is-empty { color: var(--muted); font-weight: 600; }
