@@ -19,9 +19,10 @@
 // v3.3.21 — 축구 라인업 전술판 피치(시안 A/B · [피치|대칭 표]) (캐시 버전 갱신)
 // v3.3.30 — 일정·상세 빈 날짜 탭 제거(예정 경기 ≥1 날짜만 탭 표시 · 오늘·내일·D+2·D+3 동적 · 전체 항상 유지) (캐시 버전 갱신)
 // v3.3.31 — 종목별 똑똑한 실시간 알림(농구 쿼터·하프타임·연장 / 배구 세트·5세트 / 축구·하키·야구 골·퇴장·연장 / 퇴장·부상 변수) · 팝업 쿼터·세트 점수 한 줄 (캐시 버전 갱신)
+// v3.3.32 — 알림음 「골 팡파르」 설명에서 음표 표기(C5→E5→G5→C6) 제거 · 성우 알림음 3종(열혈 캐스터·차분한 아나운서·유쾌한 아재) MP3 18개 프리캐시 추가 (캐시 버전 갱신)
 // v3.3.29 — 예정 경기 `경기 정보` 탭 승인 시안 구현(전 종목 · 사실 데이터 카드 6장 + 출처 1줄) (캐시 버전 갱신)
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · team_stats 최종 통계 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱+퍽 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.31';
+const CACHE_VERSION = 'teamlook-app-v3.3.32';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -57,6 +58,24 @@ const PRECACHE = [
   './icons/apple-touch-icon.png',
   './fonts/PretendardVariable.woff2',
   './sounds/goal-fanfare.mp3',
+  './sounds/caster_goal.mp3',
+  './sounds/caster_period.mp3',
+  './sounds/caster_set.mp3',
+  './sounds/caster_event.mp3',
+  './sounds/caster_start.mp3',
+  './sounds/caster_finish.mp3',
+  './sounds/announcer_goal.mp3',
+  './sounds/announcer_period.mp3',
+  './sounds/announcer_set.mp3',
+  './sounds/announcer_event.mp3',
+  './sounds/announcer_start.mp3',
+  './sounds/announcer_finish.mp3',
+  './sounds/uncle_goal.mp3',
+  './sounds/uncle_period.mp3',
+  './sounds/uncle_set.mp3',
+  './sounds/uncle_event.mp3',
+  './sounds/uncle_start.mp3',
+  './sounds/uncle_finish.mp3',
 ];
 
 const SCOPE_PATH = new URL(self.registration.scope).pathname;

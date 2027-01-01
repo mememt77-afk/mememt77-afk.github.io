@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.31';
+} from './data_source.js?v=3.3.32';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.31';
-import { teamKo } from './team_ko.js?v=3.3.31';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.32';
+import { teamKo } from './team_ko.js?v=3.3.32';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -35,7 +35,7 @@ import {
 // v3.3.28 — 리그 헤더 오른쪽 중복 종목 아이콘 제거 · 접기/펼치기 chevron·맨 위로 화살표 stroke-width 2.6 · 크기 20/18px · 밝은 톤으로 강화
 // v3.3.27 — 종료 결과 탭 빈 화면 복구(축구 득점·카드 타임라인 · 최종 통계 team_stats 전부 · 득점자·도움 · NHL 주요 기록 · 배구 leaders 배열 값 · 문자 중계 원문 미제공) · 하키 아이콘 스틱 하나+퍽
 // v3.3.26 — NHL 아이스하키 추가(허용 리그 NHL 만 · 하키 링크 6 vs 6 라인업) · 스페셜 하키 기록 · 대칭 표 '출전' 제거 · 중계/결과 탭 '경기 첫 기록' 제거
-const APP_VERSION = '3.3.31';
+const APP_VERSION = '3.3.32';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2194,7 +2194,7 @@ function fireMatchPush(type, match, title, body = '') {
   if (key && !state.settings[key]) return { type, skipped: true, pushed: false, sounded: false, vibrated: false };
   let sounded = false;
   try {
-    if (feedSoundOn()) sounded = !!playFeedChime();
+    if (feedSoundOn()) sounded = !!playFeedChime({ type, title, body });
   } catch (err) {
     sounded = false;
   }
@@ -2984,7 +2984,7 @@ function handleLiveChanges(changes) {
     setTimeout(() => {
       showLivePopup(ev);
       if (soundOn) {
-        try { playFeedChime(); } catch (err) { /* ignore */ }
+        try { playFeedChime(ev); } catch (err) { /* ignore */ }
       }
     }, i * 420);
   });
@@ -3068,7 +3068,7 @@ function checkPre30Alerts(matches, nowMs) {
     const ev = { type: 'pre30', key: 'start', matchId: m.id, sport: m.sport, title: body, body: '', text: `${PRE30_TITLE} · ${body}`, icon: 'bell' };
     setTimeout(() => {
       showLivePopup(ev);
-      if (soundOn) { try { playFeedChime(); } catch (err) { /* ignore */ } }
+      if (soundOn) { try { playFeedChime(ev); } catch (err) { /* ignore */ } }
     }, i * 420);
   });
   saveState();
@@ -4115,14 +4115,18 @@ const GOAL_FANFARE_NOTES = [
   { freq: 783.99, at: 0.24, len: 0.55, amp: 0.85 }, // G5
   { freq: 1046.5, at: 0.36, len: 0.68, amp: 1.00 }, // C6
 ];
-// v3.3.30 — 알림음 4종 선택 (MY > 알림 설정 > 알림음)
+// v3.3.30 — 알림음 선택 (MY > 알림 설정 > 알림음) · v3.3.32 — 성우 3종 추가(총 7종) · 골 팡파르 설명에서 음표 표기 제거
 //   · 1번 골 팡파르는 기존 그대로 sounds/goal-fanfare.mp3 + Web Audio 합성 폴백
 //   · 나머지 3종은 Web Audio 합성이라 0원 · 즉시 · 오프라인에서도 울린다
+//   · v3.3.32 성우 3종은 짧은 MP3 클립(sounds/voice_*.mp3) · 앱이 열려 있을 때만 들린다
 const ALERT_SOUNDS = [
-  { id: 'fanfare', name: '골 팡파르', desc: '밝고 경쾌한 4음 상승 팡파르 (C5→E5→G5→C6) · 기본' },
+  { id: 'fanfare', name: '골 팡파르', desc: '밝고 경쾌한 4음 상승 팡파르 · 기본' },
   { id: 'whistle', name: '휘슬', desc: '경기장 심판 호각 느낌의 또렷한 짧은 휘슬' },
   { id: 'chime', name: '깔끔한 차임벨', desc: '조용한 사무실·밤에 듣기 좋은 부드러운 벨 2음' },
   { id: 'horn', name: '스타디움 호른', desc: '득점 순간 묵직하게 울리는 짧은 경기장 호른' },
+  { id: 'voice_caster', name: '열혈 캐스터', desc: '골·쿼터·종료를 힘차게 외쳐 주는 캐스터 목소리 · 앱 열려 있을 때' },
+  { id: 'voice_announcer', name: '차분한 아나운서', desc: '차분하게 상황을 알려 주는 아나운서 목소리 · 앱 열려 있을 때' },
+  { id: 'voice_uncle', name: '유쾌한 아재', desc: '익살스럽게 끌어 주는 아재 목소리 · 앱 열려 있을 때' },
 ];
 const DEFAULT_ALERT_SOUND = 'fanfare';
 function alertSoundId() {
@@ -4133,7 +4137,7 @@ function alertSoundMeta(id) {
   const want = id || alertSoundId();
   return ALERT_SOUNDS.find((s) => s.id === want) || ALERT_SOUNDS[0];
 }
-const feedChime = { ctx: null, audio: null, audioOk: true, plays: 0, filePlays: 0, synthPlays: 0, lastSource: '', lastSound: '', lastError: '', unlocked: false };
+const feedChime = { ctx: null, audio: null, audioOk: true, plays: 0, filePlays: 0, synthPlays: 0, voicePlays: 0, lastVoiceClip: '', voiceAudios: null, lastSource: '', lastSound: '', lastError: '', unlocked: false };
 
 function goalFanfareAudio() {
   if (feedChime.audio) return feedChime.audio;
@@ -4338,6 +4342,87 @@ function playStadiumHornSynth() {
   }
 }
 
+// v3.3.32 — 성우 알림음 3종: 이벤트 종류별 짧은 MP3 클립 (sounds/<pack>_<clip>.mp3 · 0원 생성)
+//   · 미리 듣기·알림음 선택 때는 각 성우의 대표 클립(caster_goal · announcer_period · uncle_goal)을 들려준다
+//   · 실시간(앱이 열려 있을 때) 알림은 이벤트 종류에 맞는 클립을 고른다: goal · period(쿼터·하프타임·연장) · set · event(변수·퇴장) · start(시작·30분 전) · finish
+//   · 음성 알림은 앱이 열려 있을 때만 들리고, 폰 백그라운드 알림은 휴대폰 기본 알림 소리로 울린다
+const VOICE_PACKS = {
+  voice_caster: { prefix: 'caster', previewClip: 'goal' },
+  voice_announcer: { prefix: 'announcer', previewClip: 'period' },
+  voice_uncle: { prefix: 'uncle', previewClip: 'goal' },
+};
+const VOICE_CLIPS = ['goal', 'period', 'set', 'event', 'start', 'finish'];
+function isVoiceSound(id) {
+  return Object.prototype.hasOwnProperty.call(VOICE_PACKS, id);
+}
+function voiceClipForEvent(ev) {
+  if (!ev) return '';
+  const type = String(ev.type || '');
+  const kind = String(ev.kind || '');
+  if (type === 'finish' || type === 'end' || ev.key === 'end' || kind === 'finish') return 'finish';
+  if (type === 'start' || type === 'pre30' || ev.key === 'start' || kind === 'start') return 'start';
+  if (type === 'goal' || kind === 'goal') return 'goal';
+  if (kind === 'qend' || kind === 'halftime' || kind === 'ot' || kind === 'period') return 'period';
+  if (kind === 'setend' || kind === 'set5' || kind === 'set') return 'set';
+  return 'event';
+}
+function voiceClipUrl(voiceId, clip) {
+  const p = VOICE_PACKS[voiceId];
+  if (!p) return '';
+  return `./sounds/${p.prefix}_${VOICE_CLIPS.includes(clip) ? clip : p.previewClip}.mp3`;
+}
+function voiceAudioFor(url) {
+  if (!feedChime.voiceAudios) feedChime.voiceAudios = {};
+  const cached = feedChime.voiceAudios[url];
+  if (cached) return cached;
+  const el = new Audio(url);
+  el.preload = 'auto';
+  el.setAttribute('playsinline', '');
+  el.addEventListener('error', () => { feedChime.lastError = 'voice-audio-error'; });
+  feedChime.voiceAudios[url] = el;
+  return el;
+}
+// 음성 클립을 못 틀었을 때(파일 없음·재생 차단·오프라인) 조용히 차임벨 → 팡파르 합성으로 대신 울린다
+function playVoiceFallback() {
+  try {
+    if (playChimeBellSynth()) { feedChime.plays += 1; return true; }
+    if (playFanfareChime()) return true;
+  } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
+  }
+  return false;
+}
+function playVoiceClip(voiceId, clip) {
+  const url = voiceClipUrl(voiceId, clip);
+  if (!url) return playVoiceFallback();
+  try {
+    const el = voiceAudioFor(url);
+    el.pause();
+    el.currentTime = 0;
+    el.volume = 1;
+    const mark = () => {
+      feedChime.voicePlays += 1;
+      feedChime.plays += 1;
+      feedChime.lastSource = 'voice';
+      feedChime.lastSound = voiceId;
+      feedChime.lastVoiceClip = url;
+    };
+    const p = el.play();
+    if (p && typeof p.then === 'function') {
+      p.then(mark).catch((err) => {
+        feedChime.lastError = String((err && err.name) || err);
+        playVoiceFallback();
+      });
+      return true;
+    }
+    mark();
+    return true;
+  } catch (err) {
+    feedChime.lastError = String((err && err.message) || err);
+    return playVoiceFallback();
+  }
+}
+
 // 골 팡파르 재생 — mp3 먼저, 실패하면(언락 전·오프라인·로드 실패) Web Audio 합성으로 폴백
 function playFanfareChime() {
   const el = feedChime.audioOk ? goalFanfareAudio() : null;
@@ -4374,10 +4459,13 @@ function playFanfareChime() {
   return false;
 }
 
-// v3.3.30 — 알림음 id 로 재생 (지정한 id 가 없으면 지금 선택한 알림음)
-function playAlertSound(id) {
+// v3.3.30 — 알림음 id 로 재생 (지정한 id 가 없으면 지금 선택한 알림음) · v3.3.32 — 성우 클립(ev 있으면 이벤트 종류별, 없으면 대표 클립)
+function playAlertSound(id, ev) {
   const want = ALERT_SOUNDS.some((s) => s.id === id) ? id : alertSoundId();
   feedChime.lastSound = want;
+  if (isVoiceSound(want)) {
+    return playVoiceClip(want, ev ? voiceClipForEvent(ev) : VOICE_PACKS[want].previewClip);
+  }
   if (want === 'whistle' || want === 'chime' || want === 'horn') {
     const ok = want === 'whistle' ? playWhistleSynth() : want === 'chime' ? playChimeBellSynth() : playStadiumHornSynth();
     if (ok) feedChime.plays += 1;
@@ -4387,8 +4475,8 @@ function playAlertSound(id) {
 }
 
 // 지금 선택한 알림음을 재생 — 모든 알림(실시간 득점·시작·종료·30분 전·테스트)이 이 함수를 쓴다
-function playFeedChime() {
-  return playAlertSound(alertSoundId());
+function playFeedChime(ev) {
+  return playAlertSound(alertSoundId(), ev);
 }
 
 // 같은 스크롤 위치를 유지한 채 다시 그리기 (종 토글·투표처럼 목록 맨 위로 튀면 안 되는 동작용)
@@ -5846,9 +5934,10 @@ function renderMy() {
         ${swRow('goal', '득점·주요 이벤트', '축·하·야 득점, 농구 쿼터·연장, 배구 세트·5세트, 퇴장·부상 변수 때 알려드려요')}
         ${swRow('end', '경기 종료', '최종 결과를 알려드려요')}
         ${swRow('sound', '알림음', `주요 이벤트·종료 때 ${alertMeta.name}${josaRo(alertMeta.name)} 울려요`, { act: 'toggle-sound', on: alertOnNow, testid: 'switch-sound' })}
-        <div class="notif-sec-head sound-list-head" data-testid="sound-list-head"><h3>알림음 고르기</h3><span class="notif-sec-tag">4가지 · 직접 들어 보고 선택</span></div>
+        <div class="notif-sec-head sound-list-head" data-testid="sound-list-head"><h3>알림음 고르기</h3><span class="notif-sec-tag">${ALERT_SOUNDS.length}가지 · 직접 들어 보고 선택</span></div>
         <div class="sound-list" data-testid="sound-list" role="radiogroup" aria-label="알림음 고르기">${alertOptionsHtml}</div>
-        <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${alertOnNow ? `지금 선택한 알림음은 「${esc(alertMeta.name)}」이에요 — ${esc(alertMeta.desc)} · 각 줄의 미리 듣기로 바로 들어 볼 수 있어요` : `알림음이 꺼져 있어요 · 스위치를 켜면 4가지 알림음을 미리 들을 수 있어요 (지금 고른 소리: ${esc(alertMeta.name)})`}</p>
+        <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${alertOnNow ? `지금 선택한 알림음은 「${esc(alertMeta.name)}」이에요 — ${esc(alertMeta.desc)} · 각 줄의 미리 듣기로 바로 들어 볼 수 있어요` : `알림음이 꺼져 있어요 · 스위치를 켜면 ${ALERT_SOUNDS.length}가지 알림음을 미리 들을 수 있어요 (지금 고른 소리: ${esc(alertMeta.name)})`}</p>
+        <p class="notif-sec-note" data-testid="sound-voice-note">${ico('info', 13)} 성우 알림음(열혈 캐스터·차분한 아나운서·유쾌한 아재)은 앱이 열려 있을 때만 들려요 · 폰 백그라운드 알림은 휴대폰 기본 알림 소리로 울려요</p>
         <div class="notif-test-row">
           <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
           <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
@@ -14899,12 +14988,15 @@ window.__teamlook = {
     chimeFilePlays: feedChime.filePlays,
     chimeSynthPlays: feedChime.synthPlays,
   }),
-  // v3.3.3 — 알림음 검증용 (v3.3.30 — 4종 선택 · lastSound 추가)
+  // v3.3.3 — 알림음 검증용 (v3.3.30 — 4종 선택 · lastSound 추가 · v3.3.32 — 성우 3종 추가)
   soundInfo: () => ({
     url: GOAL_FANFARE_URL,
     notes: GOAL_FANFARE_NOTES.map((n) => ({ freq: n.freq, at: n.at, len: n.len, amp: n.amp })),
     soundId: alertSoundId(),
     lastSound: feedChime.lastSound,
+    lastVoiceClip: feedChime.lastVoiceClip,
+    voicePlays: feedChime.voicePlays,
+    voicePacks: Object.keys(VOICE_PACKS).reduce((acc, id) => { acc[id] = { preview: voiceClipUrl(id, VOICE_PACKS[id].previewClip), clips: VOICE_CLIPS.map((c) => voiceClipUrl(id, c)) }; return acc; }, {}),
     sounds: ALERT_SOUNDS.map((s) => ({ id: s.id, name: s.name, desc: s.desc })),
     plays: feedChime.plays,
     filePlays: feedChime.filePlays,
@@ -14924,7 +15016,7 @@ window.__teamlook = {
     } : null,
   }),
   soundPlay: () => playFeedChime(),
-  soundPlayById: (id) => playAlertSound(id),
+  soundPlayById: (id, ev) => playAlertSound(id, ev),
   soundSelect: (id) => { const m = ALERT_SOUNDS.find((s) => s.id === id); if (!m) return false; state.ui.feedSoundId = m.id; saveState(); return true; },
   livePollNow: () => livePollNow(),
   clearLivePopups: () => dismissAllLivePopups(),
