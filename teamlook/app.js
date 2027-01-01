@@ -42,7 +42,7 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.41';
+const APP_VERSION = '3.3.42';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -3800,6 +3800,13 @@ function footballClockBadge(m, snap) {
   const min = parseInt(String((snap && snap.clock) || ''), 10);
   return Number.isFinite(min) ? `${min}'` : 'LIVE';
 }
+// v3.3.42 — 배구 홈 카드: 큰 숫자(현재 세트 점수)는 그대로 두고, 그 아래 미니멀 '세트 1 : 1' 로 누가 몇 세트를 땄는지 표시
+function vbSetsLineHtml(m) {
+  const a = (m && m.live && m.live.anchorScore) || {};
+  const h = Math.max(0, Math.floor(Number(a.home) || 0));
+  const w = Math.max(0, Math.floor(Number(a.away) || 0));
+  return `<span class="vb-sets" data-testid="vb-sets-${esc(m.id)}" data-home="${h}" data-away="${w}" aria-label="세트 스코어 ${esc((TEAMS[m.homeId] || {}).short || '홈')} ${h} 대 ${w} ${esc((TEAMS[m.awayId] || {}).short || '원정')}"><em class="vb-sets-k">세트</em><b class="vb-sets-n home${h > w ? ' is-lead' : ''}" data-side="home" data-testid="vb-sets-home-${esc(m.id)}">${h}</b><i class="vb-sets-sep" aria-hidden="true">:</i><b class="vb-sets-n away${w > h ? ' is-lead' : ''}" data-side="away" data-testid="vb-sets-away-${esc(m.id)}">${w}</b></span>`;
+}
 function liveBigScoreHtml(m, snap) {
   const vb = m.sport === 'volleyball';
   const info = vb ? liveSetInfoOf(m) : null;
@@ -4165,6 +4172,8 @@ function feedCardHtml(m) {
   }
   const pill = feedPillInfo(m, st, snap);
   const hidePill = st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball'); // v3.3.38 — 농구(가운데 배지=시계) · 배구(배지=현재 세트, 큰 숫자=현재 세트 점수) 아래 회색 알약 숨김
+  // v3.3.42 — 배구 카드에 세트 승수 한 줄: 진행 중 '세트 1 : 1' · 종료(큰 숫자=세트 승수)엔 '세트' 단위 표기
+  const vbExtra = m.sport === 'volleyball' ? (st === 'live' ? vbSetsLineHtml(m) : st === 'finished' ? `<span class="vb-sets-unit" data-testid="vb-sets-${esc(m.id)}">세트</span>` : '') : '';
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
@@ -4189,7 +4198,7 @@ function feedCardHtml(m) {
     ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
-      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
+      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}${vbExtra}</div>
       <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
     </a>
     <div class="feed-foot">${foot}</div>
@@ -9686,23 +9695,41 @@ function liveControlsHtml(sim) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// v3.3.41 — 움직이는 경기 중계판 (점수 반응형 2.5D 코트 + 공·퍽 궤적 애니메이션)
+// v3.3.42 — 움직이는 경기 중계판 (고화질 2.5D 코트 원화 + SVG 공·퍽 궤적 오버레이)
 //   · 진행 중·종료 경기(배구·농구·축구·하키) 상세 상단: 구간 점수표(HTML table 고정 열)
-//     → 2.5D 코트 SVG → 컴팩트 점수 바(공식 엠블럼·팀명·큰 점수·상태 배지·종)
+//     → 고화질 2.5D 코트 원화(assets/court-*.png · 1344×756) → 컴팩트 점수 바
+//   · 좌표는 원화 4장을 직접 열어 잰 1344×756 이미지 좌표(LB_GEO) 그대로 사용
+//     (배구 코트 네 귀 / 농구 양쪽 림 / 축구·하키 양쪽 골문 / 하키 링크 내부)
 //   · 실제 점수·구간 데이터만 사용. 공 좌표는 0원 공개 데이터에 없으므로 점수 변화 시
-//     '득점 팀의 상대 코트/림/골문으로 날아가는 연출'(허구 수치 0 · 허위 회원 숫자 0)
-//   · 하단 응원 바: localStorage(내 클릭 수 그대로 0부터) — 나중에 Supabase 합산으로 교체하기 쉬운 CheerStore
+//     '득점 팀이 공격하는 쪽 림·골문·상대 코트로 날아가는 연출'(허구 수치 0)
+//   · 홈 팀 = 화면 왼쪽 → 오른쪽으로 공격 (홈 득점 = 오른쪽 림/골문/오른쪽 상대 코트 착지)
+//   · v3.3.41 하단 응원 바는 v3.3.42 에서 100% 제거 (응원 저장소·버튼·CSS·DOM 없음)
 // ═════════════════════════════════════════════════════════════════════════════
 const LB_SPORTS = new Set(['volleyball', 'basketball', 'football', 'hockey']);
+const LB_W = 1344;
+const LB_H = 756;
+const LB_COURT_SRC = {
+  volleyball: './assets/court-volleyball.png',
+  basketball: './assets/court-basketball.png',
+  football: './assets/court-football.png',
+  hockey: './assets/court-hockey.png',
+};
+const LB_COURT_ALT = {
+  volleyball: '배구 2.5D 코트',
+  basketball: '농구 2.5D 코트',
+  football: '축구 2.5D 피치',
+  hockey: '하키 2.5D 링크',
+};
+// 원화(1344×756)에서 직접 잰 좌표 — 코트 네 귀(원근 보정용) · 림 · 골문
 const LB_GEO = {
-  volleyball: { tl: [62, 38], tr: [298, 38], bl: [24, 176], br: [336, 176] },
-  basketball: { tl: [58, 46], tr: [302, 46], bl: [28, 176], br: [332, 176] },
-  football: { tl: [52, 42], tr: [308, 42], bl: [22, 176], br: [338, 176] },
-  hockey: { tl: [48, 40], tr: [312, 40], bl: [20, 176], br: [340, 176] },
+  volleyball: { tl: [322, 284], tr: [1021, 284], bl: [220, 505], br: [1123, 505] },
+  basketball: { tl: [310, 254], tr: [1034, 254], bl: [165, 538], br: [1179, 538], rimL: [281, 264], rimR: [1063, 264] },
+  football: { tl: [331, 249], tr: [1012, 249], bl: [214, 545], br: [1129, 545], goalL: [272, 360], goalR: [1072, 360] },
+  hockey: { tl: [236, 262], tr: [1108, 262], bl: [184, 492], br: [1160, 492], goalL: [252, 368], goalR: [1092, 368] },
 };
 const LB_MEM = {};
 let lbAnimSeq = 0;
-let lbCheerSeq = 0;
+let lbRunToken = 0;
 
 function lbHash(s) {
   let h = 2166136261;
@@ -9719,6 +9746,7 @@ function lbRnd(seed, i) {
 function lbClamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
+// 코트 원근(사다리꼴) 안에서 가로 비율 f(0=왼쪽 선, 1=오른쪽 선)와 y의 이미지 x 좌표
 function lbX(sport, f, y) {
   const g = LB_GEO[sport];
   const t = (y - g.tl[1]) / (g.bl[1] - g.tl[1]);
@@ -9737,89 +9765,6 @@ function lbBoardEnabled(m) {
   if (!m || !m.real || !LB_SPORTS.has(m.sport)) return false;
   const st = effectiveStatus(m);
   return (st === 'live' || st === 'finished') && !!(m.live || m.result);
-}
-
-// ── 응원 카운트 저장소 (localStorage · 내 클릭 수 그대로 0부터 · 나중에 Supabase 합산으로 교체) ──
-const LB_CHEER_KEY = 'teamlook.cheer.v1';
-const CheerStore = {
-  read() {
-    try {
-      const raw = localStorage.getItem(LB_CHEER_KEY);
-      const o = raw ? JSON.parse(raw) : {};
-      return o && typeof o === 'object' ? o : {};
-    } catch (err) {
-      return {};
-    }
-  },
-  get(matchId) {
-    const all = this.read();
-    const c = all[matchId] && typeof all[matchId] === 'object' ? all[matchId] : {};
-    return { home: Math.max(0, Math.floor(Number(c.home) || 0)), away: Math.max(0, Math.floor(Number(c.away) || 0)) };
-  },
-  add(matchId, side) {
-    const all = this.read();
-    const cur = this.get(matchId);
-    const next = { home: cur.home, away: cur.away };
-    const key = side === 'away' ? 'away' : 'home';
-    next[key] += 1;
-    all[matchId] = next;
-    try {
-      localStorage.setItem(LB_CHEER_KEY, JSON.stringify(all));
-    } catch (err) {
-      /* 저장소를 못 쓰는 환경은 이번 클릭만 반영 */
-    }
-    return next;
-  },
-};
-function lbCheerCounts(matchId) {
-  return CheerStore.get(matchId);
-}
-function lbCheerBarHtml(m) {
-  if (!m) return '';
-  const h = TEAMS[m.homeId] || {};
-  const a = TEAMS[m.awayId] || {};
-  const c = lbCheerCounts(m.id);
-  const tot = c.home + c.away;
-  const hp = tot ? Math.round((c.home / tot) * 100) : 0;
-  const ap = tot ? 100 - hp : 0;
-  return `<div class="lb-cheer" data-testid="lb-cheer" data-match="${esc(m.id)}" data-total="${tot}">
-    <div class="lb-cheer-btns">
-      <button class="lb-cheer-btn home" type="button" data-act="lb-cheer" data-match="${esc(m.id)}" data-side="home" data-testid="lb-cheer-home" aria-label="${esc(h.short || '홈팀')} 응원하기">${ico('heart', 13)}<span class="lb-cheer-name">${esc(h.short || '홈팀')} 응원</span><b class="lb-cheer-n" data-side="home">${c.home}</b></button>
-      <button class="lb-cheer-btn away" type="button" data-act="lb-cheer" data-match="${esc(m.id)}" data-side="away" data-testid="lb-cheer-away" aria-label="${esc(a.short || '원정팀')} 응원하기"><b class="lb-cheer-n" data-side="away">${c.away}</b><span class="lb-cheer-name">${esc(a.short || '원정팀')} 응원</span>${ico('heart', 13)}</button>
-    </div>
-    <div class="lb-cheer-ratio" role="img" aria-label="${esc(h.short || '홈팀')} ${hp}% · ${esc(a.short || '원정팀')} ${ap}%" data-testid="lb-cheer-ratio"><span class="lb-cheer-fill home" data-side="home" style="width:${hp}%"></span><span class="lb-cheer-fill away" data-side="away" style="width:${ap}%"></span></div>
-  </div>`;
-}
-function lbUpdateCheerDom(root, counts, clickedSide) {
-  if (!root) return;
-  const tot = counts.home + counts.away;
-  const hp = tot ? Math.round((counts.home / tot) * 100) : 0;
-  const ap = tot ? 100 - hp : 0;
-  root.dataset.total = String(tot);
-  root.querySelectorAll('.lb-cheer-n').forEach((el) => {
-    el.textContent = String(el.dataset.side === 'away' ? counts.away : counts.home);
-  });
-  const fh = root.querySelector('.lb-cheer-fill.home');
-  const fa = root.querySelector('.lb-cheer-fill.away');
-  if (fh) fh.style.width = `${hp}%`;
-  if (fa) fa.style.width = `${ap}%`;
-  const ratio = root.querySelector('.lb-cheer-ratio');
-  if (ratio) ratio.setAttribute('aria-label', `${hp}% · ${ap}%`);
-  if (clickedSide) {
-    const btn = root.querySelector(`.lb-cheer-btn.${clickedSide === 'away' ? 'away' : 'home'}`);
-    if (btn) {
-      btn.classList.remove('is-pop');
-      void btn.offsetWidth;
-      btn.classList.add('is-pop');
-      const heart = document.createElement('span');
-      heart.className = 'lb-cheer-heart';
-      heart.setAttribute('aria-hidden', 'true');
-      heart.innerHTML = ico('heartFill', 16);
-      heart.dataset.hid = String(++lbCheerSeq);
-      btn.appendChild(heart);
-      setTimeout(() => { if (heart && heart.parentNode) heart.parentNode.removeChild(heart); }, 900);
-    }
-  }
 }
 
 // ── 구간 점수표 모델 (모든 종목: 헤더 열 수 == 데이터 셀 수 · 빈 구간은 null → '-' 셀) ──
@@ -9842,7 +9787,9 @@ function lbPeriods(m, sim) {
   const home = labels.map((_, i) => at(pd && pd.home, i));
   const away = labels.map((_, i) => at(pd && pd.away, i));
   let cur = pd && typeof pd.cur === 'number' && pd.cur >= 0 && pd.cur < labels.length ? pd.cur : -1;
-  return { labels, home, away, cur, total: pd && pd.total ? pd.total : null, totalLabel: '합계' };
+  // v3.3.42 — 배구는 마지막 열이 '세트' 승수임을 이름으로 명확히 (농구·하키·축구는 '합계')
+  const totalLabel = sport === 'volleyball' ? '세트' : '합계';
+  return { labels, home, away, cur, total: pd && pd.total ? pd.total : null, totalLabel };
 }
 function lbScorePair(m, sim) {
   const st = effectiveStatus(m);
@@ -9873,236 +9820,140 @@ function lbPeriodTableHtml(m, pd, sc) {
   const h = TEAMS[m.homeId] || {};
   const a = TEAMS[m.awayId] || {};
   const n = pd.labels.length;
+  const vb = m.sport === 'volleyball';
   const teamPct = 24;
-  const totPct = 13;
+  const totPct = vb ? 14 : 13;
   const numPct = n ? (100 - teamPct - totPct) / n : 0;
+  // v3.3.42 — 배구: 마지막 '세트' 열에서 세트 승수가 많은 쪽을 강조
+  const leadSide = vb ? (sc.total.home > sc.total.away ? 'home' : sc.total.away > sc.total.home ? 'away' : '') : '';
   const cols = `<colgroup><col style="width:${teamPct}%">${pd.labels.map(() => `<col style="width:${numPct.toFixed(3)}%">`).join('')}<col style="width:${totPct}%"></colgroup>`;
-  const head = `<tr><th class="lb-th-team" scope="col"><span class="lb-sr">팀</span></th>${pd.labels.map((l, i) => `<th class="lb-th${i === pd.cur ? ' is-cur' : ''}" scope="col" data-i="${i}">${esc(l)}</th>`).join('')}<th class="lb-th lb-th-total" scope="col">${esc(pd.totalLabel || '합계')}</th></tr>`;
+  const head = `<tr><th class="lb-th-team" scope="col"><span class="lb-sr">팀</span></th>${pd.labels.map((l, i) => `<th class="lb-th${i === pd.cur ? ' is-cur' : ''}" scope="col" data-i="${i}">${esc(l)}</th>`).join('')}<th class="lb-th lb-th-total${vb ? ' is-sets' : ''}" scope="col" data-testid="lb-total-head">${esc(pd.totalLabel || '합계')}</th></tr>`;
   const row = (side, team, arr, tot) => {
     const cells = pd.labels.map((_, i) => {
       const v = i < arr.length ? arr[i] : null;
       return `<td class="lb-td${i === pd.cur ? ' is-cur' : ''}${v == null ? ' is-empty' : ''}" data-side="${side}" data-i="${i}">${v == null ? '-' : esc(String(v))}</td>`;
     }).join('');
-    return `<tr class="lb-tr ${side}" data-side="${side}"><th class="lb-td-team" scope="row"><i class="lb-tdot ${side}" aria-hidden="true"></i><span class="lb-tshort">${esc(team.short || team.name || '')}</span></th>${cells}<td class="lb-td lb-td-total" data-side="${side}" data-total="1">${tot == null ? '-' : esc(String(tot))}</td></tr>`;
+    const totCls = `lb-td lb-td-total${vb ? ' is-sets' : ''}${vb && leadSide === side ? ' is-lead' : ''}`;
+    return `<tr class="lb-tr ${side}" data-side="${side}"><th class="lb-td-team" scope="row"><i class="lb-tdot ${side}" aria-hidden="true"></i><span class="lb-tshort">${esc(team.short || team.name || '')}</span></th>${cells}<td class="${totCls}" data-side="${side}" data-total="1">${tot == null ? '-' : esc(String(tot))}</td></tr>`;
   };
-  return `<div class="lb-ptable-wrap"><table class="lb-ptable" data-testid="lb-period-table" data-sport="${esc(m.sport)}" data-labels="${n}" data-cols="${n + 2}">${cols}<thead>${head}</thead><tbody>${row('home', h, pd.home, sc.total.home)}${row('away', a, pd.away, sc.total.away)}</tbody></table></div>`;
+  return `<div class="lb-ptable-wrap"><table class="lb-ptable${vb ? ' is-vb' : ''}" data-testid="lb-period-table" data-sport="${esc(m.sport)}" data-labels="${n}" data-cols="${n + 2}" data-total-label="${esc(pd.totalLabel || '합계')}">${cols}<thead>${head}</thead><tbody>${row('home', h, pd.home, sc.total.home)}${row('away', a, pd.away, sc.total.away)}</tbody></table></div>`;
 }
 
-// ── 2.5D 코트 SVG (순수 SVG + CSS/WAAPI · 0원) ────────────────────────────────
-function lbPoly(pts) {
-  return pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-}
-function lbCourtVolleyball(uid) {
-  const g = LB_GEO.volleyball;
-  const P = (f, y) => lbX('volleyball', f, y);
-  const court = lbPoly([g.tl, g.tr, g.br, g.bl]);
-  const yT = g.tl[1];
-  const yB = g.bl[1];
-  const attack = [1 / 3, 2 / 3].map((f) => `<line x1="${P(f, yT).toFixed(1)}" y1="${yT}" x2="${P(f, yB).toFixed(1)}" y2="${yB}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.2"/>`).join('');
-  let mesh = '';
-  for (let y = 22; y <= 168; y += 13) mesh += `<line x1="177" y1="${y}" x2="183" y2="${y}" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="0.8"/>`;
-  return `<defs>
-      <linearGradient id="lbT-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#257C93"/><stop offset="1" stop-color="#124B60"/></linearGradient>
-      <linearGradient id="lbC-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E17B50"/><stop offset="1" stop-color="#BE5032"/></linearGradient>
-    </defs>
-    <polygon points="44,26 316,26 360,188 0,188" fill="url(#lbT-${uid})"/>
-    <polygon points="44,26 316,26 360,188 0,188" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
-    <polygon points="${court}" fill="url(#lbC-${uid})"/>
-    <polygon points="${court}" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.6"/>
-    ${attack}
-    <line x1="180" y1="${yT}" x2="180" y2="${yB}" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.5"/>
-    ${mesh}
-    <line x1="180" y1="4" x2="180" y2="184" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-    <rect x="177.2" y="4" width="5.6" height="12" rx="1.4" fill="#FFFFFF"/>
-    <circle cx="180" cy="184" r="2.6" fill="#FFFFFF"/>
-    <path class="lb-trail" data-role="lb-trail" fill="none" stroke="#FFF0B8" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
-    <g class="lb-ball" data-role="lb-ball" style="opacity:0"><circle r="8.4" fill="#FFD35C" stroke="#9E741F" stroke-width="1"/><path d="M-6.4 -3.2 Q0 0 6.4 -3.2 M-6.4 3.2 Q0 0 6.4 3.2 M0 -8.2 Q-2.4 0 0 8.2 M-6.8 0 Q0 -2.2 6.8 0" fill="none" stroke="#B8862B" stroke-width="1.1" opacity="0.85"/></g>
-    <g data-role="lb-fx"></g>`;
-}
-function lbCourtBasketball(uid) {
-  const g = LB_GEO.basketball;
-  const P = (f, y) => lbX('basketball', f, y);
-  const court = lbPoly([g.tl, g.tr, g.br, g.bl]);
-  const yT = g.tl[1];
-  const yB = g.bl[1];
-  let planks = '';
-  for (let i = 1; i < 10; i++) {
-    if (i === 5) continue;
-    const f = i / 10;
-    planks += `<line x1="${P(f, yT).toFixed(1)}" y1="${yT}" x2="${P(f, yB).toFixed(1)}" y2="${yB}" stroke="#7A4E1D" stroke-opacity="0.14" stroke-width="0.9"/>`;
+// ── 고화질 2.5D 코트 원화(1344×756) + 그 위 SVG 궤적 오버레이 ───────────────────
+function lbBallShape(sport) {
+  if (sport === 'volleyball') {
+    return `<g class="lb-ball lb-ball-vb" data-role="lb-ball" style="opacity:0"><circle r="28" fill="#FFD35C" stroke="#9E741F" stroke-width="2.8"/><path d="M-21.3 -10.8 Q0 0 21.3 -10.8 M-21.3 10.8 Q0 0 21.3 10.8 M0 -27.2 Q-8 0 0 27.2 M-22.8 0 Q0 -7.4 22.8 0" fill="none" stroke="#B8862B" stroke-width="3.4" opacity="0.85"/><circle r="27" fill="none" stroke="#FFF1BE" stroke-width="1.8" opacity="0.55"/></g>`;
   }
-  for (let k = 1; k < 6; k++) {
-    const y = yT + ((yB - yT) * k) / 6;
-    planks += `<line x1="${P(0, y).toFixed(1)}" y1="${y.toFixed(1)}" x2="${P(1, y).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#7A4E1D" stroke-opacity="0.08" stroke-width="0.8"/>`;
+  if (sport === 'basketball') {
+    return `<g class="lb-ball lb-ball-bb" data-role="lb-ball" style="opacity:0"><circle r="25" fill="#F07A3C" stroke="#4A2109" stroke-width="2.6"/><path d="M-24 0 H24 M0 -24.6 V24.6 M-17 -17.4 Q0 0 17 -17.4 M-17 17.4 Q0 0 17 17.4" fill="none" stroke="#4A2109" stroke-width="3" opacity="0.8"/></g>`;
   }
-  const keyL = lbPoly([[P(0, 74), 74], [P(0.17, 74), 74], [P(0.17, 148), 148], [P(0, 148), 148]]);
-  const keyR = lbPoly([[P(0.83, 74), 74], [P(1, 74), 74], [P(1, 148), 148], [P(0.83, 148), 148]]);
-  return `<defs>
-      <linearGradient id="lbW-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0AE64"/><stop offset="1" stop-color="#C68A42"/></linearGradient>
-    </defs>
-    <polygon points="26,32 334,32 360,190 0,190" fill="#232C3A"/>
-    <polygon points="26,32 334,32 360,190 0,190" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
-    <polygon points="${court}" fill="url(#lbW-${uid})"/>
-    ${planks}
-    <polygon points="${court}" fill="none" stroke="#FFF8EE" stroke-opacity="0.85" stroke-width="1.5"/>
-    <line x1="180" y1="${yT}" x2="180" y2="${yB}" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.3"/>
-    <ellipse cx="180" cy="111" rx="25" ry="15" fill="none" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.3"/>
-    <polygon points="${keyL}" fill="#FFF8EE" fill-opacity="0.07" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.2"/>
-    <polygon points="${keyR}" fill="#FFF8EE" fill-opacity="0.07" stroke="#FFF8EE" stroke-opacity="0.8" stroke-width="1.2"/>
-    <ellipse cx="${P(0.17, 111).toFixed(1)}" cy="111" rx="8" ry="7" fill="none" stroke="#FFF8EE" stroke-opacity="0.75" stroke-width="1.1"/>
-    <ellipse cx="${P(0.83, 111).toFixed(1)}" cy="111" rx="8" ry="7" fill="none" stroke="#FFF8EE" stroke-opacity="0.75" stroke-width="1.1"/>
-    <path d="M ${P(0.075, 50).toFixed(1)} 50 Q ${P(0.34, 111).toFixed(1)} 111 ${P(0.075, 172).toFixed(1)} 172" fill="none" stroke="#FFF8EE" stroke-opacity="0.78" stroke-width="1.2"/>
-    <path d="M ${P(0.925, 50).toFixed(1)} 50 Q ${P(0.66, 111).toFixed(1)} 111 ${P(0.925, 172).toFixed(1)} 172" fill="none" stroke="#FFF8EE" stroke-opacity="0.78" stroke-width="1.2"/>
-    <g stroke="#FFF8EE" stroke-width="2.2" stroke-linecap="round"><line x1="52" y1="90" x2="52" y2="132"/><line x1="308" y1="90" x2="308" y2="132"/></g>
-    <line x1="52" y1="111" x2="57" y2="111" stroke="#FFF8EE" stroke-width="1.6"/><line x1="308" y1="111" x2="303" y2="111" stroke="#FFF8EE" stroke-width="1.6"/>
-    <g fill="none" stroke="#E2552B" stroke-width="2.6"><ellipse cx="67" cy="111" rx="10" ry="4.6"/><ellipse cx="293" cy="111" rx="10" ry="4.6"/></g>
-    <path class="lb-trail" data-role="lb-trail" fill="none" stroke="#FFF3DC" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
-    <g class="lb-ball" data-role="lb-ball" style="opacity:0"><circle r="7.6" fill="#F07A3C" stroke="#5A2A0F" stroke-width="1"/><path d="M-7.2 0 H7.2 M0 -7.4 V7.4 M-5 -5 Q0 0 5 -5 M-5 5 Q0 0 5 5" fill="none" stroke="#5A2A0F" stroke-width="1" opacity="0.75"/></g>
-    <g data-role="lb-fx"></g>`;
-}
-function lbCourtFootball(uid) {
-  const g = LB_GEO.football;
-  const P = (f, y) => lbX('football', f, y);
-  const yT = g.tl[1];
-  const yB = g.bl[1];
-  const court = lbPoly([g.tl, g.tr, g.br, g.bl]);
-  let stripes = '';
-  for (let i = 0; i < 8; i++) {
-    if (i % 2 === 0) continue;
-    const f0 = i / 8;
-    const f1 = (i + 1) / 8;
-    stripes += `<polygon points="${lbPoly([[P(f0, yT), yT], [P(f1, yT), yT], [P(f1, yB), yB], [P(f0, yB), yB]])}" fill="#FFFFFF" fill-opacity="0.05"/>`;
+  if (sport === 'football') {
+    return `<g class="lb-ball lb-ball-fb" data-role="lb-ball" style="opacity:0"><circle r="17" fill="#FFFFFF" stroke="#16241C" stroke-width="2.4"/><path d="M0 -8.2 L7.8 -2.6 L4.8 6.6 L-4.8 6.6 L-7.8 -2.6 Z" fill="#1D2B22" opacity="0.9"/><circle r="16.2" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.5"/></g>`;
   }
-  const boxL = lbPoly([[P(0, 78), 78], [P(0.16, 78), 78], [P(0.16, 144), 144], [P(0, 144), 144]]);
-  const boxR = lbPoly([[P(0.84, 78), 78], [P(1, 78), 78], [P(1, 144), 144], [P(0.84, 144), 144]]);
-  const sixL = lbPoly([[P(0, 92), 92], [P(0.07, 92), 92], [P(0.07, 130), 130], [P(0, 130), 130]]);
-  const sixR = lbPoly([[P(0.93, 92), 92], [P(1, 92), 92], [P(1, 130), 130], [P(0.93, 130), 130]]);
-  const gxL = P(0, 111);
-  const gxR = P(1, 111);
-  return `<defs>
-      <linearGradient id="lbP-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#379861"/><stop offset="1" stop-color="#1F6B42"/></linearGradient>
-    </defs>
-    <polygon points="20,30 340,30 360,190 0,190" fill="#10281D"/>
-    <polygon points="20,30 340,30 360,190 0,190" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
-    <polygon points="${court}" fill="url(#lbP-${uid})"/>
-    ${stripes}
-    <polygon points="${court}" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.5"/>
-    <line x1="180" y1="${yT}" x2="180" y2="${yB}" stroke="#FFFFFF" stroke-opacity="0.66" stroke-width="1.3"/>
-    <ellipse cx="180" cy="111" rx="24" ry="15" fill="none" stroke="#FFFFFF" stroke-opacity="0.66" stroke-width="1.2"/>
-    <circle cx="180" cy="111" r="2" fill="#FFFFFF" fill-opacity="0.8"/>
-    <polygon points="${boxL}" fill="none" stroke="#FFFFFF" stroke-opacity="0.66" stroke-width="1.2"/>
-    <polygon points="${boxR}" fill="none" stroke="#FFFFFF" stroke-opacity="0.66" stroke-width="1.2"/>
-    <polygon points="${sixL}" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.1"/>
-    <polygon points="${sixR}" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.1"/>
-    <circle cx="${P(0.115, 111).toFixed(1)}" cy="111" r="1.8" fill="#FFFFFF" fill-opacity="0.8"/>
-    <circle cx="${P(0.885, 111).toFixed(1)}" cy="111" r="1.8" fill="#FFFFFF" fill-opacity="0.8"/>
-    <rect x="${(gxL - 10).toFixed(1)}" y="95" width="10" height="32" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="2"/>
-    <rect x="${gxR.toFixed(1)}" y="95" width="10" height="32" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="2"/>
-    <path class="lb-trail" data-role="lb-trail" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2" stroke-linecap="round" opacity="0"/>
-    <g class="lb-ball" data-role="lb-ball" style="opacity:0"><circle r="5.4" fill="#FFFFFF" stroke="#1F2D22" stroke-width="1"/><path d="M-5 0 H5 M0 -5 V5" stroke="#1F2D22" stroke-width="0.8" opacity="0.65"/></g>
-    <g data-role="lb-fx"></g>`;
+  return `<g class="lb-ball lb-puck" data-role="lb-ball" style="opacity:0"><ellipse rx="21" ry="10.6" fill="#0B1220" stroke="#8497AE" stroke-width="2.6"/><ellipse cx="0" cy="-2.4" rx="14.4" ry="6.4" fill="#1B2635" opacity="0.92"/></g>`;
 }
-function lbCourtHockey(uid) {
-  const g = LB_GEO.hockey;
-  const P = (f, y) => lbX('hockey', f, y);
-  const yT = g.tl[1];
-  const yB = g.bl[1];
-  const court = lbPoly([g.tl, g.tr, g.br, g.bl]);
-  const gxL = P(0, 111);
-  const gxR = P(1, 111);
-  const blueL = [0.3, 0.7].map((f) => `<line x1="${P(f, yT).toFixed(1)}" y1="${yT}" x2="${P(f, yB).toFixed(1)}" y2="${yB}" stroke="#3B6FD6" stroke-opacity="0.85" stroke-width="2"/>`).join('');
-  return `<defs>
-      <linearGradient id="lbI-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF7FD"/><stop offset="1" stop-color="#C4DDF0"/></linearGradient>
-    </defs>
-    <polygon points="16,28 344,28 360,190 0,190" fill="#1A2433"/>
-    <polygon points="${court}" fill="url(#lbI-${uid})"/>
-    <polygon points="${court}" fill="none" stroke="#7A96B2" stroke-width="3"/>
-    <polygon points="${court}" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.1"/>
-    <line x1="180" y1="${yT}" x2="180" y2="${yB}" stroke="#D64545" stroke-opacity="0.9" stroke-width="2"/>
-    ${blueL}
-    <ellipse cx="180" cy="111" rx="20" ry="13" fill="none" stroke="#D64545" stroke-opacity="0.85" stroke-width="1.3"/>
-    <circle cx="180" cy="111" r="2" fill="#D64545" fill-opacity="0.85"/>
-    <g fill="none" stroke="#D64545" stroke-opacity="0.78" stroke-width="1.2"><ellipse cx="${P(0.2, 82).toFixed(1)}" cy="82" rx="7" ry="5"/><ellipse cx="${P(0.2, 140).toFixed(1)}" cy="140" rx="7" ry="5"/><ellipse cx="${P(0.8, 82).toFixed(1)}" cy="82" rx="7" ry="5"/><ellipse cx="${P(0.8, 140).toFixed(1)}" cy="140" rx="7" ry="5"/></g>
-    <rect x="${(gxL - 10).toFixed(1)}" y="98" width="10" height="26" fill="#D64545" fill-opacity="0.16" stroke="#D64545" stroke-width="2"/>
-    <rect x="${gxR.toFixed(1)}" y="98" width="10" height="26" fill="#D64545" fill-opacity="0.16" stroke="#D64545" stroke-width="2"/>
-    <path class="lb-trail" data-role="lb-trail" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round" opacity="0"/>
-    <g class="lb-ball lb-puck" data-role="lb-ball" style="opacity:0"><ellipse rx="7" ry="3.6" fill="#0B1220" stroke="#64748B" stroke-width="1"/></g>
-    <g data-role="lb-fx"></g>`;
-}
-function lbCourtSvgHtml(m, uid) {
-  let inner = '';
-  if (m.sport === 'volleyball') inner = lbCourtVolleyball(uid);
-  else if (m.sport === 'basketball') inner = lbCourtBasketball(uid);
-  else if (m.sport === 'football') inner = lbCourtFootball(uid);
-  else inner = lbCourtHockey(uid);
-  const label = m.sport === 'volleyball' ? '배구 코트' : m.sport === 'basketball' ? '농구 코트' : m.sport === 'football' ? '축구 피치' : '하키 링크';
-  return `<svg class="lb-court-svg" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(label)} 점수 반응형 중계판">${inner}</svg>`;
+function lbCourtHtml(m) {
+  const sport = m.sport;
+  const src = LB_COURT_SRC[sport] || '';
+  const alt = LB_COURT_ALT[sport] || '경기장';
+  // 하키 링크는 밝은 아이스라 흰 궤적이 안 보여서 짙은 남색 궤적 사용
+  const trailCol = sport === 'hockey' ? '#1E3A5F' : '#FFF6DA';
+  return `<div class="lb-court-frame" data-sport="${esc(sport)}">
+      <img class="lb-court-img" src="${src}" alt="${esc(alt)}" width="${LB_W}" height="${LB_H}" draggable="false" decoding="async" data-testid="lb-court-img" data-sport="${esc(sport)}">
+      <svg class="lb-court-svg" viewBox="0 0 ${LB_W} ${LB_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-testid="lb-court-svg">
+        <path class="lb-trail" data-role="lb-trail" fill="none" stroke="${trailCol}" stroke-width="7.6" stroke-linecap="round" opacity="0"/>
+        <g data-role="lb-ground"></g>
+        ${lbBallShape(sport)}
+        <g data-role="lb-fx"></g>
+      </svg>
+    </div>`;
 }
 
-// ── 공·퍽 궤적 (득점 팀 쪽 코트/림/골문으로 날아가는 포물선) ──────────────────
+// ── 공·퍽 궤적: 득점 팀이 공격하는 쪽 림/골문/상대 코트로 날아가는 3차 베지어 곡선 ──
+// 꼭짓점(t=0.5)이 apexY 가 되도록 위쪽 제어점 두 개의 높이를 푼다
+function lbArc(p0, p1, apexY, bend) {
+  const hh = (0.5 * (p0[1] + p1[1]) - apexY) / 0.75;
+  const dx = p1[0] - p0[0];
+  const k = bend == null ? 0.2 : bend;
+  return { c1: [p0[0] + dx * k, p0[1] - hh], c2: [p1[0] - dx * k, p1[1] - hh] };
+}
 function lbGoalPoint(sport, side) {
-  if (sport === 'basketball') return side === 'away' ? [67, 111] : [293, 111];
   const g = LB_GEO[sport];
-  if (side === 'away') return [lbX(sport, 0, 111) - 5, 111];
-  return [lbX(sport, 1, 111) + 5, 111];
+  if (sport === 'basketball') return side === 'away' ? g.rimL.slice() : g.rimR.slice();
+  if (sport === 'football') return side === 'away' ? g.goalL.slice() : g.goalR.slice();
+  if (sport === 'hockey') return side === 'away' ? g.goalL.slice() : g.goalR.slice();
+  return null;
 }
 function lbFlight(sport, side, points, seed) {
   const p = Math.max(1, Number(points) || 1);
   const isHome = side !== 'away';
-  const land = lbGoalPoint(sport, side);
+  const r1 = lbRnd(seed, 1);
+  const r2 = lbRnd(seed, 2);
+  const r3 = lbRnd(seed, 3);
+  const r4 = lbRnd(seed, 4);
+  const r5 = lbRnd(seed, 5);
   if (sport === 'volleyball') {
-    const landF = isHome ? lbRnd(seed, 1) * 0.2 + 0.15 : lbRnd(seed, 1) * 0.2 + 0.65;
-    const landY = 84 + lbRnd(seed, 2) * 66;
-    land[0] = lbX('volleyball', landF, landY);
-    land[1] = landY;
-    const sy = 84 + lbRnd(seed, 3) * 58;
-    const startF = isHome ? 0.55 + lbRnd(seed, 4) * 0.1 : 0.35 + lbRnd(seed, 4) * 0.1;
-    const start = [lbX('volleyball', startF, sy), sy];
-    const ctrl = [(start[0] + land[0]) / 2 + (isHome ? 24 : -24), Math.min(start[1], land[1]) - (62 + lbRnd(seed, 5) * 26)];
-    return { start, ctrl, land, dur: 880, label: '+1' };
+    // 홈 = 자기(왼쪽) 코트에서 네트를 넘겨 오른쪽 상대 코트에 착지 · 원정은 반대
+    const sf = isHome ? 0.28 + r1 * 0.14 : 0.72 - r1 * 0.14;
+    const sy = 332 + r2 * 126;
+    const lf = isHome ? 0.64 + r3 * 0.18 : 0.36 - r3 * 0.18;
+    const ly = 322 + r4 * 148;
+    const start = [lbX('volleyball', sf, sy), sy];
+    const land = [lbX('volleyball', lf, ly), ly];
+    const a = lbArc(start, land, 118 + r5 * 36, 0.2);
+    return { start, c1: a.c1, c2: a.c2, land, dur: 900, label: '+1' };
   }
   if (sport === 'basketball') {
+    const land = lbGoalPoint('basketball', side);
     let f;
     let sy;
     let dur;
+    let apex;
     if (p >= 3) {
-      f = isHome ? 0.34 + lbRnd(seed, 1) * 0.07 : 0.59 + lbRnd(seed, 1) * 0.07;
-      sy = lbRnd(seed, 2) > 0.5 ? 56 + lbRnd(seed, 3) * 16 : 148 + lbRnd(seed, 3) * 16;
-      dur = 780;
+      // 3점: 3점 라인 밖(호 바깥) · 사이드 쪽에서
+      f = isHome ? 0.56 + r1 * 0.08 : 0.44 - r1 * 0.08;
+      sy = r2 > 0.5 ? 286 + r3 * 32 : 474 + r3 * 32;
+      apex = 168 + r5 * 26;
+      dur = 880;
     } else if (p === 2) {
-      sy = lbRnd(seed, 2) > 0.5 ? 68 + lbRnd(seed, 3) * 18 : 136 + lbRnd(seed, 3) * 16;
-      f = isHome ? 0.40 + lbRnd(seed, 1) * 0.06 : 0.54 + lbRnd(seed, 1) * 0.06;
-      dur = 640;
+      // 2점: 3점 라인 안쪽 · 림과 가까운 거리
+      f = isHome ? 0.70 + r1 * 0.11 : 0.30 - r1 * 0.11;
+      sy = 326 + r2 * 140;
+      apex = 178 + r5 * 24;
+      dur = 720;
     } else {
-      f = isHome ? 0.46 : 0.54;
-      sy = 102 + lbRnd(seed, 3) * 16;
-      dur = 560;
+      // 자유투: 자유투 라인(원화에서 x≈922 → f 0.789) 정면
+      f = isHome ? 0.789 : 0.211;
+      sy = 380 + r2 * 28;
+      apex = 200 + r5 * 16;
+      dur = 620;
     }
-    sy = lbClamp(sy, 52, 168);
     const start = [lbX('basketball', f, sy), sy];
-    const ctrl = [start[0] + (land[0] - start[0]) * 0.55, Math.min(start[1], land[1]) - (46 + lbRnd(seed, 4) * 20)];
-    return { start, ctrl, land, dur, label: `+${p}점` };
+    const a = lbArc(start, land, apex, 0.22);
+    return { start, c1: a.c1, c2: a.c2, land, dur, label: `+${p}점` };
   }
   if (sport === 'football') {
-    const sy = 70 + lbRnd(seed, 1) * 80;
-    const f = isHome ? 0.52 + lbRnd(seed, 2) * 0.14 : 0.34 + lbRnd(seed, 2) * 0.14;
+    const land = lbGoalPoint('football', side);
+    const f = isHome ? 0.56 + r1 * 0.18 : 0.44 - r1 * 0.18;
+    const sy = 300 + r2 * 190;
     const start = [lbX('football', f, sy), sy];
-    const ctrl = [start[0] + (land[0] - start[0]) * 0.55, Math.min(start[1], land[1]) - (26 + lbRnd(seed, 3) * 20)];
-    return { start, ctrl, land, dur: 760, label: 'GOAL' };
+    const a = lbArc(start, land, Math.min(start[1], land[1]) - (46 + r3 * 30), 0.2);
+    return { start, c1: a.c1, c2: a.c2, land, dur: 820, label: 'GOAL' };
   }
-  const sy = 80 + lbRnd(seed, 1) * 62;
-  const f = isHome ? 0.54 + lbRnd(seed, 2) * 0.1 : 0.36 + lbRnd(seed, 2) * 0.1;
+  const land = lbGoalPoint('hockey', side);
+  const f = isHome ? 0.58 + r1 * 0.18 : 0.42 - r1 * 0.18;
+  const sy = 300 + r2 * 160;
   const start = [lbX('hockey', f, sy), sy];
-  const ctrl = [start[0] + (land[0] - start[0]) * 0.5, sy + (lbRnd(seed, 3) - 0.5) * 32];
-  return { start, ctrl, land, dur: 700, label: 'GOAL' };
+  const a = lbArc(start, land, Math.min(start[1], land[1]) - (16 + r3 * 12), 0.24);
+  return { start, c1: a.c1, c2: a.c2, land, dur: 740, label: 'GOAL' };
 }
-function lbEaseFrames(start, ctrl, end, n = 24) {
+function lbEaseFrames(p0, c1, c2, p1, n = 30) {
   const frames = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const u = 1 - t;
-    const x = u * u * start[0] + 2 * u * t * ctrl[0] + t * t * end[0];
-    const y = u * u * start[1] + 2 * u * t * ctrl[1] + t * t * end[1];
+    const x = u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0];
+    const y = u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1];
     frames.push({ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)` });
   }
   return frames;
@@ -10223,7 +10074,6 @@ function liveBoardHtml(m, sim) {
   const info = lbBoardInfo(m, sim);
   const plan = lbPlanPlay(m, sim, info);
   const badgeTxt = lbBadgeText(m, sim);
-  const uid = `lb${++emblemSeq}`;
   const summary = live ? '' : (m.result && m.result.summary ? m.result.summary : '');
   const metaParts = [];
   if (summary) metaParts.push(summary);
@@ -10233,7 +10083,7 @@ function liveBoardHtml(m, sim) {
     <div class="lb-eyebrow"><span class="lb-league">${leagueLabelHtml(m)}</span></div>
     ${lbPeriodTableHtml(m, info.pd, info.sc)}
     <div class="lb-stage" data-sport="${esc(m.sport)}">
-      ${lbCourtSvgHtml(m, uid)}
+      ${lbCourtHtml(m)}
       <span class="lb-badge" data-role="lb-badge" aria-hidden="true"></span>
       <button class="lb-replay" type="button" data-act="lb-replay" data-match="${esc(m.id)}" aria-label="득점 연출 미리보기" data-testid="lb-replay">${ico('play', 11)} 연출 미리보기</button>
     </div>
@@ -10295,7 +10145,7 @@ function lbRecordCardHtml(m, sim) {
   </section>`;
 }
 function lbLiveChatPanelHtml(m, sim) {
-  // v3.3.41 — 실시간 중계(농구·축구·하키 문자 중계 타임라인) / 실시간 기록(배구·WKBL 팀 주요 지표 비교 바)
+  // v3.3.42 — 실시간 중계(농구·축구·하키 문자 중계 타임라인) / 실시간 기록(배구·WKBL 팀 주요 지표 비교 바)
   const parts = [];
   if (m.sport !== 'volleyball') parts.push(detailScoringLogCardHtml(m, null, { mode: 'live' }));
   parts.push(lbRecordCardHtml(m, sim));
@@ -10303,7 +10153,12 @@ function lbLiveChatPanelHtml(m, sim) {
 }
 
 // ── 애니메이션 실행 (WAAPI · prefers-reduced-motion 존중) ─────────────────────
-let lbRunToken = 0;
+const LB_NS = 'http://www.w3.org/2000/svg';
+function lbEl(tag, attrs) {
+  const el = document.createElementNS(LB_NS, tag);
+  if (attrs) Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+  return el;
+}
 function lbRunAnim(root, side, points, opts = {}) {
   if (!root) return;
   const token = ++lbRunToken;
@@ -10313,6 +10168,7 @@ function lbRunAnim(root, side, points, opts = {}) {
   const fl = lbFlight(sport, side, points, seed);
   const ball = root.querySelector('[data-role="lb-ball"]');
   const trail = root.querySelector('[data-role="lb-trail"]');
+  const ground = root.querySelector('[data-role="lb-ground"]');
   const fx = root.querySelector('[data-role="lb-fx"]');
   const badge = root.querySelector('[data-role="lb-badge"]');
   const reduced = lbReduced();
@@ -10320,8 +10176,8 @@ function lbRunAnim(root, side, points, opts = {}) {
   root.dataset.playing = '1';
   if (badge) {
     badge.textContent = fl.label;
-    badge.style.left = `${((fl.land[0] / 360) * 100).toFixed(2)}%`;
-    badge.style.top = `${((fl.land[1] / 200) * 100).toFixed(2)}%`;
+    badge.style.left = `${((fl.land[0] / LB_W) * 100).toFixed(2)}%`;
+    badge.style.top = `${((fl.land[1] / LB_H) * 100).toFixed(2)}%`;
   }
   if (!opts.soft) {
     const numEl = root.querySelector(side === 'home' ? '#liveScoreHome' : '#liveScoreAway');
@@ -10346,6 +10202,7 @@ function lbRunAnim(root, side, points, opts = {}) {
   if (reduced) {
     root.dataset.reduced = '1';
     if (badge) {
+      badge.style.animationDelay = '0ms';
       badge.classList.remove('show');
       void badge.offsetWidth;
       badge.classList.add('show');
@@ -10359,89 +10216,120 @@ function lbRunAnim(root, side, points, opts = {}) {
   }
   root.classList.add('is-playing');
   if (ball && typeof ball.animate === 'function') {
-    const frames = lbEaseFrames(fl.start, fl.ctrl, fl.land);
-    ball.animate(frames, { duration: fl.dur, easing: 'cubic-bezier(.3,.05,.55,1)', fill: 'both' });
+    ball.animate(lbEaseFrames(fl.start, fl.c1, fl.c2, fl.land), { duration: fl.dur, easing: 'linear', fill: 'both' });
     ball.animate(
-      [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.94 }, { opacity: 0.9 }],
+      [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 1, offset: 0.94 }, { opacity: 0 }],
       { duration: fl.dur, fill: 'both' }
     );
   }
   if (trail) {
-    const d = `M ${fl.start[0].toFixed(1)} ${fl.start[1].toFixed(1)} Q ${fl.ctrl[0].toFixed(1)} ${fl.ctrl[1].toFixed(1)} ${fl.land[0].toFixed(1)} ${fl.land[1].toFixed(1)}`;
+    const d = `M ${fl.start[0].toFixed(1)} ${fl.start[1].toFixed(1)} C ${fl.c1[0].toFixed(1)} ${fl.c1[1].toFixed(1)} ${fl.c2[0].toFixed(1)} ${fl.c2[1].toFixed(1)} ${fl.land[0].toFixed(1)} ${fl.land[1].toFixed(1)}`;
     trail.setAttribute('d', d);
-    let len = 600;
+    let len = 900;
     try {
-      len = trail.getTotalLength() || 600;
+      len = trail.getTotalLength() || 900;
     } catch (err) {
-      len = 600;
+      len = 900;
     }
     trail.style.strokeDasharray = `${len} ${len}`;
     trail.style.strokeDashoffset = `${len}`;
     if (typeof trail.animate === 'function') {
       trail.animate(
         [
-          { strokeDashoffset: len, opacity: 0.95 },
-          { strokeDashoffset: 0, opacity: 0.95, offset: 0.88 },
+          { strokeDashoffset: len, opacity: 0.9 },
+          { strokeDashoffset: 0, opacity: 0.9, offset: 0.9 },
           { strokeDashoffset: 0, opacity: 0 },
         ],
-        { duration: fl.dur + 520, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'both' }
+        { duration: fl.dur + 560, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'both' }
       );
+    }
+  }
+  // 착지 그림자 (배구 — 황금빛 공이 코트에 닿는 순간 아래에 깔리는 옅은 그림자)
+  if (ground) {
+    ground.innerHTML = '';
+    if (sport === 'volleyball') {
+      const sh = lbEl('ellipse', { cx: fl.land[0], cy: fl.land[1] + 18, rx: 44, ry: 16, fill: '#2A0E00', opacity: '0' });
+      sh.setAttribute('class', 'lb-shadow');
+      sh.style.transformBox = 'fill-box';
+      sh.style.transformOrigin = 'center';
+      ground.appendChild(sh);
+      if (typeof sh.animate === 'function') {
+        sh.animate(
+          [
+            { opacity: 0, transform: 'scale(0.4)' },
+            { opacity: 0.36, transform: 'scale(1)', offset: 0.3 },
+            { opacity: 0.24, offset: 0.78 },
+            { opacity: 0 },
+          ],
+          { duration: 940, delay: fl.dur - 30, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' }
+        );
+      }
     }
   }
   if (fx) {
     fx.innerHTML = '';
-    const ringCol = sport === 'volleyball' ? '#FFE27A' : sport === 'basketball' ? '#FFF1D6' : '#FFE08A';
-    const ringR = sport === 'hockey' ? 6 : 7;
+    const ringCol = sport === 'volleyball' ? '#FFE27A' : sport === 'basketball' ? '#FFE7A8' : sport === 'hockey' ? '#FF6B6B' : '#FFE08A';
+    const ringR = sport === 'hockey' ? 26 : sport === 'football' ? 32 : 28;
     for (let i = 0; i < 3; i++) {
-      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const c = lbEl('circle', { cx: fl.land[0], cy: fl.land[1], r: ringR, fill: 'none', stroke: ringCol, 'stroke-width': '6' });
       c.setAttribute('class', 'lb-ripple');
-      c.setAttribute('cx', fl.land[0]);
-      c.setAttribute('cy', fl.land[1]);
-      c.setAttribute('r', ringR);
-      c.setAttribute('fill', 'none');
-      c.setAttribute('stroke', ringCol);
-      c.setAttribute('stroke-width', '1.9');
       c.style.transformBox = 'fill-box';
       c.style.transformOrigin = 'center';
       fx.appendChild(c);
       if (typeof c.animate === 'function') {
         c.animate(
           [
-            { opacity: 0, transform: 'scale(0.35)' },
+            { opacity: 0, transform: 'scale(0.3)' },
             { opacity: 0.95, transform: 'scale(1)', offset: 0.18 },
-            { opacity: 0, transform: 'scale(3.4)', offset: 1 },
+            { opacity: 0, transform: 'scale(3.2)', offset: 1 },
           ],
-          { duration: 900, delay: fl.dur - 40 + i * 130, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'both' }
+          { duration: 920, delay: fl.dur - 40 + i * 130, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'both' }
         );
       }
     }
+    // 농구 — 림 둘레 파동 (원근에 맞춘 타원)
+    if (sport === 'basketball') {
+      const rimWave = lbEl('ellipse', { cx: fl.land[0], cy: fl.land[1], rx: 44, ry: 17, fill: 'none', stroke: '#FFB25C', 'stroke-width': '6.4' });
+      rimWave.setAttribute('class', 'lb-rim-pulse');
+      rimWave.style.transformBox = 'fill-box';
+      rimWave.style.transformOrigin = 'center';
+      fx.appendChild(rimWave);
+      if (typeof rimWave.animate === 'function') {
+        rimWave.animate(
+          [
+            { opacity: 0, transform: 'scale(0.55)' },
+            { opacity: 0.95, transform: 'scale(1)', offset: 0.2 },
+            { opacity: 0, transform: 'scale(1.9)', offset: 1 },
+          ],
+          { duration: 760, delay: fl.dur - 50, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'both' }
+        );
+      }
+    }
+    // 축구·하키 — 골문 플래시
     if (sport === 'football' || sport === 'hockey') {
-      const flash = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const flash = lbEl('circle', { cx: fl.land[0], cy: fl.land[1], r: sport === 'hockey' ? 56 : 64, fill: sport === 'hockey' ? '#FF6B6B' : '#FFE08A', opacity: '0' });
       flash.setAttribute('class', 'lb-goal-flash');
-      flash.setAttribute('cx', fl.land[0]);
-      flash.setAttribute('cy', fl.land[1]);
-      flash.setAttribute('r', 26);
-      flash.setAttribute('fill', sport === 'hockey' ? '#FF6B6B' : '#FFE08A');
-      flash.setAttribute('opacity', '0');
       flash.style.transformBox = 'fill-box';
       flash.style.transformOrigin = 'center';
       fx.appendChild(flash);
       if (typeof flash.animate === 'function') {
         flash.animate(
-          [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 0.45, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.5)' }],
-          { duration: 900, delay: fl.dur - 60, fill: 'both' }
+          [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 0.5, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.6)' }],
+          { duration: 920, delay: fl.dur - 60, fill: 'both' }
         );
       }
     }
   }
   if (badge) {
+    // 공이 착지(림·골문 도착)하는 순간에 배지가 톡 올라온다
+    badge.style.animationDelay = `${Math.max(0, fl.dur - 150)}ms`;
     badge.classList.remove('show');
     void badge.offsetWidth;
     badge.classList.add('show');
     root._lbBadgeTimer = setTimeout(() => {
       if (root._lbToken !== token) return;
       if (badge) badge.classList.remove('show');
-    }, fl.dur + 1300);
+    }, fl.dur + 1500);
   }
   root._lbDone = setTimeout(done, fl.dur + 1500);
 }
@@ -10494,10 +10382,6 @@ function renderLiveRoom(m) {
         .join('')}
     </div>
     <div class="room-panels room-panels-v3" data-tab="${tab}"${homeTone ? ' data-tone="home"' : ''}>${lbPanel}</div>
-    <div class="room-foot lb-cheer-foot" id="roomFoot">
-      ${lbCheerBarHtml(m)}
-      <div class="sim-controls-wrap" id="simControls" hidden>${liveControlsHtml(sim)}</div>
-    </div>
   `;
   }
   const tabs = [
@@ -10700,8 +10584,7 @@ function renderFinished(m) {
     ${hasReplay ? `<button class="btn navy wide" type="button" data-act="sim-replay" data-match="${m.id}" data-testid="sim-replay">${ico('reset', 15)} AI 중계 다시 보기</button>` : ''}
     </div>`;
   }
-  const lbFoot = lbOn ? `<div class="room-foot lb-cheer-foot" id="roomFoot">${lbCheerBarHtml(m)}</div>` : '';
-  return `${hero}${tabBar}${body}${lbFoot}`;
+  return `${hero}${tabBar}${body}`;
 }
 
 // -----------------------------------------------------------------------------
@@ -13924,14 +13807,7 @@ const ACTIONS = {
     toast(`${u} 님 차단을 해제했어요`);
   },
 
-  // v3.3.41 — 움직이는 중계판: 팀 응원(로컬 localStorage · 0부터) · 연출 미리보기 · 관심 경기 알림 종
-  'lb-cheer': (el) => {
-    const id = el.dataset.match || (ui.route && ui.route.id);
-    if (!id) return;
-    const side = el.dataset.side === 'away' ? 'away' : 'home';
-    const counts = CheerStore.add(id, side);
-    lbUpdateCheerDom(el.closest('.lb-cheer'), counts, side);
-  },
+  // v3.3.42 — 움직이는 중계판: 연출 미리보기 · 관심 경기 알림 종 (응원 바 없음)
   'lb-replay': () => {
     const root = $('liveBoard');
     if (!root) return;
