@@ -789,7 +789,7 @@ def norm_basketball(x, date_kst):
             clock_sec = 2 * 720
         elif qnow and qnow <= 4:
             if tsec is None:
-                tsec = 720  # 휴식(BT)·타이머 미제공 → 쿼터 시작(12:00)으로 표기
+                tsec = 720  # 휴식(BT)·타이머 없음 → 쿼터 시작(12:00)으로 표기
             remain = tsec if 0 <= tsec <= 720 else 720
             clock_sec = (qnow - 1) * 720 + (720 - remain)
             clock = f"{qnow}Q {tsec // 60:02d}:{tsec % 60:02d}"
