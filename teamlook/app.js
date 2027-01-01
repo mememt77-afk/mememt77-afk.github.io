@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.48';
+} from './data_source.js?v=3.3.49';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.48';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.49';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -42,7 +42,8 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.48';
+// v3.3.49 — 경기 중 부상·부상 교체 시각을 `부상자 · 결장` 카드에 자동 연동(문자 중계 scoringLog 원문 · 전 종목)
+const APP_VERSION = '3.3.49';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -13926,6 +13927,158 @@ function realAnalysisPanelHtml(m, sim) {
 // v3.3.24 — 경기장 · 날씨 · 부상자(결장)를 1개의 컴팩트 통합 카드로 묶는다 (세로 공간 절약 · 기존 정보 손실 0)
 //   · 상단 2열: 경기장(구장명·국가) | 날씨(실내 종목은 '실내 경기장' · 실외는 실제 날씨 또는 미제공)
 //   · 구분선 아래: 부상자 · 결장 (등록 명단은 홈 | 원정 대칭 2열 · 없으면 최근 뉴스 헤드라인 · 없으면 '확인된 결장자 없음' 한 줄)
+//   · v3.3.49 — 문자 중계(scoringLog)에 실제로 기록된 경기 중 부상·부상 교체를 같은 카드에 자동으로 잇는다 (전 종목 · liveInjuriesFromLog)
+// ═════════════════════════════════════════════════════════════════════════════
+// v3.3.49 — 경기 중 부상·부상 교체: detail.scoringLog 에 실제로 기록된 부상 사실만 뽑아 `부상자 · 결장` 카드에 연결한다 (전 종목 · 지어내기 0)
+//   · 축구 공식 문자 중계: k 'delay' + "팀 · 선수 부상" → 부상 시각 · k 'sub' + "팀 — A 투입, B 아웃 (부상)" → 교체 아웃 시각·투입 선수
+//   · 농구·하키·배구 등 다른 종목 로그도 항목 구분(k)과 무관하게 명시적 부상 표시(부상 · 부상 교체 · 부상 아웃 · injur)가 있는 줄만 찾는다
+//   · 파울 · 작전 타임아웃 · 전술 교체 · "부상 없음/부상 여부" · VAR 중단 · 수분 휴식은 부상이 아니다 (제외)
+//   · 같은 팀·같은 선수의 '부상' 줄과 '부상 교체' 줄은 한 줄로 합친다 (중복 0)
+//   · 이름을 뽑을 수 없는 줄은 그 줄의 실제 문장을 시각과 함께 그대로 보여 준다
+// ═════════════════════════════════════════════════════════════════════════════
+// >>> v3.3.49 liveInjuriesFromLog (test-extractable)
+const LIVE_INJ_RE = /부상|injur/i;
+const LIVE_INJ_NEG_RE = /부상\s*(?:없|아님|아니|여부|확인\s*중|의심|우려)|(?:no|not|without)\s+injur|injur\w*\s*(?:doubt|questionable)/i;
+function liveInjurySideOf(r) {
+  if (!r || typeof r !== 'object') return '';
+  const s = typeof r.s === 'string' ? r.s.trim().toLowerCase() : '';
+  if (s === 'home' || s === 'away') return s;
+  const sd = typeof r.side === 'string' ? r.side.trim().toLowerCase() : '';
+  if (sd === 'home' || sd === 'away') return sd;
+  if (r.h === true || r.h === 1 || r.h === '1' || r.h === 'home') return 'home';
+  if (r.h === false || r.h === 0 || r.h === '0' || r.h === 'away') return 'away';
+  return '';
+}
+function liveInjuryMinuteOf(t) {
+  const s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  let m = /^(전반|후반)?\s*추가\s*(\d+)\s*분/.exec(s);
+  if (m) return ((m[1] === '후반' ? 90 : 45) + parseInt(m[2], 10)) * 60;
+  m = /^(?:연장\s*)?(\d+)\s*분(?:\s*\+\s*(\d+))?/.exec(s);
+  if (m) return parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+  m = /^(\d+)(?:\s*\+\s*(\d+))?\s*'/.exec(s);
+  if (m) return parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+  return null;
+}
+function liveInjuryTimeLabel(r, sport) {
+  const t = String(r && r.t != null ? r.t : '').replace(/\s+/g, ' ').trim();
+  if (t) return t;
+  if (!r) return '';
+  const p = r.p != null ? String(r.p).trim() : '';
+  const hasClock = r.r !== null && r.r !== undefined && r.r !== '' && Number.isFinite(Number(r.r));
+  if (!p && !hasClock) return '';
+  const per = p ? (sport === 'basketball' ? scoringPeriodKo(p) : p) : '';
+  const clock = hasClock ? scoringTimeKo(r.r, sport).replace(/\s*남음$/, '').trim() : '';
+  return [per, clock].filter(Boolean).join(' ').trim();
+}
+function liveInjuryTextOf(r) {
+  if (!r || typeof r !== 'object') return '';
+  for (const k of ['x', 'text', 'desc', 'msg', 'note', 'title', 'n']) {
+    const v = r[k];
+    if (typeof v === 'string' && v.trim()) return v.replace(/\s+/g, ' ').trim();
+  }
+  return '';
+}
+// 한 줄 문구 — 원문에 있는 시각·선수만 조합한다
+function liveInjurySummary(row) {
+  if (!row) return '';
+  if (row.verbatim) return row.verbatim;
+  const a = row.injuryTime ? `${row.injuryTime} 부상` : '';
+  const hasSub = !!(row.subOutTime || row.playerIn);
+  if (a && !hasSub) return `${a} 발생`;
+  if (!a && !hasSub) return row.timeText || '';
+  if (!a) return `${row.subOutTime ? `${row.subOutTime} ` : ''}부상 교체 아웃${row.playerIn ? ` (${row.playerIn} 투입)` : ''}`;
+  const moved = `${row.subOutTime ? `${row.subOutTime} ` : ''}교체 아웃${row.playerIn ? ` (${row.playerIn} 투입)` : ''}`;
+  return `${a} · ${moved}`;
+}
+function liveInjuriesFromLog(m, detail) {
+  const d = detail || (m && m.id != null ? detailOf(m.id) : null);
+  const log = d && Array.isArray(d.scoringLog) ? d.scoringLog : [];
+  if (!m || !d || !log.length) return [];
+  const sport = String(m.sport || d.sport || '');
+  const rows = [];
+  const byKey = {};
+  const seenOther = {};
+  let seq = 0;
+  const normName = (s) => String(s || '').replace(/\s+/g, '').trim();
+  const touchMinute = (row, minute) => {
+    if (minute == null) return;
+    if (row.minute == null || minute < row.minute) row.minute = minute;
+  };
+  const getRow = (side, name) => {
+    const key = `${side}|${normName(name)}`;
+    if (!byKey[key]) {
+      byKey[key] = { side, name: String(name || '').trim(), teamText: '', injuryTime: '', subOutTime: '', playerIn: '', verbatim: '', timeText: '', minute: null, seq: seq++ };
+      rows.push(byKey[key]);
+    }
+    return byKey[key];
+  };
+  const addInjury = (o) => {
+    if (!o || !o.player) return false;
+    const row = getRow(o.side || '', o.player);
+    if (!row.teamText && o.teamText) row.teamText = o.teamText;
+    if (!row.injuryTime && o.time) row.injuryTime = o.time;
+    touchMinute(row, o.minute);
+    return true;
+  };
+  const addSub = (o) => {
+    if (!o || !o.playerOut) return false;
+    const row = getRow(o.side || '', o.playerOut);
+    if (!row.teamText && o.teamText) row.teamText = o.teamText;
+    if (!row.subOutTime && o.time) row.subOutTime = o.time;
+    if (!row.playerIn && o.playerIn) row.playerIn = o.playerIn;
+    touchMinute(row, o.minute);
+    return true;
+  };
+  const addVerbatim = (side, text, time, minute) => {
+    const v = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!v) return;
+    const vkey = `${side}|${v}|${time || ''}`;
+    if (seenOther[vkey]) return;
+    seenOther[vkey] = 1;
+    rows.push({ side: side || '', name: '', teamText: '', injuryTime: '', subOutTime: '', playerIn: '', verbatim: v, timeText: time || '', minute: minute == null ? null : minute, seq: seq++ });
+  };
+  for (const r of log) {
+    if (!r || typeof r !== 'object') continue;
+    const text = liveInjuryTextOf(r);
+    const kindRaw = String(r.k == null ? '' : r.k).trim();
+    const hay = `${kindRaw} ${text}`.trim();
+    if (!hay) continue;
+    if (LIVE_INJ_NEG_RE.test(hay)) continue;
+    if (!LIVE_INJ_RE.test(hay)) continue;
+    const side = liveInjurySideOf(r);
+    const time = liveInjuryTimeLabel(r, sport);
+    const minute = liveInjuryMinuteOf(time);
+    if (!text) { addVerbatim(side, kindRaw, time, minute); continue; }
+    let mm;
+    // ① 영어 원문 — 경기 중단(부상): "Delay in match because of an injury Player (Team)"
+    mm = /^Delay in match because of an? injury\s+(.+?)\s+\(([^()]+)\)\.?$/i.exec(text);
+    if (mm && addInjury({ side, time, minute, teamText: mm[2].trim(), player: mm[1].trim() })) continue;
+    // ② 부상 교체 — "팀 — A 투입, B 아웃 (부상)" / "A 투입, B 아웃 (부상 교체)"
+    mm = /^(?:(.+?)\s+[—–-]\s+)?(.+?)\s+투입\s*,\s*(.+?)\s+아웃(?:\s*\(\s*([^()]*)\s*\))?\s*$/.exec(text);
+    if (mm && LIVE_INJ_RE.test(mm[4] || text) && addSub({ side, time, minute, teamText: (mm[1] || '').trim(), playerIn: mm[2].trim(), playerOut: mm[3].trim() })) continue;
+    // ③ 영어 원문 교체 — "Substitution, Team. A replaces B because of injury."
+    mm = /^Substitution,\s*(.+?)\.\s*(.+?)\s+replaces\s+(.+?)\s+because of\s+(?:an?\s+)?injur\w*\.?$/i.exec(text);
+    if (mm && addSub({ side, time, minute, teamText: mm[1].trim(), playerIn: mm[2].trim(), playerOut: mm[3].trim() })) continue;
+    // ④ 투입 선수 없는 부상 아웃 — "선수 부상 아웃" · "선수 부상으로 교체" · "선수 부상 교체 아웃" · "Player injured (out)"
+    mm = /^(?:(.+?) · )?(.+?)\s*(?:injur\w*\s*(?:off|out)|부상\s*(?:으로|로)?\s*(?:교체\s*아웃|교체|아웃))\s*$/i.exec(text);
+    if (mm && addSub({ side, time, minute, teamText: (mm[1] || '').trim(), playerIn: '', playerOut: mm[2].trim() })) continue;
+    // ⑤ 부상 줄 — "팀 · 선수 부상" · "선수 부상" · "선수 부상 발생"
+    mm = /^(?:(.+?) · )?(.+?)\s*(?:부상|injur\w*)(?:\s*발생)?\s*$/i.exec(text);
+    if (mm && addInjury({ side, time, minute, teamText: (mm[1] || '').trim(), player: mm[2].trim() })) continue;
+    // ⑥ 항목 구분(k)만 부상 표시이고 본문이 선수 이름뿐인 줄
+    if (!LIVE_INJ_RE.test(text) && LIVE_INJ_RE.test(kindRaw)) {
+      const pm = /^(?:(.+?) · )?([^.!?。]{1,24})$/.exec(text);
+      if (pm && addInjury({ side, time, minute, teamText: (pm[1] || '').trim(), player: pm[2].trim() })) continue;
+    }
+    // ⑦ 이름·형식을 뽑을 수 없는 줄 — 실제 문장을 시각과 함께 그대로 (지어내기 0)
+    addVerbatim(side, text, time, minute);
+  }
+  const allTimed = rows.length > 1 && rows.every((x) => x.minute != null);
+  rows.sort((a, b) => (allTimed ? (a.minute - b.minute) : 0) || (a.seq - b.seq));
+  return rows;
+}
+// <<< v3.3.49 liveInjuriesFromLog
 function matchInfoEnvCardHtml(m) {
   const venue = m && m.venue ? String(m.venue).trim() : '';
   const country = m && m.country && m.country !== '월드' ? String(m.country) : '';
@@ -13961,6 +14114,26 @@ function matchInfoEnvCardHtml(m) {
       </li>`;
   let injSub = '';
   let injInner = '';
+  // v3.3.49 — 경기 중 부상·부상 교체: 문자 중계(scoringLog)에 실제로 찍힌 줄만 뽑는다 (전 종목)
+  const liveInj = liveInjuriesFromLog(m, detailOf(m.id));
+  const liveInjTeam = (side, teamText) => {
+    if (side === 'home' || side === 'away') {
+      const t = TEAMS[side === 'home' ? m.homeId : m.awayId] || {};
+      return t.short || t.name || teamText || '';
+    }
+    return teamText || '';
+  };
+  const liveInjListHtml = (rows) => `<ul class="injury-list mi-inj-live-list" data-testid="mi-inj-live-list">${rows
+    .map((x) => {
+      const teamName = liveInjTeam(x.side, x.teamText);
+      const sum = liveInjurySummary(x);
+      return `<li class="injury-row mi-inj-live-row" data-testid="mi-inj-live-row" data-side="${esc(x.side || '')}">
+        <div class="inj-top"><span class="inj-tag ${!x.verbatim && x.subOutTime ? 'out' : 'doubt'}">부상</span><strong>${esc(x.verbatim || x.name)}</strong>${teamName ? `<span class="inj-team">${esc(teamName)}</span>` : ''}</div>
+        ${sum ? `<p class="inj-reason" data-testid="mi-inj-live-reason">${esc(sum)}</p>` : ''}
+      </li>`;
+    })
+    .join('')}</ul>`;
+  const liveInjBlockHtml = () => `<div class="mi-inj-live" data-testid="mi-inj-live"><div class="mi-inj-colhead mi-inj-live-head" data-testid="mi-inj-live-head">경기 중 부상·교체</div>${liveInjListHtml(liveInj)}</div>`;
   if (list.length) {
     const homeRows = list.filter((x) => x[0] === m.homeId);
     const awayRows = list.filter((x) => x[0] === m.awayId);
@@ -13978,6 +14151,10 @@ function matchInfoEnvCardHtml(m) {
     } else {
       injInner = `<ul class="injury-list" data-testid="mi-injuries-list">${otherRows.map((r) => injRow(r, true)).join('')}</ul>`;
     }
+  } else if (liveInj.length) {
+    // v3.3.49 — 공식 결장 명단은 없고 경기 중 부상·부상 교체만 문자 중계에 실제로 기록된 경기
+    injSub = '경기 중 부상·교체';
+    injInner = liveInjListHtml(liveInj);
   } else if (news.length) {
     injSub = '최근 뉴스 헤드라인 · 공식 명단 아님';
     injInner = `<ul class="injury-list" data-testid="mi-injuries-list">${news
@@ -13989,6 +14166,8 @@ function matchInfoEnvCardHtml(m) {
   } else {
     injInner = `<p class="mi-empty" data-testid="mi-injuries-empty">확인된 결장자 없음</p>`;
   }
+  // v3.3.49 — 공식 결장 명단이 이미 있으면 그 아래에 경기 중 부상·교체를 구분해 덧붙인다 (기존 명단은 그대로)
+  if (liveInj.length && list.length) injInner += liveInjBlockHtml();
 
   return `<section class="card mi-card mi-card-env" data-testid="mi-card-env">
     <div class="card-head"><h2><span class="mi-head-ico">${ico('flag', 15)}</span>경기 환경 · 결장</h2></div>
@@ -17592,6 +17771,12 @@ window.__teamlook = {
   vbAcePath: (side) => lbVbAcePath(side === 'away' ? 'away' : 'home'),
   playFx: (id, opts) => lbFxPlayById(id, opts || {}),
   cardsProbe: (id) => lbCardsOf(MATCH_MAP[id] || null),
+  // v3.3.49 — 경기 중 부상·부상 교체 추출 검증용 (전 종목 · 순수 함수 · 상태 변경 없음)
+  liveInjuriesProbe: (m, detail) => {
+    if (typeof m === 'string') { const mm = MATCH_MAP[m] || null; return mm ? liveInjuriesFromLog(mm, detail || detailOf(m)) : []; }
+    return liveInjuriesFromLog(m, detail);
+  },
+  liveInjuriesSummaryProbe: (row) => liveInjurySummary(row),
   // v3.3.48 — 실시간 영역 오버레이(축구 점유율 · 하키 유효슈팅/페이스오프) 검증용
   territoryInfo: (id) => { const mm = MATCH_MAP[id] || null; const mo = mm ? lbMomentumOf(mm) : null; return mo ? { pct: mo.pct, ht: mo.ht, at: mo.at, label: mo.label, src: mo.src, moves: LB_TERR_MEM[id] ? LB_TERR_MEM[id].moves || 0 : 0 } : null; },
   // v3.3.39 — 성우 구간별 클립 매핑 검증용 (순수 함수 · 재생 없음)

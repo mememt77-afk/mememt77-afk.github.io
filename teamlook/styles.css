@@ -4083,6 +4083,10 @@ html[data-theme="dark"] .spt-st b { color: #E2EAF6; }
 .mi-inj-colhead span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mi-env-none { padding: 2px 0; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
 .mi-inj-other { margin-top: 4px; }
+/* v3.3.49 — 경기 중 부상·교체(문자 중계 원문) 목록 — 공식 결장 명단과 구분선으로 나눈다 */
+.mi-inj-live { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); }
+.mi-inj-live-head { margin-bottom: 1px; }
+html[data-theme="dark"] .mi-inj-live { border-color: #2C3A52; }
 html[data-theme="dark"] .mi-env-top { background: #1A2537; border-color: #2C3A52; }
 html[data-theme="dark"] .mi-env-item.is-weather,
 html[data-theme="dark"] .mi-inj-col.is-away { border-color: #2C3A52; }
