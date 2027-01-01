@@ -3507,13 +3507,21 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; overscroll-behavi
 .fd-today span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fd-today .ico { color: var(--sub); }
 .fd-today.is-today { background: var(--navy-tint); border-color: #B9C8DE; }
-.fd-simple { flex: 0 0 auto; height: 34px; min-width: 46px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--navy); background: transparent; color: var(--navy); font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; line-height: 1; }
-.fd-simple.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-.fd-step:focus-visible, .fd-today:focus-visible, .fd-simple:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+/* v3.3.52 — 상세 ON/OFF 필 토글 스위치 (승인 시안 A): ON = 파란 트랙·흰 노브 오른쪽·'상세 ON' / OFF = 슬레이트 트랙·노브 왼쪽·'상세 OFF' */
+.fd-toggle { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; height: 34px; min-width: 88px; padding: 0 5px; border: 0; border-radius: 999px; background: #E4E8EF; color: #4E5968; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; transition: background 0.18s ease, color 0.18s ease; }
+.fd-toggle .fdt-knob { flex: 0 0 auto; order: 0; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(16, 33, 58, 0.22); transition: background 0.18s ease, box-shadow 0.18s ease; }
+.fd-toggle .fdt-label { display: block; order: 1; padding: 0 3px; }
+.fd-toggle.on { background: var(--navy); color: #FFFFFF; }
+.fd-toggle.on .fdt-knob { order: 2; }
+.fd-toggle.on .fdt-label { order: 0; }
+.fd-step:focus-visible, .fd-today:focus-visible, .fd-toggle:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 html[data-theme="dark"] .fd-step, html[data-theme="dark"] .fd-today { background: #16202F; border-color: #2A3650; }
 html[data-theme="dark"] .fd-today.is-today { background: #1B2A44; border-color: #35507A; }
-html[data-theme="dark"] .fd-simple { border-color: #8AB0F0; color: #8AB0F0; }
-html[data-theme="dark"] .fd-simple.on { background: #8AB0F0; border-color: #8AB0F0; color: #0E1420; }
+html[data-theme="dark"] .fd-toggle { background: #22293C; color: #A4ABBD; }
+html[data-theme="dark"] .fd-toggle .fdt-knob { background: #DEE0EC; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+html[data-theme="dark"] .fd-toggle.on { background: #3A81F5; color: #FFFFFF; }
+html[data-theme="dark"] .fd-toggle.on .fdt-knob { background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); }
+html[data-theme="dark"] .fd-toggle:focus-visible { outline-color: #8AB0F0; }
 
 /* 2) 리그 접기/펴기 헤더 — [로고/국기] 리그명 (N) [⌃/⌄]  + 우측 [↑] (v3.3.28 — 중복 종목 아이콘 제거 · 화살표 굵기 2.6·20/18px·밝은 톤) */
 .feed-lg-head { display: flex; align-items: center; gap: 6px; margin: 2px 0 -1px; padding: 4px 0 0; border-top: 1px solid var(--feed-line); }
@@ -3533,10 +3541,12 @@ html[data-theme="dark"] .feed-lg-top { background: #1B2A44; border-color: #3E527
 .feed-group.is-collapsed { padding-bottom: 2px; }
 
 /* 3) 종료 카드 — 승리 팀 점수 강조 + 가운데 상태 배지(홈승/무/홈패 · 농구·배구·야구는 홈승/원정승) */
-.feed-score-fin { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.feed-score-fin { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-content: center; gap: 6px; }
 .feed-res-num { font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
 .feed-res-num.is-win { color: #D92D20; }
 .feed-res-num.is-lose { color: var(--muted); font-weight: 800; }
+.feed-score-fin .feed-res-num:first-child { text-align: right; }
+.feed-score-fin .feed-res-num:last-child { text-align: left; }
 .feed-res-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 26px; padding: 0 8px; border-radius: 7px; background: #7B848F; color: #fff; font-size: min(calc(12px * var(--fs, 1)), 13px); font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
 .feed-team-txt strong.is-win { color: var(--feed-ink); }
 .feed-team-txt strong.is-lose { color: var(--sub); }
@@ -3545,8 +3555,9 @@ html[data-theme="dark"] .feed-res-badge { background: #5B6676; color: #F4F7FB; }
 
 /* 4) 간단 모드 — 1줄 컴팩트 카드 */
 .feed-card-compact { padding: 0; border-radius: 12px; }
-/* v3.3.44 — 간단 모드 고정 열 그리드: [홈팀 1fr][점수 고정][배지 고정][원정팀 1fr][화살표] — 모든 행의 ':'·점수 끝·배지 테두리가 세로로 반듯하게 선다 */
-.fc-line { --fc-score-col: 74px; --fc-badge-col: 58px; display: grid; grid-template-columns: minmax(0, 1fr) var(--fc-score-col) var(--fc-badge-col) minmax(0, 1fr) 14px; align-items: center; column-gap: 3px; min-height: 44px; padding: 0 10px; color: inherit; text-decoration: none; min-width: 0; }
+/* v3.3.52 — 간단 모드 대칭 3열 그리드: [홈 1fr][중앙 고정폭(시간·점수)][원정 1fr] · 좌우 여백 동일 · 꺾쇠는 우측 끝 absolute
+   → '14:00' · ':' · 점수의 가로 중심 = 카드 정중앙. 배지(2Q 10:59 · 홈승 · 3세트)는 점수 아래 가운데 */
+.fc-line { --fc-score-col: 74px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--fc-score-col) minmax(0, 1fr); align-items: center; column-gap: 3px; min-height: 44px; padding: 0 27px; color: inherit; text-decoration: none; min-width: 0; }
 .fc-line:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; border-radius: 12px; }
 .fc-side { min-width: 0; display: flex; align-items: center; gap: 4px; }
 .fc-side.home { justify-content: flex-start; }
@@ -3555,7 +3566,8 @@ html[data-theme="dark"] .feed-res-badge { background: #5B6676; color: #F4F7FB; }
 .fc-emblem { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
 .fc-emblem .emblem-real { width: 22px !important; height: 22px !important; }
 .fc-emblem svg.emblem { width: 22px; height: 22px; }
-.fc-mid { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: stretch; font-size: min(calc(15px * var(--fs, 1)), 16px); font-weight: 900; color: var(--feed-ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1; }
+.fc-center { min-width: 0; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.fc-mid { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: stretch; font-size: min(calc(15px * var(--fs, 1)), 16px); font-weight: 900; color: var(--feed-ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1; }
 .fc-mid .fc-val { display: block; min-width: 0; }
 .fc-mid .fc-val.home { text-align: right; }
 .fc-mid .fc-val.away { text-align: left; }
@@ -3564,9 +3576,9 @@ html[data-theme="dark"] .feed-res-badge { background: #5B6676; color: #F4F7FB; }
 .fc-mid .is-win { color: #D92D20; }
 .fc-mid .is-lose { color: var(--muted); }
 .fc-colon { display: block; opacity: 0.35; font-weight: 800; padding: 0 2px; text-align: center; }
-.fc-badge { justify-self: stretch; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 2px; margin-left: 0; border-radius: 6px; background: #7B848F; color: #fff; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -0.01em; }
-.fc-badge.is-empty { visibility: hidden; }
-.fc-chev { justify-self: end; width: 14px; height: 14px; color: var(--muted); }
+.fc-badge { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 6px; border-radius: 6px; background: #7B848F; color: #fff; font-size: min(calc(11px * var(--fs, 1)), 12px); font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -0.01em; }
+.fc-badge.is-empty { display: none; }
+.fc-chev { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted); pointer-events: none; }
 html[data-theme="dark"] .fc-mid .is-win { color: #FF7B72; }
 html[data-theme="dark"] .fc-badge { background: #5B6676; color: #F4F7FB; }
 .feed-wrap[data-feed-simple="1"] .feed-group { gap: 5px; }
@@ -3589,10 +3601,11 @@ html[data-theme="dark"] .scroll-top-fab { background: #1B2638; border-color: #2E
   .feed-datebar { gap: 5px; padding: 7px 10px 3px; }
   .fd-step { min-width: 46px; padding: 0 6px; }
   .fd-today { padding: 0 8px; font-size: min(calc(12.5px * var(--fs, 1)), 13.5px); }
-  .fd-simple { min-width: 42px; padding: 0 8px; }
+  .fd-toggle { min-width: 84px; padding: 0 4px; gap: 3px; }
   .feed-res-badge { min-width: 40px; height: 24px; padding: 0 6px; }
   .feed-score-fin { gap: 4px; }
-  .fc-line { --fc-score-col: 72px; --fc-badge-col: 56px; column-gap: 3px; padding: 0 8px; }
+  .fc-line { --fc-score-col: 72px; padding: 0 24px; }
+  .fc-chev { right: 8px; }
   .fc-side strong { font-size: min(calc(11.5px * var(--fs, 1)), 12.5px); }
 }
 
@@ -3812,7 +3825,10 @@ html[data-theme="dark"] .flog-row.is-neutral .flog-badge { background: #1C2738; 
 
 /* ── v3.3.14 — 진행 중 농구·배구 카드: [큰 점수] [가운데 빨간 배지] [큰 점수] 한 줄 · 경기시작 30분전 팝업 색 ── */
 .feed-score-liveline { font-size: inherit; }
-.live-line { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* v3.3.52 — 대칭 3열[점수 1fr 우→배지][배지·자리표시 가운데][점수 1fr 좌] — 자릿수가 달라도(9:12 · 33:41) 배지가 카드 정중앙 */
+.live-line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-content: center; gap: 6px; }
+.live-line > .live-line-num:first-child { text-align: right; }
+.live-line > .live-line-num:last-child { text-align: left; }
 .live-line-num { font-size: min(calc(27px * var(--fs, 1)), 30px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; color: var(--feed-ink); font-variant-numeric: tabular-nums; }
 .live-line-num.is-lead { color: #D92D20; }
 html[data-theme="dark"] .live-line-num.is-lead { color: #FF7B72; }
