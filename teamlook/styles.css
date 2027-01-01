@@ -4425,7 +4425,7 @@ html[data-theme="light"] .lb-court-frame { box-shadow: 0 10px 22px rgba(13, 28, 
 
 /* 5) 홈 카드 배구 세트 승수 (v3.3.42) — 팀 엠블럼 안쪽(가운데 방향)에 빨간 점(●)을 딴 세트 수만큼 나란히 (텍스트 표기 없음) */
 .feed-emblem { position: relative; }
-.vb-dots { position: absolute; top: 50%; z-index: 2; display: inline-flex; align-items: center; gap: 3px; transform: translateY(-64%); pointer-events: none; }
+.vb-dots { position: absolute; top: 0; z-index: 2; display: inline-flex; align-items: center; gap: 3px; pointer-events: none; }
 .vb-dots.home { right: -3px; }
 .vb-dots.away { left: -3px; }
 .vb-dot { display: block; flex: 0 0 auto; width: 6.5px; height: 6.5px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 1.4px var(--card); }
