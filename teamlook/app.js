@@ -41,6 +41,7 @@ import {
 // v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시 공개 · 전 종목) · 예정 경기 최근 경기 흐름 5→10경기(전 종목 · 실제 N경기 표기 · Worker v2.6.3)
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
+// v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
 const APP_VERSION = '3.3.38';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
@@ -116,6 +117,10 @@ const LIVE_MATCHES = {
   fetches: 0,
   lastFetchT: 0,
   bucketMs: 5 * 60 * 1000,
+  // v3.3.38 — 응답 순서 가드: 늦게 도착한 옛 live_matches 응답이 새 점수를 덮어쓰지 않게 요청 번호를 매긴다
+  reqSeq: 0,
+  appliedSeq: 0,
+  staleDrops: 0,
 };
 // v3.2.6 — 날짜별 아카이브(최근 7일 롤링 · Worker /archives.json · /archive/{date}.json) — 어제·지난 날짜 종료 경기 기록
 const ARCHIVES = {
@@ -134,7 +139,8 @@ const LEAGUE_LOGOS = {};
 // v3.1.6 — 경기 상세(농구 팀 스탯·선수 박스스코어·최다 득점 MVP) — Worker KV `/detail/{matchId}` 를 경기방을 열 때 한 번만 가져온다.
 //   · finished 상세는 한 번 받으면 유지 · live 상세는 60초마다 갱신 · 404(상세 없음)는 20초 뒤 재시도
 // v3.2.0 — 상세에 firsts(첫 득점·첫 3점·첫 자유투) + scoringLog(득점 흐름) 가 함께 들어온다.
-const MATCH_DETAIL = { cache: {}, pending: {}, liveTtlMs: 60000, missingTtlMs: 20000 };
+// v3.3.38 — 진행 중 상세 TTL 60→10초(Worker v2.7.0 진행 중 /detail 캐시 10초와 맞춤) · 요청 번호로 늦은 옛 응답 폐기
+const MATCH_DETAIL = { cache: {}, pending: {}, reqSeq: {}, appliedSeq: {}, staleDrops: 0, liveTtlMs: 10000, missingTtlMs: 20000 };
 // v3.2.0 — 캐시된 경기 상세 목록(Worker KV detail_index.json · 무료 · API 쿼터 0) — 예정 경기 AI 프리뷰가 최근 팀 기록을 찾을 때만 쓴다
 const DETAIL_INDEX = { ids: {}, at: 0, pending: null, ttlMs: 5 * 60 * 1000 };
 
@@ -173,21 +179,26 @@ function detailStateOf(matchId) {
   return e.data ? 'ready' : 'missing';
 }
 
-function ensureMatchDetail(matchId) {
+function ensureMatchDetail(matchId, opts) {
   // v3.3.4 — 농구(api-bkb-) + 배구(api-vbl- · KOVO 공식 선수·팀 기록) 상세를 받는다
   // v3.3.8 — 해외 5대 축구(api-fbl-) 한글 문자 중계 상세도 같은 Worker /detail/{id} 에서 받는다
   // v3.3.14 — KBL·WKBL·KOVO 공식 id(kbl-·wkbl-·kovo-) · ESPN(espn-bkb-·espn-fbl-…) 상세도 받는다(Worker v2.1.0 0원 실시간 조립)
+  // v3.3.38 — opts.force: TTL·대기 중 요청을 무시하고 즉시 다시 받는다(화면 복귀 시 열린 라이브 경기 상세)
   if (!matchId || !/^(?:api-(?:bkb|vbl|fbl)-|kbl-|wkbl-|kovo-|espn-(?:bkb|vbl|bsb|fbl|hky)-)/.test(String(matchId))) return;
+  const force = !!(opts && opts.force);
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
-  if (e) {
-    // v3.3.21 — 예정 경기 예상 라인업 상세는 5분 캐시(확정 라인업 전환은 최대 5분 안에 반영 · 호출 절약)
-    const ttl = e.data && e.data.status === 'upcoming' ? 300000 : MATCH_DETAIL.liveTtlMs;
-    if (e.data && (e.data.status === 'finished' || now - e.fetchedAt < ttl)) return;
-    if (!e.data && now - e.fetchedAt < MATCH_DETAIL.missingTtlMs) return;
+  if (!force) {
+    if (e) {
+      // v3.3.21 — 예정 경기 예상 라인업 상세는 5분 캐시(확정 라인업 전환은 최대 5분 안에 반영 · 호출 절약)
+      const ttl = e.data && e.data.status === 'upcoming' ? 300000 : MATCH_DETAIL.liveTtlMs;
+      if (e.data && (e.data.status === 'finished' || now - e.fetchedAt < ttl)) return;
+      if (!e.data && now - e.fetchedAt < MATCH_DETAIL.missingTtlMs) return;
+    }
+    if (MATCH_DETAIL.pending[matchId]) return;
   }
-  if (MATCH_DETAIL.pending[matchId]) return;
-  MATCH_DETAIL.pending[matchId] = true;
+  const seq = (MATCH_DETAIL.reqSeq[matchId] = (MATCH_DETAIL.reqSeq[matchId] || 0) + 1);
+  MATCH_DETAIL.pending[matchId] = seq;
   fetch(liveDetailUrl(matchId), { cache: 'no-store' })
     .then((res) => {
       if (res.status === 404) return null;
@@ -195,6 +206,9 @@ function ensureMatchDetail(matchId) {
       return res.json();
     })
     .then((data) => {
+      // v3.3.38 — 늦게 도착한 옛 요청이 새 상세를 덮어쓰지 않는다
+      if (seq < (MATCH_DETAIL.appliedSeq[matchId] || 0)) { MATCH_DETAIL.staleDrops += 1; return; }
+      MATCH_DETAIL.appliedSeq[matchId] = seq;
       const parsed = data ? parseMatchDetail(data, matchId) : null;
       MATCH_DETAIL.cache[matchId] = parsed ? { data: parsed, fetchedAt: Date.now() } : { data: null, fetchedAt: Date.now() };
       const route = ui.route || parseRoute();
@@ -207,6 +221,8 @@ function ensureMatchDetail(matchId) {
       }
     })
     .catch(() => {
+      if (seq < (MATCH_DETAIL.appliedSeq[matchId] || 0)) { MATCH_DETAIL.staleDrops += 1; return; }
+      MATCH_DETAIL.appliedSeq[matchId] = seq;
       MATCH_DETAIL.cache[matchId] = { data: null, fetchedAt: Date.now() };
       // v3.3.7 — 상세 요청 실패 시 '불러오는 중…' 상태로 남지 않게 현재 경기 화면을 다시 그린다
       const route = ui.route || parseRoute();
@@ -216,7 +232,7 @@ function ensureMatchDetail(matchId) {
         viewEl.scrollTop = top;
       }
     })
-    .finally(() => { delete MATCH_DETAIL.pending[matchId]; });
+    .finally(() => { if (MATCH_DETAIL.pending[matchId] === seq) delete MATCH_DETAIL.pending[matchId]; });
 }
 
 // v3.3.8 — 해외 5대 축구(EPL·라리가·분데스리가·세리에A·리그1) 상세 대상
@@ -758,19 +774,25 @@ async function loadLiveMatches(force = false, opts = {}) {
     const stamp = force ? Date.now() : Math.floor(Date.now() / LIVE_MATCHES.bucketMs);
     LIVE_MATCHES.fetches += 1;
     LIVE_MATCHES.lastFetchT = stamp;
+    // v3.3.38 — 요청 번호: 늦게 도착한 옛 응답(예: 백그라운드에서 나간 느린 요청)은 새 점수를 덮지 않고 버린다
+    const seq = (LIVE_MATCHES.reqSeq += 1);
     // v3.1.5 — Cloudflare Worker(teamlook-live-sync) 우선 · 실패(네트워크/HTTP/빈 결과) 시에만 GitHub Pages 스냅샷 폴백
     const loadFrom = async (url) => {
       const res = await fetch(`${url}?t=${stamp}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`http ${res.status}`);
       const data = await res.json();
+      if (seq < LIVE_MATCHES.appliedSeq) { LIVE_MATCHES.staleDrops += 1; return 'stale'; } // 이미 더 새 응답을 반영함
       if (!applyLiveMatches(data)) throw new Error('no real matches');
+      LIVE_MATCHES.appliedSeq = seq;
+      return 'ok';
     };
     let usedSource = 'worker';
     try {
-      await loadFrom(LIVE_MATCHES.url);
+      if ((await loadFrom(LIVE_MATCHES.url)) === 'stale') return false;
     } catch (primaryErr) {
+      if (seq < LIVE_MATCHES.appliedSeq) { LIVE_MATCHES.staleDrops += 1; return false; }
       if (!LIVE_MATCHES.fallbackUrl || LIVE_MATCHES.fallbackUrl === LIVE_MATCHES.url) throw primaryErr;
-      await loadFrom(LIVE_MATCHES.fallbackUrl);
+      if ((await loadFrom(LIVE_MATCHES.fallbackUrl)) === 'stale') return false;
       usedSource = 'gh-pages';
     }
     LIVE_MATCHES.sourceUsed = usedSource;
@@ -3196,21 +3218,62 @@ function scheduleLiveWatch(delayMs) {
     scheduleLiveWatch(next);
   }, delay);
 }
+// v3.3.38 — 화면 복귀 즉시 새로고침: 다른 앱/페이지에 잠깐 갔다 돌아오면 5초 타이머를 기다리지 않고
+//   live_matches.json(cache:'no-store')과 현재 열린 라이브 경기 상세를 바로 다시 받아 화면을 갱신한다(짧은 중복 방지 1초 throttle).
+const FOREGROUND_REFRESH = { lastAt: 0, count: 0, skipped: 0, lastTrigger: '', lastAtIso: '', detailRefreshes: 0 };
+function refreshOnForeground(trigger) {
+  if (typeof document !== 'undefined' && (document.hidden || document.visibilityState !== 'visible')) return false;
+  const now = Date.now();
+  if (now - FOREGROUND_REFRESH.lastAt < 1000) { FOREGROUND_REFRESH.skipped += 1; return false; }
+  FOREGROUND_REFRESH.lastAt = now;
+  FOREGROUND_REFRESH.lastAtIso = new Date(now).toISOString();
+  FOREGROUND_REFRESH.count += 1;
+  FOREGROUND_REFRESH.lastTrigger = String(trigger || '');
+  LIVE_WATCH.ticks += 1;
+  LIVE_WATCH.lastCheckAt = now;
+  // 1) 실시간 점수·시계·배지 즉시 재조회(no-store · 응답 순서 가드로 늦은 옛 응답은 폐기)
+  Promise.resolve(loadLiveMatches(true, { silent: true })).catch(() => {});
+  // 2) 현재 열려 있는 라이브 경기 상세도 TTL 을 기다리지 않고 강제 재조회
+  const r = ui.route || parseRoute();
+  if (r.name === 'match' && r.id && MATCH_MAP[r.id]) {
+    const m = MATCH_MAP[r.id];
+    if (m && m.real) {
+      ensureMatchDetail(r.id, { force: true });
+      FOREGROUND_REFRESH.detailRefreshes += 1;
+    }
+  }
+  // 3) 홈 실시간 해설 티커·경고·퇴장 딱지도 함께(12초 throttle 내부)
+  try { refreshLiveCasts(); } catch (err) { /* ignore */ }
+  // 4) 복귀 즉시 현재 화면을 다시 그려 오래된 값이 남지 않게 한다(스크롤 유지 · 경기방 입력 중이면 상세 도착 시 재렌더)
+  try {
+    if (!ui.sheet && ['home', 'schedule', 'my', 'standings'].includes(r.name)) {
+      const top = viewEl.scrollTop;
+      render();
+      viewEl.scrollTop = top;
+      requestAnimationFrame(() => { viewEl.scrollTop = top; });
+    }
+  } catch (err) { /* ignore */ }
+  return true;
+}
 function startLiveWatch() {
   if (!LIVE_WATCH.visBound && typeof document !== 'undefined') {
     LIVE_WATCH.visBound = true;
-    // 탭으로 돌아오면 기다리지 않고 1회 가볍게 갱신(숨김 동안 쌓인 지연 없음)
+    FOREGROUND_REFRESH.lastAt = Date.now(); // 시작 직후 중복 호출 방지(1초 throttle)
+    // 탭/앱으로 돌아오면 기다리지 않고 즉시 갱신(숨김 동안 쌓인 지연 없음)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || document.visibilityState !== 'visible') return;
       if (LIVE_WATCH.timer) { clearTimeout(LIVE_WATCH.timer); LIVE_WATCH.timer = 0; }
-      if (!REFRESH.busy) {
-        LIVE_WATCH.ticks += 1;
-        LIVE_WATCH.lastCheckAt = Date.now();
-        Promise.resolve(loadLiveMatches(true, { silent: true })).catch(() => {});
-      }
+      refreshOnForeground('visibilitychange');
       scheduleLiveWatch();
     });
-    // 화면(탭)을 옮기면 라이브 화면이면 15초 · 아니면 30초로 주기를 다시 계산한다
+    // v3.3.38 — 뒤로가기 캐시(bfcache) 복원·창 포커스 복귀도 즉시 갱신
+    window.addEventListener('pageshow', (ev) => {
+      refreshOnForeground((ev && ev.persisted) ? 'pageshow-bfcache' : 'pageshow');
+      if (LIVE_WATCH.timer) { clearTimeout(LIVE_WATCH.timer); LIVE_WATCH.timer = 0; }
+      scheduleLiveWatch();
+    });
+    window.addEventListener('focus', () => { refreshOnForeground('focus'); });
+    // 화면(탭)을 옮기면 라이브 화면이면 5초 · 아니면 30초로 주기를 다시 계산한다
     window.addEventListener('hashchange', rescheduleLiveWatch);
   }
   if (LIVE_WATCH.timer) return;
@@ -15031,6 +15094,10 @@ window.__teamlook = {
   }),
   // v3.2.8 — 푸시 연결 상태 강제 재확인(검증용)
   refreshPushState: () => refreshPushSubscriptionState(),
+  // v3.3.38 — 복귀 즉시 새로고침 검증용(트리거 이름을 넘기면 visibility/pageshow/focus 와 같은 경로)
+  foregroundRefresh: (trigger) => refreshOnForeground(trigger || 'manual'),
+  // v3.3.38 — 경기 상세 캐시 상태(검증용 · 응답 순서 가드 확인)
+  detailInfo: (matchId) => { const e = MATCH_DETAIL.cache[matchId]; return e && e.data ? { updated_at: e.data.updated_at || '', points: (((e.data.team_stats || {}).home || {}).points), fetchedAt: e.fetchedAt } : null; },
   // v3.2.7 — 폰 백그라운드 알림(Web Push) 검증용
   pushInfo: () => ({
     supported: pushSupported(),
@@ -15063,6 +15130,12 @@ window.__teamlook = {
     intervalMs: LIVE_WATCH.intervalMs,
     liveIntervalMs: LIVE_WATCH.liveIntervalMs,
     quietIntervalMs: LIVE_WATCH.quietIntervalMs,
+    foreground: { count: FOREGROUND_REFRESH.count, skipped: FOREGROUND_REFRESH.skipped, lastTrigger: FOREGROUND_REFRESH.lastTrigger, lastAt: FOREGROUND_REFRESH.lastAt, detailRefreshes: FOREGROUND_REFRESH.detailRefreshes },
+    liveSeq: LIVE_MATCHES.reqSeq,
+    liveAppliedSeq: LIVE_MATCHES.appliedSeq,
+    liveStaleDrops: LIVE_MATCHES.staleDrops,
+    detailStaleDrops: MATCH_DETAIL.staleDrops,
+    detailLiveTtlMs: MATCH_DETAIL.liveTtlMs,
     timerOn: !!LIVE_WATCH.timer,
     ticks: LIVE_WATCH.ticks,
     hiddenSkips: LIVE_WATCH.hiddenSkips,
