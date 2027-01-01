@@ -4,15 +4,15 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.37';
+} from './data_source.js?v=3.3.38';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.37';
-import { teamKo } from './team_ko.js?v=3.3.37';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.38';
+import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
   LEAGUE_CHIPS, chipLeague,
@@ -40,7 +40,8 @@ import {
 // v3.3.35 — 예정 경기 '경기 정보' 하단에 자동 갱신 주기 안내 1줄(1시간마다 자동 갱신 · 예측·배당 미포함)
 // v3.3.36 — 확정 라인업 시점 단정 문구 제거(시점 단정 → 데이터 확인 시 공개 · 전 종목) · 예정 경기 최근 경기 흐름 5→10경기(전 종목 · 실제 N경기 표기 · Worker v2.6.3)
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
-const APP_VERSION = '3.3.37';
+// v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
+const APP_VERSION = '3.3.38';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2605,7 +2606,7 @@ const LIVE_WATCH = {
   snapshot: null,
   timer: 0,
   intervalMs: 30000,
-  liveIntervalMs: 10000,   // v3.3.34 — 진행 중 경기가 있으면 10초 (15초 → 10초 · 버저 직후 종료 알림을 빨리)
+  liveIntervalMs: 5000,    // v3.3.38 — 진행 중 경기가 있으면 5초 (Workers Paid 초실시간 · 10초 → 5초 · 비진행/숨김 탭은 30초 유지)
   quietIntervalMs: 30000,  // v3.3.9 — 진행 중 경기 없음 → 30초
   lastCheckAt: 0,
   ticks: 0,
@@ -4090,7 +4091,7 @@ function feedCardHtml(m) {
     centerMain = `<span class="feed-res-num${finHome ? ' is-win' : finAway ? ' is-lose' : ''}" data-testid="feed-score-home-${m.id}">${esc(sc.home)}</span>${rb ? `<span class="feed-res-badge" data-testid="feed-res-badge-${m.id}">${esc(rb)}</span>` : `<span class="feed-res-sep feed-colon" data-testid="feed-res-badge-${m.id}"></span>`}<span class="feed-res-num${finAway ? ' is-win' : finHome ? ' is-lose' : ''}" data-testid="feed-score-away-${m.id}">${esc(sc.away)}</span>`;
   }
   const pill = feedPillInfo(m, st, snap);
-  const hidePill = st === 'live' && m.sport === 'basketball'; // 가운데 배지가 시계를 담으므로 아래 pill 은 숨긴다(배구는 아래 줄 '세트 0 : 0')
+  const hidePill = st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball'); // v3.3.38 — 농구(가운데 배지=시계) · 배구(배지=현재 세트, 큰 숫자=현재 세트 점수) 아래 회색 알약 숨김
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
