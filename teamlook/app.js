@@ -9834,8 +9834,19 @@ const LB_COURT_ALT = {
   hockey: '하키 2.5D 링크',
 };
 // 원화(1344×756)에서 직접 잰 좌표 — 코트 네 귀(원근 보정용) · 림 · 골문
+// v3.3.45 — 배구 코트 15° 입체 원화(1344×756)의 네 귀: A(왼쪽) + s·u(길이) + t·v(폭)
+//   · 홈 = 화면 왼쪽(아래) 반코트(s<0.5) · 원정 = 오른쪽(위) 반코트(s>0.5) · 네트는 s=0.5 대각선
+const LB_VB = { A: [229, 443], u: [596, -251], v: [288, 127], netTop: [200, 140] };
+function lbVbPt(s, t) {
+  const g = LB_VB;
+  return [g.A[0] + s * g.u[0] + t * g.v[0], g.A[1] + s * g.u[1] + t * g.v[1]];
+}
+function lbVbNetTopY(t) {
+  const g = LB_VB;
+  return g.netTop[0] + g.netTop[1] * t;
+}
 const LB_GEO = {
-  volleyball: { tl: [322, 284], tr: [1021, 284], bl: [220, 505], br: [1123, 505] },
+  volleyball: { tl: [229, 443], tr: [825, 192], bl: [517, 570], br: [1113, 319] },
   basketball: { tl: [310, 254], tr: [1034, 254], bl: [165, 538], br: [1179, 538], rimL: [281, 264], rimR: [1063, 264] },
   football: { tl: [331, 249], tr: [1012, 249], bl: [214, 545], br: [1129, 545], goalL: [272, 360], goalR: [1072, 360] },
   hockey: { tl: [236, 262], tr: [1108, 262], bl: [184, 492], br: [1160, 492], goalL: [252, 368], goalR: [1092, 368] },
@@ -10034,14 +10045,27 @@ function lbFlight(sport, side, points, seed) {
   const r4 = lbRnd(seed, 4);
   const r5 = lbRnd(seed, 5);
   if (sport === 'volleyball') {
-    // 홈 = 자기(왼쪽) 코트에서 네트를 넘겨 오른쪽 상대 코트에 착지 · 원정은 반대
-    const sf = isHome ? 0.28 + r1 * 0.14 : 0.72 - r1 * 0.14;
-    const sy = 332 + r2 * 126;
-    const lf = isHome ? 0.64 + r3 * 0.18 : 0.36 - r3 * 0.18;
-    const ly = 322 + r4 * 148;
-    const start = [lbX('volleyball', sf, sy), sy];
-    const land = [lbX('volleyball', lf, ly), ly];
-    const a = lbArc(start, land, 118 + r5 * 36, 0.2);
+    // v3.3.45 — 15° 입체 코트: 홈은 왼쪽(아래) 반코트에서 네트(s=0.5)를 넘어 오른쪽(위) 상대 코트에 착지 · 원정은 반대
+    let s0;
+    let t0;
+    let s1;
+    let t1;
+    if (isHome) {
+      s0 = 0.08 + r1 * 0.12;
+      t0 = 0.30 + r2 * 0.40;
+      s1 = 0.64 + r3 * 0.22;
+      t1 = 0.24 + r4 * 0.52;
+    } else {
+      s0 = 0.92 - r1 * 0.12;
+      t0 = 0.30 + r2 * 0.40;
+      s1 = 0.36 - r3 * 0.22;
+      t1 = 0.24 + r4 * 0.52;
+    }
+    const start = lbVbPt(s0, t0);
+    const land = lbVbPt(s1, t1);
+    const tCross = t0 + ((t1 - t0) * (0.5 - s0)) / (s1 - s0);
+    const apexY = lbVbNetTopY(Math.max(0, Math.min(1, tCross))) - (18 + r5 * 22);
+    const a = lbArc(start, land, apexY, 0.2);
     return { start, c1: a.c1, c2: a.c2, land, dur: 900, label: '+1' };
   }
   if (sport === 'basketball') {
@@ -10208,6 +10232,53 @@ function lbPlanPlay(m, sim, info) {
   return { play, side, points, soft };
 }
 
+// v3.3.45 — 축구 라이브 카드 현황: team_stats(옐로·레드) · scoringLog(yellow·red 이벤트) · m.cards 중 큰 값(0 은 정직하게 0)
+function lbCardsOf(m) {
+  if (!m || m.sport !== 'football') return null;
+  const out = { home: { y: 0, r: 0 }, away: { y: 0, r: 0 } };
+  const d = detailOf(m.id);
+  if (d && Array.isArray(d.scoringLog)) {
+    for (const r of d.scoringLog) {
+      if (!r || typeof r !== 'object') continue;
+      const k = String(r.k || '');
+      if (k !== 'yellow' && k !== 'red') continue;
+      const side = r.s === 'home' ? 'home' : r.s === 'away' ? 'away' : '';
+      if (!side) continue;
+      if (k === 'yellow') out[side].y += 1;
+      else out[side].r += 1;
+    }
+  }
+  if (d && d.team_stats) {
+    for (const side of ['home', 'away']) {
+      const st = d.team_stats[side] || {};
+      if (st.yellowCards != null) out[side].y = Math.max(out[side].y, lbFxNum(st.yellowCards));
+      if (st.redCards != null) out[side].r = Math.max(out[side].r, lbFxNum(st.redCards));
+    }
+  }
+  if (m.cards) {
+    for (const side of ['home', 'away']) {
+      const st = m.cards[side] || {};
+      if (st.y != null) out[side].y = Math.max(out[side].y, lbFxNum(st.y));
+      if (st.r != null) out[side].r = Math.max(out[side].r, lbFxNum(st.r));
+    }
+  }
+  return out;
+}
+// 축구 피치 프레임 좌상단 미니 카드 배지 (홈 왼쪽 · 원정 오른쪽 · 미니 베벨 옐로/레드 사각형 2종 · 이모지 0)
+//   · 예정·시작 전에는 숨김 · 3D 연출 재생 중(body.lb-fx-live)에는 자동 숨김
+function lbCourtCardsHtml(m) {
+  if (!m || m.sport !== 'football' || !m.real) return '';
+  const st = effectiveStatus(m);
+  if (st !== 'live' && st !== 'finished') return '';
+  const c = lbCardsOf(m);
+  if (!c) return '';
+  const h = TEAMS[m.homeId] || {};
+  const a = TEAMS[m.awayId] || {};
+  const num = (v, kind) => `<b data-card="${kind}"${v ? '' : ' class="is-zero"'}>${v}</b>`;
+  const one = (side, s) => `<span class="lb-cards-side ${side}" data-side="${side}"><i class="lb-mini is-y" aria-hidden="true"></i>${num(s.y, 'y')}<i class="lb-mini is-r" aria-hidden="true"></i>${num(s.r, 'r')}</span>`;
+  return `<div class="lb-cards" data-testid="lb-cards" data-home-y="${c.home.y}" data-home-r="${c.home.r}" data-away-y="${c.away.y}" data-away-r="${c.away.r}" aria-label="카드 현황 · ${esc(h.short || '홈')} 옐로 ${c.home.y} 레드 ${c.home.r}, ${esc(a.short || '원정')} 옐로 ${c.away.y} 레드 ${c.away.r}">${one('home', c.home)}<i class="lb-cards-sep" aria-hidden="true"></i>${one('away', c.away)}</div>`;
+}
+
 function liveBoardHtml(m, sim) {
   if (!lbBoardEnabled(m)) return '';
   const st = effectiveStatus(m);
@@ -10223,11 +10294,10 @@ function liveBoardHtml(m, sim) {
   return `<section class="lb-board${live ? ' is-live' : ' is-finished'}" id="liveBoard" data-testid="live-board" data-match="${esc(m.id)}" data-sport="${esc(m.sport)}" data-status="${live ? 'live' : 'finished'}" data-play="${plan.play}" data-side="${plan.side}" data-points="${plan.points}" data-soft="${plan.soft ? '1' : '0'}" data-soft-side="${info.softSide}" data-soft-points="${info.softPoints}" data-reduced="0" aria-label="움직이는 경기 중계판">
     <div class="lb-eyebrow"><span class="lb-league">${leagueLabelHtml(m)}</span></div>
     ${lbPeriodTableHtml(m, info.pd, info.sc)}
-    <div class="lb-stage${lbFxRowOpen(m) ? ' is-fxopen' : ''}" data-sport="${esc(m.sport)}">
+    <div class="lb-stage" data-sport="${esc(m.sport)}">
       ${lbCourtHtml(m)}
+      ${lbCourtCardsHtml(m)}
       <span class="lb-badge" data-role="lb-badge" aria-hidden="true"></span>
-      <button class="lb-replay" type="button" data-act="lb-replay" data-match="${esc(m.id)}" aria-label="득점 연출 미리보기" data-testid="lb-replay">${ico('play', 11)} 연출 미리보기</button>
-      ${lbFxControlsHtml(m)}
     </div>
     ${lbScoreBarHtml(m, sim, info.sc, badgeTxt, plan)}
     ${live ? '' : `<p class="lb-fin-meta" data-testid="finished-meta">${esc(metaParts.join(' · '))}</p>`}
@@ -10390,7 +10460,8 @@ function lbRunAnim(root, side, points, opts = {}) {
   if (ground) {
     ground.innerHTML = '';
     if (sport === 'volleyball') {
-      const sh = lbEl('ellipse', { cx: fl.land[0], cy: fl.land[1] + 18, rx: 44, ry: 16, fill: '#2A0E00', opacity: '0' });
+      // v3.3.45 — 15° 입체 코트: 그림자를 코트 길이축(-23°)에 맞춰 눕힌 타원으로
+      const sh = lbEl('ellipse', { cx: fl.land[0], cy: fl.land[1] + 8, rx: 42, ry: 15, fill: '#2A0E00', opacity: '0' });
       sh.setAttribute('class', 'lb-shadow');
       sh.style.transformBox = 'fill-box';
       sh.style.transformOrigin = 'center';
@@ -10398,10 +10469,10 @@ function lbRunAnim(root, side, points, opts = {}) {
       if (typeof sh.animate === 'function') {
         sh.animate(
           [
-            { opacity: 0, transform: 'scale(0.4)' },
-            { opacity: 0.36, transform: 'scale(1)', offset: 0.3 },
-            { opacity: 0.24, offset: 0.78 },
-            { opacity: 0 },
+            { opacity: 0, transform: 'rotate(-23deg) scale(0.4)' },
+            { opacity: 0.36, transform: 'rotate(-23deg) scale(1)', offset: 0.3 },
+            { opacity: 0.24, transform: 'rotate(-23deg) scale(1)', offset: 0.78 },
+            { opacity: 0, transform: 'rotate(-23deg) scale(1)' },
           ],
           { duration: 940, delay: fl.dur - 30, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' }
         );
@@ -10521,7 +10592,7 @@ const LB_FX3D_ORDER = {
   basketball: ['score', 'three'],
 };
 const LB_FX3D_LABEL = { goal: 'GOAL', yellow: 'YELLOW', red: 'RED', var: 'VAR', penalty: 'PENALTY', pp: 'POWER PLAY', point: '일반', ace: 'ACE', score: '일반', three: '3PT' };
-const LB_FX = { plays: 0, byKind: {}, sounds: 0, soundByKind: {}, lastKind: '', lastSound: '', lastSilent: '', lastError: '', lastAt: 0, active: '', until: 0, timer: 0, clearTimer: 0, rowTimer: 0, rowOpen: '', queue: [], lastSync: null };
+const LB_FX = { plays: 0, byKind: {}, sounds: 0, soundByKind: {}, lastKind: '', lastSound: '', lastSilent: '', lastError: '', lastAt: 0, active: '', until: 0, timer: 0, clearTimer: 0, queue: [], lastSync: null };
 const LB_FX_MEM = {};
 
 function lbFxId(sport, kind) {
@@ -10766,50 +10837,63 @@ function lbFxPenScene() {
     <rect width="1344" height="756" fill="url(#fxPenVign)"/>
   </svg>`;
 }
-// 배구 SERVICE ACE — 코트 플랫폼·네트·기둥 장면
-function lbFxVbScene() {
-  return `<svg class="fx3d-art fx3d-art-vb" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="fxVbBg" cx="50%" cy="42%" r="72%">
-        <stop offset="0" stop-color="#172A45"/><stop offset=".55" stop-color="#0D1729"/><stop offset="1" stop-color="#070D19"/>
-      </radialGradient>
-      <linearGradient id="fxVbApron" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#256E8C"/><stop offset="1" stop-color="#12405A"/>
-      </linearGradient>
-      <linearGradient id="fxVbFront" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#0E3145"/><stop offset="1" stop-color="#081B28"/>
-      </linearGradient>
-      <linearGradient id="fxVbCourt" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#E1835D"/><stop offset=".5" stop-color="#CE6C49"/><stop offset="1" stop-color="#B4553A"/>
-      </linearGradient>
-      <linearGradient id="fxVbPost" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#F6FAFC"/><stop offset=".5" stop-color="#AEBDC9"/><stop offset="1" stop-color="#6E7F8E"/>
-      </linearGradient>
-      <pattern id="fxVbNet" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="skewY(-18)">
-        <path d="M0 0H14M0 0V14" fill="none" stroke="#E6EEF4" stroke-opacity=".68" stroke-width="1.1"/>
-      </pattern>
-      <radialGradient id="fxVbShadow" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#04101A" stop-opacity=".5"/><stop offset="1" stop-color="#04101A" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="1344" height="756" fill="url(#fxVbBg)"/>
-    <polygon points="86,566 1258,566 1258,590 86,590" fill="url(#fxVbFront)"/>
-    <polygon points="268,240 1076,240 1258,566 86,566" fill="url(#fxVbApron)"/>
-    <polygon points="268,240 1076,240 1258,566 86,566" fill="none" stroke="#3C86A6" stroke-width="2" opacity=".7"/>
-    <line x1="86" y1="566" x2="1258" y2="566" stroke="#4C9BBE" stroke-width="2.4" opacity=".65"/>
-    <ellipse cx="672" cy="524" rx="560" ry="22" fill="url(#fxVbShadow)"/>
-    <polygon points="322,277 1018,277 1132,508 212,508" fill="url(#fxVbCourt)"/>
-    <polygon points="322,277 1018,277 1132,508 212,508" fill="none" stroke="#F7F1E8" stroke-width="4.4" stroke-linejoin="round"/>
-    <line x1="672" y1="277" x2="672" y2="508" stroke="#F7F1E8" stroke-width="3.6"/>
-    <line x1="552" y1="277" x2="522" y2="508" stroke="#F7F1E8" stroke-width="3.6"/>
-    <line x1="790" y1="277" x2="824" y2="508" stroke="#F7F1E8" stroke-width="3.6"/>
-    <polygon points="672,246 736,352 736,540 672,508" fill="url(#fxVbNet)" opacity=".82"/>
-    <line x1="672" y1="246" x2="736" y2="352" stroke="#F2F7FA" stroke-width="3.4"/>
-    <line x1="672" y1="246" x2="672" y2="508" stroke="#DFE9F0" stroke-width="2.4" opacity=".8"/>
-    <rect x="666" y="132" width="12" height="382" rx="5" fill="url(#fxVbPost)"/>
-    <rect x="728" y="350" width="15" height="190" rx="7" fill="url(#fxVbPost)"/>
-    <ellipse cx="735.5" cy="541" rx="17" ry="5" fill="#06121C" opacity=".6"/>
-  </svg>`;
+// v3.3.45 — 배구 SERVICE ACE: 15° 입체 코트 위 서브 궤적 (홈 서브 = 아래 왼쪽 → 위 오른쪽 코트 · 원정 서브는 반대)
+function lbVbAcePath(side) {
+  const away = side === 'away';
+  const s0 = away ? 0.93 : 0.07;
+  const t0 = away ? 0.50 : 0.52;
+  const s1 = away ? 0.20 : 0.80;
+  const t1 = away ? 0.58 : 0.40;
+  const start = lbVbPt(s0, t0);
+  const land = lbVbPt(s1, t1);
+  const tCross = t0 + ((t1 - t0) * (0.5 - s0)) / (s1 - s0);
+  const apexY = lbVbNetTopY(Math.max(0, Math.min(1, tCross))) - 26;
+  const a = lbArc(start, land, apexY, 0.2);
+  const k0 = away ? 0.72 : 1.02;
+  const k1 = away ? 1.04 : 0.78;
+  return { start, c1: a.c1, c2: a.c2, land, k0, k1 };
+}
+function lbVbCubic(p, t) {
+  const u = 1 - t;
+  return [
+    u * u * u * p.start[0] + 3 * u * u * t * p.c1[0] + 3 * u * t * t * p.c2[0] + t * t * t * p.land[0],
+    u * u * u * p.start[1] + 3 * u * u * t * p.c1[1] + 3 * u * t * t * p.c2[1] + t * t * t * p.land[1],
+  ];
+}
+function lbFxDotsCubic(o) {
+  const n = o.n || 22;
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    const q = lbVbCubic(o.p, t);
+    const delay = Math.round(o.delay + o.span * Math.pow(t, 0.92));
+    const sc = (o.scale0 + (o.scale1 - o.scale0) * t) * (o.size || 1);
+    const col = lbFxMixHex(o.grad[0], o.grad[1], t);
+    out.push(`<i class="fx3d-dot${o.cls ? ` ${o.cls}` : ''}" style="left:${((q[0] / 1344) * 100).toFixed(2)}%;top:${((q[1] / 756) * 100).toFixed(2)}%;--d:${delay}ms;--s:${sc.toFixed(2)};--c:${col}"></i>`);
+  }
+  return out.join('');
+}
+// 3D 호스트가 뜬 뒤 공을 궤적 위로 날린다 (WAAPI · transform/opacity 만)
+function lbFxVbAceAnim(host, info) {
+  if (!host || lbReduced()) return;
+  const el = host.querySelector('.fx3d-vb-ball-in');
+  if (!el || typeof el.animate !== 'function') return;
+  const p = lbVbAcePath(info && info.side === 'away' ? 'away' : 'home');
+  const px2cqw = 100 / 1344;
+  const frames = [];
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    const q = lbVbCubic(p, t);
+    const dx = (q[0] - p.land[0]) * px2cqw;
+    const dy = (q[1] - p.land[1]) * px2cqw;
+    const k = p.k0 + (p.k1 - p.k0) * t;
+    frames.push({ offset: +(t * 0.54).toFixed(4), transform: `translate(${dx.toFixed(2)}cqw, ${dy.toFixed(2)}cqw) scale(${k.toFixed(3)})` });
+  }
+  frames.push({ offset: 0.59, transform: `translate(0, .5cqw) scale(${(p.k1 * 1.06).toFixed(3)}, ${(p.k1 * 0.92).toFixed(3)})` });
+  frames.push({ offset: 0.66, transform: `translate(0, .3cqw) scale(${p.k1.toFixed(3)})` });
+  frames.push({ offset: 1, transform: `translate(0, .3cqw) scale(${p.k1.toFixed(3)})` });
+  try {
+    el.animate(frames, { duration: LB_FX3D_MS, easing: 'linear', fill: 'both' });
+  } catch (err) { /* ignore */ }
 }
 // 농구 3-POINTER — 우드 코트·양쪽 골대(백보드·림·네트·지지대) 장면
 function lbFxThreeScene() {
@@ -10972,17 +11056,22 @@ function lbFxHtml(id, info) {
     </div>`;
   }
   if (id === 'vb-ace') {
-    // v3.3.45 — 배구 SERVICE ACE 장면 + 시안·골드 발광 점 궤적 + 임팩트 스파크
-    return `<div class="fx3d fx3d-vb-ace is-scene">
+    // v3.3.45 — 15° 입체 배구 코트(실제 코트 원화) 위에 시안·골드 발광 점 궤적 + 임팩트 스파크
+    //   · 홈 서브 = 화면 아래 왼쪽 코트 → 대각 네트 위 → 위 오른쪽(원정) 코트 착지 · 원정 서브는 반대
+    const side = o.side === 'away' ? 'away' : 'home';
+    const p = lbVbAcePath(side);
+    const lx = ((p.land[0] / 1344) * 100).toFixed(2);
+    const ly = ((p.land[1] / 756) * 100).toFixed(2);
+    return `<div class="fx3d fx3d-vb-ace is-scene" data-side="${side}">
       <i class="fx3d-cam" aria-hidden="true">
-        ${lbFxVbScene()}
-        ${lbFxDots({ p0: [360, 318], c: [640, 250], p1: [886, 366], n: 20, delay: 200, span: 960, size: 1.0, grad: ['#86EEFF', '#FFE8A6'] })}
-        <i class="fx3d-vb-spark"></i>
-        <i class="fx3d-vb-ring r1"></i>
-        <i class="fx3d-vb-ring r2"></i>
-        <i class="fx3d-vb-ball"><i class="fx3d-vb-ball-in">${lbFxVolleySvg()}</i></i>
+        <i class="fx3d-vb-shade"></i>
+        ${lbFxDotsCubic({ p, n: 24, delay: 150, span: 900, size: 1.0, grad: ['#86EEFF', '#FFE8A6'], scale0: p.k0, scale1: p.k1 })}
+        <i class="fx3d-vb-spark" style="left:calc(${lx}% - 6.5cqw);top:calc(${ly}% - 4.5cqw)"></i>
+        <i class="fx3d-vb-ring r1" style="left:calc(${lx}% - 7.2cqw);top:calc(${ly}% - 2.6cqw)"></i>
+        <i class="fx3d-vb-ring r2" style="left:calc(${lx}% - 7.2cqw);top:calc(${ly}% - 2.6cqw)"></i>
+        <i class="fx3d-vb-ball" style="left:calc(${lx}% - 4.7cqw);top:calc(${ly}% - 4.7cqw);--k1:${p.k1}"><i class="fx3d-vb-ball-in">${lbFxVolleySvg()}</i></i>
       </i>
-      ${lbFxBanner({ cx: '50%', cy: '26.6%', w: '45%', ts: '5.4cqw', acc: '#FFD35C', title: 'SERVICE ACE', sub, ul: '25%' })}
+      ${lbFxBanner({ cx: '50%', cy: '19.5%', w: '45%', ts: '5.4cqw', acc: '#FFD35C', title: 'SERVICE ACE', sub, ul: '25%' })}
       <i class="fx3d-glow is-gold" aria-hidden="true"></i>
     </div>`;
   }
@@ -11351,6 +11440,7 @@ function lbFxShow(id, info) {
   if (!lbFxAnchor()) return false;
   host.hidden = false;
   host.innerHTML = lbFxHtml(id, info || {});
+  if (id === 'vb-ace') lbFxVbAceAnim(host, info || {});
   host.dataset.kind = id;
   host.classList.toggle('is-static', reduced);
   host.classList.add('is-on');
@@ -11585,37 +11675,6 @@ function lbFxSound(id) {
   }
 }
 
-// ── 연출 미리보기 컨트롤 (기본 화면엔 `▷ 연출 미리보기` 버튼 1개만 · 탭하면 pill 줄) ──
-function lbFxRowOpen(m) {
-  return !!(m && LB_FX.rowOpen && LB_FX.rowOpen === m.id && LB_FX3D_ORDER[m.sport]);
-}
-function lbFxControlsHtml(m) {
-  const order = LB_FX3D_ORDER[m.sport];
-  if (!order) return '';
-  const pills = order.map((k) => `<button class="lb-fxp" type="button" data-act="lb-fx" data-kind="${k}" data-testid="lb-fx-${k}">${esc(LB_FX3D_LABEL[k])}</button>`).join('');
-  // v3.3.44 — 실시간 갱신으로 경기판이 다시 그려져도 열어 둔 pill 줄은 그대로 유지
-  return `<div class="lb-fxp-row" data-role="lb-fxp" data-testid="lb-fxp-row"${lbFxRowOpen(m) ? '' : ' hidden'}>${pills}</div>`;
-}
-function lbFxCloseRow(root) {
-  LB_FX.rowOpen = '';
-  const r = root || $('liveBoard');
-  const stage = (r || document).querySelector('.lb-stage');
-  if (stage) stage.classList.remove('is-fxopen');
-  const row = document.querySelector('#liveBoard [data-role="lb-fxp"]');
-  if (row) row.hidden = true;
-  clearTimeout(LB_FX.rowTimer);
-  LB_FX.rowTimer = 0;
-}
-function lbFxOpenRow(root) {
-  if (!root) return;
-  LB_FX.rowOpen = root.dataset.match || '1';
-  const stage = root.querySelector('.lb-stage');
-  if (stage) stage.classList.add('is-fxopen');
-  const row = root.querySelector('[data-role="lb-fxp"]');
-  if (row) row.hidden = false;
-  clearTimeout(LB_FX.rowTimer);
-  LB_FX.rowTimer = setTimeout(() => { const r = $('liveBoard'); if (r) lbFxCloseRow(r); LB_FX.rowOpen = ''; }, 7000);
-}
 function lbFxPreviewInfo(m, sport, kind) {
   if (!m) return {};
   let st = null;
@@ -11666,6 +11725,25 @@ function lbFxPreviewInfo(m, sport, kind) {
     }
   }
   return {};
+}
+// v3.3.45 — 연출 직접 재생 API (화면 버튼 제거 후 실시간 자동 트리거·검증용 내부 경로)
+const LB_FX_ID_KIND = { 'fb-goal': ['football', 'goal'], 'fb-yellow': ['football', 'yellow'], 'fb-red': ['football', 'red'], 'fb-var': ['football', 'var'], 'fb-penalty': ['football', 'penalty'], 'hk-goal': ['hockey', 'goal'], 'hk-pp': ['hockey', 'pp'], 'vb-ace': ['volleyball', 'ace'], 'bk-3pt': ['basketball', 'three'] };
+function lbFxPlayById(id, opts) {
+  const o = opts || {};
+  const kk = LB_FX_ID_KIND[id];
+  if (!kk) return false;
+  const root = $('liveBoard');
+  const m = root ? MATCH_MAP[root.dataset.match] || null : null;
+  let info = {};
+  if (m && m.sport === kk[0]) {
+    try { info = lbFxPreviewInfo(m, kk[0], kk[1]) || {}; } catch (err) { info = {}; }
+  }
+  if (o.sub != null) info = { ...info, sub: String(o.sub) };
+  if (o.side) info = { ...info, side: o.side };
+  return lbFxEnqueue(id, info, { now: true });
+}
+if (typeof window !== 'undefined') {
+  window.__tlPlayFx = (id, opts) => lbFxPlayById(id, opts);
 }
 function lbFxRegularPreview(root) {
   const side = root.dataset.softSide === 'away' ? 'away' : 'home';
@@ -12043,7 +12121,6 @@ function render() {
     delete LB_MEM[prevRoute.id];
     delete LB_FX_MEM[prevRoute.id];
     if (LB_FX.active || LB_FX.queue.length) { LB_FX.queue.length = 0; clearTimeout(LB_FX.timer); LB_FX.timer = 0; lbFxHide(); }
-    clearTimeout(LB_FX.rowTimer); LB_FX.rowTimer = 0; LB_FX.rowOpen = '';
   }
   // v3.2.9 — 같은 라우트 상태 재렌더(체크박스·토글·탭 등)에서는 보던 스크롤 위치를 그대로 유지한다.
   //   (MY 알림 설정 체크할 때마다 viewEl.scrollTop = 0 으로 맨 위로 튀던 버그 수정 · 라우트가 실제로 바뀔 때만 맨 위로)
@@ -15150,28 +15227,6 @@ const ACTIONS = {
     toast(`${u} 님 차단을 해제했어요`);
   },
 
-  // v3.3.42 — 움직이는 중계판: 연출 미리보기 · 관심 경기 알림 종 (응원 바 없음)
-  // v3.3.44 — 축구·하키는 `▷ 연출 미리보기` 를 누르면 3D 연출 pill 줄이 열리고 첫 연출(GOAL)을 바로 재생
-  'lb-replay': () => {
-    const root = $('liveBoard');
-    if (!root) return;
-    const order = LB_FX3D_ORDER[root.dataset.sport];
-    if (order && order.length) {
-      lbFxOpenRow(root);
-      lbFxPlayPreview(root, order[0]);
-      return;
-    }
-    const side = root.dataset.softSide === 'away' ? 'away' : 'home';
-    const points = Number(root.dataset.softPoints) || 1;
-    lbRunAnim(root, side, points, { soft: true });
-  },
-  // v3.3.44 — 3D 연출 pill (축구 GOAL · YELLOW · RED · VAR / 하키 GOAL · POWER PLAY)
-  'lb-fx': (el) => {
-    const root = $('liveBoard');
-    if (!root || !el) return;
-    lbFxOpenRow(root);
-    lbFxPlayPreview(root, el.dataset.kind || '');
-  },
   'lb-bell': (el) => {
     const id = el.dataset.match;
     const m = MATCH_MAP[id];
@@ -17339,6 +17394,12 @@ window.__teamlook = {
   fx3dProbe: (m) => { try { const st = lbFxProbe(m); return { score: st.score, yellow: st.yellow, red: st.red, pp: st.pp, ace: st.ace, logReady: st.logReady, statsReady: st.statsReady, vars: st.vars.length, pens: st.pens.length, three: st.three.length }; } catch (e) { return null; } },
   // v3.3.45 — 축구 구간 점수표 폴백(전반/후반) 검증용
   periodProbe: (id) => { const m = MATCH_MAP[id]; if (!m) return null; const sim = simStore[id] || null; const pd = periodData(m, sim); return pd ? { labels: pd.labels, home: pd.home, away: pd.away, cur: pd.cur, total: pd.total } : null; },
+  // v3.3.45 — 배구 15° 코트 좌표·궤적·카드 배지 검증용
+  vbPt: (s, t) => lbVbPt(s, t),
+  vbFlight: (side, seed) => { const fl = lbFlight('volleyball', side === 'away' ? 'away' : 'home', 1, String(seed || 'x')); return { start: fl.start, land: fl.land, c1: fl.c1, c2: fl.c2 }; },
+  vbAcePath: (side) => lbVbAcePath(side === 'away' ? 'away' : 'home'),
+  playFx: (id, opts) => lbFxPlayById(id, opts || {}),
+  cardsProbe: (id) => lbCardsOf(MATCH_MAP[id] || null),
   // v3.3.39 — 성우 구간별 클립 매핑 검증용 (순수 함수 · 재생 없음)
   voiceClipProbe: (ev) => voiceClipForEvent(ev),
   voiceClipUrlProbe: (id, clip) => voiceClipUrl(id, clip),
