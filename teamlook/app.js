@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.50';
+} from './data_source.js?v=3.3.51';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.50';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.51';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -43,7 +43,8 @@ import {
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
 // v3.3.50 — 경기 중 부상 배지 구분: 교체 아웃까지 됐으면 '부상 교체'(빨강), 부상만 났으면 '부상 발생'(주황) (전 종목)
-const APP_VERSION = '3.3.50';
+// v3.3.51 — 최근 경기 흐름·올 시즌 맞대결(시즌)·팀 정보 경기 목록의 홈/원정 고정 열 정렬 (전 종목)
+const APP_VERSION = '3.3.51';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -7469,7 +7470,8 @@ function upFormBlockHtml(side, f) {
     const dt = String(e.date || '');
     const dayTxt = dt.length >= 10 ? `${dt.slice(5, 7)}.${dt.slice(8, 10)}` : dt;
     const cls = String(e.res || '').toLowerCase();
-    return `<li><span class="f5-d">${esc(dayTxt)}</span><span class="f5-op"><strong>${esc(e.opp || '')}</strong><em>${e.side === 'home' ? '홈' : '원정'}</em>${e.cup ? '<i class="f5-tag">컵</i>' : ''}</span><span class="f5-sc ${esc(cls)}">${esc(String(e.ts))}-${esc(String(e.os))}</span></li>`;
+    // v3.3.51 — 고정 4열 그리드(날짜 | 상대팀 | 홈·원정 | 점수): 홈/원정을 팀명 뒤 인라인이 아니라 고정폭 열로 분리
+    return `<li data-testid="up-form-row"><span class="f5-d">${esc(dayTxt)}</span><span class="f5-op"><strong>${esc(e.opp || '')}</strong>${e.cup ? '<i class="f5-tag">컵</i>' : ''}</span><span class="f5-side" data-side="${e.side === 'home' ? 'home' : 'away'}">${e.side === 'home' ? '홈' : '원정'}</span><span class="f5-sc ${esc(cls)}">${esc(String(e.ts))}-${esc(String(e.os))}</span></li>`;
   }).join('');
   return `<div class="form-blk" data-testid="up-form-${side}">
     <div class="form-blk-head">${f.logo ? `<img src="${esc(f.logo)}" alt="" loading="lazy">` : ''}<strong>${esc(f.name || '')}</strong><span class="rec">최근 ${f.events.length}경기 <b>${esc(f.record || '')}</b></span></div>
@@ -7504,13 +7506,17 @@ function upSeriesCardHtml(m, info) {
     const rows = s.events.map((e) => {
       const dt = String(e.date || '');
       const dObj = dt.length >= 10 ? new Date(`${dt}T00:00:00+09:00`) : null;
-      const doTxt = dObj && !Number.isNaN(dObj.getTime())
-        ? `${dt.slice(2, 4)}.${dt.slice(5, 7)}.${dt.slice(8, 10)} (${wd[dObj.getDay()]}) ${e.time || ''}`.trim()
-        : `${dt} ${e.time || ''}`.trim();
+      // v3.3.51 — 고정 4열 그리드(일차·날짜 | 상대팀 | 홈 | 점수/태그): `팀명 홈` 인라인을 분리해 홈 글자가 한 줄로 선다
+      const dayTxt = dObj && !Number.isNaN(dObj.getTime())
+        ? `${dt.slice(2, 4)}.${dt.slice(5, 7)}.${dt.slice(8, 10)}`
+        : dt;
+      const subTxt = dObj && !Number.isNaN(dObj.getTime())
+        ? `(${wd[dObj.getDay()]}) ${e.time || ''}`.trim()
+        : String(e.time || '').trim();
       const right = e.state === 'post' && e.hs != null && e.as != null
         ? `<span class="h2h-score">${esc(String(e.hs))} : ${esc(String(e.as))}</span>`
         : (e.isThis ? '<em class="ss-tag now">이 경기</em>' : '<em class="ss-tag">예정</em>');
-      return `<li class="ss-row" data-testid="up-series-row"><span class="ss-no">${esc(e.no || '')}</span><span class="ss-mid"><span class="ss-do">${esc(doTxt)}</span><span class="ss-home">${esc(e.home || '')} 홈</span></span>${right}</li>`;
+      return `<li class="ss-row" data-testid="up-series-row"><span class="ss-when"><i class="ss-no">${esc(e.no || '')}</i><span class="ss-do">${esc(dayTxt)}</span><span class="ss-time">${esc(subTxt)}</span></span><strong class="ss-team">${esc(e.home || '')}</strong><span class="ss-side">홈</span><span class="ss-right">${right}</span></li>`;
     }).join('');
     return `<section class="card mi-card up-card" data-testid="up-card-series" data-series-mode="season">
       ${upCardHead('swap', title, s.sub || '')}
@@ -13228,10 +13234,11 @@ function renderSheet() {
       .map((m) => {
         const st = effectiveStatus(m);
         const other = m.homeId === t.id ? m.awayId : m.homeId;
+        // v3.3.51 — 고정 4열 그리드(날짜/상태 | 상대팀 | 홈·원정 | 점수): `홈 · vs 팀명` 인라인을 분리
         const label = st === 'live' ? 'LIVE' : st === 'upcoming' ? fmtKickoff(m.kickoff) : '종료';
-        const sc = st === 'finished' ? ` · ${m.result ? `${m.result.score.home} : ${m.result.score.away}` : ''}` : '';
+        const scoreTxt = st === 'finished' && m.result ? `${m.result.score.home} : ${m.result.score.away}` : '-';
         return `<a class="team-match-link" href="#/match/${m.id}" data-testid="team-sheet-match-${m.id}">
-          <span class="team-match-line"><strong>${esc(m.homeId === t.id ? '홈' : '원정')} · vs ${esc(TEAMS[other].short)}</strong><span>${esc(m.leagueName)} · ${esc(label)}${sc}</span></span>
+          <span class="tm-grid"><span class="tm-when">${esc(label)}</span><span class="tm-team"><strong>vs ${esc(TEAMS[other].short)}</strong><em>${esc(m.leagueName)}</em></span><span class="tm-side">${m.homeId === t.id ? '홈' : '원정'}</span><span class="tm-score${st === 'finished' ? '' : ' is-empty'}">${esc(scoreTxt)}</span></span>
           ${ico('chevron', 16)}
         </a>`;
       })

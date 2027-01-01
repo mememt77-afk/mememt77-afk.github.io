@@ -1753,10 +1753,20 @@ html[data-theme="dark"] .btn.ghost-danger { border-color: #5A2E33; }
 .team-match-list, .kr-sheet-list { display: flex; flex-direction: column; gap: 6px; }
 .team-match-link { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .team-match-link:active { background: var(--soft); }
+/* v3.3.51 — 팀 정보 경기 목록 고정 4열(날짜/상태 | 상대팀 | 홈·원정 | 점수) */
+.tm-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 66px minmax(0, 1fr) 30px 64px; align-items: center; gap: 6px; }
+.tm-when { font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.tm-team { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tm-team strong { font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-team em { font-style: normal; font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-side { font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; }
+.tm-score { font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tm-score.is-empty { color: var(--muted); font-weight: 600; }
+/* 선수 정보 시트의 '다음 경기'(홈팀 vs 원정팀 한 줄)는 기존 블록 그대로 유지 */
 .team-match-line { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .team-match-line strong { font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .team-match-line span { font-size: calc(11.5px * var(--fs, 1)); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.team-match-link > svg { color: var(--muted); }
+.team-match-link > svg { color: var(--muted); flex: 0 0 auto; }
 .support-mail { padding: 12px; border-radius: 12px; background: var(--navy-tint); color: var(--navy); font-weight: 800; font-size: calc(14px * var(--fs, 1)); text-align: center; word-break: break-all; margin: 4px 0 10px; }
 .support-mail + .btn.wide { margin-bottom: 6px; }
 .sheet .chips { margin-bottom: 8px; }
@@ -4203,15 +4213,16 @@ html[data-theme="dark"] .ftl-row.is-red .ftl-badge { background: #E5484D; border
 .form-blk-head .rec b { color: var(--ink); font-weight: 800; }
 .up-card .fb-row { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 28px)); gap: 5px; margin-top: 8px; justify-content: start; }
 .up-card .fb-row .fb { width: 100%; height: auto; max-width: 28px; aspect-ratio: 1 / 1; border-radius: 50%; font-size: calc(11.5px * var(--fs, 1)); }
+/* v3.3.51 — 최근 N경기 흐름 고정 4열(날짜 40 | 상대팀 1fr | 홈·원정 32 | 점수 72 우측정렬): 3자리 점수(101-108)까지 한 줄 고정폭 */
 .f5 { margin-top: 6px; }
-.f5 li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: calc(12.5px * var(--fs, 1)); }
+.f5 li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 32px 72px; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: calc(12.5px * var(--fs, 1)); }
 .f5 li:first-child { border-top: none; }
-.f5-d { font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-.f5-op { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
-.f5-op strong { font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.f5-op em { font-style: normal; flex: 0 0 auto; font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
+.f5-d { font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f5-op { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.f5-op strong { flex: 0 1 auto; min-width: 0; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f5-side { display: block; font-style: normal; font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; line-height: 1.2; }
 .f5-tag { flex: 0 0 auto; font-style: normal; padding: 1px 4px; border-radius: 4px; background: var(--amber-bg); color: var(--amber); font-size: calc(9.5px * var(--fs, 1)); font-weight: 800; line-height: 1.4; }
-.f5-sc { font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f5-sc { font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
 .f5-sc.w { color: var(--win); }
 .f5-sc.d { color: var(--draw); }
 .f5-sc.l { color: var(--lose); }
@@ -4226,11 +4237,16 @@ html[data-theme="dark"] .ftl-row.is-red .ftl-badge { background: #E5484D; border
 .ss-first .ss-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 5px; background: var(--navy-tint); color: var(--navy); font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
 .ss-first b { font-size: calc(13px * var(--fs, 1)); font-weight: 800; color: var(--ink); white-space: nowrap; }
 .ss-first span.ss-txt { margin-left: auto; font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--sub); white-space: nowrap; }
-.ss-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: calc(12.5px * var(--fs, 1)); }
-.ss-row .ss-no { font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--navy); white-space: nowrap; }
-.ss-row .ss-mid { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ss-row .ss-do { font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ss-row .ss-home { font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v3.3.51 — 올 시즌 맞대결(시즌) 고정 4열(일차·날짜 66 | 상대팀 1fr | 홈 30 | 점수·태그 78 우측정렬): `팀명 홈` 인라인 제거 */
+.ss-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 30px 78px; align-items: center; gap: 6px; padding: 9px 0; border-top: 1px solid var(--line); font-size: calc(12.5px * var(--fs, 1)); }
+.ss-row .ss-when { display: flex; flex-direction: column; min-width: 0; }
+.ss-row .ss-no { font-style: normal; font-size: calc(9.5px * var(--fs, 1)); font-weight: 800; color: var(--navy); white-space: nowrap; line-height: 1.35; }
+.ss-row .ss-do { font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.ss-row .ss-time { font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.ss-row .ss-team { font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ss-row .ss-side { font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; line-height: 1.2; }
+.ss-row .ss-right { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.ss-row .ss-right .h2h-score { padding: 0; font-size: calc(13px * var(--fs, 1)); }
 .ss-tag { font-style: normal; flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--sub); font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; white-space: nowrap; }
 .ss-tag.now { background: var(--navy-tint); border-color: var(--navy); color: var(--navy); }
 /* 카드 4 — 양 팀 핵심 기록 리더 */
