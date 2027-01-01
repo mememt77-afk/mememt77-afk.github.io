@@ -1939,8 +1939,19 @@ function makeRealSim(match) {
 }
 
 function ensureSim(match) {
-  if (!simStore[match.id]) simStore[match.id] = match.real ? makeRealSim(match) : new LiveSim(match).init();
-  return simStore[match.id];
+  const existing = simStore[match.id];
+  if (existing) return existing;
+  if (match.real) {
+    const sim = makeRealSim(match);
+    simStore[match.id] = sim;
+    return sim;
+  }
+  // v3.3.52 — 샘플(비실데이터) 진행 경기: init() → prefill → fireEvent → syncHomeFeedAiLine → feedLiveAiLine → ensureSim 재진입 시
+  //   아직 simStore 에 없으면 같은 경기를 또 만들어 무한 재귀(RangeError)가 났다 → 만들자마자 먼저 등록해 재진입을 끊는다
+  const sim = new LiveSim(match);
+  simStore[match.id] = sim;
+  sim.init();
+  return sim;
 }
 
 // 시뮬레이션을 새로 만들 때 기존 동기화 큐 타이머를 정리한다
@@ -4072,8 +4083,9 @@ function syncHomeFeedAiLine(match) {
   const card = document.querySelector(`.feed-card[data-match="${match.id}"]`);
   if (!card || card.dataset.status !== 'live') return false;
   const el = card.querySelector('.feed-subline');
+  if (!el) return false; // v3.3.52 — 간단(컴팩트) 카드·2줄째 없는 카드에서는 AI 한 줄을 다시 만들지 않는다(불필요한 시뮬레이터 재진입 방지)
   const next = feedLiveAiLine(match);
-  if (!el || !next || el.textContent === next) return false;
+  if (!next || el.textContent === next) return false;
   el.textContent = next;
   return true;
 }
