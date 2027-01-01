@@ -42,7 +42,7 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.38';
+const APP_VERSION = '3.3.39';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -4282,9 +4282,9 @@ const ALERT_SOUNDS = [
   { id: 'whistle', name: '휘슬', desc: '경기장 심판 호각 느낌의 또렷한 짧은 휘슬' },
   { id: 'chime', name: '깔끔한 차임벨', desc: '조용한 사무실·밤에 듣기 좋은 부드러운 벨 2음' },
   { id: 'horn', name: '스타디움 호른', desc: '득점 순간 묵직하게 울리는 짧은 경기장 호른' },
-  { id: 'voice_caster', name: '열혈 캐스터', desc: '골·쿼터·종료를 힘차게 외쳐 주는 캐스터 목소리 · 앱 열려 있을 때' },
-  { id: 'voice_announcer', name: '차분한 아나운서', desc: '차분하게 상황을 알려 주는 아나운서 목소리 · 앱 열려 있을 때' },
-  { id: 'voice_uncle', name: '유쾌한 아재', desc: '익살스럽게 끌어 주는 아재 목소리 · 앱 열려 있을 때' },
+  { id: 'voice_caster', name: '열혈 캐스터', desc: '골·쿼터·세트·연장을 구간마다 다르게 힘차게 외쳐 주는 캐스터 목소리 · 앱 열려 있을 때' },
+  { id: 'voice_announcer', name: '차분한 아나운서', desc: '구간마다 차분하게 상황을 알려 주는 아나운서 목소리 · 앱 열려 있을 때' },
+  { id: 'voice_uncle', name: '유쾌한 아재', desc: '구간마다 익살스럽게 끌어 주는 아재 목소리 · 앱 열려 있을 때' },
 ];
 const DEFAULT_ALERT_SOUND = 'fanfare';
 function alertSoundId() {
@@ -4502,26 +4502,73 @@ function playStadiumHornSynth() {
 
 // v3.3.32 — 성우 알림음 3종: 이벤트 종류별 짧은 MP3 클립 (sounds/<pack>_<clip>.mp3 · 0원 생성)
 //   · 미리 듣기·알림음 선택 때는 각 성우의 대표 클립(caster_goal · announcer_period · uncle_goal)을 들려준다
-//   · 실시간(앱이 열려 있을 때) 알림은 이벤트 종류에 맞는 클립을 고른다: goal · period(쿼터·하프타임·연장) · set · event(변수·퇴장) · start(시작·30분 전) · finish
+//   · 실시간(앱이 열려 있을 때) 알림은 이벤트 종류에 맞는 클립을 고른다: goal · period · set · event(변수·퇴장) · start(시작·30분 전) · finish
+//   · v3.3.39 — 구간별 전용 멘트 추가: 농구 1쿼터(q1_end)·하프타임(ht)·3쿼터(q3_end)·연장(ot) / 배구 1~4세트(s1_end~s4_end)·파이널 5세트(s5_start) / 하키 1~3피리어드(p1_end~p3_end)
+//     매칭되지 않는 구간 종료는 기존 period·set 으로 안전 폴백한다
 //   · 음성 알림은 앱이 열려 있을 때만 들리고, 폰 백그라운드 알림은 휴대폰 기본 알림 소리로 울린다
 const VOICE_PACKS = {
   voice_caster: { prefix: 'caster', previewClip: 'goal' },
   voice_announcer: { prefix: 'announcer', previewClip: 'period' },
   voice_uncle: { prefix: 'uncle', previewClip: 'goal' },
 };
-const VOICE_CLIPS = ['goal', 'period', 'set', 'event', 'start', 'finish'];
+const VOICE_CLIPS = ['goal', 'period', 'set', 'event', 'start', 'finish', 'q1_end', 'ht', 'q3_end', 'ot', 's1_end', 's2_end', 's3_end', 's4_end', 's5_start', 'p1_end', 'p2_end', 'p3_end'];
 function isVoiceSound(id) {
   return Object.prototype.hasOwnProperty.call(VOICE_PACKS, id);
+}
+// v3.3.39 — 이벤트 제목·키커에서 종목과 끝난 구간 번호를 읽는다 (농구 `1Q 종료` · 하키 `2P 종료` · 배구 `3세트 종료`)
+function voiceSportOf(ev) {
+  const sp = String((ev && ev.sport) || '');
+  if (sp) return sp;
+  const hint = `${(ev && ev.kicker) || ''} ${(ev && ev.title) || ''}`;
+  if (/피리어드|\d+\s*P(?![A-Za-z])/.test(hint)) return 'hockey';
+  if (/쿼터|\d+\s*Q(?![A-Za-z])/.test(hint)) return 'basketball';
+  return '';
+}
+function voicePeriodNo(ev, kind) {
+  const title = String((ev && ev.title) || '');
+  const sport = voiceSportOf(ev);
+  let m = null;
+  if (kind === 'setend') m = title.match(/(\d+)\s*세트/);
+  else if (sport === 'hockey') m = title.match(/(\d+)\s*P(?![A-Za-z])/) || title.match(/(\d+)\s*피리어드/);
+  else if (sport === 'basketball') m = title.match(/(\d+)\s*Q(?![A-Za-z])/) || title.match(/(\d+)\s*쿼터/);
+  const n = m ? Number(m[1]) : 0;
+  return Number.isFinite(n) ? n : 0;
 }
 function voiceClipForEvent(ev) {
   if (!ev) return '';
   const type = String(ev.type || '');
   const kind = String(ev.kind || '');
+  const sport = voiceSportOf(ev);
   if (type === 'finish' || type === 'end' || ev.key === 'end' || kind === 'finish') return 'finish';
   if (type === 'start' || type === 'pre30' || ev.key === 'start' || kind === 'start') return 'start';
   if (type === 'goal' || kind === 'goal') return 'goal';
-  if (kind === 'qend' || kind === 'halftime' || kind === 'ot' || kind === 'period') return 'period';
-  if (kind === 'setend' || kind === 'set5' || kind === 'set') return 'set';
+  // v3.3.39 — 구간별 전용 클립 (구체적인 것 먼저)
+  if (kind === 'ot') return 'ot';
+  if (kind === 'halftime') return 'ht';
+  if (kind === 'set5') return 's5_start'; // 4세트 종료 = 파이널 5세트 진입
+  if (kind === 'setend') {
+    const n = voicePeriodNo(ev, 'setend');
+    if (n >= 1 && n <= 4) return `s${n}_end`;
+    return 'set';
+  }
+  if (kind === 'qend') {
+    const n = voicePeriodNo(ev, 'qend');
+    if (sport === 'basketball') {
+      if (n === 1) return 'q1_end';
+      if (n === 2) return 'ht';
+      if (n === 3) return 'q3_end';
+      return 'period';
+    }
+    if (sport === 'hockey') {
+      if (n === 1) return 'p1_end';
+      if (n === 2) return 'p2_end';
+      if (n === 3) return 'p3_end';
+      return 'period';
+    }
+    return 'period';
+  }
+  if (kind === 'period') return 'period';
+  if (kind === 'set') return 'set';
   return 'event';
 }
 function voiceClipUrl(voiceId, clip) {
@@ -6095,7 +6142,7 @@ function renderMy() {
         <div class="notif-sec-head sound-list-head" data-testid="sound-list-head"><h3>알림음 고르기</h3><span class="notif-sec-tag">${ALERT_SOUNDS.length}가지 · 직접 들어 보고 선택</span></div>
         <div class="sound-list" data-testid="sound-list" role="radiogroup" aria-label="알림음 고르기">${alertOptionsHtml}</div>
         <p class="notif-sec-note" data-testid="sound-preview-note">${ico('info', 13)} ${alertOnNow ? `지금 선택한 알림음은 「${esc(alertMeta.name)}」이에요 — ${esc(alertMeta.desc)} · 각 줄의 미리 듣기로 바로 들어 볼 수 있어요` : `알림음이 꺼져 있어요 · 스위치를 켜면 ${ALERT_SOUNDS.length}가지 알림음을 미리 들을 수 있어요 (지금 고른 소리: ${esc(alertMeta.name)})`}</p>
-        <p class="notif-sec-note" data-testid="sound-voice-note">${ico('info', 13)} 성우 알림음(열혈 캐스터·차분한 아나운서·유쾌한 아재)은 앱이 열려 있을 때만 들려요 · 폰 백그라운드 알림은 휴대폰 기본 알림 소리로 울려요</p>
+        <p class="notif-sec-note" data-testid="sound-voice-note">${ico('info', 13)} 성우 알림음(열혈 캐스터·차분한 아나운서·유쾌한 아재)은 골·쿼터·세트·연장 등 구간마다 다른 멘트로 들려요 · 앱이 열려 있을 때만 들리고, 폰 백그라운드 알림은 휴대폰 기본 알림 소리로 울려요</p>
         <div class="notif-test-row">
           <button class="btn navy" type="button" data-act="notif-test" data-testid="notif-test" ${notifSupported ? '' : 'disabled aria-disabled="true"'} title="${notifSupported ? '' : '이 브라우저는 알림을 지원하지 않아요'}">${ico('bell', 16)} 알림 테스트</button>
           <span class="sub" data-testid="notif-perm">브라우저 알림 권한: ${notifPermissionText()}</span>
@@ -15165,6 +15212,7 @@ window.__teamlook = {
     lastVoiceClip: feedChime.lastVoiceClip,
     voicePlays: feedChime.voicePlays,
     voicePacks: Object.keys(VOICE_PACKS).reduce((acc, id) => { acc[id] = { preview: voiceClipUrl(id, VOICE_PACKS[id].previewClip), clips: VOICE_CLIPS.map((c) => voiceClipUrl(id, c)) }; return acc; }, {}),
+    voiceClips: VOICE_CLIPS.slice(),
     sounds: ALERT_SOUNDS.map((s) => ({ id: s.id, name: s.name, desc: s.desc })),
     plays: feedChime.plays,
     filePlays: feedChime.filePlays,
@@ -15185,6 +15233,9 @@ window.__teamlook = {
   }),
   soundPlay: () => playFeedChime(),
   soundPlayById: (id, ev) => playAlertSound(id, ev),
+  // v3.3.39 — 성우 구간별 클립 매핑 검증용 (순수 함수 · 재생 없음)
+  voiceClipProbe: (ev) => voiceClipForEvent(ev),
+  voiceClipUrlProbe: (id, clip) => voiceClipUrl(id, clip),
   soundSelect: (id) => { const m = ALERT_SOUNDS.find((s) => s.id === id); if (!m) return false; state.ui.feedSoundId = m.id; saveState(); return true; },
   livePollNow: () => livePollNow(),
   clearLivePopups: () => dismissAllLivePopups(),
@@ -15201,7 +15252,7 @@ window.__teamlook = {
     LIVE_WATCH.snapshot = null;
     const out = [];
     for (const frame of (Array.isArray(frames) ? frames : [])) {
-      out.push(detectLiveChanges(frame || []).map((c) => ({ type: c.type, kind: c.kind || '', kicker: c.kicker || '', matchId: c.matchId, title: c.title || '', body: c.body || '', text: c.text || '' })));
+      out.push(detectLiveChanges(frame || []).map((c) => ({ type: c.type, kind: c.kind || '', kicker: c.kicker || '', matchId: c.matchId, sport: c.sport || '', title: c.title || '', body: c.body || '', text: c.text || '' })));
     }
     LIVE_WATCH.snapshot = savedSnap;
     LIVE_WATCH.set5Seen = savedSet5;
