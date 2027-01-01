@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T17:58:15Z",
+ "updatedAt": "2027-01-01T23:15:51Z",
  "sources": {
   "news": "Google News KR RSS",
   "highlight": "YouTube 공식 채널 RSS",
@@ -9,8 +9,8 @@
   "news": 40,
   "highlight": 12,
   "total": 52,
-  "newsWithImage": 34,
-  "newsFallbackImage": 6,
+  "newsWithImage": 35,
+  "newsFallbackImage": 5,
   "bySport": {
    "football": {
     "news": 8,
@@ -36,15 +36,26 @@
  },
  "items": [
   {
-   "id": "news-0e73219c45",
+   "id": "news-d28efc8441",
    "sport": "football",
    "type": "news",
-   "title": "K리그도 ‘외국인 감독 시대’",
-   "source": "조선일보",
-   "publishedAt": "2027-01-01T15:43:00Z",
-   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxORVZ5dTVJYU1sdzRNYTd5ZUVURDUyM1N1SW85Ty1lajhIVVRveERkZ3g1dWZYcmxuUndtNnpUTEY1UjVPSUtUU25UUDdVWFd3NkRrWl9rSFhxSDFtNVJUQlFWN2J2M215REI5NGh2MmR1RW5pbjE2dlQ1QUlFcExxTk83OA?oc=5",
+   "title": "용인FC, 2027시즌 신규 코칭스태프 선임…선수단 경쟁력 강화 나서",
+   "source": "스포츠월드",
+   "publishedAt": "2027-01-01T23:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE90X3ZySnMtS2tGeUh5ZDdYSGktX3ZCMHVmbjlvWjNTYlBjMUFwSk9LOE1CT1NRUk01aDI0VWM4YXVfWElXNDlFc1lOVDRhUXBrVE5CWU95VXdZZTV6YXQ5cUN3?oc=5",
    "summary": "",
-   "image": "https://www.chosun.com/resizer/v2/WMNWZ2MZ3NFQTKIDD2HR5IP6ZY.jpg?auth=6d1159d0b4ad1a2e1846866f4c6f010457dc51c97108ffb964cb51f98985303c&width=1200&height=630&smart=true"
+   "image": "https://www.sportsworldi.com/content/image/2027/01/01/20270101508572.png"
+  },
+  {
+   "id": "news-f72f14606f",
+   "sport": "football",
+   "type": "news",
+   "title": "K리그도 '외국인 감독 시대'",
+   "source": "네이트",
+   "publishedAt": "2027-01-01T15:44:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE92SUZYN0ItYlBJLU5JMWEweld0dGJRaVJKdzRGSFRkUUxZTl9WV2tacGxwcXpZcVpDQUpSTHRjTHdOWkFINjFmXzRjaFQ2NHdYa19BUjdB?oc=5",
+   "summary": "",
+   "image": "https://news.nateimg.co.kr/orgImg/ch/2027/01/02/ch_1798843753701_43955_0.jpg"
   },
   {
    "id": "news-0457a171f3",
@@ -111,17 +122,6 @@
    "url": "https://news.google.com/rss/articles/CBMi1ApBVV95cUxPMzhUMGFXVjVMYVNfb28yVHJsRXhXTTQ4QnA4cHJUenRDak14WFM3NEtya1FnczZuNm84RmtRdzlrQThPMHBtMHFJaFAwblFncjBHRWE4STlUZnlWZ3psWlJMbE1jRVl3djFXRFIzbG5LOTZqa0pTeG9BYTJadWQ1Z3FTbmYwcEJBbzhxSmRMV3BOdEIwdllqNElwVGhmSWUxanViUnlkUV9ZeHFtVjFDdlBxMXkzZDVsUEx3R0R0eEJJcDZrQzFxNDRtNThKM0g2ei04dmlQN1gwUUlaVjNKRjI5TlRPWU5WdVBsU0g0TmtQY2FxUXNRaGh3MkdOUWVzRUVvYVMtaTUxdnlad2hlbUktN2xsbVQ5WDJLSGtiRlVKem05TmJOTVFSbUhzeHlGaTl5NjludnFyS2gxdHZPYlZraWFYNkJzVDdYZV80aExhZTE5TlFKeWdlUUdZOE5nb2duWGhJOWJPd3o4NjJhWGIxSG5UVzdSeU9wRVN5WURFdEFjenNXdjltVW0zN19vRjYyNDBPZWRrVGtEeGZxckFLejl1amhZSDhYOGtiSm1HQ3RJY1hic0plaVdCS0ZtUUV1eXhRVHpIOUxTb3pweHZmVFYyRzlYRkdCS1BEclROVTlLY3lzZWJGUEZxUkZWcjB5dFBpV05zS0gyem5odmdMVXhESkZVZFltWmFjb1N1OTFvVUxZZm1URk9abU90SFRlVUZtam0tY0dPYlIzRDY5b0QtalRUOFNZS0xJUHdlc1dUb0lWOTJVNXVMZ2g1SEl4WnVydTZPcEdWc2k0X21mNU01WUFGQ2h3MXZILXhXUVkzam53eVpiNmxmd1Vzb29xV3o2Qm80eFR3bVJwMV8tQ1RXdnFSM3hXNnF0X2tLNTJMTDVtdmpjWmhHRkZmeHdRNUZpb0FoQjUwZ1IzLU85VlZETlh0M1RTckN1dnpGRFZPNm1VdHB2aWw1bEVIeVgwRzkxcjNMY2lXakkySnAyUnVad3h0cDVManI3YUl0TS10UnI0WXhxanE4c18tRWJMYmNZVFdCQUMzQzlpMUdOWVVkSE5sM1ZfQ3ZqREhBZWhsTVlVcGlBdi1kMW9lRTRWSXR1c2dVYWFXem4xelFpZ3A2S2VKN21MUUgxTDVyX1dBb0pESUx0ZTg1Ry11dEtTVk9XUVVDU2JOZXM1TEFwckp1ZzdXOEFmQmR2MHlPd2hHNng1b2JFeTVucUluR0RHMzc1OS1fVXlxYnc5TnFfS3JzbjRSWXZacmM1QmIxS1hGTURKU3hGcWhmQnBJbWVIM1NnVTNlUElmOExENHhRVmJhZ0hLQ1dtckdiRl9qM0tZejVKOHV0bTg0Ti1saEFsNE9iUzZLekZLREotSDRlZFRmVGo3eTBTX2tlN1A5V3l3R201b2xhZzJWTmRpeW02QXRpZ29WMW16VDBFSFRBa25halQxV2dVM3RpVTRVNklxSWhadmdmWXJyMG1PZm9VLUFDbVBiN05Wa2todVZiT29LTXNkZVpGNHlncFU1WlAtcUpjZTVyQzFVSDFWMEU2dTMyZE5nSXROdWcyM0dmZHpmczZVR3dDOWxKLUtSV3A3cGRNQjItaWxmekZwWDJMQ29HYTB1MnBGTFduYThpNjVNMlVaNkhZV2F3azZid2VnMkZiNFg0ZHo4QVlSV3JJLXFiS0Y0UWxpU05IcEJQZ19HQ19IME1xNVVxN1c2bW11NGZwUXU5VWtUNGpRVlhKZ2hUZjNudG4zeDlXa0hyam9ERTFNcmozVWJnUXhWMG1kTVN1eDNvcFlqN0JZTzhqSg?oc=5",
    "summary": "",
    "image": "https://assets.goal.com/images/v3/bltaffbe8d3e39dfd87/crop/MM5DKMBQGQ5DEOBRGU5G433XMU5DAORSGYYQ====/250123_%E1%84%8B%E1%85%A7%E1%86%AB%E1%84%86%E1%85%A2%E1%86%BC%E1%84%80%E1%85%B5.jpg"
-  },
-  {
-   "id": "news-74a2cbbe8c",
-   "sport": "football",
-   "type": "news",
-   "title": "K리그2 용인, 이관우·양상민 코치 영입…2027시즌 코칭스태프 보강",
-   "source": "네이트",
-   "publishedAt": "2027-01-01T13:15:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBGNFc4UWtBX3pzdFdWb1ZfMUVRSWdIQjVkeTctWUdLY1ljQnRtZjJQbXY0NzloRkV5a2RJeXZtbXBVRklqVGZ6MUJubTJ0OGM1LVZhREZn?oc=5",
-   "summary": "",
-   "image": "https://news.nateimg.co.kr/orgImg/st/2027/01/01/01_1106589_40177.png"
   },
   {
    "id": "hl-FidO4tU92a4",
@@ -198,6 +198,17 @@
    "image": "https://cdn.hoopstory.co.kr/news/photo/202701/535_4939_3340.jpg"
   },
   {
+   "id": "news-022c082747",
+   "sport": "basketball",
+   "type": "news",
+   "title": "[AI프리뷰] 1일 KBL 울산 현대모비스-SK전, '프림 복귀' 현대모비스 SK 상대 2연승 도전",
+   "source": "뉴스핌",
+   "publishedAt": "2027-01-01T00:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1hMWlLRlJjM3R4X0pTMVZQYXlyeE4xY0xoak9Ib3Q1eHNFdGpaT1p1ZUZqcFV6NFB0Y1l5RnNlNGljQ3VYQjR3UVhsU2w3RVNtNk9DVWZRQllBQ3lq?oc=5",
+   "summary": "",
+   "image": "https://img.newspim.com/news/2026/12/31/2612311602384730_504_tc.jpg"
+  },
+  {
    "id": "news-3eaf3d8051",
    "sport": "basketball",
    "type": "news",
@@ -229,17 +240,6 @@
    "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1ZVnpsVmU3SHFLUXltNkRDZGFiWGQ3VXhGYkhEeTloRGZqT29VYXBLMzZEZzJtNjJuYVRCMVF0bWhsZ2xIaWlKZjJFeE9IUTQzek9lR3JFNWlRNnRxeDVDeThB?oc=5",
    "summary": "",
    "image": "https://www.sportsworldi.com/content/image/2027/01/01/20270101500277.jpg"
-  },
-  {
-   "id": "news-ee83e7790d",
-   "sport": "basketball",
-   "type": "news",
-   "title": "프로농구 '농구영신' 안양서 2년 만에 매진…정관장도 승전고(종합)",
-   "source": "뉴시스",
-   "publishedAt": "2026-12-31T15:11:44Z",
-   "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB3cDRBM3NDWHhXVHBxbFJrbW9WUGRJbTJBYlVHWTZZTnY2bnMtUGZxZGJWV2k1ZzV5Vk15eDZQS3NFLWtFZGsxNmZxLXZtT1lmaTllNU1pNjVkNXhEYkxrOdIBeEFVX3lxTE94aWtwT1N0cUluS25OLVV5ZE94QllBTG1pT1JnQl9wWlJzclRNR050Q0U4STZESEN2clNQdTljY2k0aHItX0ZRR3F1LTZ1S2NiMzFwRlk5RHZiOFpWNUNYZlpxWV9NSE5KcXQzOWFURnpBdnRmdGZEQg?oc=5",
-   "summary": "",
-   "image": "https://img1.newsis.com/2026/12/31/NISI20261231_0002339113_web.jpg"
   },
   {
    "id": "hl-jluwaJCTzDI",
@@ -360,6 +360,16 @@
    "image": "https://cdn.womennews.co.kr/news/thumbnail/202701/286383_460687_269_v150.jpg"
   },
   {
+   "id": "hl-5tnttt3DUT4",
+   "sport": "volleyball",
+   "type": "highlight",
+   "title": "[HK흥국금융 2026~2027 V-리그] 스페셜V 53회",
+   "source": "KOVO",
+   "publishedAt": "2027-01-01T18:33:22Z",
+   "url": "https://www.youtube.com/watch?v=5tnttt3DUT4",
+   "thumb": "https://i.ytimg.com/vi/5tnttt3DUT4/hqdefault.jpg"
+  },
+  {
    "id": "hl-rdmyjzsQUgY",
    "sport": "volleyball",
    "type": "highlight",
@@ -380,102 +390,92 @@
    "thumb": "https://i.ytimg.com/vi/cBT1sgeq7aM/hqdefault.jpg"
   },
   {
-   "id": "hl-BovXdboqPGg",
-   "sport": "volleyball",
-   "type": "highlight",
-   "title": "1월 1일에 우리 앞에 찾아온 용뚜기",
-   "source": "KOVO",
-   "publishedAt": "2027-01-01T09:14:22Z",
-   "url": "https://www.youtube.com/watch?v=BovXdboqPGg",
-   "thumb": "https://i.ytimg.com/vi/BovXdboqPGg/hqdefault.jpg"
-  },
-  {
-   "id": "news-896642ebd0",
+   "id": "news-6306ab0572",
    "sport": "baseball",
    "type": "news",
-   "title": "[포토] 프로야구게임 모션캡처",
-   "source": "전자신문",
-   "publishedAt": "2027-01-01T13:53:22Z",
-   "url": "https://news.google.com/rss/articles/CBMi8gRBVV95cUxNUlJKY0doaWhtUGlMTG9VZGllOHQ5TXVIc2JPdFMzODFJaDBSSlYwaFAtNVhvVy0zUFg5ZDhIMTZRWDE3S0trZFZkbWtSd1NIcEpyRnhRdlFYaXE5OU1ZSF80S1J5WnNTN1BuVno0UjdLM3BqcGZzNlNvdzRsQzFOLVNjY0hnOVRRakJYS1g2Q3hLQ0VKSTdvWEY0T0JOd09BSjNReEJ4XzVYVzVteGpzTUs3b0ZrT2NZbHFNMFU2d0tZUHpEbzV1QTdBRWxWc3FnYjJYZ0UyVDVaamF1TEVZOFNkNkN4S3V0M2tXQmtDb3M3QXFrSHR2MGRDUjJPQTlNVHJ1SnZFLXZOXzI4NDRBLTVQUkRPb25rOThIMXpGWTVsZ0JyRThXNHBlcEVWN3ZsaE95ZV9BWmUyTlBsSVkxR3NkREZ4Ty1RdEZhZ1N1TEZtd1lTMTVrV3VENkNEa2NHMFlocWlYb244RzQwYjUzUUc0djd3d2JnZlZXdkVydUYtUWF1eHdfNWV1amJSOHdVckVPNWZocHp4cUFkQjFvNjdfcExOdHd0ZGhxQ3F6QldqcjI0ODB6N0prczlocXFoVnRybW00VFZTUnNKdnlGUWlTTkpxZUJRaEU3dXd5SXNwWGlCXzg0UWdzWHVPQmlNMnRRUHpuOTJaa0RDTnhpTUdKRXJaSVdDNjR0b1V3T2ZEQjdseFhNd1JVOFhtVXdMY1NYRWw3VXlOV0JQUFpVMm5XN3pKVGVMWXJLOS1jSjJqQ25USGdXcXFLY3gwd0hwQ2dxR0ZiZGg1VWJMUk4ydjk3WHFIWnZaeHoyM3I2cnhzQQ?oc=5",
+   "title": "새해 프로야구 '대기록' 예고...양현종 200승부터 김도영 '100-100클럽'",
+   "source": "싱글리스트",
+   "publishedAt": "2027-01-01T22:07:21Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9JMTk2Qjhic3pwWEQ1N0RHdzQxMlA0MFp5SXZPUkQxSWxLc1ozQnJBZ3NuQUU1LXpiN1l5X2lNTlE3ckZ0VlBfVzJlRTRfMW9WSjJuOGdFOHpkSUFsaGxiZi1vUkI1UQ?oc=5",
+   "summary": "",
+   "image": "https://cdn.slist.kr/news/thumbnail/202701/794228_1211082_311_v150.jpg"
+  },
+  {
+   "id": "news-39488c36fa",
+   "sport": "baseball",
+   "type": "news",
+   "title": "KBO 도전은 불가능했나…ML 302경기 베테랑 충격 대만행 \"선발 전환이 선수 생활 연장에 도움 될수도\"",
+   "source": "SPOTV NEWS",
+   "publishedAt": "2027-01-01T21:51:51Z",
+   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBRZENQaXBJTDktN3FBeTRJVVZZRFdqYlJCMlNYSlBhVDk5ckltV0Z3Nk9mVDNuTEpnY3JzbDIzWXJsUlVvN1pZbndiSHEzTUd3TWFuMVBkcFJnWXFER2Y3UWxDU1JUZ3Vmb1BMcFVuSFU?oc=5",
+   "summary": "",
+   "image": "https://7lgigmttrjuyfehsudec15072.edge.naverncp.com/news/photo/202701/1028161_2060400_4683.jpg"
+  },
+  {
+   "id": "news-dbc69fd433",
+   "sport": "baseball",
+   "type": "news",
+   "title": "프로야구 FA 시장 총액 1000억원 돌파…B등급 6명 미계약",
+   "source": "재경일보",
+   "publishedAt": "2027-01-01T21:50:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFAtbTVBNHUtdTkxWThhSTlpTlJCTkZHODFsWjFyRzRpa0pLUE1QZHU5U1JnUkF6X203WkllQ2pmeXRmd0FzRk5mdml0aw?oc=5",
    "summary": "",
    "image": ""
   },
   {
-   "id": "news-25b858fedf",
+   "id": "news-ebcc089624",
    "sport": "baseball",
    "type": "news",
-   "title": "KS서 와르르→또 KBO 떠나게 됐지만, \"평생 기억하겠다\" 약속…스쿠발 응원 댓글까지",
-   "source": "SPOTV NEWS",
-   "publishedAt": "2027-01-01T13:50:23Z",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBsalVOUGgyNXc2clRlRGpodmhLeGo5cW5KOXpsN3JhWXdFcEExMmdLY1VBaEdaU2tFNTZ4MVNmYXhEWW9MNmUwc3ktS3BCZVpwbjZURE5nbWxVTkR3eThIMjFqRGRMNXgtRzQ1b2U3VkE?oc=5",
-   "summary": "",
-   "image": "https://7lgigmttrjuyfehsudec15072.edge.naverncp.com/news/photo/202701/1028155_2060376_7465.jpg"
-  },
-  {
-   "id": "news-4e7fb77366",
-   "sport": "baseball",
-   "type": "news",
-   "title": "구자욱 빠진 삼성, 박진만 인증 \"美친\" 선수만 믿는다…\"2027년 감동 드리기 위해 최선 다하겠다\"",
+   "title": "'어쩌나' 이러면 LG 팬들도 안타까운데…'재계약 불발' 40세 다승왕 이렇게 은퇴하나 \"백혈병 극복 감동 스토리는 야구계에서 손꼽히는\"",
    "source": "마이데일리",
-   "publishedAt": "2027-01-01T11:41:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE96TWR2ZG5lMm45MXlWdU5nY2RrM1N1a3RBQVIxcXpBa1JnN1Y4NlA2UFVLV0RfR25Vd01DY2RjVFB1WnI4MVpDdThlblRvSXIwd0FpSVVxTmttbU5yc1ZKYzlKSVp5QQ?oc=5",
+   "publishedAt": "2027-01-01T21:41:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9WQlI2ZjhtQkI4NXJBWlNzMzFXZWtFQ2pwa3pGeVNFeHN2SkdZdWFJUm1paXEtUk84bS1PQTllb1duQ05NQXB1alJUWnhOUGhXbEk4WHlOYU1YSGJTcDdvaHN6cTNYdw?oc=5",
    "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2026/11/06/2026110621032837016_x.jpg"
+   "image": "https://img.mydaily.co.kr/photos/2026/10/14/2026101420183308731_x.jpg"
   },
   {
-   "id": "news-c481dc2af1",
+   "id": "news-b5ed018365",
    "sport": "baseball",
    "type": "news",
-   "title": "평정 노리는 빅리그 출신들…뜨거워질 프로야구",
-   "source": "연합뉴스TV",
-   "publishedAt": "2027-01-01T10:50:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0zUWVCQjB4WEstZ3B3aGhFVFRUM2dxTl9KTVQ3dm01WWVlcnRoRjdNS0ZqN3M4X09UYk5zQjJfRmZFN2Q1cWxUUmJfRGRtaU9MTGg0ckxDbl9WdDQwbjB2QzBMZlZLcU0?oc=5",
+   "title": "프로야구 감독은 '금값'…10개 구단 사령탑 몸값만 '211억'",
+   "source": "뉴스1",
+   "publishedAt": "2027-01-01T21:30:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBXYjZZTkkzd0p6RzA2WlZ1QUdWSGFFcjRsTmtEMmlLUVB4OWJlRjFtMi1vMWRZOU45SmJZczd6dGx4QUFVYVlOWHFUelFpd0xTRUJKTEVqSQ?oc=5",
    "summary": "",
-   "image": "https://media.yonhapnewstv.co.kr/article/MYH/20270101/MYH20270101195014JVe.jpg"
+   "image": ""
   },
   {
-   "id": "news-d9bc6304c3",
+   "id": "news-a1730f17cf",
    "sport": "baseball",
    "type": "news",
-   "title": "KBO MVP 폰세, 토론토 5선발 도전…좌타자 피OPS 1.010이 걸림돌",
-   "source": "위키트리",
-   "publishedAt": "2027-01-01T10:30:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBqOU5tWWZ2VTN2MFlOcDU4Ukp5SjIyYzhoWlpZcjhTQ216TVlrejRjQm1UQUdGQUpZSGFfUlNleE1xeHRoOG5oUElYaWpHNFhtVDNuSExn?oc=5",
+   "title": "프로야구 FA 6명 아직 미계약…스프링캠프 앞두고 시간 촉박",
+   "source": "재경일보",
+   "publishedAt": "2027-01-01T21:18:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE90Z05YblQ2ZmhiZC1aTDljTlhFVWlSNWk4OHlUWGpLbDV4bzlGUGFOUVJBaG5haFYyRUZLb0RHS2tGRjhTVlhtMnVCVQ?oc=5",
    "summary": "",
-   "image": "https://cdnweb01.wikitree.co.kr/webdata/editor/202701/01/img_20270101193845_b128ed88.jpeg"
+   "image": ""
   },
   {
-   "id": "news-3fd334ea04",
+   "id": "news-e9074fb626",
    "sport": "baseball",
    "type": "news",
-   "title": "KBO리그 FA 시장 1018억 원…국제 경쟁력 입증 과제",
-   "source": "메디컬투데이",
-   "publishedAt": "2027-01-01T10:15:19Z",
-   "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5hRG9rVkJnR0RDOERwRTdRbUlCXzZjbGtfYUNlQ0lOejQtbVktSFVNcXB3QjJJd1JFb0JmcjZ4QzlQa2FCVEpIXzZlN0FlOTJ2LTlEWTZOdm5rRlQzR2Y5Z2lOLS1OT1RwMnlyUw?oc=5",
+   "title": "프로야구 역대급 FA의 그늘…해 넘긴 B등급 6인의 초조한 새해",
+   "source": "연합뉴스",
+   "publishedAt": "2027-01-01T21:00:01Z",
+   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE15ZXlDcjNqa1JCVTJWWlVTQ0l6VlRMdUlOQ3JHNzYzb2lUS2FYVF9MdHcybW5ReTE2dzVQbElhMks5WnhTQnpoWUxfNWlNM3FTUW9mS2xCZWR1SWM?oc=5",
    "summary": "",
-   "image": "https://cdn.mdtoday.co.kr/news/photo/202701/634626_346546_1434.jpg"
+   "image": "https://img8.yna.co.kr/photo/yna/YH/2025/07/29/PYH2025072919410001300_P4.jpg"
   },
   {
-   "id": "news-754ad8ea2c",
+   "id": "news-8f7fe31ec8",
    "sport": "baseball",
    "type": "news",
-   "title": "[프로야구] 美 현지 \"NC 우드포드, '경쟁 수준 낮은' KBO 등판 통해 커리어 정비해야\"",
-   "source": "뉴스핌",
-   "publishedAt": "2027-01-01T09:54:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5mVjlRaDlRYndDSktINlVvWmJ5YWdnMnZTOW9WbHQ5TnBGdjdNbjVaVDBlc0pjRXV6d2FQT29Nc3pGRWwzWnZXMXNUVjNfbzV4eTJMdWpFSFVTc1lW?oc=5",
+   "title": "'1박 2일' 박재현, 딘딘에 \"랩 한다면서요\" 라임 반격…프로야구 8인 명품 피구·나성범 긴장",
+   "source": "제민일보",
+   "publishedAt": "2027-01-01T19:22:24Z",
+   "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5kTjNRUjQ0a05DcUoyanhHeTMwdzRfTE56MVNsX1JkQUduOVVJcWxyTGxQNWlSWGRBWnFuemRCMjh5N29IMkJUdGxjXzFuN3BIWFlKOHpfemVKREpuWlpEX3ZhMEs3aVE?oc=5",
    "summary": "",
-   "image": "https://img.newspim.com/news/2026/12/28/2612281417460670_901_tc.jpg"
-  },
-  {
-   "id": "news-3af2611f6f",
-   "sport": "baseball",
-   "type": "news",
-   "title": "'한화 외야수' 문현빈 모교로 향했다! \"한 3년은 해야지\" KBO 대표 수비 달인이 '22세 국대' 성장 위해 나선 이유는",
-   "source": "머니투데이",
-   "publishedAt": "2027-01-01T09:37:19Z",
-   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBtOTlrRmlXWnN3LW9TNW1VS2Z1ZHdWU0NVZ0oyb2VxSjl2OWUwSGx0OU1yc050MzlPaDRDTG52Q1o4TVE2cmVNQkhYNjAxMDNhY1RBTXV6M2NSVHZRbzVUZVhnZ09fV2JidnfSAW9BVV95cUxOTWtOQmtSS1IzMzRCNzJhM0JaQ3BrN2dUZldTZ2ZhUVlEY1hqUUlWSUtfYnNzWkFETm5sckpxTkw4Smo3NXF1c2hiRl9XaGZKSXBzUWtENzVwMWJ4ODRXalRTSnhhTkRmd3JyNzd0MGM?oc=5",
-   "summary": "",
-   "image": "https://thumb.mt.co.kr/cdn-cgi/image/w=1200,h=813,fit=cover,bg=white,f=auto,quality=high,sharpen=2,g=face/21/2026/12/2026122602165068471_1.jpg"
+   "image": "https://cdn.jemin.com/news/thumbnail/202701/856828_445074_1815_v150.jpg"
   },
   {
    "id": "hl-ZEqHC1RnSnU",
@@ -508,92 +508,92 @@
    "thumb": "https://i.ytimg.com/vi/cwMpj_XhDfw/hqdefault.jpg"
   },
   {
-   "id": "news-0872a6a615",
+   "id": "news-cb1893c6d5",
    "sport": "world",
    "type": "news",
-   "title": "손흥민 드디어 웃을 수 있나…MLS 입성 3년 차에 찾아온 우승 적기 “LAFC는 서부 콘퍼런스를 휩쓸 것”",
+   "title": "‘새로운 2옵션 등장’ 자레드 맥케인 활약에 에이스도 극찬",
+   "source": "루키",
+   "publishedAt": "2027-01-01T21:30:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5FSTVMLTRLWERxbmp5OXRublhUVm1aWnBnSUg3bjljRERnNFlYdG5adGl2TmthQXpVWlpHM3o4OGlsekx0Nno3cVBPZUJzMUZGMms1dHhvWjZuN3dUWExnalV6aTdFd2V0ZFE?oc=5",
+   "summary": "",
+   "image": "https://cdn.rookie.co.kr/news/thumbnail/202701/133705_175270_1626_v150.jpg"
+  },
+  {
+   "id": "news-307595df1d",
+   "sport": "world",
+   "type": "news",
+   "title": "이강인도 \"그리즈만 축구화 닦는 수준\" 혹평받았는데...함께 PSG 떠난 하무스, 이적료 1209억인데 고작 3골 \"감독과 팬 모두 만족시키지 못했어\"",
    "source": "인터풋볼",
-   "publishedAt": "2027-01-01T17:45:00Z",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5MMGttSmpWc2xrQ1FkQzVhbWJVT042T1ItNGpxS0xmLXFDblFneW1Ld1YxZm43VDROVEVoVWN2VkJFajNvQzNnSnd4VlFnMFNvVndSMkRHSjJNdUZFSnVqQW02RURIVjR5U3FSOWdCdWMyalFt?oc=5",
+   "publishedAt": "2027-01-01T21:15:00Z",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9Lb3hDOWk5NTFBTFN4bkV1cll3XzFBNU9qdWFMeERwZXdCeEdmTDhxd3V6TWdkZzhjanZUX2puS0txLTFNa2MyS1hHLUdOWTdRSzBLWFZPZnpkU3VidmJrTWE1bUdpLUE4QlNOZGFnc05xeTlQ?oc=5",
    "summary": "",
-   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202701/701951_839279_528_v150.jpg"
+   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202701/701954_839285_99_v150.jpg"
   },
   {
-   "id": "news-c767115505",
+   "id": "news-593dbc3a15",
    "sport": "world",
    "type": "news",
-   "title": "‘한국도 좀 보고 배우자’ 400만 관중 모은 다저스, MLB 직장폐쇄에도 투자는 계속…경기 없는 날에도 팬들 찾게 만든다",
-   "source": "MHN스포츠",
-   "publishedAt": "2027-01-01T17:15:03Z",
-   "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9hUXVkQnJxTE9QVGQ0WVE3WDZuVUdab0wtSjNSUGNfMWpwRnF0cE1RWVFPVlAzNzhfREg1TFA3N0pwSGE1UWFxYW1haVE4UkFkdE5yYll6TnEyOEVhTzlRUklQbw?oc=5",
+   "title": "이강인부터 손흥민까지…정미년 주목할 스타는[2027 한국축구②]",
+   "source": "네이트",
+   "publishedAt": "2027-01-01T21:01:00Z",
+   "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBMOUlENjdUR25idkxsRGJLQzhBRmQ1a01TSmRWbElSeWk0VnZfTVJlRE9NQ2hsNk5xRkZBdE5Nd2dmRWx2a25pdWhjUWlISUgtSHhPTG5fT0hUUXM1ZXBCNzhQNXZSMlF3V2JNTVRFcndiclc1UUJHdw?oc=5",
    "summary": "",
-   "image": ""
+   "image": "https://news.nateimg.co.kr/orgImg/ns/2027/01/02/NISI20260612_0021317858_web.jpg"
   },
   {
-   "id": "news-d336ed6e3e",
+   "id": "news-1ab32e938a",
    "sport": "world",
    "type": "news",
-   "title": "‘1502억 몸값’ 이정후, 트레이드설 터졌다... 샌프란시스코와 갈림길",
-   "source": "STN SPORTS",
-   "publishedAt": "2027-01-01T17:13:47Z",
-   "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9waHZOUHJCejdCaWpjMnJ0UFctNVNZVVJIY01EOUJyMDhPWUZyMWZ4MGJiM1FDNkV1Y0puS21qaHZqLVhBakRKb1ZpRXJkajU5RUQ5NXp1QlMyTUlQTFlBbUN4ZEk3Z25Cd0Uwb29qSQ?oc=5",
+   "title": "야구만 잘하면 뭐해? \"끔찍한 인성! 트럼프보다 더해\" MLB 홈런왕 본즈가 '명예의 전당' 못 가는 이유였나",
+   "source": "머니투데이",
+   "publishedAt": "2027-01-01T20:51:26Z",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE0tTXdrNzRIWEJURHVLOE9TbGdTS3hIU3F3eUJFbjVIeXllTHpfeXJ0WmF6d3BOdWdydS00TDRhdmNXT3YwMnpueTlTNkpJSkV1OU56TGhsb0Q5VzQ1Yi1hWXJ1clpKaXhWbmfSAW9BVV95cUxPWmgxOVVqbWZsSDE4UEJDamlsLWhUTmRsZXJYeTdWcEtnM19EbjZpY1ZUQzMweXNlc1pfejVoal9OMkF2d24wQ2tVNFI2TWRlVkw5cDZ0WjR4cUhXNUVoYmc1MHBnUWdndkNQaS1PSVU?oc=5",
    "summary": "",
-   "image": "https://cdn.stnsports.co.kr/news/photo/202701/327162_335933_1322.jpg"
+   "image": "https://thumb.mt.co.kr/cdn-cgi/image/w=1200,h=885,fit=cover,bg=white,f=auto,quality=high,sharpen=2,g=face/21/2027/01/2027010104480771848_2.jpg"
   },
   {
-   "id": "news-525e791bc2",
+   "id": "news-c8ac90b972",
    "sport": "world",
    "type": "news",
-   "title": "이강인 새해 축포 쏠까? 우승 싸움 아직 안 끝났다! 아틀레티코, 라리가 연승 사냥→바예카노와 격돌",
+   "title": "[오피셜] 손흥민처럼 될 줄 알았는데…'칠레 축구의 전설' 산체스, MLS서 처참한 실패! 17경기 무득점 끝에 계약 해지",
+   "source": "인터풋볼",
+   "publishedAt": "2027-01-01T20:00:00Z",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBrdWpvUU55TjIxazNOVVpMeDFRNmZnUm03RmVOUkJEbDVxVGJDSktzLXZ1THJabHJPTkxXMk9TS2lPZ09HckZrMHRCZjF4TS05UkE0R3FnMEsyYWIyTWsteG5WXzQ5RFJvc1pvcHV0Q1hsMGhi?oc=5",
+   "summary": "",
+   "image": "https://cdn.interfootball.co.kr/news/thumbnail/202701/701949_839275_460_v150.jpg"
+  },
+  {
+   "id": "news-233e45a921",
+   "sport": "world",
+   "type": "news",
+   "title": "[오피셜] 바이에른 뮌헨 고전에도 김민재 동료 2명 선정…분데스리가 이달의 선수 후보 동반 포함",
    "source": "마이데일리",
-   "publishedAt": "2027-01-01T17:00:00Z",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1zVDlIaTJIWGtoZFIyeEJ4Z2xYS3ljbWpoX3UtUGs1OVVNc0twV3ctZUZDbS01TU5KazBhTkR3ZFpVQ1o3eEV1N3o5dGZ1Ql90dUFhYVNHVGRLRndfZ21ZTHlrNVlIUQ?oc=5",
+   "publishedAt": "2027-01-01T19:12:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE11blJDbG9BWFVVaEZadnlLMEdJYlp6ZjFabVZJNUJGcE5KLWFqXzdJUk4xd0FfdTJZeTBUdUIyV0pfbGFaUDlna2txeUQ3T3RfVlB4WWoydDZBc21JNEptSW5NQ1p4dw?oc=5",
    "summary": "",
-   "image": "https://img.mydaily.co.kr/photos/2027/01/01/2027010117283735912_x.jpg"
+   "image": "https://img.mydaily.co.kr/photos/2027/01/01/2027010121095061158_x.jpg"
   },
   {
-   "id": "news-e297571880",
+   "id": "news-650126d70f",
    "sport": "world",
    "type": "news",
-   "title": "MLB 32개 구단 시대 열리나!…'자산 4조4000억' 美 억만장자, 신생 구단 유치 야심→\"기회 주어진다면 공격적으로 움직일 것\"",
-   "source": "www.xportsnews.com",
-   "publishedAt": "2027-01-01T16:48:10Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5BSEc0QzJDUEFnOG90TG1YeVhBaTFhZ1JTTk9iZ0hqNzJscW1UcXBqT183ZjdaVG9EZ0hHc3dSQ1drYlB3YThaVVpkTGFocHhrcTdEcg?oc=5",
+   "title": "'세상에' 이강인 초대형 악재...'새해 첫 경기' 선발 자리 뺏기나? 시메오네 감독 알바레스 파트너로 '캐나다 특급' 고려, 西 매체 \"진지하게 고민\"",
+   "source": "마이데일리",
+   "publishedAt": "2027-01-01T18:28:00Z",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5KLURpZE5pemhwM2xsa2VmZTZEazdXYnE5ZU1FNUo1eGN5WTU5S0IyMk80QzN5N09TNVp1QU9tR1d3VW1hOXRlMmtOMUk0a0owNzVkVmVoaHNNOVNCSlRLWE05RWNhdw?oc=5",
    "summary": "",
-   "image": ""
+   "image": "https://img.mydaily.co.kr/photos/2026/12/02/2026120214102892764_x.jpg"
   },
   {
-   "id": "news-5a76b603e3",
+   "id": "news-f6b1642cb8",
    "sport": "world",
    "type": "news",
-   "title": "미쳤다! 맨유, 김민재 영입 문의했는데…1월에 적으로 만나, 뮌헨은 재계약 채비→21일 올드 트래퍼드서 격돌",
-   "source": "스포츠조선",
-   "publishedAt": "2027-01-01T16:35:00Z",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE03cS16eUN1YW50Y3RkUGx5M0JNS3Q3ZWItMXNEQWkyNDVkTmw3bTNrczY1X3lDaVZDRHE3YXVqLUZNa2NPcExfaXJoVjZpQzNTQmE3d2FVY0NtZlNzNHVDb3ZBWWxlOUxZRmVlODZ1c1A3dVNnUnlfTklQbURiQQ?oc=5",
+   "title": "흥부 듀오 계속되나? LAFC, 손흥민-부앙가 조합에 기대감...\"아직 최고의 모습 오지 않아\"",
+   "source": "포포투",
+   "publishedAt": "2027-01-01T18:15:00Z",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5yRVBwdVd6Wmw0SWk2U3FxUnlZWTZ0NUhwVXZDWnR6cWRza0RySEx5MWQ5bnVqVUFkbi1NYTZzS3BmcDhSU3Q0UHcxM3VzSUpvblE5VHVmV3RDZ1djdGN6OHVIN0F2Y3B2dU9zV05zc0RDdw?oc=5",
    "summary": "",
-   "image": "https://www.sportschosun.com/article/html/2027/01/01/2027010201000047200002001_w.jpg"
-  },
-  {
-   "id": "news-3f3f7485e8",
-   "sport": "world",
-   "type": "news",
-   "title": "'몸값이 너무 비싸' 이정후, '또' SF 트레이드 1순위 선정... \"1507억 계약서 벗어나고 싶을 것\"",
-   "source": "스타뉴스",
-   "publishedAt": "2027-01-01T16:31:00Z",
-   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBKTDhFMVFQUFBOY0xMTTdqSmlSNGx1TFA5WVdZNEhXZm9BVkxVdUJlSlgtVXgtOFJWVm1jR0FYZFRiVzhqV3c4TVVLdmlVNGVPdjY5akZCaGNKM1FYSVdncG5oQ1hDNlNGVWEyQ1VtX2ZZclotc0E?oc=5",
-   "summary": "",
-   "image": "https://image.starnewskorea.com/i/og169/21/2027/01/2027010200542916984_1.jpg"
-  },
-  {
-   "id": "news-63609b30d3",
-   "sport": "world",
-   "type": "news",
-   "title": "NC, 'MLB 올스타 탄생' 발판 된다?…'1R 출신' 우드포드 한국행에 美 매체도 주목→\"선발 투수로 장기간 기회 얻을 것\"",
-   "source": "www.xportsnews.com",
-   "publishedAt": "2027-01-01T16:28:23Z",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE13QkdKTFJua1dkLVNDVUNQWGdDMzViZVpOU3dKQ3B4SU83MFVQbDFEWGZhMlFsdFp5U0FMMklJcjk5VHlTOXpEMzJ6R2dtOVdTSGt3Wg?oc=5",
-   "summary": "",
-   "image": ""
+   "image": "https://cdn.fourfourtwo.co.kr/news/thumbnail/202701/103184_284818_3155_v150.jpg"
   }
  ]
 }
