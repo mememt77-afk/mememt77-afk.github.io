@@ -3174,9 +3174,11 @@ function liveWatchIntervalMs() {
   const onLiveView = r.name === 'home' || r.name === 'schedule' || r.name === 'match';
   return (onLiveView && liveWatchHasLive()) ? LIVE_WATCH.liveIntervalMs : LIVE_WATCH.quietIntervalMs;
 }
-function scheduleLiveWatch() {
+function scheduleLiveWatch(delayMs) {
   if (LIVE_WATCH.timer) clearTimeout(LIVE_WATCH.timer);
   LIVE_WATCH.intervalMs = liveWatchIntervalMs();
+  // v3.3.38 — 요청 시작 간격 기준 5초: 직전 요청·처리에 걸린 시간을 빼고 다음 대기를 잡는다(5초 + 응답 2초 = 7초 밀림 방지)
+  const delay = typeof delayMs === 'number' ? Math.max(500, Math.min(delayMs, LIVE_WATCH.intervalMs)) : LIVE_WATCH.intervalMs;
   LIVE_WATCH.timer = setTimeout(async () => {
     LIVE_WATCH.timer = 0;
     if (document.hidden || document.visibilityState !== 'visible') {
@@ -3189,8 +3191,10 @@ function scheduleLiveWatch() {
       LIVE_WATCH.lastCheckAt = Date.now();
       try { await loadLiveMatches(true, { silent: true }); } catch (err) { /* 다음 주기에 재시도 */ }
     }
-    scheduleLiveWatch();
-  }, LIVE_WATCH.intervalMs);
+    const since = LIVE_WATCH.lastCheckAt ? (Date.now() - LIVE_WATCH.lastCheckAt) : LIVE_WATCH.intervalMs;
+    const next = (LIVE_WATCH.intervalMs === LIVE_WATCH.quietIntervalMs) ? LIVE_WATCH.intervalMs : Math.max(500, LIVE_WATCH.intervalMs - since);
+    scheduleLiveWatch(next);
+  }, delay);
 }
 function startLiveWatch() {
   if (!LIVE_WATCH.visBound && typeof document !== 'undefined') {
