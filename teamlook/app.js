@@ -42,7 +42,7 @@ import {
 // v3.3.37 — 실시간 팝업 본문 정리(Worker v2.6.4 와 같은 규칙): 구간 종료는 방금 끝난 그 구간 점수 1개만 · 경기 종료는 최종 점수 + 누구 승(축구 무승부)만 · 앞선 쿼터·세트 나열 제거
 // v3.3.38 — Workers Paid 초실시간: 진행 중 경기 폴링 10초→5초(비진행·백그라운드 유지) · 홈 배구 진행 카드의 회색 '세트 N : M' 알약 제거(큰 숫자=현재 세트 점수 · 배지=현재 세트 번호 · 상세·종료 카드 세트 표시 유지) · Worker v2.7.0
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
-const APP_VERSION = '3.3.42';
+const APP_VERSION = '3.3.43';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -3800,7 +3800,8 @@ function footballClockBadge(m, snap) {
   const min = parseInt(String((snap && snap.clock) || ''), 10);
   return Number.isFinite(min) ? `${min}'` : 'LIVE';
 }
-// v3.3.42 — 배구 홈 카드 세트 승수: 텍스트('세트 1 : 1') 대신 팀 엠블럼 안쪽(가운데 방향)에 빨간 점(●)을 딴 세트 수만큼 나란히
+// v3.3.42 — 배구 홈 카드 세트 승수: 텍스트('세트 1 : 1') 대신 빨간 점(●)을 딴 세트 수만큼 나란히
+// v3.3.43 — 점을 엠블럼 위에서 떼어 팀명 열 맨 위 일반 흐름으로 옮김(엠블럼·팀명·순위 겹침 0) · 점 0개인 쪽도 빈 자리만 둬 양 팀 높이 유지
 //   · 진행 중 = live.anchorScore(세트 승수) · 종료 = result.score(세트 승수)
 function vbSetsOf(m) {
   if (!m || m.sport !== 'volleyball') return { home: 0, away: 0 };
@@ -3817,7 +3818,7 @@ function vbSetDotsHtml(m, side) {
   if (st !== 'live' && st !== 'finished') return '';
   const sets = vbSetsOf(m);
   const n = side === 'away' ? sets.away : sets.home;
-  if (!n) return '';
+  if (!n) return `<span class="vb-dots ${side} is-empty" data-testid="vb-dots-${side}-${esc(m.id)}" data-side="${side}" data-count="0" aria-hidden="true"></span>`;
   const show = Math.min(n, 4);
   const team = (TEAMS[side === 'away' ? m.awayId : m.homeId] || {}).short || '';
   let dots = '';
@@ -4212,9 +4213,9 @@ function feedCardHtml(m) {
     <div class="feed-top"><span class="feed-top-left">${bell}${interest ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
-      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}${vbSetDotsHtml(m, 'home')}</span><div class="feed-team-txt"><strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
+      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt">${vbSetDotsHtml(m, 'home')}<strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
-      <div class="feed-team away"><div class="feed-team-txt"><strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}${vbSetDotsHtml(m, 'away')}</span></div>
+      <div class="feed-team away"><div class="feed-team-txt">${vbSetDotsHtml(m, 'away')}<strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
     </a>
     <div class="feed-foot">${foot}</div>
   </article>`;

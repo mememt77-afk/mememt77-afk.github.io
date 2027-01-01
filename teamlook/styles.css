@@ -4423,12 +4423,11 @@ html[data-theme="light"] .lb-court-frame { box-shadow: 0 10px 22px rgba(13, 28, 
 .lb-record-card.is-empty .lb-record-empty { padding: 12px 2px 4px; font-size: calc(12px * var(--fs, 1)); color: var(--sub); }
 .lb-record-empty { margin: 0; }
 
-/* 5) 홈 카드 배구 세트 승수 (v3.3.42) — 팀 엠블럼 안쪽(가운데 방향)에 빨간 점(●)을 딴 세트 수만큼 나란히 (텍스트 표기 없음) */
-.feed-emblem { position: relative; }
-.vb-dots { position: absolute; top: 0; z-index: 2; display: inline-flex; align-items: center; gap: 3px; pointer-events: none; }
-.vb-dots.home { right: -3px; }
-.vb-dots.away { left: -3px; }
-.vb-dot { display: block; flex: 0 0 auto; width: 6.5px; height: 6.5px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 1.4px var(--card); }
+/* 5) 홈 카드 배구 세트 승수 (v3.3.43) — 팀명 열 맨 위 일반 흐름에 빨간 점(●)을 딴 세트 수만큼 나란히 (엠블럼·팀명·순위와 겹침 0 · 텍스트 표기 없음) */
+.feed-team-txt .vb-dots { display: inline-flex; align-items: center; gap: 3px; height: 7px; margin-bottom: 1px; line-height: 0; pointer-events: none; }
+.feed-team-txt .vb-dots.home { align-self: flex-start; }
+.feed-team-txt .vb-dots.away { align-self: flex-end; }
+.vb-dot { display: block; flex: 0 0 auto; width: 6.5px; height: 6.5px; border-radius: 50%; background: #E5484D; }
 html[data-theme="dark"] .vb-dot { background: #FF6259; }
 
 /* 6) 모션 최소화 설정 존중 */
