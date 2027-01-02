@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.53';
+} from './data_source.js?v=3.3.54';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.53';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.54';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -44,8 +44,8 @@ import {
 // v3.3.38 — 화면 복귀 즉시 새로고침(visibilitychange·pageshow·focus · 1초 throttle): 5초 타이머를 기다리지 않고 live_matches.json(cache:no-store)과 열린 경기 상세를 바로 재조회 · 늦게 도착한 옛 응답은 요청 순서 가드로 폐기 · 진행 중 상세 TTL 60→10초
 // v3.3.50 — 경기 중 부상 배지 구분: 교체 아웃까지 됐으면 '부상 교체'(빨강), 부상만 났으면 '부상 발생'(주황) (전 종목)
 // v3.3.52 — 간단 보기 시간·점수 카드 정중앙 정렬 + '상세 ON/OFF' 필 토글 스위치
-// v3.3.53 — 코트 라이트업(득점 팀 테두리 1.5초) · 연속 득점 핫 배지 · 경기 흐름 파도 그래프
-const APP_VERSION = '3.3.53';
+// v3.3.54 — 코트 라이트업(득점 팀 테두리 1.5초) 유지 · 연속 득점 핫 배지 · 경기 흐름 파도 그래프 제거
+const APP_VERSION = '3.3.54';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -10492,19 +10492,14 @@ if (typeof window !== 'undefined') {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// v3.3.53 — 실시간 몰입 업그레이드 3종 (0원 실제 데이터만 · 가짜 좌표·추정치 0 · 이모지 0)
-//   ① 득점 팀 코트 테두리 라이트업: 실제 점수 변동(lbPlanPlay 의 'score' 델타) 때만,
+// v3.3.54 — 득점 팀 코트 테두리 라이트업만 유지 (v3.3.53 의 연속 득점 핫 배지 · 경기 흐름 파도 그래프 2종 제거)
+//   득점 팀 코트 테두리 라이트업: 실제 점수 변동(lbPlanPlay 의 'score' 델타) 때만,
 //      득점 팀 방향(홈=왼쪽 · 원정=오른쪽) 테두리가 팀 컬러(없으면 홈 청록/파랑 · 원정 코랄/레드)로 1.5초 발광 후 페이드
 //      · 첫 진입(!mem.sig) 에서는 절대 발동하지 않는다 (v3.3.47 기준선 규칙)
-//   ② 연속 득점 · 핫 배지: 실제 /detail scoringLog 만으로 계산 — 조건 충족 시에만 코트 상단 중앙 앰버 골드 필
-//      · 농구 6점 이상 연속 / 배구 3연속 이상 / 하키 2연속 골 / 축구 2연속 골 · 상대 득점 시 즉시 해제 · 3D 연출 중 숨김
-//   ③ 경기 흐름 파도 그래프: scoringLog 의 시간대별 누적 점수 차(홈=+위 · 원정=-아래) SVG 영역 곡선
-//      · scoringLog 가 없으면 카드 자체를 그리지 않는다(빈 영역 0) · 종료 경기도 동일
 // ═════════════════════════════════════════════════════════════════════════════
 const LB_GLOW_MS = 1500;
 const LB_GLOW_FALLBACK = { home: [69, 211, 194], away: [255, 122, 99] };
 const LB_GLOW = { plays: 0, last: null, skippedReduced: 0 };
-const LB_FLOW = { W: 320, H: 64, PAD: 9 };
 function lbHexRgb(hex) {
   const h = String(hex == null ? '' : hex).trim().replace('#', '');
   if (/^[0-9a-fA-F]{3}$/.test(h)) return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
@@ -10524,317 +10519,6 @@ function lbTeamGlowColor(m, side) {
     if (lum >= 0.16 && lum <= 0.82 && sat >= 0.25) return rgb;
   }
   return (LB_GLOW_FALLBACK[side] || LB_GLOW_FALLBACK.home).slice();
-}
-function lbLogOf(m, d) {
-  const det = d === undefined ? detailOf(m && m.id) : d;
-  return det && Array.isArray(det.scoringLog) ? det.scoringLog.filter((r) => r && typeof r === 'object') : [];
-}
-
-// ② 연속 득점 · 핫 배지 — 실제 scoringLog 만 (추정 0)
-function lbHotOf(m, d) {
-  if (!m || !m.real || effectiveStatus(m) !== 'live') return null;
-  const sport = m.sport;
-  const log = lbLogOf(m, d);
-  if (!log.length) return null;
-  const shortOf = (side) => { const t = TEAMS[side === 'home' ? m.homeId : m.awayId] || {}; return t.short || t.name || (side === 'home' ? '홈' : '원정'); };
-  if (sport === 'basketball' || sport === 'hockey' || sport === 'volleyball') {
-    let runSide = '';
-    let count = 0;
-    let pts = 0;
-    for (let i = log.length - 1; i >= 0; i -= 1) {
-      const r = log[i];
-      let side = '';
-      let val = 0;
-      if (r.h === 1 || r.h === true || r.h === '1') side = 'home';
-      else if (r.h === 0 || r.h === false || r.h === '0') side = 'away';
-      else if (r.s === 'home' || r.s === 'away') side = r.s;
-      if (!side) continue;
-      if (sport === 'basketball' || sport === 'volleyball') {
-        const c = Number(r.c);
-        if (!Number.isFinite(c) || c <= 0) continue; // 부상·교체 등 비득점 줄은 건너뛴다
-        val = c;
-      } else {
-        const hs = r.hs == null ? NaN : Number(r.hs);
-        const as = r.as == null ? NaN : Number(r.as);
-        if (!Number.isFinite(hs) || !Number.isFinite(as)) continue;
-        val = 1;
-      }
-      if (!runSide) runSide = side;
-      if (side !== runSide) break;
-      count += 1;
-      pts += val;
-    }
-    if (sport === 'basketball' && pts >= 6) return { side: runSide, kind: 'run', run: pts, text: `${pts}-0 연속 득점 · ${shortOf(runSide)}` };
-    if (sport === 'hockey' && count >= 2) return { side: runSide, kind: 'run', run: count, text: `${count}연속 골 · ${shortOf(runSide)}` };
-    if (sport === 'volleyball' && pts >= 3) return { side: runSide, kind: 'run', run: pts, text: `${pts}연속 득점` };
-    return null;
-  }
-  if (sport === 'football') {
-    let runSide = '';
-    let count = 0;
-    for (let i = log.length - 1; i >= 0; i -= 1) {
-      const r = log[i];
-      const k = String(r.k || '');
-      if (k !== 'goal' && k !== 'og') continue; // 실제 골만
-      const side = r.s === 'home' ? 'home' : r.s === 'away' ? 'away' : '';
-      if (!side) continue;
-      if (!runSide) runSide = side;
-      if (side !== runSide) break;
-      count += 1;
-    }
-    if (count >= 2) return { side: runSide, kind: 'run', run: count, text: `${count}연속 골 · ${shortOf(runSide)}` };
-  }
-  return null;
-}
-function lbHotBadgeHtml(m) {
-  const hot = lbHotOf(m);
-  if (!hot) return '';
-  return `<span class="lb-hot" data-testid="lb-hot" data-side="${esc(hot.side)}" data-kind="${esc(hot.kind)}" data-run="${esc(String(hot.run))}" role="status">${esc(hot.text)}</span>`;
-}
-
-// ③ 경기 흐름 — scoringLog 의 실제 득점 이벤트만 시간축에 놓고 누적 점수 차(홈 - 원정)를 만든다
-function lbFbMinuteOf(t) {
-  const s = String(t == null ? '' : t).trim();
-  if (!s) return null;
-  let mm = /^(\d+)\s*분$/.exec(s);
-  if (mm) return Number(mm[1]);
-  mm = /^전반\s*추가\s*(\d+)\s*분$/.exec(s);
-  if (mm) return 45 + Number(mm[1]);
-  mm = /^후반\s*추가\s*(\d+)\s*분$/.exec(s);
-  if (mm) return 90 + Number(mm[1]);
-  return null;
-}
-function lbBkPeriodIdx(p) {
-  const u = String(p == null ? '' : p).trim().toUpperCase();
-  let mm = /^Q(\d+)$/.exec(u);
-  if (mm) return Number(mm[1]) - 1;
-  mm = /^(\d+)Q$/.exec(u);
-  if (mm) return Number(mm[1]) - 1;
-  if (/^(OT|EQ|연장)/.test(u)) {
-    const n = Number((/(\d+)/.exec(u) || [])[1]) || 1;
-    return 4 + n - 1;
-  }
-  return -1;
-}
-function lbHkyPeriodIdx(p) {
-  const s = String(p == null ? '' : p).trim();
-  let mm = /^(\d+)\s*피리어드$/.exec(s);
-  if (mm) return Number(mm[1]) - 1;
-  mm = /^(\d+)P$/i.exec(s);
-  if (mm) return Number(mm[1]) - 1;
-  if (/연장|OT/i.test(s)) return 3;
-  return -1;
-}
-function lbVbSetIdx(p) {
-  const mm = /^(\d+)\s*세트$/.exec(String(p == null ? '' : p).trim());
-  return mm ? Number(mm[1]) - 1 : -1;
-}
-function lbFlowOf(m, d) {
-  if (!m || !m.real) return null;
-  const st = effectiveStatus(m);
-  if (st !== 'live' && st !== 'finished') return null;
-  const sport = m.sport;
-  const log = lbLogOf(m, d);
-  if (!log.length) return null;
-  let labels = [];
-  const pts = [];
-  if (sport === 'basketball') {
-    labels = ['1Q', '2Q', '3Q', '4Q'];
-    let lastH = 0;
-    let lastA = 0;
-    let maxR = 0;
-    const evs = [];
-    for (const r of log) {
-      const hs = r.hs == null ? NaN : Number(r.hs);
-      const as = r.as == null ? NaN : Number(r.as);
-      if (!Number.isFinite(hs) || !Number.isFinite(as)) continue;
-      if (hs === lastH && as === lastA) continue;
-      if (hs < lastH || as < lastA) continue;
-      const pi = lbBkPeriodIdx(r.p);
-      if (pi < 0) continue;
-      const rem = Number(r.r);
-      evs.push({ pi, rem: Number.isFinite(rem) ? rem : null, d: hs - as });
-      lastH = hs; lastA = as;
-      if (pi < 4 && Number.isFinite(rem)) maxR = Math.max(maxR, rem);
-    }
-    if (!evs.length) return null;
-    const maxPi = Math.max.apply(null, evs.map((e) => e.pi));
-    while (labels.length < maxPi + 1) labels.push(labels.length === 4 ? '연장' : `연장${labels.length - 3}`);
-    const n = labels.length;
-    const qlen = maxR > 620 ? 720 : 600; // NBA 12분 · KBL/WKBL 10분 (남은 초 최댓값으로 판별)
-    for (const e of evs) {
-      const len = e.pi >= 4 ? 300 : qlen;
-      const frac = e.rem == null ? 0.5 : lbClamp((len - e.rem) / len, 0, 1);
-      pts.push({ x: lbClamp((e.pi + frac) / n, 0, 1), d: e.d });
-    }
-  } else if (sport === 'hockey') {
-    labels = ['1P', '2P', '3P'];
-    let lastH = 0;
-    let lastA = 0;
-    const evs = [];
-    for (const r of log) {
-      const hs = r.hs == null ? NaN : Number(r.hs);
-      const as = r.as == null ? NaN : Number(r.as);
-      if (!Number.isFinite(hs) || !Number.isFinite(as)) continue;
-      if (hs === lastH && as === lastA) continue;
-      if (hs < lastH || as < lastA) continue;
-      const pi = lbHkyPeriodIdx(r.p);
-      if (pi < 0) continue;
-      const el = Number(r.r);
-      evs.push({ pi, el: Number.isFinite(el) ? el : null, d: hs - as });
-      lastH = hs; lastA = as;
-    }
-    if (!evs.length) return null;
-    const maxPi = Math.max.apply(null, evs.map((e) => e.pi));
-    while (labels.length < maxPi + 1) labels.push(labels.length === 3 ? '연장' : `연장${labels.length - 2}`);
-    const n = labels.length;
-    for (const e of evs) {
-      const len = e.pi >= 3 ? 300 : 1200; // NHL 정규 20분 피리어드 · 연장 5분
-      const frac = e.el == null ? 0.5 : lbClamp(e.el / len, 0, 1);
-      pts.push({ x: lbClamp((e.pi + frac) / n, 0, 1), d: e.d });
-    }
-  } else if (sport === 'football') {
-    labels = ['전반', '후반'];
-    let maxMin = 0;
-    const evs = [];
-    for (const r of log) {
-      const k = String(r.k || '');
-      if (k !== 'goal' && k !== 'og') continue;
-      const hs = r.hs == null ? NaN : Number(r.hs);
-      const as = r.as == null ? NaN : Number(r.as);
-      if (!Number.isFinite(hs) || !Number.isFinite(as)) continue;
-      const min = lbFbMinuteOf(r.t);
-      if (min == null) continue;
-      evs.push({ min, d: hs - as });
-      maxMin = Math.max(maxMin, min);
-    }
-    if (!evs.length) return null;
-    const total = Math.max(90, maxMin);
-    for (const e of evs) pts.push({ x: lbClamp(e.min / total, 0, 1), d: e.d });
-  } else if (sport === 'volleyball') {
-    labels = ['1세트', '2세트', '3세트', '4세트', '5세트'];
-    let lastH = 0;
-    let lastA = 0;
-    const evs = [];
-    const perSet = {};
-    for (const r of log) {
-      const hs = r.hs == null ? NaN : Number(r.hs);
-      const as = r.as == null ? NaN : Number(r.as);
-      if (!Number.isFinite(hs) || !Number.isFinite(as)) continue;
-      if (hs === lastH && as === lastA) continue;
-      if (hs < lastH || as < lastA) continue;
-      const pi = lbVbSetIdx(r.p);
-      if (pi < 0) continue;
-      perSet[pi] = (perSet[pi] || 0) + 1;
-      evs.push({ pi, seq: perSet[pi], d: hs - as });
-      lastH = hs; lastA = as;
-    }
-    if (!evs.length) return null;
-    const maxPi = Math.max.apply(null, evs.map((e) => e.pi));
-    while (labels.length < maxPi + 1) labels.push(`${labels.length + 1}세트`);
-    const n = labels.length;
-    for (const e of evs) {
-      const cnt = Math.max(perSet[e.pi] || 1, 1);
-      pts.push({ x: lbClamp((e.pi + e.seq / (cnt + 1)) / n, 0, 1), d: e.d });
-    }
-  } else {
-    return null;
-  }
-  if (!pts.length) return null;
-  // 같은 시간 좌표는 마지막 값만 · 시작(0:0) 고정 · 종료 경기는 마지막 점수 차를 경기 끝(x=1)까지 잇는다
-  const clean = [];
-  for (const p of pts) {
-    if (clean.length && Math.abs(clean[clean.length - 1].x - p.x) < 0.0005) clean[clean.length - 1] = p;
-    else clean.push(p);
-  }
-  if (clean[0].x > 0.004) clean.unshift({ x: 0, d: 0 });
-  else clean[0] = { x: 0, d: clean[0].d };
-  if (st === 'finished' && clean[clean.length - 1].x < 1) clean.push({ x: 1, d: clean[clean.length - 1].d });
-  let maxAbs = 1;
-  for (const p of clean) maxAbs = Math.max(maxAbs, Math.abs(p.d));
-  return { sport, status: st, labels, pts: clean, maxAbs };
-}
-function lbFlowCurve(coords) {
-  if (!coords.length) return '';
-  if (coords.length === 1) return `M ${coords[0][0].toFixed(2)} ${coords[0][1].toFixed(2)}`;
-  // 단조 3차 에르미트(모노톤)：점 사이 구간에서 곡선이 두 점 값 사이를 벗어나지 않는다(없는 리드·추정 0)
-  const n = coords.length;
-  const slopes = [];
-  for (let i = 0; i < n - 1; i += 1) {
-    const dx = coords[i + 1][0] - coords[i][0];
-    slopes.push(dx > 0 ? (coords[i + 1][1] - coords[i][1]) / dx : 0);
-  }
-  const tan = new Array(n);
-  tan[0] = slopes[0];
-  tan[n - 1] = slopes[n - 2];
-  for (let i = 1; i < n - 1; i += 1) {
-    const a = slopes[i - 1];
-    const b = slopes[i];
-    tan[i] = a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-  }
-  let d = `M ${coords[0][0].toFixed(2)} ${coords[0][1].toFixed(2)}`;
-  for (let i = 0; i < n - 1; i += 1) {
-    const p1 = coords[i];
-    const p2 = coords[i + 1];
-    const dx = p2[0] - p1[0];
-    const c1x = p1[0] + dx / 3;
-    const c2x = p2[0] - dx / 3;
-    const c1y = p1[1] + (tan[i] * dx) / 3;
-    const c2y = p2[1] - (tan[i + 1] * dx) / 3;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
-  }
-  return d;
-}
-function lbFlowHtml(m) {
-  const f = lbFlowOf(m);
-  if (!f) return '';
-  const W = LB_FLOW.W;
-  const H = LB_FLOW.H;
-  const PAD = LB_FLOW.PAD;
-  const cy = H / 2;
-  const amp = cy - PAD;
-  const coords = f.pts.map((p) => [p.x * W, cy - (p.d / f.maxAbs) * amp]);
-  const line = lbFlowCurve(coords);
-  const first = coords[0];
-  const last = coords[coords.length - 1];
-  const area = `${line} L ${last[0].toFixed(2)} ${cy} L ${first[0].toFixed(2)} ${cy} Z`;
-  const segs = f.labels.length;
-  const grid = f.labels.slice(1).map((_, i) => {
-    const gx = (((i + 1) / segs) * W).toFixed(1);
-    return `<line class="lb-flow-gridline" x1="${gx}" y1="0" x2="${gx}" y2="${H}"/>`;
-  }).join('');
-  const ticks = f.labels.map((l) => `<span class="lb-flow-tick">${esc(l)}</span>`).join('');
-  const lastD = f.pts[f.pts.length - 1].d;
-  const dotCls = lastD > 0 ? 'home' : lastD < 0 ? 'away' : 'even';
-  return `<section class="lb-flow" data-testid="lb-flow" data-sport="${esc(m.sport)}" data-status="${esc(f.status)}" data-points="${f.pts.length}" data-labels="${esc(f.labels.join(','))}" data-diff="${esc(String(lastD))}" data-max-abs="${f.maxAbs}">
-    <div class="lb-flow-head"><h3 class="lb-flow-title">경기 흐름</h3></div>
-    <div class="lb-flow-plot">
-      <svg class="lb-flow-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-testid="lb-flow-svg">
-        <defs>
-          <linearGradient id="lbFlowHomeLine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" class="lb-fl-h1"/><stop offset="1" class="lb-fl-h2"/></linearGradient>
-          <linearGradient id="lbFlowAwayLine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" class="lb-fl-a1"/><stop offset="1" class="lb-fl-a2"/></linearGradient>
-          <linearGradient id="lbFlowHomeFill" gradientUnits="userSpaceOnUse" x1="0" y1="${PAD}" x2="0" y2="${cy}"><stop offset="0" class="lb-fl-hf1"/><stop offset="1" class="lb-fl-hf0"/></linearGradient>
-          <linearGradient id="lbFlowAwayFill" gradientUnits="userSpaceOnUse" x1="0" y1="${cy}" x2="0" y2="${H - PAD}"><stop offset="0" class="lb-fl-af0"/><stop offset="1" class="lb-fl-af1"/></linearGradient>
-          <clipPath id="lbFlowClipTop"><rect x="0" y="0" width="${W}" height="${cy}"/></clipPath>
-          <clipPath id="lbFlowClipBottom"><rect x="0" y="${cy}" width="${W}" height="${H - cy}"/></clipPath>
-        </defs>
-        <g class="lb-flow-grid">${grid}</g>
-        <line class="lb-flow-zero" x1="0" y1="${cy}" x2="${W}" y2="${cy}"/>
-        <g clip-path="url(#lbFlowClipTop)">
-          <path class="lb-flow-area home" d="${area}" fill="url(#lbFlowHomeFill)"/>
-          <path class="lb-flow-halo home" d="${line}" fill="none" stroke="url(#lbFlowHomeLine)"/>
-          <path class="lb-flow-line home" d="${line}" fill="none" stroke="url(#lbFlowHomeLine)"/>
-        </g>
-        <g clip-path="url(#lbFlowClipBottom)">
-          <path class="lb-flow-area away" d="${area}" fill="url(#lbFlowAwayFill)"/>
-          <path class="lb-flow-halo away" d="${line}" fill="none" stroke="url(#lbFlowAwayLine)"/>
-          <path class="lb-flow-line away" d="${line}" fill="none" stroke="url(#lbFlowAwayLine)"/>
-        </g>
-        <circle class="lb-flow-dot ${dotCls}" cx="${last[0].toFixed(2)}" cy="${last[1].toFixed(2)}" r="3"/>
-      </svg>
-      <div class="lb-flow-ticks" aria-hidden="true">${ticks}</div>
-    </div>
-  </section>`;
 }
 // ① 코트 테두리 라이트업 재생 — mountLiveBoard 에서만 호출(첫 진입·종료 경기 호출 0)
 function lbGlowPlay(m, root, side, ms) {
@@ -10876,11 +10560,9 @@ function liveBoardHtml(m, sim) {
     <div class="lb-stage" data-sport="${esc(m.sport)}">
       ${lbCourtHtml(m)}
       ${lbCourtCardsHtml(m)}
-      ${lbHotBadgeHtml(m)}
       ${glowSide ? `<i class="lb-court-glow" data-testid="lb-court-glow" data-side="${esc(glowSide)}" aria-hidden="true"></i>` : ''}
       <span class="lb-badge" data-role="lb-badge" aria-hidden="true"></span>
     </div>
-    ${lbFlowHtml(m)}
     ${lbScoreBarHtml(m, sim, info.sc, badgeTxt, plan)}
     ${live ? '' : `<p class="lb-fin-meta" data-testid="finished-meta">${esc(metaParts.join(' · '))}</p>`}
   </section>`;
@@ -18196,11 +17878,9 @@ window.__teamlook = {
   liveInjuryTagProbe: (row) => liveInjuryTag(row),
   // v3.3.48 — 실시간 영역 오버레이(축구 점유율 · 하키 유효슈팅/페이스오프) 검증용
   territoryInfo: (id) => { const mm = MATCH_MAP[id] || null; const mo = mm ? lbMomentumOf(mm) : null; return mo ? { pct: mo.pct, ht: mo.ht, at: mo.at, label: mo.label, src: mo.src, moves: LB_TERR_MEM[id] ? LB_TERR_MEM[id].moves || 0 : 0 } : null; },
-  // v3.3.53 — 득점 팀 코트 라이트업 · 연속 득점 핫 배지 · 경기 흐름 파도 그래프 검증용
+  // v3.3.53 — 득점 팀 코트 테두리 라이트업 검증용 (v3.3.54 — 핫 배지·경기 흐름 제거)
   glowInfo: () => ({ plays: LB_GLOW.plays, last: LB_GLOW.last, skippedReduced: LB_GLOW.skippedReduced, ms: LB_GLOW_MS }),
   glowColorProbe: (mOrId, side) => { const mm = typeof mOrId === 'string' ? MATCH_MAP[mOrId] || null : mOrId; return mm ? lbTeamGlowColor(mm, side === 'away' ? 'away' : 'home').join(',') : null; },
-  hotProbe: (m, d) => lbHotOf(m, d),
-  flowProbe: (m, d) => { const f = lbFlowOf(m, d); return f ? { sport: f.sport, status: f.status, labels: f.labels, maxAbs: f.maxAbs, pts: f.pts } : null; },
   // v3.3.39 — 성우 구간별 클립 매핑 검증용 (순수 함수 · 재생 없음)
   voiceClipProbe: (ev) => voiceClipForEvent(ev),
   voiceClipUrlProbe: (id, clip) => voiceClipUrl(id, clip),
