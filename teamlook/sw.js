@@ -42,7 +42,8 @@
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 vs 브리즈번 1경기 전용) · 이 경기 선수명 표시 정규화 (캐시 버전 갱신)
 // v3.3.56 — 시드니 프리뷰: 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 교체(1경기 전용) (캐시 버전 갱신)
 // v3.3.58 — 프리뷰 전 종목 자동 연동(V2 실제 분석) · 진행 중 WKBL 라인업 복구 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.58';
+// v3.3.59 — 54개 감사 일괄 수정 + 성우 알림음 3종 제거(벨소리 6종) · 프리뷰 예상 점수 구간 단어 (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.59';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -82,60 +83,6 @@ const PRECACHE = [
   './icons/apple-touch-icon.png',
   './fonts/PretendardVariable.woff2',
   './sounds/goal-fanfare.mp3',
-  './sounds/caster_goal.mp3',
-  './sounds/caster_period.mp3',
-  './sounds/caster_set.mp3',
-  './sounds/caster_event.mp3',
-  './sounds/caster_start.mp3',
-  './sounds/caster_finish.mp3',
-  './sounds/caster_q1_end.mp3',
-  './sounds/caster_ht.mp3',
-  './sounds/caster_q3_end.mp3',
-  './sounds/caster_ot.mp3',
-  './sounds/caster_s1_end.mp3',
-  './sounds/caster_s2_end.mp3',
-  './sounds/caster_s3_end.mp3',
-  './sounds/caster_s4_end.mp3',
-  './sounds/caster_s5_start.mp3',
-  './sounds/caster_p1_end.mp3',
-  './sounds/caster_p2_end.mp3',
-  './sounds/caster_p3_end.mp3',
-  './sounds/announcer_goal.mp3',
-  './sounds/announcer_period.mp3',
-  './sounds/announcer_set.mp3',
-  './sounds/announcer_event.mp3',
-  './sounds/announcer_start.mp3',
-  './sounds/announcer_finish.mp3',
-  './sounds/announcer_q1_end.mp3',
-  './sounds/announcer_ht.mp3',
-  './sounds/announcer_q3_end.mp3',
-  './sounds/announcer_ot.mp3',
-  './sounds/announcer_s1_end.mp3',
-  './sounds/announcer_s2_end.mp3',
-  './sounds/announcer_s3_end.mp3',
-  './sounds/announcer_s4_end.mp3',
-  './sounds/announcer_s5_start.mp3',
-  './sounds/announcer_p1_end.mp3',
-  './sounds/announcer_p2_end.mp3',
-  './sounds/announcer_p3_end.mp3',
-  './sounds/uncle_goal.mp3',
-  './sounds/uncle_period.mp3',
-  './sounds/uncle_set.mp3',
-  './sounds/uncle_event.mp3',
-  './sounds/uncle_start.mp3',
-  './sounds/uncle_finish.mp3',
-  './sounds/uncle_q1_end.mp3',
-  './sounds/uncle_ht.mp3',
-  './sounds/uncle_q3_end.mp3',
-  './sounds/uncle_ot.mp3',
-  './sounds/uncle_s1_end.mp3',
-  './sounds/uncle_s2_end.mp3',
-  './sounds/uncle_s3_end.mp3',
-  './sounds/uncle_s4_end.mp3',
-  './sounds/uncle_s5_start.mp3',
-  './sounds/uncle_p1_end.mp3',
-  './sounds/uncle_p2_end.mp3',
-  './sounds/uncle_p3_end.mp3',
 ];
 
 const SCOPE_PATH = new URL(self.registration.scope).pathname;

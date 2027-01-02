@@ -821,7 +821,7 @@ body[data-view="match"] .tabbar, body[data-view="search"] .tabbar { display: non
 .bar-half.home { justify-content: flex-end; }
 .bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s linear; }
 .bar-half.home .bar-fill { background: var(--navy); }
-.bar-half.away .bar-fill { background: #B0B9C5; }
+.bar-half.away .bar-fill { background: #E5484D; }
 .lineup-wrap { padding: 14px 16px 20px; }
 
 .room-foot { position: sticky; bottom: 0; z-index: 20; background: var(--card); border-top: 1px solid var(--line); }
@@ -1672,7 +1672,7 @@ body.sheet-open .view { overflow: hidden !important; }
 .sched-count-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .filter-reset { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; }
 .filter-reset.is-dirty { color: var(--navy); border-color: #CBD7E8; background: var(--navy-tint); }
-.filter-reset:disabled { opacity: 0.45; }
+.filter-reset:disabled { opacity: 1; color: var(--sub); background: var(--soft); border-color: var(--line); }
 
 /* 순위표 — 머리글 겹침·팀명 잘림·행 클릭 */
 .st-row.st-click { cursor: pointer; }
@@ -2153,7 +2153,7 @@ html[data-theme="dark"] .stand-table .st-row.st-head { background: var(--st-head
 /* 3) 팀 — 왼쪽 정렬 (로고·팀명 여백 통일) */
 .stand-table .st-cell.team,
 .stand-table .st-head .st-cell.team { justify-content: flex-start; text-align: left; gap: 6px; padding-left: 8px; padding-right: 6px; }
-.stand-table .st-th.team { align-items: flex-start; justify-content: center; text-align: left; padding-left: 8px; padding-right: 6px; }
+.stand-table .st-th.team { align-items: center; justify-content: center; text-align: left; padding-left: 8px; padding-right: 6px; }
 
 /* 4) 숫자 열 — 머리글·값 모두 칸 가운데 한 축 · 좌우 패딩 2px 균일 · 고정폭 숫자 */
 .stand-table .st-cell.num,
@@ -2345,8 +2345,8 @@ html[data-theme="dark"] .ts-rank { color: #8AB8FF; }
 /* 21) 홈 히어로 — 회원 관심 경기 배지 */
 .fd-interest { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #FFD36B; color: #3B2A00; font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
 
-/* 22) 뉴스 썸네일 — 하이라이트 배지는 좌상단, 실사 썸네일 재생 버튼은 우상단(아래쪽 유튜브 글자·길이 표시를 가리지 않게) */
-.hl-badge { top: 10px; bottom: auto; }
+/* 22) 뉴스 썸네일 — v3.3.59 하이라이트 배지는 좌하단(유튜브 썸네일 좌상단 문구를 가리지 않게), 실사 썸네일 재생 버튼은 우상단 */
+.hl-badge { top: auto; bottom: 10px; }
 .hl-card.hl-live .hl-play { top: 10px; right: 10px; bottom: auto; left: auto; }
 
 /* 23) 기본 보기 팀 칸 — 로고·이름 여백을 살짝 줄여 'IBK 기업은행' 같은 긴 이름도 104px 안에 온전히 (360px에서도 넘침 0) */
@@ -3198,7 +3198,7 @@ html[data-theme="dark"] .focus-player { background: #1A2537; }
 html[data-theme="dark"] .inj-tag.susp { background: #3A1F24; color: #FF9A9A; }
 html[data-theme="dark"] .pill-live { background: #3A1F24; color: #FF9A9A; }
 html[data-theme="dark"] .bar-half { background: #1F2C41; }
-html[data-theme="dark"] .bar-half.away .bar-fill { background: #6B7C95; }
+html[data-theme="dark"] .bar-half.away .bar-fill { background: #E5484D; }
 
 /* 5) 빨간 알림 배지 · 위험 버튼 글자 · 순위 메달 숫자 대비 */
 html[data-theme="dark"] .icon-btn .badge { color: #2A0B0B; }
@@ -3590,7 +3590,7 @@ html[data-theme="dark"] .fc-badge { background: #5B6676; color: #F4F7FB; }
 .feed-date-loading { min-height: 120px; }
 
 /* 6) 우측 하단 플로팅 ↑ 버튼(스크롤 내려갔을 때만) — 탭바 바로 위 · 작고 방해 안 되게 */
-.scroll-top-fab { position: fixed; z-index: 38; right: calc(max(0px, (100vw - var(--tl-shell-w, 520px)) / 2) + 14px); bottom: calc(var(--tl-tabbar-h, 58px) + env(safe-area-inset-bottom, 0px) + 14px); width: 38px; height: 38px; padding: 0; border-radius: 999px; border: 1px solid var(--feed-line, var(--line)); background: var(--card); color: var(--feed-ink, var(--ink)); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(16, 33, 58, 0.18); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; }
+.scroll-top-fab { position: fixed; z-index: 38; left: calc(max(0px, (100vw - var(--tl-shell-w, 520px)) / 2) + 14px); right: auto; bottom: calc(var(--tl-tabbar-h, 58px) + env(safe-area-inset-bottom, 0px) + 14px); width: 38px; height: 38px; padding: 0; border-radius: 999px; border: 1px solid var(--feed-line, var(--line)); background: var(--card); color: var(--feed-ink, var(--ink)); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(16, 33, 58, 0.18); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; }
 .scroll-top-fab.show { opacity: 0.94; transform: translateY(0); pointer-events: auto; }
 /* v3.3.28 — 플로팅 맨 위로 화살표도 더 두껍고 크게(2.6 · 20px) */
 .scroll-top-fab .ico { width: 20px; height: 20px; stroke-width: 2.6; }
@@ -4962,3 +4962,72 @@ html[data-theme="dark"] .pv-disclaimer { background: #1A2537; border-color: #2C3
 .pv-dist-fill.is-3 { background: #34D399; }
 html[data-theme="dark"] .pv-dist-exp { color: #7DD3FC; }
 html[data-theme="dark"] .pv-dist-track { background: #263147; }
+
+
+/* ============================================================================
+   v3.3.59 — 54개 감사 일괄 수정 + 알림 벨소리 개편 스타일
+   ============================================================================ */
+/* #10/#11 홈 카드 해설 시각 구분 딱지 (중앙 경기 시계와 혼동 0) */
+.feed-cast-kicker { flex: 0 0 auto; font-style: normal; font-size: min(calc(10px * var(--fs, 1)), 10.5px); font-weight: 800; line-height: 1.3; padding: 1px 5px; border-radius: 5px; background: var(--soft); color: var(--sub); white-space: nowrap; }
+.feed-cast.is-stale .feed-cast-kicker { background: var(--amber-bg); color: var(--amber); }
+
+/* #40 순위표 기본/상세 토글 · 범례를 표 위로 이동 (하단 테두리로 구분) */
+.stand-pager { grid-template-columns: 1fr auto 1fr; border-top: none; border-bottom: 1px solid var(--line); padding: 8px 12px; }
+.stand-pager .stand-mode { grid-column: 2; justify-self: center; }
+.stand-legend { border-top: none; border-bottom: 1px solid var(--line); padding: 8px 14px 10px; }
+
+/* #32 종료 상세 점수 색 — 승자 강조 / 패자 muted / 무승부 동일 */
+.lb-big.is-win { color: var(--lb-hnum); }
+.lb-big.is-lose { color: var(--muted); }
+.lb-big.is-draw { color: var(--ink); }
+
+/* #34 점유율·유효슈팅 줄다리기 원정 색 = 팀 범례 원정색(--lb-away: 라이트 #4C84F3 / 다크 #7FA8FF) */
+.lb-terr { --terr-a: 76, 132, 243; --terr-ag: linear-gradient(180deg, #E6EEFF 0%, #A9C3FF 36%, #6E99FB 76%, #4477E8 100%); }
+.lb-terr[data-sport="hockey"] { --terr-a: 76, 132, 243; --terr-ag: linear-gradient(180deg, #E6EEFF 0%, #A9C3FF 36%, #6E99FB 76%, #4477E8 100%); }
+html[data-theme="dark"] .lb-terr,
+html[data-theme="dark"] .lb-terr[data-sport="hockey"] { --terr-a: 127, 168, 255; --terr-ag: linear-gradient(180deg, #EEF4FF 0%, #C3D6FF 36%, #9AB8FF 76%, #6E95F2 100%); }
+.lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tp.away { color: #8FB0FF; }
+html[data-theme="dark"] .lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tp.away { color: #A9C3FF; }
+.lb-tug-arrow.away .lb-tug-shaft { box-shadow: inset 0 .18cqw 0 rgba(236, 244, 255, .55), inset 0 -.18cqw 0 rgba(222, 234, 255, .42); }
+
+/* #53 알림음 꺼짐 사유 텍스트 */
+.sound-off-note { margin: 6px 2px 2px; font-size: min(calc(11px * var(--fs, 1)), 11.5px); font-weight: 600; color: var(--sub); line-height: 1.4; }
+
+/* #52 권한 차단/미지원 시 비활성 스위치 */
+.set-row.is-disabled .set-text strong { color: var(--sub); }
+.set-row.is-disabled .set-text span { color: var(--muted); }
+.switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* #51 미출석 빨간 점 옆 설명 */
+.attend-dot-note { font-size: min(calc(10.5px * var(--fs, 1)), 11px); font-weight: 800; color: var(--live); letter-spacing: 0; }
+
+/* #49 검색 결과 없음 다음 행동 */
+.search-empty-card { text-align: left; }
+.search-empty-msg { margin: 0 0 10px; line-height: 1.55; }
+.search-empty-actions { display: flex; gap: 8px; margin-bottom: 6px; }
+.search-empty-card .search-empty-head { margin: 10px 0 6px; }
+
+/* v3.3.59 — 종료 경기 `프리뷰 결과 대조` 카드 (3항목 · 100%/67%/33%/불일치) */
+.pv-compare { border: 1px solid var(--line); }
+.pv-compare .card-head { align-items: center; }
+.pv-cmp-badge { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
+.pv-cmp-badge.is-full { background: #E7F7EE; color: #157347; }
+.pv-cmp-badge.is-p67 { background: #FFF4E0; color: #9A5B00; }
+.pv-cmp-badge.is-p33 { background: #FDEEE4; color: #A4491A; }
+.pv-cmp-badge.is-none { background: var(--soft); color: var(--sub); }
+html[data-theme="dark"] .pv-cmp-badge.is-full { background: #103123; color: #6EE7A8; }
+html[data-theme="dark"] .pv-cmp-badge.is-p67 { background: #3A2A0C; color: #F5C26B; }
+html[data-theme="dark"] .pv-cmp-badge.is-p33 { background: #3A2214; color: #F4A678; }
+html[data-theme="dark"] .pv-cmp-badge.is-none { background: #1B2636; color: #9FB0C6; }
+.pv-cmp-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pv-cmp-item { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "k pv res" "k ac res"; align-items: center; column-gap: 8px; row-gap: 2px; padding: 9px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.pv-cmp-k { grid-area: k; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; color: var(--ink); white-space: nowrap; }
+.pv-cmp-v { font-size: min(calc(11.5px * var(--fs, 1)), 12px); color: var(--sub); line-height: 1.35; word-break: keep-all; }
+.pv-cmp-v b { color: var(--ink); font-weight: 800; }
+.pv-cmp-v.is-pv { grid-area: pv; }
+.pv-cmp-v.is-ac { grid-area: ac; }
+.pv-cmp-res { grid-area: res; font-style: normal; font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.pv-cmp-item.is-ok .pv-cmp-res { background: #E7F7EE; color: #157347; }
+.pv-cmp-item.is-no .pv-cmp-res { background: var(--soft); color: var(--sub); }
+html[data-theme="dark"] .pv-cmp-item.is-ok .pv-cmp-res { background: #103123; color: #6EE7A8; }
+html[data-theme="dark"] .pv-cmp-item.is-no .pv-cmp-res { background: #1B2636; color: #9FB0C6; }

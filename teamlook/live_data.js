@@ -701,18 +701,22 @@ function logoUrlOf(t) {
   return '';
 }
 
+// v3.3.59 — 배구 API 리그 id(api-vbl-l151 남자부 · api-vbl-l152 여자부)를 정적 리그 칸(vleague_m · vleague_w)과 같은 id 로 통일
+//   · 일정 리그 칩·홈 리그 선택 시트에 'V리그 남자부/여자부'가 두 벌로 중복되던 문제 해결
+export const CANON_LEAGUE_ID = { 'api-vbl-l151': 'vleague_m', 'api-vbl-l152': 'vleague_w' };
 // 실데이터 레코드 1건 → { match, teams:[...], league:{id,name,sport} }
 export function buildAppMatch(r, updatedAt) {
   const sport = r.sport;
-  const leagueId = str(r.league_id) || `api-${sport}-l0`;
+  const rawLeagueId = str(r.league_id) || `api-${sport}-l0`;
+  const leagueId = CANON_LEAGUE_ID[rawLeagueId] || rawLeagueId;
   const leagueLogo = str(r.league_logo);
   // v3.2.5 — 리그명·국가명·라운드도 한글로(영문 스냅샷이면 여기서 변환)
   const country = koCountryName(r.country || r.country_raw);
-  const leagueName = koLeagueName(sport, leagueId, r.league || r.league_raw, r.league_raw || r.league, country);
+  const leagueName = koLeagueName(sport, rawLeagueId, r.league || r.league_raw, r.league_raw || r.league, country);
   const roundName = koRoundName(r.round);
   const league = { id: leagueId, name: leagueName, sport, logo: leagueLogo };
-  const homeKo = koTeam(sport, r.home || {}, leagueId);
-  const awayKo = koTeam(sport, r.away || {}, leagueId);
+  const homeKo = koTeam(sport, r.home || {}, rawLeagueId);
+  const awayKo = koTeam(sport, r.away || {}, rawLeagueId);
   const teams = [
     {
       id: r.home.id,
