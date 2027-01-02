@@ -5655,9 +5655,15 @@ function standingsTable(tabId) {
 function standingViewColumns(tbl, mode) {
   const all = tbl.columns || [];
   const byKey = Object.fromEntries(all.map((c) => [c.key, c]));
-  if (mode === 'detail') return all.map((c) => ({ ...c }));
   const keys = STANDING_BASIC_COLS[tbl.sport] || [];
-  return keys.map((k) => (k === 'wl' ? { ...(STANDING_BASIC_EXTRA.wl || { key: 'wl', label: '승-패' }) } : { ...(byKey[k] || { key: k, label: k }) }));
+  const basic = keys.map((k) => (k === 'wl' ? { ...(STANDING_BASIC_EXTRA.wl || { key: 'wl', label: '승-패' }) } : { ...(byKey[k] || { key: k, label: k }) }));
+  // v3.3.59 — 상세 보기에서도 기본 보기의 공통 열(순위·팀·경기·승·무·패·승점 등)을 앞쪽에 같은 순서로 두어
+  //   기본↔상세 전환 시 숫자 x좌표가 흔들리지 않는다 · 상세 전용 열(득점·실점·득실 등)은 뒤에 붙는다
+  if (mode === 'detail') {
+    const used = new Set(basic.map((c) => c.key));
+    return basic.concat(all.filter((c) => !used.has(c.key)).map((c) => ({ ...c })));
+  }
+  return basic;
 }
 
 // v2.8.2 — 순위표 열 폭(px): 기본·상세 공통. 순위 34 · 팀 104 는 두 보기 모두 고정(전환해도 시선 흔들림 0)
@@ -15060,7 +15066,7 @@ function previewResultCompareHtml(m, pv) {
       <em class="pv-cmp-res">${it.ok ? '일치' : '불일치'}</em>
     </li>`).join('');
   return `<section class="card pv-card pv-compare" data-testid="pv-result-compare" data-badge="${esc(cmp.badgeKey)}" data-matched="${cmp.matched}" data-total="${cmp.total}">
-    <div class="card-head"><h2>프리뷰 결과 대조</h2><span class="pv-cmp-badge is-${esc(cmp.badgeKey)}" data-testid="pv-compare-badge">${esc(cmp.badge)}</span></div>
+    <div class="card-head"><h2>프리뷰 결과 확인</h2><span class="pv-cmp-badge is-${esc(cmp.badgeKey)}" data-testid="pv-compare-badge">${esc(cmp.badge)}</span></div>
     <ul class="pv-cmp-list">${rows}</ul>
   </section>`;
 }
