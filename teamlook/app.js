@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.60';
+} from './data_source.js?v=3.3.61';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.60';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.61';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -49,8 +49,9 @@ import {
 // v3.3.59 — 54개 감사 일괄 수정(버그 14건 + V리그 중복 + UX 개선) · 성우(음성) 알림음 제거 후 벨소리 6종(더블 벨·크리스탈 차임 추가) · 프리뷰 예상 점수 구간 단어(80점대 초/중/후 · 1~2골)
 // v3.3.60 — 종료 경기 '프리뷰 결과 확인' 카드: 라벨 '실제'→'결과' · 항목명(78px)·프리뷰/결과(38px)·상태 배지(56px) 고정 그리드 정렬 · 프리뷰 '핵심 팩트'→'체크 포인트' 및 'N가지' 카운트 제거 · 프리뷰 히어로 제목 '팀룩 V2 자체 분석 엔진' · 오른쪽 'V2 엔진'
 // v3.3.58 — `프리뷰` 탭 전 종목 자동 연동: agency_info.json 의 preview(V2 실제 분석 데이터) — 축구·농구·배구·하키 · 총득점/총점/세트 수 확률 분포 3줄 막대(모든 막대 ≤ 69%) · 진행 중 WKBL 도 /detail(실시간 라인업) 수신 복구
+// v3.3.61 — 아이스하키(NHL) 프리뷰 `.5` 기준 총득점 3줄 막대(5.5/6.5/7.5골 이하) · 종료 경기 프리뷰 결과 확인 `득점 흐름` 이 `.5골 이하` 라벨도 기준선으로 읽게 수정
 // v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
-const APP_VERSION = '3.3.60';
+const APP_VERSION = '3.3.61';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2512,8 +2513,8 @@ function fireMatchPush(type, match, title, body = '') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`[팀룩 스포츠] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
-        icon: './icons/icon-192.png?v=3.3.60',
-        badge: './icons/badge-96.png?v=3.3.60',
+        icon: './icons/icon-192.png?v=3.3.61',
+        badge: './icons/badge-96.png?v=3.3.61',
         tag: `match-${type}-${match ? match.id : ''}`,
       });
       pushed = true;
@@ -3875,7 +3876,7 @@ function heroSlideHtml(m, idx) {
 function installBannerHtml() {
   if (state.installDismissed || isStandalone()) return '';
   return `<div class="install-banner" data-testid="install-banner">
-    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.60" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
+    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.61" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
     <div class="ib-text"><strong>TEAMLOOK SPORTS 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 열려요</span></div>
     <button class="ib-btn" type="button" data-act="pwa-install" data-testid="banner-install">설치</button>
     <button class="ib-close" type="button" data-act="dismiss-install" aria-label="설치 배너 닫기" data-testid="banner-dismiss">${ico('close', 15)}</button>
@@ -6488,7 +6489,7 @@ function renderMy() {
     </section>
 
     <section class="card pwa-card" data-testid="my-pwa">
-      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.60" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
+      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.61" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
       <div class="pwa-actions">
         <button class="btn sm navy" type="button" data-act="pwa-install" data-testid="my-pwa-install">설치</button>
         <button class="btn sm" type="button" data-act="install-guide" data-testid="my-install-guide">설치 방법</button>
@@ -12670,7 +12671,7 @@ function renderAppbar(route) {
   if (route.name === 'home') {
     // v3.3.59 — 승인 시안 B: TL 모노그램 아이콘 + TEAMLOOK 워드마크(사선 시안 라인) + LIVE SPORTS 배지 (순수 SVG/CSS)
     html = `<a class="brand brand-v3359 brand-logo-left" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
-      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.60" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
+      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.61" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
     </a>
     <a class="brand-v3359 brand-center-word" href="#/home" aria-label="TEAMLOOK 홈" data-testid="brand-wordmark">
       <span class="brand-word">TEAMLOOK</span>
@@ -15008,8 +15009,9 @@ function previewCompareTotalOf(m, pv, res) {
   const mB = midLabel.match(/(\d+(?:\.\d+)?)\s*점\s*이하/);
   if (mB) line = Number(mB[1]);
   else {
-    const mG = midLabel.match(/(\d+)\s*골\s*이하/);
-    if (mG) line = Number(mG[1]) + 0.5;
+    // v3.3.61 — 아이스하키 .5 기준선(`6.5골 이하`)은 그 값을 그대로, 축구 정수 라벨(`2골 이하`)은 +0.5 라인으로 해석
+    const mG = midLabel.match(/(\d+(?:\.\d+)?)\s*골\s*이하/);
+    if (mG) line = /\./.test(mG[1]) ? Number(mG[1]) : Number(mG[1]) + 0.5;
   }
   if (line == null) return null;
   const actualLow = total < line;
