@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.56';
+} from './data_source.js?v=3.3.57';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.56';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.57';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -46,7 +46,8 @@ import {
 // v3.3.52 — 간단 보기 시간·점수 카드 정중앙 정렬 + '상세 ON/OFF' 필 토글 스위치
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 FC vs 브리즈번 로어 1경기 전용) · 이 경기 선수명 표시 정규화
 // v3.3.56 — 시드니 프리뷰: 승부 포인트·하단 요약을 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 버전으로 교체(1경기 전용)
-const APP_VERSION = '3.3.56';
+// v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
+const APP_VERSION = '3.3.57';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -183,27 +184,153 @@ function detailStateOf(matchId) {
   return e.data ? 'ready' : 'missing';
 }
 
+// v3.3.57 — 화면 진입 로딩 0초 체감 (0원 · Worker /detail 공개 데이터만 사용)
+//   ① 한 번 받은 상세를 세션(sessionStorage)에도 남겨, 다시 열 때 `불러오는 중…` 없이 0ms 즉시 그리고
+//      뒤에서 조용히 재조회(SWR)한 뒤 값이 실제로 바뀐 경우에만 화면을 다시 그린다.
+//   ② 홈 목록이 그려지면 유휴 시간에 라이브 + 곧 시작할 상위 경기 최대 8개의 /detail/{id} 를 동시 3개로 미리 받아 둔다.
+const DETAIL_SESSION = {
+  key: 'teamlook.detailcache.v1',
+  maxEntries: 12,                  // 세션에 남기는 최대 경기 수
+  maxChars: 1400000,               // 직렬화 문자 수 상한 (sessionStorage 용량 안전)
+  liveKeepMs: 3 * 60 * 1000,       // 진행 중 상세 재사용 한도 (지나면 버림 · TTL 지난 것은 백그라운드 재조회)
+  upcomingKeepMs: 30 * 60 * 1000,  // 예정 상세 재사용 한도
+  timer: 0,
+  reads: 0, writes: 0, stored: 0, errors: 0, restored: 0,
+};
+const DETAIL_PREFETCH = {
+  max: 8, liveMax: 5, concurrency: 3, delayMs: 300, freshLiveMs: 60000, retryMs: 60000, minGapMs: 30000,
+  timer: 0, pendingTimer: false, running: false, lastAt: 0, runs: 0, fetched: 0, skipped: 0,
+  lastTryAt: {},
+};
+const DETAIL_UPCOMING_TTL_MS = 300000;
+
+// 상세 데이터 서명 — updated_at(서버 재조립 시각)만 바뀌고 내용이 같으면 다시 그리지 않는다
+function detailSigOf(d) {
+  if (!d || typeof d !== 'object') return '';
+  try {
+    const o = Object.assign({}, d);
+    delete o.updated_at;
+    return JSON.stringify(o);
+  } catch (err) {
+    return '';
+  }
+}
+function detailKeepMsOf(status) {
+  if (status === 'finished') return Infinity;
+  if (status === 'live') return DETAIL_SESSION.liveKeepMs;
+  return DETAIL_SESSION.upcomingKeepMs;
+}
+function loadDetailSessionCache() {
+  try {
+    const raw = sessionStorage.getItem(DETAIL_SESSION.key);
+    if (!raw) return;
+    DETAIL_SESSION.reads += 1;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+    const now = Date.now();
+    for (const [id, e] of Object.entries(saved)) {
+      try {
+        if (!e || typeof e !== 'object' || !e.data || typeof e.data !== 'object') continue;
+        if (String(e.data.match_id || '') !== String(id)) continue;
+        const fetchedAt = Number(e.fetchedAt) || 0;
+        if (!fetchedAt) continue;
+        if (now - fetchedAt > detailKeepMsOf(String(e.data.status || ''))) continue;
+        if (MATCH_DETAIL.cache[id]) continue;
+        const parsed = parseMatchDetail(e.data, id);
+        if (!parsed) continue;
+        // 저장된 데이터는 받을 때 이미 선수명 정규화(applyMatchPlayerKoFix)를 거친 값 그대로다
+        MATCH_DETAIL.cache[id] = { data: parsed, fetchedAt, sig: detailSigOf(parsed), restored: true };
+        DETAIL_SESSION.stored += 1;
+        DETAIL_SESSION.restored += 1;
+      } catch (err) {
+        DETAIL_SESSION.errors += 1;
+      }
+    }
+  } catch (err) {
+    DETAIL_SESSION.errors += 1;
+  }
+}
+function schedulePersistDetailCache() {
+  if (DETAIL_SESSION.timer) return;
+  DETAIL_SESSION.timer = setTimeout(() => {
+    DETAIL_SESSION.timer = 0;
+    writeDetailSessionCache();
+  }, 150);
+}
+function writeDetailSessionCache() {
+  try {
+    const now = Date.now();
+    const items = [];
+    for (const [id, e] of Object.entries(MATCH_DETAIL.cache)) {
+      if (!e || !e.data || !e.sig) continue;
+      if (now - (e.fetchedAt || 0) > detailKeepMsOf(String(e.data.status || ''))) continue;
+      items.push([id, e]);
+    }
+    items.sort((a, b) => (b[1].fetchedAt || 0) - (a[1].fetchedAt || 0));
+    const out = {};
+    let chars = 2;
+    let n = 0;
+    for (const [id, e] of items) {
+      if (n >= DETAIL_SESSION.maxEntries || chars >= DETAIL_SESSION.maxChars) break;
+      let s = '';
+      try { s = JSON.stringify({ data: e.data, fetchedAt: e.fetchedAt }); } catch (err) { continue; }
+      if (chars + s.length + 1 > DETAIL_SESSION.maxChars && n > 0) continue;
+      out[id] = { data: e.data, fetchedAt: e.fetchedAt };
+      chars += s.length + 1;
+      n += 1;
+    }
+    if (!n) {
+      DETAIL_SESSION.stored = 0;
+      try { sessionStorage.removeItem(DETAIL_SESSION.key); } catch (err2) { /* ignore */ }
+      return;
+    }
+    try {
+      sessionStorage.setItem(DETAIL_SESSION.key, JSON.stringify(out));
+      DETAIL_SESSION.writes += 1;
+      DETAIL_SESSION.stored = n;
+    } catch (err) {
+      // 용량 초과 — 가장 최근 4건만 남기고 한 번 더 시도, 그래도 실패하면 비운다
+      DETAIL_SESSION.errors += 1;
+      const slim = {};
+      Object.keys(out).slice(0, 4).forEach((k) => { slim[k] = out[k]; });
+      try {
+        sessionStorage.setItem(DETAIL_SESSION.key, JSON.stringify(slim));
+        DETAIL_SESSION.writes += 1;
+        DETAIL_SESSION.stored = Object.keys(slim).length;
+      } catch (err2) {
+        DETAIL_SESSION.stored = 0;
+        try { sessionStorage.removeItem(DETAIL_SESSION.key); } catch (err3) { /* ignore */ }
+      }
+    }
+  } catch (err) {
+    DETAIL_SESSION.errors += 1;
+  }
+}
+loadDetailSessionCache();
+
 function ensureMatchDetail(matchId, opts) {
   // v3.3.4 — 농구(api-bkb-) + 배구(api-vbl- · KOVO 공식 선수·팀 기록) 상세를 받는다
   // v3.3.8 — 해외 5대 축구(api-fbl-) 한글 문자 중계 상세도 같은 Worker /detail/{id} 에서 받는다
   // v3.3.14 — KBL·WKBL·KOVO 공식 id(kbl-·wkbl-·kovo-) · ESPN(espn-bkb-·espn-fbl-…) 상세도 받는다(Worker v2.1.0 0원 실시간 조립)
   // v3.3.38 — opts.force: TTL·대기 중 요청을 무시하고 즉시 다시 받는다(화면 복귀 시 열린 라이브 경기 상세)
-  if (!matchId || !/^(?:api-(?:bkb|vbl|fbl)-|kbl-|wkbl-|kovo-|espn-(?:bkb|vbl|bsb|fbl|hky)-)/.test(String(matchId))) return;
+  // v3.3.57 — 완료 시점을 알 수 있게 Promise 반환(프리페치 동시 3개 제어) · 캐시가 있으면 그대로 보여 주고 뒤에서만 재조회
+  if (!matchId || !/^(?:api-(?:bkb|vbl|fbl)-|kbl-|wkbl-|kovo-|espn-(?:bkb|vbl|bsb|fbl|hky)-)/.test(String(matchId))) return Promise.resolve(false);
   const force = !!(opts && opts.force);
+  const prefetch = !!(opts && opts.prefetch);
   const now = Date.now();
   const e = MATCH_DETAIL.cache[matchId];
   if (!force) {
     if (e) {
       // v3.3.21 — 예정 경기 예상 라인업 상세는 5분 캐시(확정 라인업 전환은 최대 5분 안에 반영 · 호출 절약)
-      const ttl = e.data && e.data.status === 'upcoming' ? 300000 : MATCH_DETAIL.liveTtlMs;
-      if (e.data && (e.data.status === 'finished' || now - e.fetchedAt < ttl)) return;
-      if (!e.data && now - e.fetchedAt < MATCH_DETAIL.missingTtlMs) return;
+      const ttl = e.data && e.data.status === 'upcoming' ? DETAIL_UPCOMING_TTL_MS : MATCH_DETAIL.liveTtlMs;
+      if (e.data && (e.data.status === 'finished' || now - e.fetchedAt < ttl)) return Promise.resolve(false);
+      if (!e.data && now - e.fetchedAt < MATCH_DETAIL.missingTtlMs) return Promise.resolve(false);
     }
-    if (MATCH_DETAIL.pending[matchId]) return;
+    if (MATCH_DETAIL.pending[matchId]) return Promise.resolve(false);
   }
   const seq = (MATCH_DETAIL.reqSeq[matchId] = (MATCH_DETAIL.reqSeq[matchId] || 0) + 1);
   MATCH_DETAIL.pending[matchId] = seq;
-  fetch(liveDetailUrl(matchId), { cache: 'no-store' })
+  return fetch(liveDetailUrl(matchId), { cache: 'no-store' })
     .then((res) => {
       if (res.status === 404) return null;
       if (!res.ok) throw new Error(`detail http ${res.status}`);
@@ -211,24 +338,46 @@ function ensureMatchDetail(matchId, opts) {
     })
     .then((data) => {
       // v3.3.38 — 늦게 도착한 옛 요청이 새 상세를 덮어쓰지 않는다
-      if (seq < (MATCH_DETAIL.appliedSeq[matchId] || 0)) { MATCH_DETAIL.staleDrops += 1; return; }
+      if (seq < (MATCH_DETAIL.appliedSeq[matchId] || 0)) { MATCH_DETAIL.staleDrops += 1; return false; }
       MATCH_DETAIL.appliedSeq[matchId] = seq;
       const parsed = data ? parseMatchDetail(data, matchId) : null;
       // v3.3.55 — 시드니 vs 브리즈번(espn-fbl-401892106) 한 경기만: 자동 음역이 어색한 선수명 표시 정규화
       if (parsed) applyMatchPlayerKoFix(matchId, parsed);
-      MATCH_DETAIL.cache[matchId] = parsed ? { data: parsed, fetchedAt: Date.now() } : { data: null, fetchedAt: Date.now() };
-      const route = ui.route || parseRoute();
-      if (route.name === 'match') {
-        // 상세가 도착하면 현재 탭을 유지한 채 다시 그린다 (스크롤 위치 보존 · v3.2.0 예정 경기 AI 프리뷰의 최근 기록 참고 포함)
-        const top = viewEl.scrollTop;
-        render();
-        viewEl.scrollTop = top;
-        requestAnimationFrame(() => { viewEl.scrollTop = top; });
+      const prev = MATCH_DETAIL.cache[matchId] || null;
+      const prevSig = prev && prev.data ? (prev.sig !== undefined ? prev.sig : detailSigOf(prev.data)) : '';
+      const nextSig = parsed ? detailSigOf(parsed) : '';
+      // v3.3.57 — 값이 하나도 안 바뀌었으면(updated_at 만 새로움) 화면을 다시 그리지 않는다
+      const changed = !prev || (!!prev.data) !== (!!parsed) || (parsed && prevSig !== nextSig);
+      if (parsed && !changed) {
+        prev.fetchedAt = Date.now();
+        prev.sig = prevSig || nextSig;
+      } else {
+        MATCH_DETAIL.cache[matchId] = parsed ? { data: parsed, fetchedAt: Date.now(), sig: nextSig } : { data: null, fetchedAt: Date.now() };
       }
+      if (parsed) schedulePersistDetailCache();
+      if (changed) {
+        const route = ui.route || parseRoute();
+        const isCurrent = route.name === 'match' && String(route.id) === String(matchId);
+        // v3.3.57 — 홈 유휴 프리페치로 받은 다른 경기 상세는 화면을 건드리지 않는다 (열 때 즉시 표시)
+        if (route.name === 'match' && (!prefetch || isCurrent)) {
+          // 상세가 도착하면 현재 탭을 유지한 채 다시 그린다 (스크롤 위치 보존 · v3.2.0 예정 경기 AI 프리뷰의 최근 기록 참고 포함)
+          const top = viewEl.scrollTop;
+          render();
+          viewEl.scrollTop = top;
+          requestAnimationFrame(() => { viewEl.scrollTop = top; });
+        }
+      }
+      return true;
     })
     .catch(() => {
-      if (seq < (MATCH_DETAIL.appliedSeq[matchId] || 0)) { MATCH_DETAIL.staleDrops += 1; return; }
+      if (seq < (MATCH_DETAIL.appliedSeq[matchId] || 0)) { MATCH_DETAIL.staleDrops += 1; return false; }
       MATCH_DETAIL.appliedSeq[matchId] = seq;
+      const prev = MATCH_DETAIL.cache[matchId];
+      if (prev && prev.data) {
+        // v3.3.57 — 백그라운드 재조회 실패 시 이미 보여 주던 상세를 지우지 않는다 (다음 진입·TTL 뒤 재시도)
+        prev.failedAt = Date.now();
+        return false;
+      }
       MATCH_DETAIL.cache[matchId] = { data: null, fetchedAt: Date.now() };
       // v3.3.7 — 상세 요청 실패 시 '불러오는 중…' 상태로 남지 않게 현재 경기 화면을 다시 그린다
       const route = ui.route || parseRoute();
@@ -237,6 +386,7 @@ function ensureMatchDetail(matchId, opts) {
         render();
         viewEl.scrollTop = top;
       }
+      return false;
     })
     .finally(() => { if (MATCH_DETAIL.pending[matchId] === seq) delete MATCH_DETAIL.pending[matchId]; });
 }
@@ -255,6 +405,95 @@ function requestMatchDetail(m) {
     }
     ensureMatchDetail(m.id);
   } else if (m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) ensureMatchDetail(m.id);
+}
+// v3.3.57 — 상세(/detail)를 받아올 수 있는 경기인지 (requestMatchDetail 과 같은 기준 · 홈 유휴 프리페치 공용)
+function detailSourceOf(m) {
+  if (!m || !m.real) return false;
+  if (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey') {
+    if (m.leagueId === 'wkbl' && effectiveStatus(m) === 'live') return false;
+    return true;
+  }
+  if (m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) return true;
+  return false;
+}
+// v3.3.57 — 홈 유휴 프리페치: 라이브 + 곧 시작할 상위 경기 최대 8개를 동시 3개로 미리 받아 캐시에 적재 (0원)
+function detailPrefetchCandidates() {
+  const live = [];
+  const upcoming = [];
+  for (const m of MATCHES) {
+    if (!detailSourceOf(m)) continue;
+    if (m.status === 'live') live.push(m);
+    else if (m.status === 'upcoming') upcoming.push(m);
+  }
+  const byKick = (a, b) => new Date(a.kickoff || 0).getTime() - new Date(b.kickoff || 0).getTime();
+  live.sort(byKick);
+  upcoming.sort(byKick);
+  const livePick = live.slice(0, DETAIL_PREFETCH.liveMax);
+  const rest = Math.max(0, DETAIL_PREFETCH.max - livePick.length);
+  return livePick.concat(upcoming.slice(0, rest));
+}
+function detailPrefetchWanted(m, now) {
+  if (MATCH_DETAIL.pending[m.id]) return false;
+  if (now - (DETAIL_PREFETCH.lastTryAt[m.id] || 0) < DETAIL_PREFETCH.retryMs) return false;
+  const e = MATCH_DETAIL.cache[m.id];
+  if (e && e.data) {
+    // 이미 신선한 캐시는 건너뛴다 (진행 중 60초 · 예정 5분 · 종료 영구)
+    const ttl = e.data.status === 'finished' ? Infinity : e.data.status === 'upcoming' ? DETAIL_UPCOMING_TTL_MS : DETAIL_PREFETCH.freshLiveMs;
+    if (now - (e.fetchedAt || 0) < ttl) return false;
+  } else if (e && !e.data && now - (e.fetchedAt || 0) < MATCH_DETAIL.missingTtlMs) {
+    return false;
+  }
+  return true;
+}
+function runIdleDetailPrefetch() {
+  if (DETAIL_PREFETCH.running) return;
+  const route = ui.route || parseRoute();
+  if (route.name !== 'home' || ui.sheet) return;
+  if (!LIVE_MATCHES.loaded) return;
+  const now = Date.now();
+  const queue = detailPrefetchCandidates().filter((m) => detailPrefetchWanted(m, now));
+  DETAIL_PREFETCH.runs += 1;
+  DETAIL_PREFETCH.lastAt = now;
+  if (!queue.length) return;
+  DETAIL_PREFETCH.running = true;
+  let idx = 0;
+  const worker = () => {
+    if (idx >= queue.length) return Promise.resolve();
+    const m = queue[idx++];
+    DETAIL_PREFETCH.lastTryAt[m.id] = Date.now();
+    return ensureMatchDetail(m.id, { prefetch: true })
+      .catch(() => false)
+      .then((fetched) => {
+        if (fetched) DETAIL_PREFETCH.fetched += 1;
+        else DETAIL_PREFETCH.skipped += 1;
+        return worker();
+      });
+  };
+  const workers = [];
+  for (let i = 0; i < Math.min(DETAIL_PREFETCH.concurrency, queue.length); i++) workers.push(worker());
+  Promise.all(workers)
+    .catch(() => [])
+    .then(() => { DETAIL_PREFETCH.running = false; });
+}
+function scheduleIdleDetailPrefetch() {
+  if (DETAIL_PREFETCH.pendingTimer || DETAIL_PREFETCH.running) return;
+  const now = Date.now();
+  if (now - DETAIL_PREFETCH.lastAt < DETAIL_PREFETCH.minGapMs) return;
+  if (!LIVE_MATCHES.loaded) return;
+  DETAIL_PREFETCH.pendingTimer = true;
+  const fire = () => {
+    DETAIL_PREFETCH.pendingTimer = false;
+    DETAIL_PREFETCH.timer = 0;
+    try { runIdleDetailPrefetch(); } catch (err) { /* 프리페치 실패는 화면에 영향을 주지 않는다 */ }
+  };
+  // 홈 렌더 직후 그리기·이미지가 끝난 유휴 시간에 시작 (지원 안 하면 300ms 뒤)
+  if (typeof window.requestIdleCallback === 'function') {
+    DETAIL_PREFETCH.timer = setTimeout(() => {
+      DETAIL_PREFETCH.timer = window.requestIdleCallback(fire, { timeout: 1000 });
+    }, DETAIL_PREFETCH.delayMs);
+  } else {
+    DETAIL_PREFETCH.timer = setTimeout(fire, DETAIL_PREFETCH.delayMs);
+  }
 }
 let MATCH_MAP = Object.fromEntries(MATCHES.map((m) => [m.id, m]));
 const TEAM_MATCHES = {};
@@ -12771,6 +13010,7 @@ function afterRender(route) {
   ui.route = route;
   if (route.name === 'home') {
     setupCarousel();
+    scheduleIdleDetailPrefetch(); // v3.3.57 — 홈 목록 렌더 후 유휴 시간에 라이브·예정 상위 경기 상세를 미리 받아 둔다
   } else if (route.name === 'match') {
     const m = MATCH_MAP[route.id];
     try {
@@ -14609,7 +14849,14 @@ function matchPreviewSydneyDraftHtml(m) {
       <div class="pv-row" data-testid="pv-absence"><dt class="pv-rk">결장·부상</dt><dd class="pv-rv">${esc(PREVIEW_DRAFT.absence)}</dd></div>
     </dl>
     <p class="pv-note" data-testid="pv-note">${esc(PREVIEW_DRAFT.note)}</p>
-  </section>`;
+  </section>
+  ${previewDisclaimerHtml()}`;
+}
+
+// v3.3.57 — `프리뷰` 탭 맨 하단 공통 고지 (회원이 볼 수 있게 명시 · 이모지 0건 · 배당·픽·금지어 0건)
+const PREVIEW_DISCLAIMER_TEXT = '팀룩 프리뷰는 팀룩 자체 분석 엔진 데이터를 바탕으로 제공되며, 실제 경기 결과나 이용자의 판단과 다를 수 있습니다. 참고용으로 활용해 주세요.';
+function previewDisclaimerHtml() {
+  return `<p class="pv-disclaimer" data-testid="pv-disclaimer" role="note">${esc(PREVIEW_DISCLAIMER_TEXT)}</p>`;
 }
 
 // v3.3.25 — `프리뷰` 탭(옛 `라인업` 탭 자리): 아직 내용 없음 — 허구 분석·픽·배당 금지 · 깔끔한 빈 카드에 안내 한 줄만
@@ -14621,7 +14868,8 @@ function matchPreviewPlaceholderHtml(m) {
   return `<section class="card preview-placeholder" data-testid="preview-placeholder">
     <div class="card-head"><h2><span class="mi-head-ico">${ico('doc', 15)}</span>프리뷰</h2><span class="sub">${esc(h.short || h.name || '')} · ${esc(a.short || a.name || '')}</span></div>
     <p class="preview-empty" data-testid="preview-empty">프리뷰 준비 중입니다.</p>
-  </section>`;
+  </section>
+  ${previewDisclaimerHtml()}`;
 }
 
 // v3.2.3 — LIVE 경기의 실제 팀 통계·주요 기록이 있을 때만 경기 정보 아래에 덧붙인다 (없으면 아무것도 표시하지 않음)
@@ -17911,7 +18159,24 @@ window.__teamlook = {
   // v3.3.38 — 복귀 즉시 새로고침 검증용(트리거 이름을 넘기면 visibility/pageshow/focus 와 같은 경로)
   foregroundRefresh: (trigger) => refreshOnForeground(trigger || 'manual'),
   // v3.3.38 — 경기 상세 캐시 상태(검증용 · 응답 순서 가드 확인)
-  detailInfo: (matchId) => { const e = MATCH_DETAIL.cache[matchId]; return e && e.data ? { updated_at: e.data.updated_at || '', points: (((e.data.team_stats || {}).home || {}).points), fetchedAt: e.fetchedAt } : null; },
+  detailInfo: (matchId) => { const e = MATCH_DETAIL.cache[matchId]; return e && e.data ? { updated_at: e.data.updated_at || '', points: (((e.data.team_stats || {}).home || {}).points), fetchedAt: e.fetchedAt, restored: !!e.restored, sig: !!e.sig } : null; },
+  // v3.3.57 — 로딩 0초 체감 패치 상태(검증용 · 세션 캐시 · 유휴 프리페치)
+  detailCacheInfo: () => ({
+    version: APP_VERSION,
+    ids: Object.keys(MATCH_DETAIL.cache).filter((id) => !!(MATCH_DETAIL.cache[id] && MATCH_DETAIL.cache[id].data)),
+    restoredIds: Object.keys(MATCH_DETAIL.cache).filter((id) => !!(MATCH_DETAIL.cache[id] && MATCH_DETAIL.cache[id].restored)),
+    pending: Object.keys(MATCH_DETAIL.pending),
+    staleDrops: MATCH_DETAIL.staleDrops,
+    state: (matchId) => detailStateOf(matchId),
+    session: {
+      stored: DETAIL_SESSION.stored, writes: DETAIL_SESSION.writes, reads: DETAIL_SESSION.reads, errors: DETAIL_SESSION.errors, restored: DETAIL_SESSION.restored,
+      chars: (() => { try { return (sessionStorage.getItem(DETAIL_SESSION.key) || '').length; } catch (err) { return 0; } })(),
+    },
+    prefetch: {
+      runs: DETAIL_PREFETCH.runs, fetched: DETAIL_PREFETCH.fetched, skipped: DETAIL_PREFETCH.skipped, running: DETAIL_PREFETCH.running,
+      lastAt: DETAIL_PREFETCH.lastAt, tried: Object.keys(DETAIL_PREFETCH.lastTryAt),
+    },
+  }),
   // v3.2.7 — 폰 백그라운드 알림(Web Push) 검증용
   pushInfo: () => ({
     supported: pushSupported(),

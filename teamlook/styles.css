@@ -4937,3 +4937,10 @@ html[data-theme="dark"] .pv-seg.is-away { background: #E4A24E; }
 .pv-point + .pv-point { margin-top: 10px; }
 html[data-theme="dark"] .pv-wx,
 html[data-theme="dark"] .pv-coach { background: #1A2537; border-color: #2C3A52; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.57 — `프리뷰` 탭 맨 하단 공통 고지 (회원 노출 · 다크/라이트 공용 · 390/360px 넘침 0)
+   ───────────────────────────────────────────────────────────────────────────── */
+.pv-disclaimer { display: block; margin: 2px 0 0; padding: 11px 12px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.6; text-align: left; word-break: keep-all; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.pv-disclaimer::before { content: "안내"; display: block; margin-bottom: 3px; font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: var(--navy); }
+html[data-theme="dark"] .pv-disclaimer { background: #1A2537; border-color: #2C3A52; }
