@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.61';
+} from './data_source.js?v=3.3.62';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.61';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.62';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -45,13 +45,14 @@ import {
 // v3.3.50 — 경기 중 부상 배지 구분: 교체 아웃까지 됐으면 '부상 교체'(빨강), 부상만 났으면 '부상 발생'(주황) (전 종목)
 // v3.3.52 — 간단 보기 시간·점수 카드 정중앙 정렬 + '상세 ON/OFF' 필 토글 스위치
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 FC vs 브리즈번 로어 1경기 전용) · 이 경기 선수명 표시 정규화
-// v3.3.56 — 시드니 프리뷰: 승부 포인트·하단 요약을 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 버전으로 교체(1경기 전용)
+// v3.3.56 — 시드니 프리뷰: 승부 포인트·하단 요약을 날씨 변수 · 감독 매치업 · 종합 승부 포인트 버전으로 교체(1경기 전용)
 // v3.3.59 — 54개 감사 일괄 수정(버그 14건 + V리그 중복 + UX 개선) · 성우(음성) 알림음 제거 후 벨소리 6종(더블 벨·크리스탈 차임 추가) · 프리뷰 예상 점수 구간 단어(80점대 초/중/후 · 1~2골)
 // v3.3.60 — 종료 경기 '프리뷰 결과 확인' 카드: 라벨 '실제'→'결과' · 항목명(78px)·프리뷰/결과(38px)·상태 배지(56px) 고정 그리드 정렬 · 프리뷰 '핵심 팩트'→'체크 포인트' 및 'N가지' 카운트 제거 · 프리뷰 히어로 제목 '팀룩 V2 자체 분석 엔진' · 오른쪽 'V2 엔진'
 // v3.3.58 — `프리뷰` 탭 전 종목 자동 연동: agency_info.json 의 preview(V2 실제 분석 데이터) — 축구·농구·배구·하키 · 총득점/총점/세트 수 확률 분포 3줄 막대(모든 막대 ≤ 69%) · 진행 중 WKBL 도 /detail(실시간 라인업) 수신 복구
 // v3.3.61 — 아이스하키(NHL) 프리뷰 `.5` 기준 총득점 3줄 막대(5.5/6.5/7.5골 이하) · 종료 경기 프리뷰 결과 확인 `득점 흐름` 이 `.5골 이하` 라벨도 기준선으로 읽게 수정
+// v3.3.62 — 프리뷰 총득점 확률 분포를 실제 CDF로(축구·하키 푸아송 · 농구 정규분포 · 배구 세트 분포 기반) → 기준선의 실제 확률이 50% 이상인 쪽으로 `.5골/점 이하|이상` 자동 전환 · 프리뷰 결과 확인 `득점 흐름` 이 `이상` 라벨도 방향으로 읽음 · 감독 카드 '감독 매치업'(실측 포메이션·경기당 득실·최근 전적, 출처 문구 0)
 // v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
-const APP_VERSION = '3.3.61';
+const APP_VERSION = '3.3.62';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2513,8 +2514,8 @@ function fireMatchPush(type, match, title, body = '') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`[팀룩 스포츠] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
-        icon: './icons/icon-192.png?v=3.3.61',
-        badge: './icons/badge-96.png?v=3.3.61',
+        icon: './icons/icon-192.png?v=3.3.62',
+        badge: './icons/badge-96.png?v=3.3.62',
         tag: `match-${type}-${match ? match.id : ''}`,
       });
       pushed = true;
@@ -3876,7 +3877,7 @@ function heroSlideHtml(m, idx) {
 function installBannerHtml() {
   if (state.installDismissed || isStandalone()) return '';
   return `<div class="install-banner" data-testid="install-banner">
-    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.61" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
+    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.62" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
     <div class="ib-text"><strong>TEAMLOOK SPORTS 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 열려요</span></div>
     <button class="ib-btn" type="button" data-act="pwa-install" data-testid="banner-install">설치</button>
     <button class="ib-close" type="button" data-act="dismiss-install" aria-label="설치 배너 닫기" data-testid="banner-dismiss">${ico('close', 15)}</button>
@@ -4487,7 +4488,7 @@ function feedCardHtml(m) {
     foot = `<a class="feed-room feed-room-right" href="${matchHref(m.id, 'home')}" data-testid="feed-room-${m.id}">${st === 'live' ? '실시간 중계' : '경기 정보'} ${ico('chevron', 14)}</a>`;
   }
   return `<article class="feed-card" data-real="${m.real ? '1' : '0'}" data-status="${st}" data-match="${m.id}" data-sport="${m.sport}" data-league="${m.leagueId}" data-interest="${interest}" data-testid="feed-card-${m.id}">
-    <div class="feed-top"><span class="feed-top-left">${bell}${interest ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
+    <div class="feed-top"><span class="feed-top-left">${bell}${interest && st !== 'finished' ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
       <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt">${vbSetDotsHtml(m, 'home')}<strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
@@ -5248,8 +5249,10 @@ function renderHome() {
   //   · 아래 일반 묶음(진행 중·예정·종료·어제 결과)에서는 중복으로 그리지 않는다 · 종을 끄면 즉시 원래 섹션으로 돌아간다
   const subIdSet = new Set(Array.isArray(state.subscribedMatches) ? state.subscribedMatches : []);
   const pinSeen = new Set();
+  // v3.3.62 — 종료된 관심 경기는 최상단 '★ 관심 경기' 고정에서 제외한다 (끈 벨도 없는데 위에 영구히 박히지 않게 · 아래 종료 섹션으로)
   const pinnedAll = viewingArchive ? [] : [...liveEvery, ...upEvery, ...finEvery, ...ySorted].filter((m) => {
     if (!m || !subIdSet.has(m.id) || pinSeen.has(m.id)) return false;
+    if (effectiveStatus(m) === 'finished') return false;
     pinSeen.add(m.id);
     return true;
   });
@@ -6489,7 +6492,7 @@ function renderMy() {
     </section>
 
     <section class="card pwa-card" data-testid="my-pwa">
-      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.61" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
+      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.62" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
       <div class="pwa-actions">
         <button class="btn sm navy" type="button" data-act="pwa-install" data-testid="my-pwa-install">설치</button>
         <button class="btn sm" type="button" data-act="install-guide" data-testid="my-install-guide">설치 방법</button>
@@ -12671,7 +12674,7 @@ function renderAppbar(route) {
   if (route.name === 'home') {
     // v3.3.59 — 승인 시안 B: TL 모노그램 아이콘 + TEAMLOOK 워드마크(사선 시안 라인) + LIVE SPORTS 배지 (순수 SVG/CSS)
     html = `<a class="brand brand-v3359 brand-logo-left" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
-      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.61" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
+      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.62" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
     </a>
     <a class="brand-v3359 brand-center-word" href="#/home" aria-label="TEAMLOOK 홈" data-testid="brand-wordmark">
       <span class="brand-word">TEAMLOOK</span>
@@ -14841,7 +14844,7 @@ function matchInfoPanelHtml(m) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // v3.3.58 — `프리뷰` 탭 전 종목 자동 렌더: agency_info.json 의 preview(V2 실제 분석 데이터)를 그대로 읽는다
-//   · 축구: 날씨 변수 · 감독 성향 매치업 · 총득점 확률 분포(골 누적 3줄) · 형식/감독 보강은 확인된 편집 메모만
+//   · 축구: 날씨 변수 · 감독 매치업 · 총득점 확률 분포(골 누적 3줄) · 형식/감독 보강은 확인된 편집 메모만
 //   · 농구: 총점 확률 분포(.5 단위 3줄) · 배구: 예상 세트 수 분포(3·4·5세트) · 하키: 총득점 확률 분포(골 누적 3줄)
 //   · 배당·픽·기준점·언오버 같은 베팅 용어 0건 · 이모지 0건 · `최대 70% 보정` 문구 없음
 //   · 선수명 표시 정규화: 시드니 vs 브리즈번 경기 범위에서만 자동 음역이 어색한 이름을 자연스러운 한글 표기로 바꾼다
@@ -14983,8 +14986,6 @@ function previewCompareTotalOf(m, pv, res) {
   }
   const p2 = Number(bars[1].pct);
   if (!Number.isFinite(p2)) return null;
-  // dist 막대 가운데 확률 = 50 + 기울기(기준선 − 예상 총득점) → 50보다 크면 기준선보다 낮은 저득점 방향
-  const previewLow = p2 >= 50;
   const score = res && res.score ? res.score : null;
   if (!score) return null;
   let total;
@@ -15005,13 +15006,14 @@ function previewCompareTotalOf(m, pv, res) {
   }
   if (!Number.isFinite(total)) return null;
   let line = null;
+  let previewLow = null;
   const midLabel = String(bars[1].label || '');
-  const mB = midLabel.match(/(\d+(?:\.\d+)?)\s*점\s*이하/);
-  if (mB) line = Number(mB[1]);
-  else {
-    // v3.3.61 — 아이스하키 .5 기준선(`6.5골 이하`)은 그 값을 그대로, 축구 정수 라벨(`2골 이하`)은 +0.5 라인으로 해석
-    const mG = midLabel.match(/(\d+(?:\.\d+)?)\s*골\s*이하/);
-    if (mG) line = /\./.test(mG[1]) ? Number(mG[1]) : Number(mG[1]) + 0.5;
+  // v3.3.62 — `.5골/점 이하|이상` 라벨: 꼬리 단어가 곧 방향 ('이하'=기준선보다 낮은 저득점 · '이상'=기준선보다 높은 고득점)
+  //   · 기준선 L 은 라벨의 숫자 그대로 (구 정수 라벨 `2골 이하` 는 +0.5 라인으로 해석)
+  const mDir = midLabel.match(/(\d+(?:\.\d+)?)\s*(?:점|골)\s*(이하|이상)/);
+  if (mDir) {
+    line = /\./.test(mDir[1]) ? Number(mDir[1]) : Number(mDir[1]) + 0.5;
+    previewLow = mDir[2] === '이하';
   }
   if (line == null) return null;
   const actualLow = total < line;
@@ -15124,7 +15126,7 @@ function matchPreviewAgencyHtml(m, pv) {
   }).join('');
   const coachesHtml = coachItems
     ? `<section class="card pv-card" data-testid="pv-coaches">
-    <div class="card-head"><h2>감독 성향 매치업</h2></div>
+    <div class="card-head"><h2>감독 매치업</h2></div>
     <ul class="pv-coaches">${coachItems}</ul>
   </section>` : '';
   const win = pv.winProb && Number.isFinite(Number(pv.winProb.home)) && Number.isFinite(Number(pv.winProb.away)) ? pv.winProb : null;

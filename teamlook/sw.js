@@ -43,8 +43,9 @@
 // v3.3.56 — 시드니 프리뷰: 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 교체(1경기 전용) (캐시 버전 갱신)
 // v3.3.58 — 프리뷰 전 종목 자동 연동(V2 실제 분석) · 진행 중 WKBL 라인업 복구 (캐시 버전 갱신)
 // v3.3.59 — 54개 감사 일괄 수정 + 성우 알림음 3종 제거(벨소리 6종) · 프리뷰 예상 점수 구간 단어 (캐시 버전 갱신)
-// v3.3.61 — 아이스하키(NHL) 프리뷰 .5 기준 총득점 3줄 막대 · 프리뷰 결과 확인 득점 흐름 .5골 라벨 기준선 인식 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.61';
+// v3.3.62 — 아이스하키(NHL) 프리뷰 .5 기준 총득점 3줄 막대 · 프리뷰 결과 확인 득점 흐름 .5골 라벨 기준선 인식 (캐시 버전 갱신)
+// v3.3.62 — 프리뷰 총득점 확률 실제 CDF(푸아송·정규·세트 분포) · 이하/이상 자동 전환 · 감독 매치업 (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.62';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -61,7 +62,7 @@ const PRECACHE = [
   './v3_data.js',
   './live_data.js',
   './team_ko.js',
-  './manifest.webmanifest?v=3.3.61',
+  './manifest.webmanifest?v=3.3.62',
   './version.json',
   './data/live_news.json',
   './data/live_matches.json',
@@ -76,15 +77,15 @@ const PRECACHE = [
   './assets/news-fallback-volleyball.jpg',
   './assets/news-fallback-baseball.jpg',
   './assets/news-fallback-world.jpg',
-  './icons/icon.svg?v=3.3.61',
-  './icons/favicon-32.png?v=3.3.61',
-  './icons/favicon-16.png?v=3.3.61',
-  './icons/header-brand-96.png?v=3.3.61',
-  './icons/badge-96.png?v=3.3.61',
-  './icons/icon-192.png?v=3.3.61',
-  './icons/icon-512.png?v=3.3.61',
-  './icons/icon-maskable-512.png?v=3.3.61',
-  './icons/apple-touch-icon.png?v=3.3.61',
+  './icons/icon.svg?v=3.3.62',
+  './icons/favicon-32.png?v=3.3.62',
+  './icons/favicon-16.png?v=3.3.62',
+  './icons/header-brand-96.png?v=3.3.62',
+  './icons/badge-96.png?v=3.3.62',
+  './icons/icon-192.png?v=3.3.62',
+  './icons/icon-512.png?v=3.3.62',
+  './icons/icon-maskable-512.png?v=3.3.62',
+  './icons/apple-touch-icon.png?v=3.3.62',
   './fonts/PretendardVariable.woff2',
   './sounds/goal-fanfare.mp3',
 ];
@@ -156,9 +157,9 @@ self.addEventListener('push', (event) => {
   const title = !rawTitle || rawTitle === '팀룩 스포츠' ? '팀룩 스포츠' : `[팀룩 스포츠] ${rawTitle}`;
   const body = String(data.body || '');
   const scope = self.registration.scope;
-  const icon = new URL('./icons/icon-192.png?v=3.3.61', scope).href;
+  const icon = new URL('./icons/icon-192.png?v=3.3.62', scope).href;
   // v3.2.9 — 안드로이드 상태바(시계 옆) 전용 단색 흰색+투명 96×96 배지 (컬러 아이콘을 badge 로 쓰면 흰 네모로 깨진다)
-  const badge = new URL('./icons/badge-96.png?v=3.3.61', scope).href;
+  const badge = new URL('./icons/badge-96.png?v=3.3.62', scope).href;
   const options = {
     body,
     icon,

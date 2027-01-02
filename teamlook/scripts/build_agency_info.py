@@ -13,7 +13,9 @@
 """
 import argparse
 import difflib
+import glob
 import json
+import math
 import os
 import re
 import shutil
@@ -97,6 +99,981 @@ FORBIDDEN_RE = [
     (re.compile(r'\d+\s*/\s*\d+'), 'item-fraction'),
 ]
 INJURY_RE = re.compile(r'결장|부상|공백|출전|가세|합류|복귀|아웃|이탈|엔트리|MRI|선발|로테이션')
+
+# ─────────────────────────────────────────────────────────────────────────────
+# v3.3.58 — Google Play 안전 `preview` (V2 실제 분석 데이터 → TEAMLOOK 전 종목 프리뷰 탭 자동 연동)
+#   · 배당·기준점·언오버·핸디·픽·등급·출처·V2·에이전시 같은 내부/베팅 용어 0건 (생성 직후 자동 검사)
+#   · 총득점 확률 분포: V2 예상 총득점과 실제 총득점 라인을 50% 중심 ±15~20%로 압축한 3줄 막대 (모든 막대 ≤ 69%)
+#   · 농구는 .5 단위 3줄, 배구는 세트 수 분포(합 100%), 하키는 골 누적 3줄
+# ─────────────────────────────────────────────────────────────────────────────
+TL_ESPN_PREFIX = {'football': 'fbl', 'basketball': 'bkb', 'hockey': 'hky'}
+FORBIDDEN_PREVIEW = ['프로토', '배당', '기준점', '언오버', '오버', '언더', '핸디', '핸디캡', '픽', '적중', '베팅',
+                     '배트맨', '토토', 'odds', 'over', 'under', 'handicap', 'proto', 'bet', 'pick', 'line', 'V2',
+                     '에이전시', '미제공', '70% 보정', '보정',
+                     # v3.3.62 — 감독/날씨 카드에 출처 문구·위키백과 문구 0건 (사용자 지시)
+                     '위키백과', '위키', '구단 공식 확인']
+EMOJI_RE = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u2B50\u2B06\u2194-\u21AA]')
+MISSING_TXT = '데이터 수집중'
+
+
+def _fnum(v):
+    try:
+        x = float(v)
+        return x if x == x else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _clamp(x, lo, hi):
+    return lo if x < lo else (hi if x > hi else x)
+
+
+def _hup(x):
+    """half-up 반올림 (파이썬 기본 banker's rounding 회피)."""
+    x = float(x)
+    return int(x + 0.5) if x >= 0 else -int(-x + 0.5)
+
+
+def _tl_app_id(g, wkbl_sg=''):
+    """V2 내부 경기 id → TEAMLOOK 앱 경기 id (espn-fbl-… · kbl-… · wkbl-047-… · kovo-… · espn-hky-…)."""
+    ids = g.get('ids') or {}
+    sport = g.get('sport')
+    gid = str(g.get('id') or '')
+    espn = ids.get('espn')
+    if espn and sport in TL_ESPN_PREFIX:
+        return f'espn-{TL_ESPN_PREFIX[sport]}-{espn}'
+    m = re.match(r'^bkb-kbl-(.+)$', gid)
+    if m:
+        return f'kbl-{m.group(1)}'
+    m = re.match(r'^bkb-wkbl-(\d{8})-(\d{4})$', gid)
+    if m:
+        return f'wkbl-{wkbl_sg or "000"}-{m.group(1)}-{m.group(2)}'
+    m = re.match(r'^vbl-kovo-(\d+)$', gid)
+    if m:
+        return f'kovo-{m.group(1)}'
+    m = re.match(r'^hky-(\d+)$', gid)
+    if m:
+        return f'espn-hky-{m.group(1)}'
+    api = ids.get('api_sports')
+    if api is not None and sport in SPORT_PREFIX:
+        return f'api-{SPORT_PREFIX[sport]}-{api}'
+    return None
+
+
+def _wkbl_season_gu(raw_dir):
+    """WKBL 공식 일정 원문(result_url)에서 시즌 코드(예: 047)를 읽는다 — 앱 id `wkbl-047-YYYYMMDD-0311` 용."""
+    p = os.path.join(raw_dir, 'wkbl_official_schedule.json')
+    try:
+        txt = open(p, encoding='utf-8').read()
+    except Exception:
+        return ''
+    m = re.search(r'season_gu=(\d+)', txt)
+    return m.group(1) if m else ''
+
+
+def _item(g, no):
+    for it in ((g.get('engine') or {}).get('items') or []):
+        if isinstance(it, dict) and it.get('no') == no:
+            return it
+    return None
+
+
+def _item_val(g, no):
+    """V2 체크라인 항목 값 — '확인' 상태이고 '미수신'이 아닐 때만."""
+    it = _item(g, no)
+    if not it or it.get('status') != '확인':
+        return ''
+    v = str(it.get('value') or '').strip()
+    if not v or '미수신' in v or '미수집' in v:
+        return ''
+    return v
+
+
+def _dash_form(s):
+    s = str(s or '').strip()
+    if not s:
+        return ''
+    return s if '-' in s else '-'.join(list(s))
+
+
+def _total_line(g):
+    """실제 총득점 라인 — proto.markets.totals 우선, 없으면 odds.total.line."""
+    pm = ((g.get('proto') or {}).get('markets') or {})
+    for t in (pm.get('totals') or []):
+        if isinstance(t, dict) and _fnum(t.get('line')) is not None:
+            return _fnum(t.get('line'))
+    o = g.get('odds') or {}
+    tot = o.get('total')
+    if isinstance(tot, dict) and _fnum(tot.get('line')) is not None:
+        return _fnum(tot.get('line'))
+    return None
+
+
+def _win_of(g):
+    w = (g.get('engine') or {}).get('win')
+    if not isinstance(w, dict):
+        return None
+    h, a = _fnum(w.get('home')), _fnum(w.get('away'))
+    if h is None or a is None:
+        return None
+    out = {'home': round(h, 1), 'away': round(a, 1)}
+    d = _fnum(w.get('draw'))
+    if d is not None:
+        out['draw'] = round(d, 1)
+    return out
+
+
+def _exp_of(g):
+    e = (g.get('engine') or {}).get('expected') or {}
+    return {'home': _fnum(e.get('home')), 'away': _fnum(e.get('away')),
+            'total': _fnum(e.get('total')), 'margin': _fnum(e.get('margin'))}
+
+
+def _clean_rest(g, h, a):
+    v = _item_val(g, 6)
+    if not v:
+        return ''
+    s = v.split(' / ')[0].strip()
+    s = re.sub(r'^홈\s+', h + ' ', s)
+    s = s.replace(' · 원정 ', f' · {a} ')
+    return s
+
+
+def _clean_rank7(g):
+    v = _item_val(g, 7)
+    if not v:
+        return ''
+    s = re.split(r'\s*②', v)[0]
+    s = re.sub(r'^①\s*[^:]+:\s*', '', s).strip()
+    s = re.sub(r'(\d+)위\s*/\s*\d+', r'\1위', s)
+    return s
+
+
+def _clean_h2h8(g, sport):
+    v = _item_val(g, 8)
+    if not v:
+        return ''
+    s = re.sub(r'\s*·\s*(?:오버|언더)\s*\d+(?:\s*/\s*(?:오버|언더)\s*\d+)?', '', v)
+    s = re.sub(r'\s*0무', '', s)
+    # v3.3.59 — 평균 총점도 소수점 대신 구간 단어로 (축구·하키 골 구간 / 농구 80점대 초·중·후)
+    if sport in ('football', 'hockey'):
+        s = re.sub(r'평균 총점 (\d+(?:\.\d+)?)', lambda m: f'평균 {_band_goal(m.group(1))}', s)
+    elif sport == 'basketball':
+        s = re.sub(r'평균 총점 (\d+(?:\.\d+)?)', lambda m: f'평균 {_band_basketball(m.group(1))}', s)
+    return s.strip()
+
+
+def _clean_recent5(g):
+    v = _item_val(g, 9)
+    i = v.find('최근 5경기')
+    if i < 0:
+        return ''
+    s = v[i + len('최근 5경기'):].strip()
+    out = []
+    for p in [x.strip() for x in s.split('/')]:
+        m = re.match(r'^(.*?)\s*([승무패]{2,7})$', p)
+        if m:
+            out.append(f"{m.group(1).strip()} {_dash_form(m.group(2))}")
+        elif p:
+            out.append(p)
+    return ' · '.join(out)
+
+
+def _standing_line(name, s):
+    if not isinstance(s, dict) or s.get('rank') is None:
+        return ''
+    rk = int(s['rank'])
+    if s.get('gf') is not None and s.get('ga') is not None:
+        return f"{name} {rk}위 {s['gf']}득 {s['ga']}실"
+    w, d, l = s.get('wins'), s.get('draws'), s.get('losses')
+    if w is not None and l is not None:
+        dd = f" {int(d)}무" if d else ''
+        return f"{name} {rk}위 {int(w)}승{dd} {int(l)}패"
+    return f"{name} {rk}위"
+
+
+def _cumulative_pcts(tilt, under):
+    """분석 기울기(±15~20%p)를 50% 중심 3줄 누적 확률로 압축 — 20~69, p1<p2<p3 보장.
+    · 가운데 막대 = 50 + 기울기
+    · 기울기 방향 쪽 간격 = 14 + 0.5·|기울기|, 반대쪽 = 14 - 0.875·|기울기| (최소 7)
+    · 예) 축구 라인 2.5 · 예상 2.11골(기울기 +8) → 40% · 58% · 65%
+    """
+    t = int(_clamp(tilt, -18, 18))
+    a = abs(t)
+    near = _hup(14 + 0.5 * a)
+    far = max(7, _hup(14 - 0.875 * a))
+    p2 = 50 + t
+    if under:
+        p1, p3 = p2 - near, p2 + far
+    else:
+        p1, p3 = p2 - far, p2 + near
+    p1 = int(_clamp(p1, 20, 69))
+    p2 = int(_clamp(p2, 21, 68))
+    p3 = int(_clamp(p3, 20, 69))
+    if p3 <= p2:
+        p3 = min(69, p2 + 1)
+    if p2 >= p3:
+        p2 = p3 - 1
+    if p1 >= p2:
+        p1 = max(20, p2 - 1)
+    if p1 >= p2:
+        p1 = p2 - 1
+    return [p1, p2, p3]
+
+
+def _tilt_of(sport, line, expected_total):
+    scale = {'football': 20.0, 'hockey': 15.0, 'basketball': 2.5}.get(sport, 15.0)
+    d = (line - expected_total) * scale
+    t = _hup(d) if d >= 0 else -_hup(-d)
+    t = int(_clamp(t, -18, 18))
+    return t, d
+
+
+# ── v3.3.62 — 실제 확률분포 CDF 기반 총득점 확률 분포 ─────────────────────────────
+#   · 축구·하키(골) = V2 실제 expected.total 을 λ로 한 푸아송 누적확률(Poisson CDF)
+#   · 농구(점)      = V2 실제 expected.total·라인 차이를 정규분포 CDF 로 (σ = 0.07×λ — 구 선형 2.5%/점 기울기와
+#                     중심부가 일치하는 실제 득점 표준편차 수준, ±18%p 클램프·정수 tilt 찍어내기 제거)
+#   · 기준선 L = 가장 가까운 .5 (정수 라인은 +.5) · 가운데 막대 확률이 50% 이상인 쪽으로 '이하'/'이상' 자동 전환
+#     - '이하' 모드: L-1 이하 · L 이하 · L+1 이하, p1 < p2 < p3
+#     - '이상' 모드: L-1 이상 · L 이상 · L+1 이상, p1 > p2 > p3
+#   · 모든 막대 69% 상한(사용자 영구 규칙 '70% 이상 태우지 마') · 하한 20% · 방향별 엄격 단조 보장
+
+def _poisson_cdf(k, lam):
+    """푸아송 누적확률 P(X <= k) — lam = V2 실제 예상 총득점."""
+    k = int(k)
+    if k < 0:
+        return 0.0
+    try:
+        lam = float(lam)
+    except (TypeError, ValueError):
+        return 0.0
+    if lam <= 0:
+        return 1.0
+    term = math.exp(-lam)
+    s = term
+    for i in range(1, k + 1):
+        term *= lam / i
+        s += term
+    return max(0.0, min(1.0, s))
+
+
+def _normal_cdf(z):
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def _half_line(line):
+    """기준선 L — 가장 가까운 .5 (정수 라인은 +0.5 · 최소 1.5)."""
+    L = round(float(line) * 2) / 2.0
+    if abs(L - round(L)) < 1e-9:
+        L = float(round(L)) + 0.5
+    if L < 1.5:
+        L = 1.5
+    return L
+
+
+def _mono3(raw, mode, lo=20, hi=69):
+    """세 막대 백분율을 상한(69) · 하한(20) · 방향별 엄격 단조로 보정.
+    · 이하: p1 < p2 < p3 (오름차순) · 이상: p1 > p2 > p3 (내림차순)
+    """
+    a, b, c = [int(x) for x in raw]
+    if mode == '이하':
+        c = min(hi, c)
+        b = min(hi, b, c - 1)
+        a = min(hi, a, b - 1)
+        a = max(lo, a)
+        if a >= b:
+            b = a + 1
+            c = max(c, b + 1)
+    else:
+        a = min(hi, a)
+        b = min(hi, b, a - 1)
+        c = min(hi, c, b - 1)
+        c = max(lo, c)
+        if c >= b:
+            b = c + 1
+            a = max(a, b + 1)
+    return [int(a), int(b), int(c)]
+
+
+def _poisson_total_bars(L, lam):
+    """축구·하키 — 푸아송 CDF로 '이하'/'이상' 3줄 확률. 반환: (mode, pcts)."""
+    lam = float(lam)
+    p_under = _poisson_cdf(math.floor(L), lam)
+    if p_under >= 0.5:
+        mode = '이하'
+        raw = [_hup(100.0 * _poisson_cdf(math.floor(b), lam)) for b in (L - 1.0, L, L + 1.0)]
+    else:
+        mode = '이상'
+        # 'b 이상' = X > b = X >= floor(b)+1 = 1 - P(X <= floor(b))
+        raw = [_hup(100.0 * (1.0 - _poisson_cdf(math.floor(b), lam))) for b in (L - 1.0, L, L + 1.0)]
+    return mode, _mono3(raw, mode)
+
+
+def _normal_total_bars(L, lam):
+    """농구 — 정규분포 CDF(연속성 보정 .5 기준선, σ = 0.07×λ)로 '이하'/'이상' 3줄 확률."""
+    lam = float(lam)
+    sigma = max(10.0, 0.07 * lam)
+    p_under = _normal_cdf((L - lam) / sigma)
+    if p_under >= 0.5:
+        mode = '이하'
+        raw = [_hup(100.0 * _normal_cdf((b - lam) / sigma)) for b in (L - 1.0, L, L + 1.0)]
+    else:
+        mode = '이상'
+        raw = [_hup(100.0 * (1.0 - _normal_cdf((b - lam) / sigma))) for b in (L - 1.0, L, L + 1.0)]
+    return mode, _mono3(raw, mode)
+
+
+# v3.3.59 — 프리뷰 예상 점수는 정확한 소수점 숫자 대신 구간 단어로만 (사용자 지시: 초·중·후)
+def _band_basketball(v):
+    """농구 득점 구간 단어: 80점대 초/중/후 (0~3=초, 4~6=중, 7~9=후)"""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return ''
+    if x < 0:
+        x = 0.0
+    base = int(x // 10) * 10
+    rem = x - base
+    part = '초' if rem < 4 else ('중' if rem < 7 else '후')
+    return f"{base}점대 {part}"
+
+
+def _band_goal(v):
+    """축구·하키 골 구간 단어 (소수점 예상 골 수 직접 표기 금지)"""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return ''
+    if x < 0:
+        x = 0.0
+    if x <= 0.6:
+        return '무득점~1골'
+    if x <= 1.4:
+        return '1골 안팎'
+    if x <= 2.4:
+        return '2골 안팎'
+    if x <= 3.4:
+        return '3골 안팎'
+    if x <= 4.4:
+        return '4골 안팎'
+    return f"{int(round(x))}골 안팎"
+
+
+def _band_score(sport, v):
+    if sport == 'basketball':
+        return _band_basketball(v)
+    return _band_goal(v)
+
+
+def _margin_band(sport, eh, ea, dist=None):
+    """v3.3.59 — 프리뷰 '점수 차 흐름' 방향(접전 vs 여유 우세). 소수점·핸디캡 용어 없이 구간만 저장.
+    · 축구·하키: 1골 차 이하(접전) vs 2골 차 이상(여유 우세)
+    · 농구: 5점 차 이하(접전) vs 6점 차 이상(여유 우세)
+    · 배구: 5세트 접전 vs 3~4세트 우세 승리
+    """
+    if sport == 'volleyball':
+        bars = (dist or {}).get('bars') or []
+        if bars:
+            best = max(bars, key=lambda b: b.get('pct') or 0)
+            return 'close' if '5세트' in str(best.get('label') or '') else 'clear'
+        return None
+    if eh is None or ea is None:
+        return None
+    try:
+        diff = abs(float(eh) - float(ea))
+    except (TypeError, ValueError):
+        return None
+    if sport == 'basketball':
+        return 'close' if diff <= 5.0 else 'clear'
+    return 'close' if diff < 1.5 else 'clear'
+
+
+def _dist_total(sport, line, expected_total):
+    """축구·하키(골 누적) · 농구(.5 단위 점수 누적) 3줄 확률 분포.
+    v3.3.62 — 실제 CDF: 축구·하키는 푸아송 CDF(λ=V2 expected.total), 농구는 정규분포 CDF.
+    기준선 L(.5)의 실제 확률이 50% 이상인 쪽으로 라벨이 '이하'/'이상' 자동 전환된다.
+    """
+    L = _half_line(line)
+    if sport == 'basketball':
+        mode, pcts = _normal_total_bars(L, expected_total)
+        unit = '점'
+        expected = f"예상 {_band_basketball(expected_total)}"
+        title = '총점 확률 분포'
+    elif sport == 'hockey':
+        # v3.3.61 — 아이스하키는 프로토 승부식 미발매라 배당 기준선이 없다 → V2 예상 총득점에서 가장 가까운 .5 기준선
+        mode, pcts = _poisson_total_bars(L, expected_total)
+        unit = '골'
+        expected = f"예상 {_band_goal(expected_total)}"
+        title = '총득점 확률 분포'
+    else:
+        mode, pcts = _poisson_total_bars(L, expected_total)
+        unit = '골'
+        expected = f"예상 {_band_goal(expected_total)}"
+        title = '총득점 확률 분포'
+    labels = [f"{b:.1f}{unit} {mode}" for b in (L - 1.0, L, L + 1.0)]
+    return {'kind': 'total', 'title': title, 'expected': expected,
+            'bars': [{'label': l, 'pct': p} for l, p in zip(labels, pcts)]}
+
+
+def _kovo_set_points():
+    """KOVO 공식 경기 상세(raw/kovo_official_detail_*.json)의 실제 세트 점수로
+    1~4세트 세트당 합계 평균 · 5세트 합계 평균을 구한다 (실측이 없으면 안전 기본값)."""
+    per4, per5 = [], []
+    try:
+        for p in sorted(glob.glob(os.path.join(RAW, 'kovo_official_detail_*.json'))):
+            try:
+                gg = (json.load(open(p, encoding='utf-8')) or {}).get('game') or {}
+            except Exception:
+                continue
+            for i in range(1, 6):
+                h, a = gg.get(f'hs{i}point'), gg.get(f'as{i}point')
+                if isinstance(h, (int, float)) and isinstance(a, (int, float)) and (h + a) > 0:
+                    (per5 if i == 5 else per4).append(float(h) + float(a))
+    except Exception:
+        pass
+    return (round(sum(per4) / len(per4), 1) if per4 else 45.5,
+            round(sum(per5) / len(per5), 1) if per5 else 25.0)
+
+
+def _dist_total_volleyball(g, line, sets_dist=None):
+    """v3.3.62 — 배구 총득점 .5 기준 3줄 확률 분포 (실제 라인 있을 때만).
+    · V2에는 배구 예상 총득점(engine.expected.total)이 없다 → 값을 지어내지 않고,
+      V2 실제 산출값인 세트 수 분포(3세트/4세트/5세트 종료 확률 — 승률 격차 + KOVO 최근 5경기 세트 실측)에서
+      총득점 분포를 만든다: 세트당 합계·5세트 합계는 KOVO 공식 경기 상세 실측 평균.
+    · 세트 수별 총점 = 3세트 3×세트당 / 4세트 4×세트당 / 5세트 4×세트당+5세트 · 세트 내 변동 σ=5.
+    · 가운데 기준선의 실제 확률이 50% 이상인 쪽으로 '이하'/'이상' 자동 전환 (v3.3.62 이전의 일률 tilt 찍어내기 제거).
+    """
+    L = _half_line(line)
+    per4, per5 = _kovo_set_points()
+    w3 = w4 = w5 = 0.0
+    if isinstance(sets_dist, dict) and len(sets_dist.get('bars') or []) == 3:
+        w3 = float(sets_dist['bars'][0].get('pct') or 0) / 100.0
+        w4 = float(sets_dist['bars'][1].get('pct') or 0) / 100.0
+        w5 = float(sets_dist['bars'][2].get('pct') or 0) / 100.0
+    tot = (w3 + w4 + w5) or 1.0
+    w3, w4, w5 = w3 / tot, w4 / tot, w5 / tot
+    centers = [(3.0 * per4, w3), (4.0 * per4, w4), (4.0 * per4 + per5, w5)]
+    sig = 5.0
+
+    def _p_under(x):
+        return sum(w * _normal_cdf((x - c) / sig) for c, w in centers)
+
+    p_under = _p_under(L)
+    if p_under >= 0.5:
+        mode = '이하'
+        raw = [_hup(100.0 * _p_under(b)) for b in (L - 1.0, L, L + 1.0)]
+    else:
+        mode = '이상'
+        raw = [_hup(100.0 * (1.0 - _p_under(b))) for b in (L - 1.0, L, L + 1.0)]
+    pcts = _mono3(raw, mode)
+    labels = [f"{b:.1f}점 {mode}" for b in (L - 1.0, L, L + 1.0)]
+    return {'kind': 'total', 'title': '총득점 확률 분포', 'expected': f"기준 {L:.1f}점",
+            'bars': [{'label': l, 'pct': p} for l, p in zip(labels, pcts)]}
+
+
+def _dist_sets(g, win):
+    """배구 — V2 승률 격차(접전도)와 최근 세트 득실 성향으로 3세트/4세트/5세트 분포(합 100%)."""
+    wh, wa = _fnum(win.get('home')), _fnum(win.get('away'))
+    if wh is None or wa is None:
+        return None
+    c = _clamp(1.0 - abs(wh - wa) / 100.0, 0.0, 1.0)
+    p5 = 10 + 22 * c
+    p3 = 44 - 22 * c
+    an = g.get('analysis') or {}
+    base = an.get('base') or {}
+    hb = base.get('home') or {}
+    ab = base.get('away') or {}
+    try:
+        sf = (float(hb.get('sets_for')) + float(hb.get('sets_against'))
+              + float(ab.get('sets_for')) + float(ab.get('sets_against'))) / 2.0
+        p5 += (sf - 4.0) * 10
+        p3 -= (sf - 4.0) * 4
+    except (TypeError, ValueError):
+        pass
+    p5 = int(_clamp(_hup(p5), 8, 30))
+    p3 = int(_clamp(_hup(p3), 20, 45))
+    p4 = 100 - p3 - p5
+    if p4 > 69:
+        p5 = max(8, p5 - (p4 - 69))
+        p4 = 100 - p3 - p5
+    if p4 < 8:
+        p3 = max(20, p3 - (8 - p4))
+        p4 = 100 - p3 - p5
+    expected = (3 * p3 + 4 * p4 + 5 * p5) / 100.0
+    n = int(_hup(expected))
+    return {'kind': 'sets', 'title': '예상 세트 수 분포', 'expected': f'예상 {n}세트',
+            'bars': [{'label': '3세트 종료', 'pct': p3}, {'label': '4세트 종료', 'pct': p4},
+                     {'label': '5세트 접전', 'pct': p5}]}
+
+
+def _hockey_base_line(expected_total):
+    """v3.3.61 — 아이스하키 기준선: V2 예상 총득점에 가장 가까운 .5 라인(정수에 닿으면 예상보다 큰 쪽 .5).
+    예) 6.26 → 6.5 · 6.35 → 6.5 · 6.89 → 6.5 · 6.0 → 6.5 · 5.4 → 5.5
+    """
+    if expected_total is None:
+        return None
+    e = float(expected_total)
+    L = round(e * 2) / 2.0
+    if abs(L - round(L)) < 1e-9:
+        L = float(round(L)) + 0.5 if e >= L else float(round(L)) - 0.5
+    return L
+
+
+def _hockey_total_sentence(et, base):
+    """아이스하키 한 줄 — 소수점 예상 골 대신 구간 단어만 (기준선 .5 는 분포 막대와 같은 값)."""
+    if et is None or base is None:
+        return ''
+    band = _band_goal(et)
+    d = round(base - et, 1)
+    if d >= 0.25:
+        return f"예상 총득점은 {band}으로, {base:.1f}골 기준보다 적어 저득점 흐름으로 봅니다."
+    if d <= -0.25:
+        return f"예상 총득점은 {band}으로, {base:.1f}골 기준보다 많아 다득점 흐름으로 봅니다."
+    return f"예상 총득점은 {band}으로, {base:.1f}골 기준과 비슷한 흐름입니다."
+
+
+def _total_sentence(exp, line, unit='골', sport='football'):
+    """예상 총득점이 실제 라인보다 높/낮은지 — 한 줄 (금지어 0 · v3.3.59 소수점 숫자 대신 구간 단어).
+    v3.3.62 — 같은 구간 단어가 두 번 반복되던 '제시된 기준(4골 안팎)과 비슷한 흐름' 문구 제거.
+    """
+    et = exp.get('total')
+    if et is None or line is None:
+        return ''
+    band = _band_score(sport, et)
+    d = round(line - et, 1)
+    if d >= 0.25:
+        return f"예상 총득점은 {band}으로, 저득점 흐름으로 봅니다."
+    if d <= -0.25:
+        return f"예상 총득점은 {band}으로, 다득점 흐름으로 봅니다."
+    return f"예상 총득점은 {band}으로, 평균적인 득점 흐름으로 봅니다."
+
+
+def _safe_preview_check(prev):
+    txt = json.dumps(prev, ensure_ascii=False)
+    low = txt.lower()
+    bad = [w for w in FORBIDDEN_PREVIEW if w.lower() in low]
+    if bad or EMOJI_RE.search(txt):
+        raise ValueError(f'preview forbidden: {bad[:6]} emoji={bool(EMOJI_RE.search(txt))}')
+
+
+def _team_name(g, side):
+    t = g.get(side) or {}
+    return str(t.get('name') or t.get('short') or '').strip()
+
+
+def _football_facts(g, entry, h, a):
+    facts = []
+    st = entry.get('standings') or {}
+    v = ' · '.join(x for x in (_standing_line(h, st.get('home')), _standing_line(a, st.get('away'))) if x)
+    facts.append({'k': '현재 순위', 'v': v or _clean_rank7(g) or MISSING_TXT})
+    fm = entry.get('form') or {}
+    fh = ((fm.get('home') or {}).get('form') or '')
+    fa = ((fm.get('away') or {}).get('form') or '')
+    if fh and fa:
+        v = f"{h} {_dash_form(fh)} · {a} {_dash_form(fa)}"
+    else:
+        v = _clean_recent5(g) or MISSING_TXT
+    facts.append({'k': '최근 5경기', 'v': v})
+    h2h = entry.get('h2h') or {}
+    if int(h2h.get('n') or 0) > 0:
+        v = (f"최근 {int(h2h['n'])}경기 {h} {int(h2h.get('homeW') or 0)}승 "
+             f"{int(h2h.get('draw') or 0)}무 {int(h2h.get('awayW') or 0)}패")
+        if h2h.get('avgTotal') is not None:
+            v += f", 평균 {_band_goal(h2h['avgTotal'])}"
+    else:
+        v = _clean_h2h8(g, 'football') or MISSING_TXT
+    facts.append({'k': '맞대결 흐름', 'v': v})
+    lu = entry.get('lineups') or {}
+    fh2 = ((lu.get('home') or {}).get('formation') or '')
+    fa2 = ((lu.get('away') or {}).get('formation') or '')
+    if fh2 or fa2:
+        v = f"{h} {fh2 or '미정'} · {a} {fa2 or '미정'}, 확정 라인업 확인 전"
+    else:
+        v = MISSING_TXT
+    facts.append({'k': '예상 포메이션', 'v': v})
+    rest = entry.get('rest') or {}
+    hd = (rest.get('home') or {}).get('restDays')
+    ad = (rest.get('away') or {}).get('restDays')
+    if hd is not None and ad is not None:
+        b2b = (rest.get('home') or {}).get('b2b') or (rest.get('away') or {}).get('b2b')
+        v = f"{h} {hd}일 · {a} {ad}일, {'백투백 있음' if b2b else '백투백 없음'}"
+    else:
+        v = _clean_rest(g, h, a) or MISSING_TXT
+    facts.append({'k': '휴식일', 'v': v})
+    return facts
+
+
+def _generic_facts(g, h, a, sport):
+    """농구·배구·하키 — V2 체크라인(일정·최근 5경기·순위·최근 흐름) 그대로."""
+    return [
+        {'k': '일정·휴식', 'v': _clean_rest(g, h, a) or MISSING_TXT},
+        {'k': '최근 5경기', 'v': _clean_recent5(g) or MISSING_TXT},
+        {'k': '현재 순위', 'v': _clean_rank7(g) or MISSING_TXT},
+        {'k': '최근 흐름', 'v': _clean_h2h8(g, sport) or MISSING_TXT},
+    ]
+
+
+def _bkb_facts(g, h, a, exp):
+    facts = _generic_facts(g, h, a, 'basketball')
+    an = g.get('analysis') or {}
+    base = an.get('base') or {}
+    hb = base.get('home') or {}
+    ab = base.get('away') or {}
+    if hb.get('pf') is not None and ab.get('pf') is not None:
+        v = (f"{h} 평균 {_band_basketball(hb['pf'])} 득점 · {_band_basketball(hb['pa'])} 실점 / "
+             f"{a} 평균 {_band_basketball(ab['pf'])} 득점 · {_band_basketball(ab['pa'])} 실점")
+        facts.append({'k': '평균 득실', 'v': v})
+    elif exp.get('total') is not None and exp.get('home') is not None and exp.get('away') is not None:
+        facts.append({'k': '예상 점수', 'v': f"{h} {_band_basketball(exp['home'])} · {a} {_band_basketball(exp['away'])}, 총 {_band_basketball(exp['total'])}"})
+    elif exp.get('total') is not None:
+        facts.append({'k': '예상 점수', 'v': f"총 {_band_basketball(exp['total'])}"})
+    else:
+        facts.append({'k': '예상 점수', 'v': MISSING_TXT})
+    return facts
+
+
+def _vbl_facts(g, h, a):
+    facts = _generic_facts(g, h, a, 'volleyball')
+    an = g.get('analysis') or {}
+    base = an.get('base') or {}
+    hb = base.get('home') or {}
+    ab = base.get('away') or {}
+    try:
+        # v3.3.59 — 세트 득실 평균은 소수점 없이 정수로만 표기(점/골 외 숫자도 소수점 금지 규칙 통일)
+        v = (f"최근 5경기 세트 득실 {h} {round(float(hb['sets_for']))}–{round(float(hb['sets_against']))} · "
+             f"{a} {round(float(ab['sets_for']))}–{round(float(ab['sets_against']))}")
+    except (TypeError, ValueError, KeyError):
+        v = MISSING_TXT
+    facts.append({'k': '세트 성향', 'v': v})
+    return facts
+
+
+def _hockey_facts(g, h, a, exp):
+    facts = _generic_facts(g, h, a, 'hockey')
+    if exp.get('total') is not None:
+        facts.append({'k': '예상 합계', 'v': f"총 {_band_goal(exp['total'])}"})
+    else:
+        facts.append({'k': '예상 합계', 'v': MISSING_TXT})
+    return facts
+
+
+# v3.3.62 — 해외 감독 영문명 → 한글 표기 통일 (사용자 지시 9명)
+COACH_KO = {
+    'Fabio Pisacane': '파비오 피사카네',
+    'Beñat San José': '베냐트 산 호세',
+    'Paolo Vanoli': '파올로 바놀리',
+    'Davide Nicola': '다비데 니콜라',
+    'Keith Andrews': '키스 앤드루스',
+    'Thomas Frank': '토마스 프랑크',
+    'Giovanni Savarese': '조반니 사바레세',
+    'Adam Griffiths': '애덤 그리피스',
+    'Matthias Jaissle': '마티아스 야이슬레',
+}
+
+
+def _coach_ko(name):
+    s = str(name or '').strip()
+    return COACH_KO.get(s, s)
+
+
+def _coach_body(side_form, side_lineup):
+    """v3.3.62 — 감독 카드 본문: 출처 문구·추측 성향 대신 V2 실제 수치만.
+    예) '포메이션 3-5-2 · 경기당 0.2득 1.4실 · 최근 5경기 1무 4패'
+    """
+    fm = side_form if isinstance(side_form, dict) else {}
+    lu = side_lineup if isinstance(side_lineup, dict) else {}
+    parts = []
+    form_s = str(lu.get('formation') or '').strip()
+    if form_s:
+        parts.append(f"포메이션 {form_s}")
+    try:
+        if fm.get('avgFor') is not None and fm.get('avgAgainst') is not None:
+            parts.append(f"경기당 {float(fm['avgFor']):.1f}득 {float(fm['avgAgainst']):.1f}실")
+    except (TypeError, ValueError):
+        pass
+    n = int(fm.get('n') or 0)
+    if n > 0:
+        rec = []
+        for key, word in (('w', '승'), ('d', '무'), ('l', '패')):
+            v = int(fm.get(key) or 0)
+            if v:
+                rec.append(f"{v}{word}")
+        if rec:
+            parts.append(f"최근 {n}경기 " + ' '.join(rec))
+    return ' · '.join(parts)
+
+
+def _weather_body(imp):
+    """v3.3.62 — '약한 소나기 15.9°C — 비 가능성 5% — 젖은 잔디로…' 같은 대시(—) 나열을
+    자연스러운 문장으로 정리. 실제 Open-Meteo 수치(기온·강수 확률·바람 등)는 그대로 보존한다.
+    """
+    s = str(imp or '').strip()
+    if not s:
+        return ''
+    parts = [p.strip() for p in re.split(r'\s*—\s*', s) if p.strip()]
+    if not parts:
+        return ''
+    head = parts[0]
+    prob = ''
+    rest = parts[1:]
+    if rest and ('가능성' in rest[0]):
+        prob = rest[0]
+        rest = rest[1:]
+    reasons = ' '.join(rest).strip()
+    m = re.match(r'^(.*?)\s*(\d+(?:\.\d+)?)\s*°C$', head)
+    cond = f"{m.group(1).strip()} {m.group(2)}°C" if m else head
+    if prob:
+        mm = re.match(r'^(?:비\s*)?가능성\s*(\d+)%$', prob)
+        p_txt = f"강수 확률은 {mm.group(1)}%" if mm else prob
+        first = f"{cond}이고 {p_txt}입니다."
+    else:
+        first = f"{cond}입니다."
+    if not reasons:
+        return first
+    clauses = re.findall(r'.+?(?:있어요|조건이에요)', reasons) or [reasons]
+    out = []
+    for i, c in enumerate(clauses):
+        c = c.strip()
+        if i < len(clauses) - 1 and c.endswith('있어요'):
+            c = c[:-3] + '있고'
+        out.append(c)
+    second = ', '.join(out).rstrip('.')
+    if not second.endswith('.'):
+        second += '.'
+    return f"{first} {second}"
+
+
+def build_preview(g, entry, ctx):
+    """V2 실제 분석 데이터만으로 TEAMLOOK `프리뷰` 탭 데이터(preview)를 만든다.
+
+    V2 예상 승률·예상 총득점 같은 실제 분석 값이 하나도 없으면 None(프리뷰 미생성).
+    """
+    sport = g.get('sport')
+    if sport not in ('football', 'basketball', 'volleyball', 'hockey'):
+        return None
+    win = _win_of(g)
+    exp = _exp_of(g)
+    if win is None and exp.get('total') is None:
+        return None
+    h = _short(g, 'home')
+    a = _short(g, 'away')
+    line = _total_line(g)
+    pred = entry.get('pred') or build_pred(g, entry) or {}
+    score = pred.get('score') or {}
+    story = str(pred.get('summary') or '').strip()
+    summary = ''
+    points = []
+    facts = []
+    weather = None
+    coaches = []
+    flow = ''
+    dist = None
+    sets_dist = None
+    eh, ea, et = exp.get('home'), exp.get('away'), exp.get('total')
+
+    if sport == 'football':
+        facts = _football_facts(g, entry, h, a)
+        # v3.3.58 — V2 예상 점수의 음수 잔차(예: -0.2)는 화면에 음수 골로 보여 주지 않는다 (0.0 으로 표시)
+        ehd = None if eh is None else max(0.0, eh)
+        ead = None if ea is None else max(0.0, ea)
+        if win is not None:
+            wtxt = f"{h} {win['home']}% · 무승부 {win.get('draw', 0)}% · {a} {win['away']}%"
+            sh = ehd if ehd is not None else score.get('home')
+            sa = ead if ead is not None else score.get('away')
+            stt = score.get('total') if score.get('total') is not None else et
+            stxt = f"{h} {_band_goal(sh)} · {a} {_band_goal(sa)}" if (sh is not None and sa is not None) else ''
+            extra = (f"예상 승률은 {wtxt}"
+                     + (f", 예상 점수는 {stxt}" if stxt else '')
+                     + (f"(총 {_band_goal(stt)})" if stt is not None else '') + "입니다.")
+            st0 = story.rstrip(' .')
+            summary = (st0 + '. ' + extra).strip() if st0 else extra.strip()
+            gap = abs(win['home'] - win['away'])
+            fav = h if win['home'] >= win['away'] else a
+            lead = f"{fav} 우세" if gap >= 8 else '박빙 승부'
+            temp = ''
+            if et is not None and line is not None:
+                d = round(line - et, 1)
+                temp = '저득점 흐름' if d >= 0.25 else ('다득점 흐름' if d <= -0.25 else '평균 흐름')
+            flow = ' · '.join(x for x in (lead, temp) if x)
+            if ehd is not None and ead is not None and stt is not None:
+                points.append(f"예상 승률은 {h} {win['home']}% · 무승부 {win.get('draw', 0)}% · {a} {win['away']}%이고, "
+                              f"예상 점수는 {h} {_band_goal(ehd)} · {a} {_band_goal(ead)}(총 {_band_goal(stt)})입니다.")
+            else:
+                points.append(f"예상 승률은 {wtxt}입니다.")
+        ts = _total_sentence(exp, line, '골', 'football')
+        if ts:
+            points.append(ts)
+        wf = (ctx.get('weather') or {}).get(str(g.get('id')))
+        hm = entry.get('form') or {}
+        hf = _dash_form((hm.get('home') or {}).get('form') or '')
+        af = _dash_form((hm.get('away') or {}).get('form') or '')
+        if isinstance(wf, dict):
+            if wf.get('weather'):
+                weather = {'forecast': str(wf.get('weather') or '').strip(),
+                           'body': _weather_body(wf.get('weather_impact'))}
+            # v3.3.62 — 출처 문구·추측 성향 제거 · 영문 감독명 한글화 · V2 실측 수치(포메이션·경기당 득실·최근 전적)만
+            hc = _coach_ko(wf.get('home_coach'))
+            ac = _coach_ko(wf.get('away_coach'))
+            fm_sides = entry.get('form') or {}
+            lu_sides = entry.get('lineups') or {}
+            if hc:
+                body = _coach_body(fm_sides.get('home'), lu_sides.get('home')) or (f"최근 5경기 {hf}" if hf else '')
+                coaches.append({'name': f"{_team_name(g, 'home')} · {hc}", 'body': body or MISSING_TXT})
+            if ac:
+                body = _coach_body(fm_sides.get('away'), lu_sides.get('away')) or (f"최근 5경기 {af}" if af else '')
+                coaches.append({'name': f"{_team_name(g, 'away')} · {ac}", 'body': body or MISSING_TXT})
+        rest = _clean_rest(g, h, a)
+        if rest or (hf and af):
+            pts = []
+            if rest:
+                pts.append(f"{rest}.")
+            if hf and af:
+                pts.append(f"최근 5경기 흐름은 {h} {hf} · {a} {af}입니다.")
+            points.append(' '.join(pts))
+        if line is not None and et is not None:
+            dist = _dist_total('football', line, et)
+    elif sport == 'basketball':
+        facts = _bkb_facts(g, h, a, exp)
+        if win is not None:
+            gap = abs(win['home'] - win['away'])
+            fav = h if win['home'] >= win['away'] else a
+            if gap < 4:
+                lead = '양 팀 전력이 팽팽한 접전'
+            else:
+                lead = f"{fav} 쪽으로 {'크게 ' if gap >= 20 else ('살짝 ' if gap < 8 else '')}기울어요"
+            sc = (f", 예상 점수는 {h} {_band_basketball(eh)} · {a} {_band_basketball(ea)}, 총 {_band_basketball(et)}"
+                  if (eh is not None and ea is not None and et is not None) else '')
+            summary = f"{lead}. 예상 승률은 {h} {win['home']}% · {a} {win['away']}%{sc}입니다."
+            flow = (f"{fav} 우세 · 총 {_band_basketball(et)}" if (gap >= 4 and et is not None)
+                    else lead + (f" · 총 {_band_basketball(et)}" if et is not None else ''))
+            if eh is not None and ea is not None and et is not None:
+                points.append(f"예상 승률은 {h} {win['home']}% · {a} {win['away']}%이고, "
+                              f"예상 점수는 {h} {_band_basketball(eh)} · {a} {_band_basketball(ea)}(총 {_band_basketball(et)})입니다.")
+            else:
+                points.append(f"예상 승률은 {h} {win['home']}% · {a} {win['away']}%입니다.")
+        ts = _total_sentence(exp, line, '점', 'basketball')
+        if ts:
+            points.append(ts)
+        rest = _clean_rest(g, h, a)
+        r5 = _clean_recent5(g)
+        if rest or r5:
+            pts = []
+            if rest:
+                pts.append(f"{rest}.")
+            if r5:
+                pts.append(f"최근 5경기 흐름은 {r5}입니다.")
+            points.append(' '.join(pts))
+        if line is not None and et is not None:
+            dist = _dist_total('basketball', line, et)
+    elif sport == 'volleyball':
+        facts = _vbl_facts(g, h, a)
+        if win is not None:
+            sets_dist = _dist_sets(g, win)
+            dist = sets_dist
+            n = None
+            if sets_dist:
+                n = int(_hup((3 * sets_dist['bars'][0]['pct'] + 4 * sets_dist['bars'][1]['pct']
+                              + 5 * sets_dist['bars'][2]['pct']) / 100.0))
+            gap = abs(win['home'] - win['away'])
+            fav = h if win['home'] >= win['away'] else a
+            if gap < 4:
+                lead = '양 팀 전력이 팽팽한 접전'
+            else:
+                lead = f"{fav} 쪽으로 {'크게 ' if gap >= 20 else ('살짝 ' if gap < 8 else '')}기울어요"
+            ntxt = f", 예상 세트 수는 {n}세트" if n else ''
+            summary = f"{lead}. 예상 승률은 {h} {win['home']}% · {a} {win['away']}%{ntxt}입니다."
+            flow = (f"{fav} 우세 · 예상 {n}세트" if (gap >= 4 and n)
+                    else lead + (f" · 예상 {n}세트" if n else ''))
+            points.append(f"예상 승률은 {h} {win['home']}% · {a} {win['away']}%입니다."
+                          + (f" 예상 세트 수는 {n}세트입니다." if n else ''))
+            if sets_dist:
+                points.append(f"세트 수 분포는 3세트 종료 {sets_dist['bars'][0]['pct']}% · 4세트 종료 {sets_dist['bars'][1]['pct']}% · "
+                              f"5세트 접전 {sets_dist['bars'][2]['pct']}%로 봅니다.")
+            an = g.get('analysis') or {}
+            base = an.get('base') or {}
+            hb = base.get('home') or {}
+            ab = base.get('away') or {}
+            try:
+                points.append(f"최근 5경기 세트 득실은 {h} {round(float(hb['sets_for']))}–{round(float(hb['sets_against']))}, "
+                              f"{a} {round(float(ab['sets_for']))}–{round(float(ab['sets_against']))}입니다.")
+            except (TypeError, ValueError, KeyError):
+                pass
+        rest = _clean_rest(g, h, a)
+        r5 = _clean_recent5(g)
+        if rest or r5:
+            pts = []
+            if rest:
+                pts.append(f"{rest}.")
+            if r5:
+                pts.append(f"최근 5경기 흐름은 {r5}입니다.")
+            points.append(' '.join(pts))
+        # v3.3.59 — 실제 총득점 .5 라인이 있으면 총득점 확률 분포(3줄)로, 없으면 기존 세트 분포를 유지한다
+        vline = _total_line(g)
+        if vline is not None:
+            dist = _dist_total_volleyball(g, vline, sets_dist)
+            try:
+                points.append(f"총득점 기준은 {float(vline):.1f}점 선으로 봤습니다.")
+            except (TypeError, ValueError):
+                pass
+    else:  # hockey
+        facts = _hockey_facts(g, h, a, exp)
+        # v3.3.61 — 아이스하키는 배당 기준선이 없어 V2 예상 총득점에서 .5 기준선을 잡는다 (분포 막대와 같은 값)
+        if line is None and et is not None:
+            line = _hockey_base_line(et)
+        if win is not None:
+            gap = abs(win['home'] - win['away'])
+            fav = h if win['home'] >= win['away'] else a
+            lead = f"{fav} 우세" if gap >= 8 else '박빙 승부'
+            temp = ''
+            if et is not None and line is not None:
+                d = round(line - et, 1)
+                temp = '저득점 흐름' if d >= 0.25 else ('다득점 흐름' if d <= -0.25 else '평균 흐름')
+            flow = ' · '.join(x for x in (lead, temp) if x)
+            sc = (f", 예상 점수는 {h} {_band_goal(eh)} · {a} {_band_goal(ea)}, 총 {_band_goal(et)}"
+                  if (eh is not None and ea is not None and et is not None) else '')
+            summary = f"{lead}. 예상 승률은 {h} {win['home']}% · {a} {win['away']}%{sc}입니다."
+            points.append(f"예상 승률은 {h} {win['home']}% · {a} {win['away']}%입니다."
+                          + (f" 예상 합계는 총 {_band_goal(et)}입니다." if et is not None else ''))
+        ts = _hockey_total_sentence(et, line) if line is not None else ''
+        if ts:
+            points.append(ts)
+        rest = _clean_rest(g, h, a)
+        r5 = _clean_recent5(g)
+        if rest or r5:
+            pts = []
+            if rest:
+                pts.append(f"{rest}.")
+            if r5:
+                pts.append(f"최근 5경기 흐름은 {r5}입니다.")
+            points.append(' '.join(pts))
+        if line is not None and et is not None:
+            dist = _dist_total('hockey', line, et)
+
+    if not points and not facts:
+        return None
+    inj = entry.get('injuriesNews') or []
+    absence = ' · '.join(str(n.get('title') or '').strip() for n in inj[:2] if str(n.get('title') or '').strip())
+    prev = {
+        'sport': sport,
+        'summary': summary,
+        'facts': facts,
+        'points': [p for p in points if p],
+        'flow': flow,
+        'winProb': win,
+        'absence': absence or '공식 부상자 데이터 수집중',
+        'note': '확정 라인업·부상자 명단은 경기 시작 전 공식 확인 시 자동 반영됩니다.',
+    }
+    if dist:
+        prev['dist'] = dist
+    mb = _margin_band(sport, eh, ea, (sets_dist if sport == 'volleyball' and win is not None else dist))
+    if mb:
+        prev['marginBand'] = mb
+    if weather:
+        prev['weather'] = weather
+    if coaches:
+        prev['coaches'] = coaches
+    _safe_preview_check(prev)
+    return prev
 
 
 def parse_date(s):
@@ -344,14 +1321,14 @@ def build_pred(g, entry):
     return out
 
 
-def build_game(g, now_iso):
-    ids = g.get('ids') or {}
-    api_id = ids.get('api_sports')
+def build_game(g, now_iso, ctx=None):
+    ctx = ctx or {}
     sport = g.get('sport')
-    if api_id is None or sport not in SPORT_PREFIX:
+    # v3.3.58 — 앱 경기 id 로 키를 맞춘다 (espn-fbl-… · kbl-… · wkbl-047-… · kovo-… · espn-hky-…)
+    tl_id = _tl_app_id(g, ctx.get('wkbl_sg') or '')
+    if tl_id is None:
         return None, None
-    tl_id = f"api-{SPORT_PREFIX[sport]}-{api_id}"
-    if g.get('status') != 'upcoming':
+    if g.get('status') not in ('upcoming', 'live') and not (ctx.get('allow_finished') and g.get('status') == 'finished'):
         return tl_id, None
 
     entry = {
@@ -372,7 +1349,7 @@ def build_game(g, now_iso):
             except Exception:
                 raw = None
     if not raw:
-        return tl_id, None
+        raw = {}
 
     detail = raw.get('detail') or {}
     venue = str(detail.get('venue') or g.get('venue') or '').strip()
@@ -533,10 +1510,53 @@ def build_game(g, now_iso):
     if pred:
         entry['pred'] = pred
 
+    # ── v3.3.58 — Google Play 안전 `프리뷰` (전 종목 · V2 실제 분석 데이터만) ──
+    prev = None
+    try:
+        prev = build_preview(g, entry, ctx)
+    except ValueError as e:  # 금지어가 섞인 경기 1건이 전체 생성을 막지 않도록 그 경기만 프리뷰를 뺀다
+        print('preview skipped', tl_id, e, file=sys.stderr)
+        prev = None
+    if prev:
+        entry['preview'] = prev
+    if not pred and not prev:
+        return tl_id, None
+
     # 화이트리스트 밖 키가 섞이지 않았는지 확인
-    allowed = {'id', 'sport', 'league', 'kickoff', 'date_kst', 'updated_at', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred'}
+    allowed = {'id', 'sport', 'league', 'kickoff', 'date_kst', 'updated_at', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred', 'preview'}
     assert set(entry.keys()) <= allowed, set(entry.keys()) - allowed
     return tl_id, entry
+
+
+def _load_ledger(agency_dir):
+    p = os.path.join(agency_dir, 'data', 'ledger.json')
+    if os.path.exists(p):
+        try:
+            return json.load(open(p, encoding='utf-8'))
+        except Exception:
+            return None
+    return None
+
+
+def collect_candidates(snap, ledger):
+    """예정·진행 중 경기 후보 — snapshot(예정 + D+1) → ledger(오늘 전체 경기) 순, V2 id 중복 제거."""
+    out = []
+    seen = set()
+    for g in snap.get('games') or []:
+        if g.get('status') in ('upcoming', 'live'):
+            gid = str(g.get('id') or '')
+            if gid and gid not in seen:
+                seen.add(gid)
+                out.append(g)
+    today = str(snap.get('date_kst') or '')
+    days = (ledger or {}).get('days') or {}
+    for g in (days.get(today) or {}).get('games') or []:
+        if g.get('status') in ('upcoming', 'live'):
+            gid = str(g.get('id') or '')
+            if gid and gid not in seen:
+                seen.add(gid)
+                out.append(g)
+    return out
 
 
 def main():
@@ -554,29 +1574,144 @@ def main():
     AGENCY = os.path.dirname(os.path.dirname(os.path.abspath(snap_path)))
     RAW = os.path.join(AGENCY, 'raw')
     snap = json.load(open(SNAPSHOT, encoding='utf-8'))
+    ledger = _load_ledger(AGENCY)
+    wkbl_sg = _wkbl_season_gu(RAW)
+    ctx = {
+        'wkbl_sg': wkbl_sg,
+        'weather': {str(w.get('id')): w for w in ((snap.get('free_weather_coach') or {}).get('games') or [])
+                    if isinstance(w, dict) and w.get('id')},
+    }
     now_iso = datetime.now().astimezone().replace(microsecond=0).isoformat()
     games = {}
-    meta = {'snapshot_date': snap.get('date_kst'), 'snapshot_generated_at': snap.get('generated_at'), 'considered': 0, 'upcoming': 0, 'included': 0, 'no_data': []}
-    for g in snap.get('games') or []:
-        if g.get('date_kst') != snap.get('date_kst'):
-            continue
-        if g.get('status') != 'upcoming':
-            continue
+    meta = {'snapshot_date': snap.get('date_kst'), 'snapshot_generated_at': snap.get('generated_at'),
+            'wkbl_season': wkbl_sg, 'considered': 0, 'upcoming': 0, 'included': 0, 'preview': 0,
+            'by_sport': {}, 'no_data': [], 'carried_finished': 0}
+    # v3.3.59 — 종료 경기 프리뷰 결과 대조: 직전 agency_info 에 있던 preview 를 종료 경기에도 유지(새로 지어내지 않는다)
+    primary_path = args.out or OUT_APP
+    prev_games = {}
+    try:
+        if os.path.exists(primary_path):
+            prev_games = (json.load(open(primary_path, encoding='utf-8')).get('games') or {})
+    except Exception as e:  # noqa: BLE001
+        print('prev agency_info load skip', e, file=sys.stderr)
+        prev_games = {}
+    for g in collect_candidates(snap, ledger):
         meta['upcoming'] += 1
-        tl_id, entry = build_game(g, now_iso)
+        tl_id, entry = build_game(g, now_iso, ctx)
         if tl_id is None:
             continue
         meta['considered'] += 1
         if entry:
             games[tl_id] = entry
+            sp = entry.get('sport') or '?'
+            meta['by_sport'][sp] = meta['by_sport'].get(sp, 0) + 1
+            if entry.get('preview'):
+                meta['preview'] += 1
         else:
             meta['no_data'].append(tl_id)
+    # 종료 경기 carry-over (오늘·어제 종료 경기 중 기존 preview 가 있던 것만 · preview 없던 경기는 만들지 않음)
+    snap_date_d = parse_date(snap.get('date_kst'))
+    for g in snap.get('games') or []:
+        if g.get('status') != 'finished':
+            continue
+        dk_d = parse_date(str(g.get('date_kst') or ''))
+        if snap_date_d and dk_d and abs((dk_d - snap_date_d).days) > 1:
+            continue
+        tl_id = _tl_app_id(g, wkbl_sg)
+        if not tl_id or tl_id in games:
+            continue
+        pe = prev_games.get(tl_id)
+        if not isinstance(pe, dict) or not isinstance(pe.get('preview'), dict):
+            continue
+        # v3.3.62 — v3.3.59 carry-over 는 직전 preview 를 그대로 복사해 옛 규칙(정수 라벨·옛 감독 문구)이 종료 경기에 남았다.
+        #   → V2 실데이터로 build_game 을 다시 돌려 새 규칙 preview 가 나오면 그것을 쓰고, 실패할 때만 직전 preview 를 유지한다.
+        r_id, r_entry = build_game(g, now_iso, dict(ctx, allow_finished=True))
+        if r_id and isinstance(r_entry, dict) and isinstance(r_entry.get('preview'), dict):
+            games[tl_id] = r_entry
+            meta['carried_finished'] += 1
+            continue
+        pv = dict(pe.get('preview') or {})
+        if not pv.get('marginBand'):
+            exp = _exp_of(g)
+            mb = _margin_band(g.get('sport'), exp.get('home'), exp.get('away'), pv.get('dist'))
+            if mb:
+                pv['marginBand'] = mb
+        entry = {}
+        for k in ('id', 'sport', 'league', 'kickoff', 'date_kst', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred', 'updated_at'):
+            if pe.get(k) is not None:
+                entry[k] = pe.get(k)
+        entry['id'] = entry.get('id') or tl_id
+        entry['preview'] = pv
+        games[tl_id] = entry
+        meta['carried_finished'] += 1
+    # v3.3.59 — ledger.json(읽기 전용)에 실제 기록된 종료 경기 전체도 preview 내보내기 대상에 포함
+    #   · 승률(engine.win) 또는 예상 점수(engine.expected) 같은 실제 사전 분석 데이터가 없으면 지어내지 않고 제외
+    meta['ledger_finished'] = 0
+    for dk, dv in ((ledger or {}).get('days') or {}).items():
+        for g in (dv.get('games') or []):
+            if g.get('status') != 'finished':
+                continue
+            if g.get('sport') not in ('football', 'basketball', 'volleyball', 'hockey'):
+                continue
+            eng = g.get('engine') if isinstance(g.get('engine'), dict) else {}
+            has_win = bool(isinstance(eng.get('win'), dict) and eng['win'].get('home') is not None and eng['win'].get('away') is not None)
+            has_exp = bool(isinstance(eng.get('expected'), dict) and eng['expected'].get('total') is not None)
+            # v3.3.59 — 배구는 engine.expected.total 이 없어도 실제 총득점 .5 라인이 있으면 사전 분석 데이터로 인정
+            if g.get('sport') == 'volleyball' and not has_exp and _total_line(g) is not None:
+                has_exp = True
+            if not (has_win and has_exp):
+                continue
+            tl_lid = _tl_app_id(g, wkbl_sg)
+            if not tl_lid or tl_lid in games:
+                continue
+            lid2, lentry = build_game(g, now_iso, dict(ctx, allow_finished=True))
+            if lid2 is None:
+                continue
+            meta['considered'] += 1
+            if lentry and lentry.get('preview'):
+                games[lid2] = lentry
+                meta['ledger_finished'] += 1
+                sp = lentry.get('sport') or '?'
+                meta['by_sport'][sp] = meta['by_sport'].get(sp, 0) + 1
+            elif lentry:
+                games[lid2] = lentry
+                sp = lentry.get('sport') or '?'
+                meta['by_sport'][sp] = meta['by_sport'].get(sp, 0) + 1
+                meta['no_data'].append(lid2)
     meta['included'] = len(games)
+    # v3.3.61 — 아이스하키(NHL) 종료 경기는 장부(ledger) 밖(스냅샷 전용)이라 스냅샷의 종료 경기에서 직접 프리뷰를 만든다
+    #   · V2 엔진의 실제 예상 승률·예상 골(engine.win · engine.expected)이 있는 경기만 · 지어내기 0건
+    meta['snapshot_finished_hockey'] = 0
+    for g in snap.get('games') or []:
+        if g.get('sport') != 'hockey' or g.get('status') != 'finished':
+            continue
+        tl_id = _tl_app_id(g, wkbl_sg)
+        if not tl_id or tl_id in games:
+            continue
+        eng = g.get('engine') if isinstance(g.get('engine'), dict) else {}
+        has_win = bool(isinstance(eng.get('win'), dict) and eng['win'].get('home') is not None and eng['win'].get('away') is not None)
+        has_exp = bool(isinstance(eng.get('expected'), dict) and eng['expected'].get('total') is not None)
+        if not (has_win and has_exp):
+            continue
+        lid2, lentry = build_game(g, now_iso, dict(ctx, allow_finished=True))
+        if lid2 is None:
+            continue
+        meta['considered'] += 1
+        if lentry and lentry.get('preview'):
+            games[lid2] = lentry
+            meta['snapshot_finished_hockey'] += 1
+            sp = lentry.get('sport') or '?'
+            meta['by_sport'][sp] = meta['by_sport'].get(sp, 0) + 1
+        elif lentry:
+            games[lid2] = lentry
+            meta['no_data'].append(lid2)
+    meta['included'] = len(games)
+    meta['preview'] = sum(1 for v in games.values() if v.get('preview'))
     out = {
         'schema': 'teamlook-agency-info-v1',
         'updated_at': now_iso,
         'source_date': snap.get('date_kst'),
-        'note': '공개 경기 정보(최근 5경기·상대전적·리그 순위·휴식일·뉴스 헤드라인·예상 라인업)와 회원용 경기 예상(예상 승률·예상 점수·한 줄 요약)만 포함',
+        'note': '공개 경기 정보(최근 5경기·상대전적·리그 순위·휴식일·뉴스 헤드라인·예상 라인업)와 회원용 경기 예상(예상 승률·예상 점수·한 줄 요약·프리뷰)만 포함',
         'games': games,
     }
     text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
@@ -585,6 +1720,52 @@ def main():
     pred_text = json.dumps({k: (v.get('pred') or {}) for k, v in games.items() if v.get('pred')}, ensure_ascii=False)
     hits += [f'pred:{w}' for w in FORBIDDEN_PRED if w in pred_text]
     hits += [f'pred:{label}:{m.group(0)}' for rx, label in FORBIDDEN_RE for m in rx.finditer(pred_text)]
+    # ③ v3.3.58 프리뷰(preview) 전용 금지어 + 이모지 0건
+    prev_text = json.dumps({k: (v.get('preview') or {}) for k, v in games.items() if v.get('preview')}, ensure_ascii=False)
+    hits += [f'preview:{w}' for w in FORBIDDEN_PREVIEW if w.lower() in prev_text.lower()]
+    if EMOJI_RE.search(prev_text):
+        hits.append('preview:emoji')
+    # ④ v3.3.59 — 프리뷰에 정확한 소수점 예상 점수 0건 (구간 단어로만)
+    EXACT_PRED_RE = [
+        re.compile(r'예상\s*점수.{0,40}?\d+\.\d+'),
+        re.compile(r'총\s*\d+\.\d+\s*[점골]'),
+        re.compile(r'예상\s*\d+\.\d+\s*[점골]'),
+        re.compile(r'\d+\.[012346789]\s*[점골]'),  # v3.3.59 — 소수점은 .5만 허용
+        re.compile(r'\d+\.\d+\s*[-–]\s*\d+\.\d+'),  # v3.3.59 — 소수점 쌍(세트 평균 등) 금지
+        re.compile(r'(?:예상|총)\s*\d+\.\d+\s*[점골]'),
+    ]
+    for rx in EXACT_PRED_RE:
+        m0 = rx.search(prev_text)
+        if m0:
+            hits.append(f'preview:exact-score:{m0.group(0)[:40]}')
+    for k, v in games.items():
+        mb = (v.get('preview') or {}).get('marginBand')
+        if mb is not None and mb not in ('close', 'clear'):
+            hits.append(f'preview:marginBand:{k}:{mb}')
+    # ⑤ v3.3.62 — 총득점 확률 분포 규칙(.5점/골 (이하|이상) · 방향별 엄격 단조 · 20~69%) · 감독명 영문 0건
+    for k, v in games.items():
+        pv = v.get('preview') or {}
+        dd = pv.get('dist') or {}
+        bars = dd.get('bars') or []
+        if dd.get('kind') == 'total' and len(bars) == 3:
+            lbls = [str(b.get('label') or '') for b in bars]
+            pcts = [int(b.get('pct') or 0) for b in bars]
+            if not all(re.match(r'^\d+\.5[점골] (이하|이상)$', x) for x in lbls):
+                hits.append(f'preview:dist-label:{k}:{lbls}')
+            elif len({x.rsplit(' ', 1)[-1] for x in lbls}) != 1:
+                hits.append(f'preview:dist-mode:{k}:{lbls}')
+            elif lbls[2].endswith('이하'):
+                if not (pcts[0] < pcts[1] < pcts[2]):
+                    hits.append(f'preview:dist-order:{k}:{pcts}')
+            elif not (pcts[0] > pcts[1] > pcts[2]):
+                hits.append(f'preview:dist-order:{k}:{pcts}')
+            if any(p > 69 or p < 20 for p in pcts):
+                hits.append(f'preview:dist-cap:{k}:{pcts}')
+        for c in (pv.get('coaches') or []):
+            nm = str((c or {}).get('name') or '')
+            coach_part = nm.split('·')[-1].strip() if '·' in nm else nm
+            if re.search(r'[A-Za-z]', coach_part):
+                hits.append(f'preview:coach-latin:{k}:{nm}')
     if hits:
         print('FORBIDDEN TERMS FOUND:', hits)
         sys.exit(2)
@@ -598,14 +1779,15 @@ def main():
                 mirrored.append(mp)
             except Exception as e:  # noqa: BLE001
                 print('mirror skip', mp, e, file=sys.stderr)
-    print('agency_info saved', primary, len(text), 'bytes · games', list(games.keys()), '· meta', meta, '· mirrored', len(mirrored))
+    print('agency_info saved', primary, len(text), 'bytes · games', len(games), '· meta', meta, '· mirrored', len(mirrored))
     for k, v in games.items():
         p = v.get('pred') or {}
-        print(' -', k, 'venue', v.get('venue'), 'form', {s: v['form'][s]['n'] for s in v.get('form', {})},
-              'h2h', (v.get('h2h') or {}).get('n'), 'standings', (v.get('standings') or {}).get('home', {}).get('rank'),
-              (v.get('standings') or {}).get('away', {}).get('rank'), 'lineups', bool(v.get('lineups')),
-              'news', len(v.get('news') or []), 'injNews', len(v.get('injuriesNews') or []),
-              'pred', (p.get('win'), p.get('score')) if p else None, '|', p.get('summary', ''))
+        pv = v.get('preview') or {}
+        d = pv.get('dist') or {}
+        print(' -', k, v.get('sport'), '|', pv.get('flow'), '| winProb', pv.get('winProb'),
+              '| dist', d.get('title'), d.get('expected'), [(b.get('label'), b.get('pct')) for b in d.get('bars') or []],
+              '| pred', (p.get('win'), p.get('score')) if p else None)
+    return 0
 
 
 if __name__ == '__main__':

@@ -5007,7 +5007,7 @@ html[data-theme="dark"] .lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tp.away 
 .search-empty-actions { display: flex; gap: 8px; margin-bottom: 6px; }
 .search-empty-card .search-empty-head { margin: 10px 0 6px; }
 
-/* v3.3.59 — 종료 경기 `프리뷰 결과 대조` 카드 (3항목 · 100%/67%/33%/불일치) · v3.3.60 라벨 '결과' + 고정 그리드 정렬 · v3.3.61 하키 .5 기준선 */
+/* v3.3.59 — 종료 경기 `프리뷰 결과 대조` 카드 (3항목 · 100%/67%/33%/불일치) · v3.3.60 라벨 '결과' + 고정 그리드 정렬 · v3.3.61 하키 .5 기준선 · v3.3.62 이하/이상 라벨 */
 .pv-compare { border: 1px solid var(--line); }
 .pv-compare .card-head { align-items: center; }
 .pv-cmp-badge { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
