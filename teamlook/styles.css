@@ -5081,3 +5081,8 @@ html[data-theme="dark"] .appbar .brand-center-word .brand-word { color: #EDF4FF;
   .appbar .brand-center-word .brand-word { font-size: min(calc(16px * var(--fs, 1)), 16px); letter-spacing: 0.012em; }
   .appbar .brand-v3359 .brand-mark { width: 30px; height: 30px; }
 }
+
+
+/* v3.3.59 — PWA 설치 배너·MY 설치 카드 아이콘 = 승인 TL SPORTS 앱 아이콘 통일 */
+.ib-icon.ib-icon-img { padding: 0; background: transparent; border-radius: 9px; object-fit: contain; box-shadow: 0 2px 6px rgba(30, 91, 240, 0.26); }
+.pwa-left .pwa-ico { width: 26px; height: 26px; flex: 0 0 auto; border-radius: 7px; object-fit: contain; box-shadow: 0 1px 4px rgba(30, 91, 240, 0.24); }

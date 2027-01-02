@@ -2511,7 +2511,8 @@ function fireMatchPush(type, match, title, body = '') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`[팀룩 스포츠] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
-        icon: './icons/icon-192.png',
+        icon: './icons/icon-192.png?v=3.3.59',
+        badge: './icons/badge-96.png?v=3.3.59',
         tag: `match-${type}-${match ? match.id : ''}`,
       });
       pushed = true;
@@ -3873,7 +3874,7 @@ function heroSlideHtml(m, idx) {
 function installBannerHtml() {
   if (state.installDismissed || isStandalone()) return '';
   return `<div class="install-banner" data-testid="install-banner">
-    <span class="ib-icon">${ico('download', 18)}</span>
+    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.59" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
     <div class="ib-text"><strong>TEAMLOOK SPORTS 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 열려요</span></div>
     <button class="ib-btn" type="button" data-act="pwa-install" data-testid="banner-install">설치</button>
     <button class="ib-close" type="button" data-act="dismiss-install" aria-label="설치 배너 닫기" data-testid="banner-dismiss">${ico('close', 15)}</button>
@@ -6486,7 +6487,7 @@ function renderMy() {
     </section>
 
     <section class="card pwa-card" data-testid="my-pwa">
-      <div class="pwa-left">${ico('download', 22)}<div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
+      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.59" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
       <div class="pwa-actions">
         <button class="btn sm navy" type="button" data-act="pwa-install" data-testid="my-pwa-install">설치</button>
         <button class="btn sm" type="button" data-act="install-guide" data-testid="my-install-guide">설치 방법</button>
