@@ -14969,7 +14969,7 @@ function previewCompareTotalOf(m, pv, res) {
   const bars = Array.isArray(d.bars) ? d.bars : [];
   if (bars.length !== 3) return null;
   const sport = m.sport;
-  if (d.kind === 'sets' || sport === 'volleyball') {
+  if (d.kind === 'sets') {
     let bestI = 0; let bestP = -1;
     bars.forEach((b, i) => { const p = Number(b.pct) || 0; if (p > bestP) { bestP = p; bestI = i; } });
     const lm = String(bars[bestI].label || '').match(/(\d)\s*세트/);
@@ -14984,7 +14984,22 @@ function previewCompareTotalOf(m, pv, res) {
   const previewLow = p2 >= 50;
   const score = res && res.score ? res.score : null;
   if (!score) return null;
-  const total = Number(score.home) + Number(score.away);
+  let total;
+  if (sport === 'volleyball') {
+    // 배구 총득점 = 세트별 득점 합 (score 는 세트 승수라 총득점이 아니다)
+    const per = res && res.periods;
+    let sum = 0; let used = 0;
+    if (per && Array.isArray(per.home) && Array.isArray(per.away)) {
+      for (let i = 0; i < Math.max(per.home.length, per.away.length); i += 1) {
+        const hv = per.home[i]; const av = per.away[i];
+        if (hv != null) { sum += Number(hv) || 0; used += 1; }
+        if (av != null) { sum += Number(av) || 0; used += 1; }
+      }
+    }
+    total = used ? sum : NaN;
+  } else {
+    total = Number(score.home) + Number(score.away);
+  }
   if (!Number.isFinite(total)) return null;
   let line = null;
   const midLabel = String(bars[1].label || '');
