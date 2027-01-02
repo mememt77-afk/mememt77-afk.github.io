@@ -1963,7 +1963,7 @@ html[data-theme="dark"] .schip:disabled { background: #1A2537; }
 .stand-table .st-cell.rank, .stand-table .st-th.rank { text-align: right; padding-left: 0; padding-right: 4px; }
 .stand-table .st-th { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 5px 1px 4px; line-height: 1.15; overflow: visible; white-space: nowrap; }
 .stand-table .st-th.num, .stand-table .st-th.rank { align-items: flex-end; }
-.stand-table .st-th.team { align-items: flex-start; padding-left: 4px; }
+.stand-table .st-th.team { align-items: center; padding-left: 4px; }
 .stand-table .st-th-label { display: block; white-space: nowrap; }
 .stand-table .st-sort-ind { position: static; display: block; height: 9px; line-height: 9px; font-size: 0.68em; margin: 1px 0 0; vertical-align: 0; }
 .stand-table .st-sort-ind.is-empty { visibility: hidden; }
@@ -4520,8 +4520,8 @@ body.lb-fx-live .lb-terr { display: none; }
 .lb-tname { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
 .lb-trank { flex: 0 0 auto; font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
 .lb-big { font-size: 34px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; transform-origin: 50% 60%; }
-.lb-big.home { color: var(--lb-hnum); }
-.lb-big.away { color: var(--ink); }
+.lb-big[data-side="home"] { color: var(--lb-hnum); }
+.lb-big[data-side="away"] { color: var(--ink); }
 .lb-big.is-pop { animation: lbNumPop 0.42s cubic-bezier(.22, .8, .24, 1); }
 @keyframes lbNumPop { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
 .lb-center { display: flex; flex-direction: column; align-items: center; gap: 5px; }
@@ -5031,3 +5031,37 @@ html[data-theme="dark"] .pv-cmp-badge.is-none { background: #1B2636; color: #9FB
 .pv-cmp-item.is-no .pv-cmp-res { background: var(--soft); color: var(--sub); }
 html[data-theme="dark"] .pv-cmp-item.is-ok .pv-cmp-res { background: #103123; color: #6EE7A8; }
 html[data-theme="dark"] .pv-cmp-item.is-no .pv-cmp-res { background: #1B2636; color: #9FB0C6; }
+
+/* ============================================================================
+   v3.3.59 — 승인 시안 B: 홈 상단 브랜드 헤더 (TL 모노그램 + TEAMLOOK + LIVE SPORTS)
+   순수 SVG·CSS · 라이트/다크 대비 · 360/390/412px에서 새로고침·검색 아이콘과 겹침 0
+   ============================================================================ */
+.appbar .brand.brand-v3359 {
+  display: inline-flex; align-items: center; gap: 7px; flex: 0 1 auto;
+  min-width: 0; overflow: hidden; text-overflow: clip;
+  font-size: inherit; letter-spacing: normal; line-height: 1; color: var(--ink);
+}
+.brand-v3359 .brand-mark { flex: 0 0 auto; width: 30px; height: 30px; display: block; border-radius: 9px; box-shadow: 0 2px 7px rgba(30, 91, 240, 0.32); }
+.brand-v3359 .brand-word-wrap { flex: 0 1 auto; min-width: 0; display: inline-flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.brand-v3359 .brand-word {
+  display: block; font-size: min(calc(17px * var(--fs, 1)), 17px); font-weight: 900;
+  letter-spacing: 0.015em; line-height: 1; color: #0B2A5B; white-space: nowrap;
+}
+.brand-v3359 .brand-line { display: block; width: 100%; height: 4px; margin-top: -1px; }
+.brand-v3359 .brand-live {
+  flex: 0 0 auto; display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px;
+  font-size: min(calc(8.5px * var(--fs, 1)), 8.5px); font-weight: 800; letter-spacing: 0.06em; line-height: 1.25;
+  color: #0369A1; background: rgba(14, 165, 233, 0.10); border: 1px solid rgba(14, 165, 233, 0.45); white-space: nowrap;
+}
+html[data-theme="dark"] .appbar .brand.brand-v3359 { color: #EAF2FF; }
+html[data-theme="dark"] .brand-v3359 .brand-word { color: #EDF4FF; }
+html[data-theme="dark"] .brand-v3359 .brand-live { color: #67E8F9; background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.55); }
+@media (max-width: 389px) {
+  .appbar .brand.brand-v3359 { gap: 5px; }
+  .brand-v3359 .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
+  .brand-v3359 .brand-word { font-size: min(calc(15px * var(--fs, 1)), 15px); letter-spacing: 0.008em; }
+  .brand-v3359 .brand-live { font-size: min(calc(7.5px * var(--fs, 1)), 7.5px); padding: 2.5px 5.5px; letter-spacing: 0.04em; }
+}
+html[data-theme="dark"] .appbar .icon-btn { color: #A9C6F5; }
+.appbar .brand-v3359 ~ .appbar-actions .icon-btn { color: var(--navy); }
+html[data-theme="dark"] .appbar .brand-v3359 ~ .appbar-actions .icon-btn { color: #A9C6F5; }
