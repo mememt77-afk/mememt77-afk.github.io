@@ -5087,3 +5087,34 @@ html[data-theme="dark"] .appbar .brand-center-word .brand-word { color: #EDF4FF;
 /* v3.3.59 — PWA 설치 배너·MY 설치 카드 아이콘 = 승인 TL SPORTS 앱 아이콘 통일 */
 .ib-icon.ib-icon-img { padding: 0; background: transparent; border-radius: 9px; object-fit: contain; box-shadow: 0 2px 6px rgba(30, 91, 240, 0.26); }
 .pwa-left .pwa-ico { width: 26px; height: 26px; flex: 0 0 auto; border-radius: 7px; object-fit: contain; box-shadow: 0 1px 4px rgba(30, 91, 240, 0.24); }
+
+
+/* v3.3.63 — 홈 카드(상세 ON) 국내/해외 참고 배당 고정 그리드 · 프리뷰 참고 배당 카드 · 직전 대비 변동 화살표(▲ 초록 / ▼ 빨강) */
+.feed-odds { margin: 2px 0 1px; padding: 4px 0 2px; border-top: 1px solid var(--feed-line); min-width: 0; }
+.feed-odds .fo-row { display: grid; grid-template-columns: 36px 1fr 1fr 1fr; align-items: center; min-width: 0; }
+.feed-odds[data-cols="2"] .fo-row { grid-template-columns: 36px 1fr 1fr; }
+.feed-odds .fo-head { min-height: 14px; }
+.feed-odds .fo-lb { font-size: 11px; font-weight: 700; color: var(--sub); text-align: left; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feed-odds .fo-v { position: relative; display: flex; align-items: center; justify-content: center; min-height: 19px; min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--feed-ink); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feed-odds .fo-head .fo-v { min-height: 14px; font-size: 10px; font-weight: 700; color: var(--muted); }
+.feed-odds .fo-v.is-none .od-num { color: var(--muted); font-weight: 600; }
+.od-num { font-weight: inherit; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.od-arw { position: absolute; left: 50%; margin-left: -33px; width: 12px; text-align: center; font-style: normal; font-size: 9px; line-height: 1; font-weight: 800; visibility: hidden; color: transparent; }
+.od-arw.is-up { visibility: visible; color: #0B7A4B; }
+.od-arw.is-down { visibility: visible; color: #D92D20; }
+html[data-theme="dark"] .od-arw.is-up { color: #4ADE80; }
+html[data-theme="dark"] .od-arw.is-down { color: #FF7A7A; }
+
+.pv-odds .pvo-list { display: flex; flex-direction: column; gap: 10px; }
+.pvo-block { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 9px 10px 8px; min-width: 0; }
+.pvo-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.pvo-name { font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+.pvo-line { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pvo-grid { display: flex; flex-direction: column; gap: 2px; }
+.pvo-row { display: grid; grid-template-columns: 44px 1fr 1fr 1fr; align-items: center; min-width: 0; }
+.pvo-block[data-cols="2"] .pvo-row { grid-template-columns: 44px 1fr 1fr; }
+.pvo-lb { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--sub); text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pvo-v { position: relative; display: flex; align-items: center; justify-content: center; min-height: 20px; min-width: 0; font-size: min(calc(13px * var(--fs, 1)), 13.5px); font-weight: 800; color: var(--ink); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pvo-head .pvo-v { min-height: 15px; font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
+.pvo-v.is-none .od-num { color: var(--muted); font-weight: 600; }
+html[data-theme="dark"] .pvo-block { background: #1A2537; border-color: #2C3A52; }

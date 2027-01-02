@@ -1076,6 +1076,415 @@ def build_preview(g, entry, ctx):
     return prev
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# v3.3.63 — 홈 카드·프리뷰 `참고 배당`(oddsRef): 국내 프로토 공시 + 해외 평균 + 직전 대비 변동 방향
+#   · 원본: snapshot.json 의 proto.markets(국내 0원 공시) · engine.odds.overseas(해외 평균 0원) — 창작 0
+#   · 직전 비교 저장소: data/odds_prev.json — 값과 마지막 변동 방향(up/down)을 유지한다
+#   · 첫 실행(저장소에 기록 없는 경기)은 V2 snapshot 백업 · raw/wt_proto_round_*.parsed.json
+#     의 실제 이전 수치와 비교해, 실제로 달랐던 가장 최근 값 대비 방향을 잡는다(가짜 화살표 0)
+#   · 변동 폭 0.01 이상일 때만 방향 갱신 · 변동 없으면 저장된 마지막 방향 유지 · 첫 수집이면 null
+#   · 구매 링크·베팅 유도 없음 (숫자와 기준선·방향만)
+# ─────────────────────────────────────────────────────────────────────────────
+ODDS_PREV_PATH = os.path.join(APP, 'data', 'odds_prev.json')
+ODDS_PREV_SCHEMA = 'teamlook-odds-prev-v1'
+ODDS_CHANGE_MIN = 0.01 - 1e-9
+ODDS_BACKUP_WINDOW_HOURS = 48
+
+
+def _o2(v):
+    """배당 숫자 → 소수 둘째 자리(1.01~999.99) · 없거나 범위 밖이면 None."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    if f != f or f <= 1.0 or f >= 1000.0:
+        return None
+    return round(f, 2)
+
+
+def _oline(v):
+    """기준선 숫자 → 소수 한 자리(.0/.5) · 없으면 None."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    if f != f:
+        return None
+    return round(f, 1)
+
+
+def load_odds_prev(path=None):
+    """직전 배당 저장소(data/odds_prev.json) 읽기 · 없거나 손상이면 빈 저장소."""
+    p = path or ODDS_PREV_PATH
+    try:
+        d = json.load(open(p, encoding='utf-8'))
+        if isinstance(d, dict) and d.get('schema') == ODDS_PREV_SCHEMA and isinstance(d.get('games'), dict):
+            return d
+    except Exception:
+        pass
+    return {'schema': ODDS_PREV_SCHEMA, 'updated_at': '', 'games': {}}
+
+
+def _raw_proto_history(raw_dir):
+    """raw/wt_proto_round_*.parsed.json(읽기 전용) → seq 별 (fetched_at, type, row) 이력."""
+    hist = {}
+    for p in sorted(glob.glob(os.path.join(raw_dir, 'wt_proto_round_*.parsed.json'))):
+        try:
+            d = json.load(open(p, encoding='utf-8'))
+        except Exception:
+            continue
+        ft = str(d.get('fetched_at') or '')
+        for g in d.get('games') or []:
+            mk = g.get('markets') or {}
+            rows = []
+            if isinstance(mk.get('main'), dict):
+                rows.append(('main', mk['main']))
+            for h in (mk.get('handicaps') or []):
+                if isinstance(h, dict):
+                    rows.append(('handicap', h))
+            for t in (mk.get('totals') or []):
+                if isinstance(t, dict):
+                    rows.append(('total', t))
+            for typ, r in rows:
+                seq = r.get('seq')
+                if seq is None:
+                    continue
+                hist.setdefault(str(seq), []).append({'at': ft, 'type': typ, 'row': r})
+    for seq in hist:
+        hist[seq].sort(key=lambda x: x['at'])
+    return hist
+
+
+def _odds_leaves_snapshot(g):
+    """스냅샷 게임 1건의 배당 잎 값 — 백업 이력 비교용. {(market, side, key): value | (line, value)}"""
+    out = {}
+    pm = ((g.get('proto') or {}).get('markets') or {}) if isinstance(g.get('proto'), dict) else {}
+    if not isinstance(pm, dict):
+        pm = {}
+    m = pm.get('main') if isinstance(pm.get('main'), dict) else {}
+    for k, kk in (('home', 'win'), ('draw', 'draw'), ('away', 'lose')):
+        v = _o2(m.get(kk))
+        if v is not None:
+            out[('main', 'domestic', k)] = v
+    hs = pm.get('handicaps') if isinstance(pm.get('handicaps'), list) else []
+    if hs and isinstance(hs[0], dict):
+        line = _oline(hs[0].get('line'))
+        for k in ('home', 'draw', 'away'):
+            v = _o2(hs[0].get(k))
+            if v is not None:
+                out[('handicap', 'domestic', k)] = (line, v)
+    ts = pm.get('totals') if isinstance(pm.get('totals'), list) else []
+    if ts and isinstance(ts[0], dict):
+        line = _oline(ts[0].get('line'))
+        for k in ('under', 'over'):
+            v = _o2(ts[0].get(k))
+            if v is not None:
+                out[('total', 'domestic', k)] = (line, v)
+    eo = ((g.get('engine') or {}).get('odds') or {}) if isinstance(g.get('engine'), dict) else {}
+    ovs = eo.get('overseas') if isinstance(eo.get('overseas'), dict) else {}
+    og = ovs.get('general') if isinstance(ovs.get('general'), dict) else {}
+    for k in ('home', 'draw', 'away'):
+        v = _o2(og.get(k))
+        if v is not None:
+            out[('main', 'overseas', k)] = v
+    oh = ovs.get('handicap') if isinstance(ovs.get('handicap'), dict) else {}
+    if oh:
+        line = _oline(oh.get('line'))
+        for k in ('home', 'draw', 'away'):
+            v = _o2(oh.get(k))
+            if v is not None:
+                out[('handicap', 'overseas', k)] = (line, v)
+    ot = ovs.get('total') if isinstance(ovs.get('total'), dict) else {}
+    if ot:
+        line = _oline(ot.get('line'))
+        for k in ('under', 'over'):
+            v = _o2(ot.get(k))
+            if v is not None:
+                out[('total', 'overseas', k)] = (line, v)
+    return out
+
+
+def _snapshot_backup_history(snap_path, snap):
+    """같은 폴더의 이전 snapshot 백업(v*_pre 등)에서 게임별 배당 잎 이력(오래된 순)을 모은다(읽기 전용)."""
+    cur_gen = str(snap.get('generated_at') or '')
+    cur_dt = None
+    try:
+        cur_dt = datetime.fromisoformat(cur_gen)
+    except Exception:
+        cur_dt = None
+    files = []
+    for p in glob.glob(os.path.join(os.path.dirname(os.path.abspath(snap_path)), 'snapshot*.json')):
+        if os.path.abspath(p) == os.path.abspath(snap_path) or os.path.basename(p) == 'snapshot.json':
+            continue
+        try:
+            d = json.load(open(p, encoding='utf-8'))
+        except Exception:
+            continue
+        ga = str(d.get('generated_at') or '')
+        if not ga or (cur_gen and ga >= cur_gen):
+            continue
+        if cur_dt is not None:
+            try:
+                if abs((cur_dt - datetime.fromisoformat(ga)).total_seconds()) > ODDS_BACKUP_WINDOW_HOURS * 3600:
+                    continue
+            except Exception:
+                pass
+        files.append((ga, d))
+    files.sort(key=lambda x: x[0])
+    hist = {}
+    for ga, d in files:
+        for g in d.get('games') or []:
+            gid = str(g.get('id') or '')
+            if not gid:
+                continue
+            for lk, v in _odds_leaves_snapshot(g).items():
+                if isinstance(v, tuple):
+                    line, val = v
+                else:
+                    line, val = None, v
+                hist.setdefault((gid, lk[0], lk[1], lk[2]), []).append((ga, line, val))
+    return hist
+
+
+def _odds_leaf(cur, prev_rec, hist_vals, line=None):
+    """잎 값 1개의 (저장 레코드, delta) — delta 는 'up'|'down'|None.
+
+    hist_vals: 시간순 (시각, 기준선 | None, 값) 목록 — 가장 최근에 '달랐던' 값을 찾는다.
+    """
+    if cur is None:
+        return (prev_rec if isinstance(prev_rec, dict) else None), None
+    if isinstance(prev_rec, dict) and isinstance(prev_rec.get('v'), (int, float)):
+        pv = _o2(prev_rec.get('v'))
+        if pv is not None and abs(cur - pv) >= ODDS_CHANGE_MIN:
+            d = 'up' if cur > pv else 'down'
+        else:
+            d = prev_rec.get('d') if prev_rec.get('d') in ('up', 'down') else None
+        return {'v': cur, 'd': d}, d
+    # 저장소에 기록이 없는 첫 수집 → 실제 이전 값 이력 중 '가장 최근에 달랐던 값'과 비교
+    d = None
+    if hist_vals:
+        for hv in reversed(hist_vals):
+            if not isinstance(hv, (tuple, list)) or len(hv) < 3:
+                continue
+            _t, hl, v = hv[0], hv[1], hv[2]
+            if line is not None:
+                if hl is None or abs(float(hl) - float(line)) > 1e-9:
+                    continue
+            vv = _o2(v)
+            if vv is not None and abs(cur - vv) >= ODDS_CHANGE_MIN:
+                d = 'up' if cur > vv else 'down'
+                break
+    return {'v': cur, 'd': d}, d
+
+
+def _odds_market_side(keys, cur_map, prev_side, hist_map, line=None):
+    out = {}
+    delta = {}
+    store = {}
+    for k in keys:
+        cur = _o2(cur_map.get(k)) if isinstance(cur_map, dict) else None
+        prec = prev_side.get(k) if isinstance(prev_side, dict) else None
+        rec, d = _odds_leaf(cur, prec, hist_map.get(k) if isinstance(hist_map, dict) else None, line=line)
+        out[k] = cur
+        delta[k] = d
+        if isinstance(rec, dict):
+            store[k] = rec
+    return out, delta, store
+
+
+def build_odds_ref(g, tl_id, ctx):
+    """게임 1건의 oddsRef(국내·해외 참고 배당 + 변동 방향)와 저장소 기록을 만든다. 없으면 (None, None)."""
+    ctx = ctx or {}
+    pm = ((g.get('proto') or {}).get('markets') or {}) if isinstance(g.get('proto'), dict) else {}
+    if not isinstance(pm, dict):
+        pm = {}
+    eo = ((g.get('engine') or {}).get('odds') or {}) if isinstance(g.get('engine'), dict) else {}
+    dom = eo.get('domestic') if isinstance(eo.get('domestic'), dict) else {}
+    ovs = eo.get('overseas') if isinstance(eo.get('overseas'), dict) else {}
+    check_at = str((g.get('proto') or {}).get('checked_at') or '') if isinstance(g.get('proto'), dict) else ''
+    sport = g.get('sport')
+    is3 = sport == 'football'
+    keys = ('home', 'draw', 'away') if is3 else ('home', 'away')
+    raw_hist = ctx.get('proto_hist') or {}
+    snap_hist = ctx.get('snap_hist') or {}
+    gid = str(g.get('id') or '')
+    prev_games = ((ctx.get('odds_prev') or {}).get('games') or {}) if isinstance(ctx.get('odds_prev'), dict) else {}
+    prev_game = prev_games.get(tl_id) if isinstance(prev_games.get(tl_id), dict) else {}
+    new_game = {}
+    out = {}
+
+    def cut_at(lst):
+        # 현재 값이 수집된 시각(check_at) 이후의 기록은 '직전'이 아니므로 비교에서 뺄다
+        if not check_at:
+            return lst
+        return [x for x in lst if str(x[0] or '') <= check_at]
+
+    def snap_vals(market, side, key):
+        return cut_at(list(snap_hist.get((gid, market, side, key)) or []))
+
+    def raw_rows(seq, typ):
+        arr = raw_hist.get(str(seq)) if seq is not None else None
+        if not arr:
+            return []
+        return [e for e in arr if e.get('type') == typ and (not check_at or str(e.get('at') or '') <= check_at)]
+
+    def merge_hist(*lists):
+        out = []
+        for lst in lists:
+            out.extend(lst)
+        out.sort(key=lambda x: str(x[0] or ''))
+        return out
+
+
+    # ── 승무패 / 승패 ────────────────────────────────────────────────
+    main_row = pm.get('main') if isinstance(pm.get('main'), dict) else None
+    dg = dom.get('general') if isinstance(dom.get('general'), dict) else {}
+    dom_main = None
+    if main_row and (_o2(main_row.get('win')) is not None or _o2(main_row.get('lose')) is not None):
+        dom_main = {'home': main_row.get('win'), 'draw': main_row.get('draw'), 'away': main_row.get('lose')}
+    elif _o2(dg.get('home')) is not None or _o2(dg.get('away')) is not None:
+        dom_main = {'home': dg.get('home'), 'draw': dg.get('draw'), 'away': dg.get('away')}
+    og = ovs.get('general') if isinstance(ovs.get('general'), dict) else {}
+    ovs_main = {'home': og.get('home'), 'draw': og.get('draw'), 'away': og.get('away')}
+    if dom_main is not None or any(_o2(ovs_main.get(k)) is not None for k in keys):
+        seq = (main_row or {}).get('seq')
+        rr = raw_rows(seq, 'main')
+        hist_dom = {}
+        for k, kk in (('home', 'win'), ('draw', 'draw'), ('away', 'lose')):
+            rv = [(str(e.get('at') or ''), None, e['row'].get(kk)) for e in rr
+                  if isinstance(e.get('row'), dict) and e['row'].get(kk) is not None]
+            hist_dom[k] = merge_hist(snap_vals('main', 'domestic', k), rv)
+        hist_ovs = {k: snap_vals('main', 'overseas', k) for k in ('home', 'draw', 'away')}
+        pm0 = prev_game.get('main') if isinstance(prev_game.get('main'), dict) else {}
+        dout, ddel, dstore = _odds_market_side(keys, dom_main or {}, pm0.get('domestic'), hist_dom)
+        oout, odel, ostore = _odds_market_side(keys, ovs_main, pm0.get('overseas'), hist_ovs)
+        if any(dout[k] is not None for k in keys) or any(oout[k] is not None for k in keys):
+            out['main'] = {'name': '승무패' if is3 else '승패', 'domestic': dout, 'overseas': oout,
+                           'delta': {'domestic': ddel, 'overseas': odel}}
+            new_game['main'] = {'domestic': dstore, 'overseas': ostore}
+
+    # ── 핸디캡 ───────────────────────────────────────────────────────
+    hs = pm.get('handicaps') if isinstance(pm.get('handicaps'), list) else []
+    hrow = hs[0] if hs and isinstance(hs[0], dict) else None
+    dh = dom.get('handicap') if isinstance(dom.get('handicap'), dict) else None
+    if hrow is None and dh and (_o2(dh.get('home')) is not None or _o2(dh.get('away')) is not None):
+        hrow = dh
+    oh = ovs.get('handicap') if isinstance(ovs.get('handicap'), dict) else None
+    hline = _oline((hrow or {}).get('line'))
+    if hline is None:
+        hline = _oline((oh or {}).get('line'))
+    if hline is not None and (hrow is not None or oh is not None):
+        oh_ok = oh is not None and _oline(oh.get('line')) is not None and abs(_oline(oh.get('line')) - hline) < 1e-9
+        dmap = {'home': (hrow or {}).get('home'), 'draw': (hrow or {}).get('draw'), 'away': (hrow or {}).get('away')}
+        omap = {'home': oh.get('home') if oh_ok else None, 'draw': oh.get('draw') if oh_ok else None, 'away': oh.get('away') if oh_ok else None}
+        if any(_o2(dmap.get(k)) is not None for k in keys) or any(_o2(omap.get(k)) is not None for k in keys):
+            seq = (hrow or {}).get('seq')
+            rr = raw_rows(seq, 'handicap')
+            hist_dom = {}
+            for k in ('home', 'draw', 'away'):
+                rv = [(str(e.get('at') or ''), hline, e['row'].get(k)) for e in rr
+                      if isinstance(e.get('row'), dict) and e['row'].get(k) is not None]
+                hist_dom[k] = merge_hist(snap_vals('handicap', 'domestic', k), rv)
+            hist_ovs = {k: snap_vals('handicap', 'overseas', k) for k in ('home', 'draw', 'away')}
+            pmh = prev_game.get('handicap') if isinstance(prev_game.get('handicap'), dict) else {}
+            dout, ddel, dstore = _odds_market_side(keys, dmap, pmh.get('domestic'), hist_dom, line=hline)
+            oout, odel, ostore = _odds_market_side(keys, omap, pmh.get('overseas'), hist_ovs, line=hline)
+            blk = {'line': hline}
+            for k in keys:
+                blk[k] = dout[k]
+            blk['overseas'] = {k: oout[k] for k in keys}
+            blk['delta'] = {'domestic': ddel, 'overseas': odel}
+            out['handicap'] = blk
+            new_game['handicap'] = {'line': hline, 'domestic': dstore, 'overseas': ostore}
+
+    # ── 언오버(총득점) ───────────────────────────────────────────────
+    ts = pm.get('totals') if isinstance(pm.get('totals'), list) else []
+    trow = ts[0] if ts and isinstance(ts[0], dict) else None
+    dt = dom.get('total') if isinstance(dom.get('total'), dict) else None
+    if trow is None and dt and (_o2(dt.get('under')) is not None or _o2(dt.get('over')) is not None):
+        trow = dt
+    ot = ovs.get('total') if isinstance(ovs.get('total'), dict) else None
+    tline = _oline((trow or {}).get('line'))
+    if tline is None:
+        tline = _oline((ot or {}).get('line'))
+    if tline is not None and (trow is not None or ot is not None):
+        ot_ok = ot is not None and _oline(ot.get('line')) is not None and abs(_oline(ot.get('line')) - tline) < 1e-9
+        dmap = {'under': (trow or {}).get('under'), 'over': (trow or {}).get('over')}
+        omap = {'under': ot.get('under') if ot_ok else None, 'over': ot.get('over') if ot_ok else None}
+        if any(_o2(dmap.get(k)) is not None for k in ('under', 'over')) or any(_o2(omap.get(k)) is not None for k in ('under', 'over')):
+            seq = (trow or {}).get('seq')
+            rr = raw_rows(seq, 'total')
+            hist_dom = {}
+            for k in ('under', 'over'):
+                rv = [(str(e.get('at') or ''), tline, e['row'].get(k)) for e in rr
+                      if isinstance(e.get('row'), dict) and e['row'].get(k) is not None]
+                hist_dom[k] = merge_hist(snap_vals('total', 'domestic', k), rv)
+            hist_ovs = {k: snap_vals('total', 'overseas', k) for k in ('under', 'over')}
+            pmt = prev_game.get('total') if isinstance(prev_game.get('total'), dict) else {}
+            dout, ddel, dstore = _odds_market_side(('under', 'over'), dmap, pmt.get('domestic'), hist_dom, line=tline)
+            oout, odel, ostore = _odds_market_side(('under', 'over'), omap, pmt.get('overseas'), hist_ovs, line=tline)
+            out['total'] = {'line': tline, 'under': dout['under'], 'over': dout['over'],
+                            'overseas': {'under': oout['under'], 'over': oout['over']},
+                            'delta': {'domestic': ddel, 'overseas': odel}}
+            new_game['total'] = {'line': tline, 'domestic': dstore, 'overseas': ostore}
+
+    return (out or None), (new_game or None)
+
+
+def validate_odds_ref(o):
+    """oddsRef 구조·숫자·delta 검증 (문제 목록 반환 · 빈 목록이면 정상)."""
+    probs = []
+    if not isinstance(o, dict):
+        return ['type']
+    txt = json.dumps(o, ensure_ascii=False)
+    for bad in ('http://', 'https://', 'www.', '토토', '베팅', '배팅', '미제공', '위키'):
+        if bad in txt:
+            probs.append(f'text:{bad}')
+    allowed_mk = {'main', 'handicap', 'total'}
+    if set(o.keys()) - allowed_mk:
+        probs.append(f'key:{sorted(set(o.keys()) - allowed_mk)}')
+    for mk in ('main', 'handicap', 'total'):
+        mb = o.get(mk)
+        if mb is None:
+            continue
+        if not isinstance(mb, dict):
+            probs.append(f'{mk}:type')
+            continue
+        if mk == 'main':
+            if mb.get('name') not in ('승무패', '승패'):
+                probs.append(f'main:name:{mb.get("name")}')
+            sides = {'domestic': mb.get('domestic'), 'overseas': mb.get('overseas')}
+        else:
+            if _oline(mb.get('line')) is None:
+                probs.append(f'{mk}:line:{mb.get("line")}')
+            if mk == 'handicap':
+                dkeys = ('home', 'draw', 'away') if 'draw' in mb else ('home', 'away')
+            else:
+                dkeys = ('under', 'over')
+            sides = {'domestic': {k: mb.get(k) for k in dkeys}, 'overseas': mb.get('overseas')}
+        dlt = mb.get('delta') if isinstance(mb.get('delta'), dict) else {}
+        any_val = False
+        for side, sv in sides.items():
+            if not isinstance(sv, dict):
+                probs.append(f'{mk}.{side}:type')
+                continue
+            for kk, val in sv.items():
+                if val is None:
+                    continue
+                if _o2(val) is None:
+                    probs.append(f'{mk}.{side}.{kk}:value:{val}')
+                elif abs(val - _o2(val)) > 1e-9:
+                    probs.append(f'{mk}.{side}.{kk}:round:{val}')
+                else:
+                    any_val = True
+                d = (dlt.get(side) or {}).get(kk) if isinstance(dlt.get(side), dict) else None
+                if d not in (None, 'up', 'down'):
+                    probs.append(f'{mk}.{side}.{kk}:delta:{d}')
+        if not any_val:
+            probs.append(f'{mk}:empty')
+    return probs
+
+
 def parse_date(s):
     try:
         return date.fromisoformat(str(s)[:10])
@@ -1519,11 +1928,21 @@ def build_game(g, now_iso, ctx=None):
         prev = None
     if prev:
         entry['preview'] = prev
+    # v3.3.63 — 홈 카드·프리뷰 참고 배당(국내·해외)+변동 방향 (실제 값이 없으면 넣지 않는다)
+    try:
+        oref, ostore = build_odds_ref(g, tl_id, ctx)
+    except Exception as e:  # noqa: BLE001
+        print('oddsRef skipped', tl_id, e, file=sys.stderr)
+        oref, ostore = None, None
+    if oref:
+        entry['oddsRef'] = oref
+    if ostore and isinstance(ctx.get('odds_prev_new'), dict):
+        ctx['odds_prev_new'][tl_id] = dict(ostore, at=now_iso)
     if not pred and not prev:
         return tl_id, None
 
     # 화이트리스트 밖 키가 섞이지 않았는지 확인
-    allowed = {'id', 'sport', 'league', 'kickoff', 'date_kst', 'updated_at', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred', 'preview'}
+    allowed = {'id', 'sport', 'league', 'kickoff', 'date_kst', 'updated_at', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred', 'preview', 'oddsRef'}
     assert set(entry.keys()) <= allowed, set(entry.keys()) - allowed
     return tl_id, entry
 
@@ -1576,16 +1995,32 @@ def main():
     snap = json.load(open(SNAPSHOT, encoding='utf-8'))
     ledger = _load_ledger(AGENCY)
     wkbl_sg = _wkbl_season_gu(RAW)
+    # v3.3.63 — 참고 배당 직전 저장소·이전 수치 이력(첫 실행 부트스트랩은 백업 이력 · raw 원문)
+    odds_prev = load_odds_prev()
+    snap_hist = {}
+    if len(odds_prev.get('games') or {}) < 10:
+        try:
+            snap_hist = _snapshot_backup_history(SNAPSHOT, snap)
+        except Exception as e:  # noqa: BLE001
+            print('snap backup history skip', e, file=sys.stderr)
+            snap_hist = {}
     ctx = {
         'wkbl_sg': wkbl_sg,
         'weather': {str(w.get('id')): w for w in ((snap.get('free_weather_coach') or {}).get('games') or [])
                     if isinstance(w, dict) and w.get('id')},
+        'odds_prev': odds_prev,
+        'odds_prev_new': {},
+        'proto_hist': _raw_proto_history(RAW),
+        'snap_hist': snap_hist,
+        'snapshot_generated_at': str(snap.get('generated_at') or ''),
     }
     now_iso = datetime.now().astimezone().replace(microsecond=0).isoformat()
     games = {}
     meta = {'snapshot_date': snap.get('date_kst'), 'snapshot_generated_at': snap.get('generated_at'),
             'wkbl_season': wkbl_sg, 'considered': 0, 'upcoming': 0, 'included': 0, 'preview': 0,
-            'by_sport': {}, 'no_data': [], 'carried_finished': 0}
+            'by_sport': {}, 'no_data': [], 'carried_finished': 0,
+            'odds_ref': 0, 'odds_main_domestic': 0, 'odds_main_overseas': 0,
+            'odds_handicap': 0, 'odds_total': 0, 'odds_delta_games': 0, 'odds_delta_leaves': 0}
     # v3.3.59 — 종료 경기 프리뷰 결과 대조: 직전 agency_info 에 있던 preview 를 종료 경기에도 유지(새로 지어내지 않는다)
     primary_path = args.out or OUT_APP
     prev_games = {}
@@ -1637,7 +2072,7 @@ def main():
             if mb:
                 pv['marginBand'] = mb
         entry = {}
-        for k in ('id', 'sport', 'league', 'kickoff', 'date_kst', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred', 'updated_at'):
+        for k in ('id', 'sport', 'league', 'kickoff', 'date_kst', 'venue', 'form', 'rest', 'h2h', 'standings', 'lineups', 'news', 'injuriesNews', 'pred', 'oddsRef', 'updated_at'):
             if pe.get(k) is not None:
                 entry[k] = pe.get(k)
         entry['id'] = entry.get('id') or tl_id
@@ -1707,6 +2142,38 @@ def main():
             meta['no_data'].append(lid2)
     meta['included'] = len(games)
     meta['preview'] = sum(1 for v in games.values() if v.get('preview'))
+
+    def _odds_any(side):
+        return isinstance(side, dict) and any(side.get(k) is not None for k in ('home', 'draw', 'away', 'under', 'over'))
+
+    def _odds_delta_count(o):
+        n = 0
+        for mk in ('main', 'handicap', 'total'):
+            mb = o.get(mk) if isinstance(o.get(mk), dict) else {}
+            dl = mb.get('delta') if isinstance(mb.get('delta'), dict) else {}
+            for side in dl.values():
+                if isinstance(side, dict):
+                    n += sum(1 for d in side.values() if d in ('up', 'down'))
+        return n
+
+    for v in games.values():
+        o = v.get('oddsRef')
+        if not isinstance(o, dict):
+            continue
+        meta['odds_ref'] += 1
+        mn = o.get('main') if isinstance(o.get('main'), dict) else {}
+        if _odds_any(mn.get('domestic')):
+            meta['odds_main_domestic'] += 1
+        if _odds_any(mn.get('overseas')):
+            meta['odds_main_overseas'] += 1
+        if isinstance(o.get('handicap'), dict):
+            meta['odds_handicap'] += 1
+        if isinstance(o.get('total'), dict):
+            meta['odds_total'] += 1
+        dn = _odds_delta_count(o)
+        if dn:
+            meta['odds_delta_games'] += 1
+            meta['odds_delta_leaves'] += dn
     out = {
         'schema': 'teamlook-agency-info-v1',
         'updated_at': now_iso,
@@ -1766,6 +2233,11 @@ def main():
             coach_part = nm.split('·')[-1].strip() if '·' in nm else nm
             if re.search(r'[A-Za-z]', coach_part):
                 hits.append(f'preview:coach-latin:{k}:{nm}')
+    # ⑥ v3.3.63 — oddsRef 구조·숫자·delta·링크 금지 검증 (가짜 값·외부 링크 0)
+    for k, v in games.items():
+        if v.get('oddsRef') is not None:
+            for pr in validate_odds_ref(v.get('oddsRef')):
+                hits.append(f'oddsRef:{k}:{pr}')
     if hits:
         print('FORBIDDEN TERMS FOUND:', hits)
         sys.exit(2)
@@ -1779,6 +2251,42 @@ def main():
                 mirrored.append(mp)
             except Exception as e:  # noqa: BLE001
                 print('mirror skip', mp, e, file=sys.stderr)
+    # v3.3.63 — 직전 배당 저장소(data/odds_prev.json) 갱신: 값과 마지막 변동 방향 유지 · 72시간 지난 경기 정리
+    #   · 테스트 실행(--no-mirror)은 저장소를 건드리지 않는다
+    if not args.no_mirror:
+        try:
+            store_old = odds_prev.get('games') or {}
+            merged = dict(store_old)
+            for gk, gv in (ctx.get('odds_prev_new') or {}).items():
+                if not isinstance(gv, dict):
+                    continue
+                old = merged.get(gk) if isinstance(merged.get(gk), dict) else {}
+                rec = dict(old)
+                for mk in ('main', 'handicap', 'total'):
+                    if isinstance(gv.get(mk), dict):
+                        rec[mk] = gv[mk]
+                rec['at'] = gv.get('at') or now_iso
+                merged[gk] = rec
+            cutoff = datetime.now().astimezone() - timedelta(hours=72)
+            kept = {}
+            for gk, gv in merged.items():
+                if not isinstance(gv, dict):
+                    continue
+                at = str(gv.get('at') or '')
+                if at:
+                    try:
+                        if datetime.fromisoformat(at) < cutoff:
+                            continue
+                    except Exception:
+                        pass
+                else:
+                    gv = dict(gv, at=now_iso)
+                kept[gk] = gv
+            prev_doc = {'schema': ODDS_PREV_SCHEMA, 'updated_at': now_iso, 'games': kept}
+            atomic_write(ODDS_PREV_PATH, json.dumps(prev_doc, ensure_ascii=False, separators=(',', ':')))
+            meta['odds_prev'] = len(kept)
+        except Exception as e:  # noqa: BLE001
+            print('odds_prev save skip', e, file=sys.stderr)
     print('agency_info saved', primary, len(text), 'bytes · games', len(games), '· meta', meta, '· mirrored', len(mirrored))
     for k, v in games.items():
         p = v.get('pred') or {}

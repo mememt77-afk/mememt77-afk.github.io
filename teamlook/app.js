@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.62';
+} from './data_source.js?v=3.3.63';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.62';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.63';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -52,7 +52,8 @@ import {
 // v3.3.61 — 아이스하키(NHL) 프리뷰 `.5` 기준 총득점 3줄 막대(5.5/6.5/7.5골 이하) · 종료 경기 프리뷰 결과 확인 `득점 흐름` 이 `.5골 이하` 라벨도 기준선으로 읽게 수정
 // v3.3.62 — 프리뷰 총득점 확률 분포를 실제 CDF로(축구·하키 푸아송 · 농구 정규분포 · 배구 세트 분포 기반) → 기준선의 실제 확률이 50% 이상인 쪽으로 `.5골/점 이하|이상` 자동 전환 · 프리뷰 결과 확인 `득점 흐름` 이 `이상` 라벨도 방향으로 읽음 · 감독 카드 '감독 매치업'(실측 포메이션·경기당 득실·최근 전적, 출처 문구 0)
 // v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
-const APP_VERSION = '3.3.62';
+// v3.3.63 — 홈 카드(상세 ON) 전 종목 `국내/해외` 참고 배당 고정 그리드(축구 4열 승·무·패 · 그 외 3열 홈·원정) · 프리뷰 탭 `참고 배당` 카드(승무패·핸디캡·언오버 국내/해외+기준선) · 직전 대비 변동 화살표(▲ 초록 / ▼ 빨강 · 실제 변동 있을 때만)
+const APP_VERSION = '3.3.63';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2514,8 +2515,8 @@ function fireMatchPush(type, match, title, body = '') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`[팀룩 스포츠] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
-        icon: './icons/icon-192.png?v=3.3.62',
-        badge: './icons/badge-96.png?v=3.3.62',
+        icon: './icons/icon-192.png?v=3.3.63',
+        badge: './icons/badge-96.png?v=3.3.63',
         tag: `match-${type}-${match ? match.id : ''}`,
       });
       pushed = true;
@@ -3877,7 +3878,7 @@ function heroSlideHtml(m, idx) {
 function installBannerHtml() {
   if (state.installDismissed || isStandalone()) return '';
   return `<div class="install-banner" data-testid="install-banner">
-    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.62" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
+    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.63" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
     <div class="ib-text"><strong>TEAMLOOK SPORTS 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 열려요</span></div>
     <button class="ib-btn" type="button" data-act="pwa-install" data-testid="banner-install">설치</button>
     <button class="ib-close" type="button" data-act="dismiss-install" aria-label="설치 배너 닫기" data-testid="banner-dismiss">${ico('close', 15)}</button>
@@ -4442,6 +4443,100 @@ function teamCardsHtml(m, side) {
   return `<span class="team-cards" data-testid="team-cards-${side}-${esc(m.id)}">${parts.join('')}</span>`;
 }
 
+// v3.3.63 — 홈 카드·프리뷰 `참고 배당`(국내·해외) · 직전 대비 변동 화살표(상승 ▲ 초록 · 하락 ▼ 빨강)
+//   · agency_info.json games[id].oddsRef 의 실제 값만 표시 · 없으면 '—' · 구매/베팅 링크 0
+function oddsNumText(v) {
+  const n = Number(v);
+  if (v === null || v === undefined || !Number.isFinite(n) || n <= 0) return '';
+  return n.toFixed(2);
+}
+function oddsArrowHtml(dir) {
+  const d = dir === 'up' || dir === 'down' ? dir : '';
+  return `<i class="od-arw${d ? ' is-' + d : ''}" aria-hidden="true">${d === 'up' ? '▲' : d === 'down' ? '▼' : ''}</i>`;
+}
+function oddsCellHtml(v, dir, cls, testid) {
+  const num = oddsNumText(v);
+  const d = dir === 'up' || dir === 'down' ? dir : 'none';
+  return `<span class="${cls}${num ? '' : ' is-none'}" data-dir="${d}"${testid ? ` data-testid="${esc(testid)}"` : ''}>${oddsArrowHtml(dir)}<b class="od-num">${num || '—'}</b></span>`;
+}
+function oddsSideOf(o, market, side) {
+  const mb = o && o[market] && typeof o[market] === 'object' ? o[market] : null;
+  if (!mb) return null;
+  if (side === 'domestic') {
+    if (market === 'main') return mb.domestic && typeof mb.domestic === 'object' ? mb.domestic : null;
+    return { home: mb.home, draw: mb.draw, away: mb.away, under: mb.under, over: mb.over };
+  }
+  return mb.overseas && typeof mb.overseas === 'object' ? mb.overseas : null;
+}
+function oddsDeltaOf(o, market, side) {
+  const mb = o && o[market] && typeof o[market] === 'object' ? o[market] : null;
+  const dl = mb && mb.delta && typeof mb.delta === 'object' ? mb.delta[side] : null;
+  return dl && typeof dl === 'object' ? dl : {};
+}
+function oddsHasValue(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  return ['home', 'draw', 'away', 'under', 'over'].some((k) => oddsNumText(obj[k]) !== '');
+}
+function feedOddsHtml(m) {
+  const ag = agencyInfoOf(m);
+  const o = ag && ag.oddsRef && typeof ag.oddsRef === 'object' ? ag.oddsRef : null;
+  const is3 = m.sport === 'football';
+  const cols = is3 ? 3 : 2;
+  const keys = is3 ? ['home', 'draw', 'away'] : ['home', 'away'];
+  const labels = is3 ? ['승', '무', '패'] : ['홈', '원정'];
+  const head = `<div class="fo-row fo-head" aria-hidden="true"><span class="fo-lb"></span>${labels.map((t) => `<span class="fo-v fo-col">${esc(t)}</span>`).join('')}</div>`;
+  const sideRow = (side, label) => {
+    const src = oddsSideOf(o, 'main', side) || {};
+    const dl = oddsDeltaOf(o, 'main', side);
+    return `<div class="fo-row fo-${side}" data-testid="feed-odds-${side}-${esc(m.id)}"><span class="fo-lb">${label}</span>${keys.map((k) => oddsCellHtml(src[k], dl[k], 'fo-v', `feed-odds-${side}-${k}-${m.id}`)).join('')}</div>`;
+  };
+  return `<div class="feed-odds" data-testid="feed-odds-${esc(m.id)}" data-cols="${cols}" data-state="${o ? 'on' : 'empty'}">${head}${sideRow('domestic', '국내')}${sideRow('overseas', '해외')}</div>`;
+}
+function oddsLineText(line, kind, sport) {
+  const n = Number(line);
+  if (line === null || line === undefined || !Number.isFinite(n)) return '';
+  if (kind === 'total') {
+    const unit = sport === 'football' || sport === 'hockey' ? '골' : '점';
+    return `기준선 ${n.toFixed(1)}${unit}`;
+  }
+  return `기준선 홈 ${n > 0 ? '+' : ''}${n.toFixed(1)}`;
+}
+function previewOddsBlockHtml(title, sub, m, o, market, keys, labels) {
+  const dSrc = oddsSideOf(o, market, 'domestic') || {};
+  const oSrc = oddsSideOf(o, market, 'overseas') || {};
+  if (!oddsHasValue(dSrc) && !oddsHasValue(oSrc)) return '';
+  const dDl = oddsDeltaOf(o, market, 'domestic');
+  const oDl = oddsDeltaOf(o, market, 'overseas');
+  const cols = keys.length;
+  const head = `<div class="pvo-row pvo-head" aria-hidden="true"><span class="pvo-lb"></span>${labels.map((t) => `<span class="pvo-v pvo-col">${esc(t)}</span>`).join('')}</div>`;
+  const row = (side, lb, src, dl) => `<div class="pvo-row pvo-${side}" data-testid="pv-odds-${market}-${side}"><span class="pvo-lb">${lb}</span>${keys.map((k) => oddsCellHtml(src[k], dl[k], 'pvo-v', `pv-odds-${market}-${side}-${k}`)).join('')}</div>`;
+  return `<div class="pvo-block" data-testid="pv-odds-${market}" data-cols="${cols}">
+    <div class="pvo-top"><strong class="pvo-name">${esc(title)}</strong>${sub ? `<span class="pvo-line">${esc(sub)}</span>` : ''}</div>
+    <div class="pvo-grid" data-cols="${cols}">${head}${row('domestic', '국내', dSrc, dDl)}${row('overseas', '해외', oSrc, oDl)}</div>
+  </div>`;
+}
+function previewOddsHtml(m) {
+  const ag = agencyInfoOf(m);
+  const o = ag && ag.oddsRef && typeof ag.oddsRef === 'object' ? ag.oddsRef : null;
+  if (!o) return '';
+  const is3 = m.sport === 'football';
+  const blocks = [];
+  const mainB = previewOddsBlockHtml((o.main && o.main.name) || (is3 ? '승무패' : '승패'), is3 ? '홈 · 무 · 원정' : '홈 · 원정', m, o, 'main', is3 ? ['home', 'draw', 'away'] : ['home', 'away'], is3 ? ['승', '무', '패'] : ['홈', '원정']);
+  if (mainB) blocks.push(mainB);
+  if (o.handicap && typeof o.handicap === 'object') {
+    const hb = previewOddsBlockHtml('핸디캡', oddsLineText(o.handicap.line, 'handicap', m.sport), m, o, 'handicap', is3 ? ['home', 'draw', 'away'] : ['home', 'away'], is3 ? ['홈', '무', '원정'] : ['홈', '원정']);
+    if (hb) blocks.push(hb);
+  }
+  if (o.total && typeof o.total === 'object') {
+    const tb = previewOddsBlockHtml('언오버', oddsLineText(o.total.line, 'total', m.sport), m, o, 'total', ['under', 'over'], ['언더', '오버']);
+    if (tb) blocks.push(tb);
+  }
+  if (!blocks.length) return '';
+  return `<section class="card pv-card pv-odds" data-testid="pv-odds">
+    <div class="card-head"><h2>참고 배당</h2><span class="sub">국내 · 해외</span></div>
+    <div class="pvo-list">${blocks.join('')}</div>
+  </section>`;
+}
 function feedCardHtml(m) {
   if (feedSimpleOn()) return feedCompactCardHtml(m);
   const h = TEAMS[m.homeId];
@@ -4495,6 +4590,7 @@ function feedCardHtml(m) {
       <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
       <div class="feed-team away"><div class="feed-team-txt">${vbSetDotsHtml(m, 'away')}<strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
     </a>
+    ${feedOddsHtml(m)}
     <div class="feed-foot">${foot}</div>
   </article>`;
 }
@@ -6492,7 +6588,7 @@ function renderMy() {
     </section>
 
     <section class="card pwa-card" data-testid="my-pwa">
-      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.62" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
+      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.63" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
       <div class="pwa-actions">
         <button class="btn sm navy" type="button" data-act="pwa-install" data-testid="my-pwa-install">설치</button>
         <button class="btn sm" type="button" data-act="install-guide" data-testid="my-install-guide">설치 방법</button>
@@ -12674,7 +12770,7 @@ function renderAppbar(route) {
   if (route.name === 'home') {
     // v3.3.59 — 승인 시안 B: TL 모노그램 아이콘 + TEAMLOOK 워드마크(사선 시안 라인) + LIVE SPORTS 배지 (순수 SVG/CSS)
     html = `<a class="brand brand-v3359 brand-logo-left" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
-      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.62" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
+      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.63" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
     </a>
     <a class="brand-v3359 brand-center-word" href="#/home" aria-label="TEAMLOOK 홈" data-testid="brand-wordmark">
       <span class="brand-word">TEAMLOOK</span>
@@ -15149,6 +15245,7 @@ function matchPreviewAgencyHtml(m, pv) {
     </div>
   </section>
   ${cmpHtml}
+  ${previewOddsHtml(m)}
   ${facts ? `<section class="card pv-card" data-testid="pv-facts">
     <div class="card-head"><h2>체크 포인트</h2></div>
     <ul class="pv-facts">${facts}</ul>
