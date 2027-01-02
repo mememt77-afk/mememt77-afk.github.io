@@ -12661,18 +12661,12 @@ function renderAppbar(route) {
   let hasBack = false;
   if (route.name === 'home') {
     // v3.3.59 — 승인 시안 B: TL 모노그램 아이콘 + TEAMLOOK 워드마크(사선 시안 라인) + LIVE SPORTS 배지 (순수 SVG/CSS)
-    html = `<a class="brand brand-v3359" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <defs><linearGradient id="tlBrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5BF0"/><stop offset="0.55" stop-color="#2B86F5"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
-        <rect x="0" y="0" width="32" height="32" rx="9" fill="url(#tlBrandGrad)"/>
-        <path d="M6.6 8.8h4.3v10.6h4.6v3.8H6.6z" fill="#FFFFFF"/>
-        <path d="M16.6 8.8h4.2v5.5h3.4V8.8H28.4v14.4h-4.2v-5.2h-3.4v5.2h-4.2z" fill="#FFFFFF"/>
-      </svg>
-      <span class="brand-word-wrap">
-        <span class="brand-word">TEAMLOOK</span>
-        <svg class="brand-line" viewBox="0 0 96 5" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="tlBrandLineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.25"/><stop offset="0.45" stop-color="#38E1F5"/><stop offset="1" stop-color="#2EA8FF"/></linearGradient></defs><path d="M2 4.1 Q46 0.8 94 2.5" fill="none" stroke="url(#tlBrandLineGrad)" stroke-width="1.9" stroke-linecap="round"/></svg>
-      </span>
-      <span class="brand-live">LIVE SPORTS</span>
+    html = `<a class="brand brand-v3359 brand-logo-left" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
+      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.59" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
+    </a>
+    <a class="brand-v3359 brand-center-word" href="#/home" aria-label="TEAMLOOK 홈" data-testid="brand-wordmark">
+      <span class="brand-word">TEAMLOOK</span>
+      <svg class="brand-line" viewBox="0 0 96 5" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="tlBrandLineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.25"/><stop offset="0.45" stop-color="#38E1F5"/><stop offset="1" stop-color="#2EA8FF"/></linearGradient></defs><path d="M2 4.1 Q46 0.8 94 2.5" fill="none" stroke="url(#tlBrandLineGrad)" stroke-width="1.9" stroke-linecap="round"/></svg>
     </a>${rightHome}`;
   } else if (route.name === 'match') {
     // v2.6.0 — 리그명 중복 제거: 상단 제목은 팀 대결 이름, 상태 배지는 히어로에만 둔다

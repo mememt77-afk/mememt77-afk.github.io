@@ -60,7 +60,7 @@ const PRECACHE = [
   './v3_data.js',
   './live_data.js',
   './team_ko.js',
-  './manifest.webmanifest',
+  './manifest.webmanifest?v=3.3.59',
   './version.json',
   './data/live_news.json',
   './data/live_matches.json',
@@ -75,12 +75,15 @@ const PRECACHE = [
   './assets/news-fallback-volleyball.jpg',
   './assets/news-fallback-baseball.jpg',
   './assets/news-fallback-world.jpg',
-  './icons/icon.svg',
-  './icons/badge-96.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
+  './icons/icon.svg?v=3.3.59',
+  './icons/favicon-32.png?v=3.3.59',
+  './icons/favicon-16.png?v=3.3.59',
+  './icons/header-brand-96.png?v=3.3.59',
+  './icons/badge-96.png?v=3.3.59',
+  './icons/icon-192.png?v=3.3.59',
+  './icons/icon-512.png?v=3.3.59',
+  './icons/icon-maskable-512.png?v=3.3.59',
+  './icons/apple-touch-icon.png?v=3.3.59',
   './fonts/PretendardVariable.woff2',
   './sounds/goal-fanfare.mp3',
 ];
@@ -152,9 +155,9 @@ self.addEventListener('push', (event) => {
   const title = !rawTitle || rawTitle === '팀룩 스포츠' ? '팀룩 스포츠' : `[팀룩 스포츠] ${rawTitle}`;
   const body = String(data.body || '');
   const scope = self.registration.scope;
-  const icon = new URL('./icons/icon-192.png', scope).href;
+  const icon = new URL('./icons/icon-192.png?v=3.3.59', scope).href;
   // v3.2.9 — 안드로이드 상태바(시계 옆) 전용 단색 흰색+투명 96×96 배지 (컬러 아이콘을 badge 로 쓰면 흰 네모로 깨진다)
-  const badge = new URL('./icons/badge-96.png', scope).href;
+  const badge = new URL('./icons/badge-96.png?v=3.3.59', scope).href;
   const options = {
     body,
     icon,
