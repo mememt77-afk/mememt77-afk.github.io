@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.55';
+} from './data_source.js?v=3.3.56';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.55';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.56';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -45,7 +45,8 @@ import {
 // v3.3.50 — 경기 중 부상 배지 구분: 교체 아웃까지 됐으면 '부상 교체'(빨강), 부상만 났으면 '부상 발생'(주황) (전 종목)
 // v3.3.52 — 간단 보기 시간·점수 카드 정중앙 정렬 + '상세 ON/OFF' 필 토글 스위치
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 FC vs 브리즈번 로어 1경기 전용) · 이 경기 선수명 표시 정규화
-const APP_VERSION = '3.3.55';
+// v3.3.56 — 시드니 프리뷰: 승부 포인트·하단 요약을 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 버전으로 교체(1경기 전용)
+const APP_VERSION = '3.3.56';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -14466,6 +14467,7 @@ function matchInfoPanelHtml(m) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // v3.3.55 — Google Play 안전 `프리뷰` 초안: 시드니 FC vs 브리즈번 로어(espn-fbl-401892106) 딱 1경기 전용
+// v3.3.56 — 같은 1경기 `프리뷰`를 날씨 변수 + 감독 성향 매치업 + 종합 승부 포인트 구성으로 교체
 //   · 이 경기 `프리뷰` 탭에만 적용 · 다른 경기는 기존 빈 카드(matchPreviewPlaceholderHtml) 그대로 1바이트도 변경 없음
 //   · 배당·픽·베팅 용어 0건 · 이모지 0건 · `미제공` 0건 · 라이브 검증된 실제 데이터만
 //   · 선수명 표시 정규화: 같은 경기 범위에서만 자동 음역이 어색한 이름을 자연스러운 한글 표기로 바꾼다
@@ -14531,8 +14533,19 @@ const PREVIEW_DRAFT = {
     ['예상 포메이션', '시드니 4-2-3-1 · 브리즈번 3-5-2, 확정 라인업 확인 전'],
     ['휴식일', '시드니 5일 · 브리즈번 3일, 백투백 없음'],
   ],
-  point: '시드니 최근 5경기 무패·홈 안정감, 브리즈번 최근 2연패·3일 휴식 원정. 최근 맞대결 2경기 연속 0:0 · 최근 20경기 12/20 저득점이라 난타전보다 시드니 주도 1~2골 차 양상 예상.',
-  flow: '시드니 우세 (저득점 공방 가능성)',
+  weather: {
+    forecast: '맑음 · 21.4~22.1°C · 습도 61~66% · 강수 확률 0% · 바람 4.8~5.5m/s (현지 19:40 저녁)',
+    body: '비나 폭염 변수가 없어 잔디·패스 템포는 쾌적합니다. 다만 초속 5m 안팎의 저녁 바람이 있어 롱볼·크로스·세트피스 낙하지점 흔들림은 변수입니다.',
+  },
+  coaches: [
+    ['시드니 FC · 패트릭 키스노르보', '센터백 출신으로 수비 조직력과 실점 억제에 강점이 뚜렷한 지도자입니다(2026년 5월 3년 계약, 올 시즌 9경기 8실점). 4-2-3-1로 볼 점유와 압박을 유지하며 실점을 줄이고 1~2골을 지켜내는 색깔이 강합니다.'],
+    ['브리즈번 로어 · 마이클 발카니스', '유스 육성과 조직적 수비를 강조하는 지도자로 3-5-2로 중원을 두텁게 세우는 끈적한 운영을 택합니다(올 시즌 8경기 8득 9실). 최근 2연패와 3일 휴식 원정이라 라인을 올리기보다 버티기·역습에 무게를 둘 가능성이 높습니다.'],
+  ],
+  points: [
+    '맑고 쾌적한 조건 덕분에 홈팀 시드니의 패스 전개와 키스노르보식 압박이 그대로 살아나기 유리한 환경입니다. 반면 브리즈번은 3일 휴식 원정에 최근 2연패로 수비 집중력부터 세워야 하고, 바람 탓에 롱볼 정확도가 떨어지면 역습이 더 무뎌질 수 있습니다.',
+    '두 감독 모두 수비 안정을 중시하고 최근 맞대결도 2경기 연속 0:0(최근 20경기 12/20 저득점)이었던 만큼, 난타전보다는 시드니가 점유로 압박하며 1~2골 차로 풀어가는 저득점 승부에 가깝습니다.',
+  ],
+  flow: '시드니 우세 (저득점 공방 · 바람 변수로 세트피스 집중력 중요)',
   probs: [
     ['home', 55.2],
     ['draw', 25.3],
@@ -14565,9 +14578,21 @@ function matchPreviewSydneyDraftHtml(m) {
     <div class="card-head"><h2>핵심 팩트</h2><span class="sub">5가지</span></div>
     <ul class="pv-facts">${facts}</ul>
   </section>
+  <section class="card pv-card" data-testid="pv-weather">
+    <div class="card-head"><h2>날씨 변수</h2></div>
+    <div class="pv-wx">
+      <span class="pv-wk">킥오프 예보</span>
+      <p class="pv-wv" data-testid="pv-weather-forecast">${esc(PREVIEW_DRAFT.weather.forecast)}</p>
+    </div>
+    <p class="pv-point pv-wx-body" data-testid="pv-weather-body">${esc(PREVIEW_DRAFT.weather.body)}</p>
+  </section>
+  <section class="card pv-card" data-testid="pv-coaches">
+    <div class="card-head"><h2>감독 성향 매치업</h2></div>
+    <ul class="pv-coaches">${PREVIEW_DRAFT.coaches.map(([name, body], i) => `<li class="pv-coach" data-testid="pv-coach-${i + 1}"><strong class="pv-coach-name">${esc(name)}</strong><p class="pv-coach-body">${esc(body)}</p></li>`).join('')}</ul>
+  </section>
   <section class="card pv-card" data-testid="pv-point">
-    <div class="card-head"><h2>승부 포인트</h2></div>
-    <p class="pv-point" data-testid="pv-point-text">${esc(PREVIEW_DRAFT.point)}</p>
+    <div class="card-head"><h2>종합 승부 포인트</h2></div>
+    ${PREVIEW_DRAFT.points.map((t, i) => `<p class="pv-point" data-testid="pv-point-text-${i + 1}">${esc(t)}</p>`).join('')}
   </section>
   <section class="card pv-card" data-testid="pv-bottom">
     <div class="card-head"><h2>하단 요약</h2></div>

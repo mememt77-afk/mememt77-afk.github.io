@@ -40,7 +40,8 @@
 // v3.3.50 — 경기 중 부상 배지 구분: 부상 교체(빨강) / 부상 발생(주황) (전 종목) (캐시 버전 갱신)
 // v3.3.52 — 간단 보기 시간·점수 정중앙 정렬 + 상세 ON/OFF 필 토글 스위치 (캐시 버전 갱신)
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 vs 브리즈번 1경기 전용) · 이 경기 선수명 표시 정규화 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.55';
+// v3.3.56 — 시드니 프리뷰: 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 교체(1경기 전용) (캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.56';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
