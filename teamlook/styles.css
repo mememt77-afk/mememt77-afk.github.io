@@ -5007,7 +5007,7 @@ html[data-theme="dark"] .lb-terr[data-sport="hockey"] .lb-terr-pill .lb-tp.away 
 .search-empty-actions { display: flex; gap: 8px; margin-bottom: 6px; }
 .search-empty-card .search-empty-head { margin: 10px 0 6px; }
 
-/* v3.3.59 — 종료 경기 `프리뷰 결과 대조` 카드 (3항목 · 100%/67%/33%/불일치) */
+/* v3.3.59 — 종료 경기 `프리뷰 결과 대조` 카드 (3항목 · 100%/67%/33%/불일치) · v3.3.60 라벨 '결과' + 고정 그리드 정렬 */
 .pv-compare { border: 1px solid var(--line); }
 .pv-compare .card-head { align-items: center; }
 .pv-cmp-badge { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; }
@@ -5020,13 +5020,14 @@ html[data-theme="dark"] .pv-cmp-badge.is-p67 { background: #3A2A0C; color: #F5C2
 html[data-theme="dark"] .pv-cmp-badge.is-p33 { background: #3A2214; color: #F4A678; }
 html[data-theme="dark"] .pv-cmp-badge.is-none { background: #1B2636; color: #9FB0C6; }
 .pv-cmp-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.pv-cmp-item { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "k pv res" "k ac res"; align-items: center; column-gap: 8px; row-gap: 2px; padding: 9px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
-.pv-cmp-k { grid-area: k; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; color: var(--ink); white-space: nowrap; }
-.pv-cmp-v { font-size: min(calc(11.5px * var(--fs, 1)), 12px); color: var(--sub); line-height: 1.35; word-break: keep-all; }
-.pv-cmp-v b { color: var(--ink); font-weight: 800; }
-.pv-cmp-v.is-pv { grid-area: pv; }
-.pv-cmp-v.is-ac { grid-area: ac; }
-.pv-cmp-res { grid-area: res; font-style: normal; font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+/* v3.3.60 — 전 행 고정 그리드: 항목명 78px | 라벨·값(프리뷰/결과 38px + 1fr) | 상태 배지 56px → 전 행 시작 x좌표 편차 0 */
+.pv-cmp-item { display: grid; grid-template-columns: 78px minmax(0, 1fr) 56px; align-items: center; column-gap: 8px; padding: 9px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.pv-cmp-k { font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 800; color: var(--ink); white-space: nowrap; min-width: 0; }
+.pv-cmp-vs { display: grid; min-width: 0; row-gap: 2px; }
+.pv-cmp-v { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 6px; align-items: baseline; font-size: min(calc(11.5px * var(--fs, 1)), 12px); color: var(--sub); line-height: 1.35; word-break: keep-all; min-width: 0; }
+.pv-cmp-lb { font-weight: 600; color: var(--sub); white-space: nowrap; }
+.pv-cmp-v b { color: var(--ink); font-weight: 800; min-width: 0; }
+.pv-cmp-res { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; font-style: normal; font-size: min(calc(11.5px * var(--fs, 1)), 12px); font-weight: 800; padding: 3px 0; border-radius: 999px; white-space: nowrap; }
 .pv-cmp-item.is-ok .pv-cmp-res { background: #E7F7EE; color: #157347; }
 .pv-cmp-item.is-no .pv-cmp-res { background: var(--soft); color: var(--sub); }
 html[data-theme="dark"] .pv-cmp-item.is-ok .pv-cmp-res { background: #103123; color: #6EE7A8; }

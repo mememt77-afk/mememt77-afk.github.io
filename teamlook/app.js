@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.59';
+} from './data_source.js?v=3.3.60';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.59';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.60';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -47,9 +47,10 @@ import {
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 FC vs 브리즈번 로어 1경기 전용) · 이 경기 선수명 표시 정규화
 // v3.3.56 — 시드니 프리뷰: 승부 포인트·하단 요약을 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 버전으로 교체(1경기 전용)
 // v3.3.59 — 54개 감사 일괄 수정(버그 14건 + V리그 중복 + UX 개선) · 성우(음성) 알림음 제거 후 벨소리 6종(더블 벨·크리스탈 차임 추가) · 프리뷰 예상 점수 구간 단어(80점대 초/중/후 · 1~2골)
+// v3.3.60 — 종료 경기 '프리뷰 결과 확인' 카드: 라벨 '실제'→'결과' · 항목명(78px)·프리뷰/결과(38px)·상태 배지(56px) 고정 그리드 정렬 · 프리뷰 '핵심 팩트'→'체크 포인트' 및 'N가지' 카운트 제거 · 프리뷰 히어로 제목 '팀룩 V2 자체 분석 엔진'
 // v3.3.58 — `프리뷰` 탭 전 종목 자동 연동: agency_info.json 의 preview(V2 실제 분석 데이터) — 축구·농구·배구·하키 · 총득점/총점/세트 수 확률 분포 3줄 막대(모든 막대 ≤ 69%) · 진행 중 WKBL 도 /detail(실시간 라인업) 수신 복구
 // v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
-const APP_VERSION = '3.3.59';
+const APP_VERSION = '3.3.60';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2511,8 +2512,8 @@ function fireMatchPush(type, match, title, body = '') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`[팀룩 스포츠] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
-        icon: './icons/icon-192.png?v=3.3.59',
-        badge: './icons/badge-96.png?v=3.3.59',
+        icon: './icons/icon-192.png?v=3.3.60',
+        badge: './icons/badge-96.png?v=3.3.60',
         tag: `match-${type}-${match ? match.id : ''}`,
       });
       pushed = true;
@@ -3874,7 +3875,7 @@ function heroSlideHtml(m, idx) {
 function installBannerHtml() {
   if (state.installDismissed || isStandalone()) return '';
   return `<div class="install-banner" data-testid="install-banner">
-    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.59" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
+    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.60" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
     <div class="ib-text"><strong>TEAMLOOK SPORTS 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 열려요</span></div>
     <button class="ib-btn" type="button" data-act="pwa-install" data-testid="banner-install">설치</button>
     <button class="ib-close" type="button" data-act="dismiss-install" aria-label="설치 배너 닫기" data-testid="banner-dismiss">${ico('close', 15)}</button>
@@ -6487,7 +6488,7 @@ function renderMy() {
     </section>
 
     <section class="card pwa-card" data-testid="my-pwa">
-      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.59" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
+      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.60" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
       <div class="pwa-actions">
         <button class="btn sm navy" type="button" data-act="pwa-install" data-testid="my-pwa-install">설치</button>
         <button class="btn sm" type="button" data-act="install-guide" data-testid="my-install-guide">설치 방법</button>
@@ -12669,7 +12670,7 @@ function renderAppbar(route) {
   if (route.name === 'home') {
     // v3.3.59 — 승인 시안 B: TL 모노그램 아이콘 + TEAMLOOK 워드마크(사선 시안 라인) + LIVE SPORTS 배지 (순수 SVG/CSS)
     html = `<a class="brand brand-v3359 brand-logo-left" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
-      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.59" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
+      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.60" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
     </a>
     <a class="brand-v3359 brand-center-word" href="#/home" aria-label="TEAMLOOK 홈" data-testid="brand-wordmark">
       <span class="brand-word">TEAMLOOK</span>
@@ -15075,10 +15076,13 @@ function previewResultCompare(m, pv) {
 function previewResultCompareHtml(m, pv) {
   const cmp = previewResultCompare(m, pv);
   if (!cmp) return '';
+  // v3.3.60 — 라벨 '실제'→'결과' · 전 행 고정 그리드(항목명 78px | 프리뷰·결과 2열 38px+값 | 상태 배지 56px)로 시작 x좌표 일치
   const rows = cmp.items.map((it) => `<li class="pv-cmp-item ${it.ok ? 'is-ok' : 'is-no'}" data-testid="pv-compare-${it.key}" data-ok="${it.ok ? '1' : '0'}">
       <span class="pv-cmp-k">${esc(it.label)}</span>
-      <span class="pv-cmp-v is-pv">프리뷰 <b>${esc(it.preview)}</b></span>
-      <span class="pv-cmp-v is-ac">실제 <b>${esc(it.actual)}</b></span>
+      <div class="pv-cmp-vs">
+        <span class="pv-cmp-v is-pv"><span class="pv-cmp-lb">프리뷰</span><b>${esc(it.preview)}</b></span>
+        <span class="pv-cmp-v is-ac"><span class="pv-cmp-lb">결과</span><b>${esc(it.actual)}</b></span>
+      </div>
       <em class="pv-cmp-res">${it.ok ? '일치' : '불일치'}</em>
     </li>`).join('');
   return `<section class="card pv-card pv-compare" data-testid="pv-result-compare" data-badge="${esc(cmp.badgeKey)}" data-matched="${cmp.matched}" data-total="${cmp.total}">
@@ -15132,7 +15136,7 @@ function matchPreviewAgencyHtml(m, pv) {
   const flow = String(pv.flow || '').trim();
   const cmpHtml = previewResultCompareHtml(m, pv);
   return `<section class="card pv-card pv-hero" data-testid="preview-draft">
-    <div class="card-head"><h2><span class="mi-head-ico">${ico('doc', 15)}</span>프리뷰</h2><span class="sub">경기 전 보고서</span></div>
+    <div class="card-head"><h2><span class="mi-head-ico">${ico('doc', 15)}</span>팀룩 V2 자체 분석 엔진</h2><span class="sub">경기 전 보고서</span></div>
     <h3 class="pv-title" data-testid="pv-title">${esc(title)}</h3>
     <p class="pv-meta" data-testid="pv-meta">${esc(meta)}</p>
     <div class="pv-glance">
@@ -15142,7 +15146,7 @@ function matchPreviewAgencyHtml(m, pv) {
   </section>
   ${cmpHtml}
   ${facts ? `<section class="card pv-card" data-testid="pv-facts">
-    <div class="card-head"><h2>핵심 팩트</h2><span class="sub">${Array.isArray(pv.facts) ? pv.facts.length : 0}가지</span></div>
+    <div class="card-head"><h2>체크 포인트</h2></div>
     <ul class="pv-facts">${facts}</ul>
   </section>` : ''}
   ${weatherHtml}
