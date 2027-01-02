@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.57';
+} from './data_source.js?v=3.3.58';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.57';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.58';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -46,8 +46,9 @@ import {
 // v3.3.52 — 간단 보기 시간·점수 카드 정중앙 정렬 + '상세 ON/OFF' 필 토글 스위치
 // v3.3.55 — Google Play 안전 프리뷰 초안(시드니 FC vs 브리즈번 로어 1경기 전용) · 이 경기 선수명 표시 정규화
 // v3.3.56 — 시드니 프리뷰: 승부 포인트·하단 요약을 날씨 변수 · 감독 성향 매치업 · 종합 승부 포인트 버전으로 교체(1경기 전용)
+// v3.3.58 — `프리뷰` 탭 전 종목 자동 연동: agency_info.json 의 preview(V2 실제 분석 데이터) — 축구·농구·배구·하키 · 총득점/총점/세트 수 확률 분포 3줄 막대(모든 막대 ≤ 69%) · 진행 중 WKBL 도 /detail(실시간 라인업) 수신 복구
 // v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
-const APP_VERSION = '3.3.57';
+const APP_VERSION = '3.3.58';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -398,11 +399,7 @@ function requestMatchDetail(m) {
   if (!m || !m.real) return;
   // v3.3.26 — 하키(NHL) 상세도 ESPN 공개 0원 조립(/detail/espn-hky-*)
   if (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey') {
-    // v3.3.41 — 진행 중 WKBL 은 공식 상세가 아직 없어(Worker /detail 404) 요청을 생략하고 '상세 없음'으로 표시한다
-    if (m.leagueId === 'wkbl' && effectiveStatus(m) === 'live') {
-      if (!MATCH_DETAIL.cache[m.id]) MATCH_DETAIL.cache[m.id] = { data: null, fetchedAt: Date.now() };
-      return;
-    }
+    // v3.3.58 — 진행 중 WKBL 도 Worker /detail(실시간 선발·벤치·해설)을 그대로 받는다 (v3.3.41 생략 블록 제거)
     ensureMatchDetail(m.id);
   } else if (m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) ensureMatchDetail(m.id);
 }
@@ -410,7 +407,7 @@ function requestMatchDetail(m) {
 function detailSourceOf(m) {
   if (!m || !m.real) return false;
   if (m.sport === 'basketball' || m.sport === 'volleyball' || m.sport === 'hockey') {
-    if (m.leagueId === 'wkbl' && effectiveStatus(m) === 'live') return false;
+    // v3.3.58 — 진행 중 WKBL 도 상세 대상(홈 유휴 프리페치 포함) — v3.3.41 제외 블록 제거
     return true;
   }
   if (m.sport === 'football' && FOOTBALL_DETAIL_LEAGUES.has(String(m.leagueId))) return true;
@@ -7420,7 +7417,16 @@ function agencyInfoOf(m) {
   const ag = LIVE_MATCHES.agency;
   if (!m || !ag || !ag.games || typeof ag.games !== 'object') return null;
   const g = ag.games[m.id];
-  return g && typeof g === 'object' ? g : null;
+  if (g && typeof g === 'object') return g;
+  // v3.3.58 — WKBL 합성 id 보조 매칭 (앱: wkbl-047-20270102-0311 ↔ 시즌 코드가 빠진 키 wkbl-20270102-0311)
+  const mm = /^wkbl-\d{3}-(\d{8}-\d{4})$/.exec(String(m.id || ''));
+  if (mm) {
+    for (const k of Object.keys(ag.games)) {
+      const kk = /^wkbl-(?:\d{3}-)?(\d{8}-\d{4})$/.exec(k);
+      if (kk && kk[1] === mm[1] && ag.games[k] && typeof ag.games[k] === 'object') return ag.games[k];
+    }
+  }
+  return null;
 }
 function agencyRecentRec(f) {
   if (!f || !f.n) return null;
@@ -14708,11 +14714,11 @@ function matchInfoPanelHtml(m) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// v3.3.55 — Google Play 안전 `프리뷰` 초안: 시드니 FC vs 브리즈번 로어(espn-fbl-401892106) 딱 1경기 전용
-// v3.3.56 — 같은 1경기 `프리뷰`를 날씨 변수 + 감독 성향 매치업 + 종합 승부 포인트 구성으로 교체
-//   · 이 경기 `프리뷰` 탭에만 적용 · 다른 경기는 기존 빈 카드(matchPreviewPlaceholderHtml) 그대로 1바이트도 변경 없음
-//   · 배당·픽·베팅 용어 0건 · 이모지 0건 · `미제공` 0건 · 라이브 검증된 실제 데이터만
-//   · 선수명 표시 정규화: 같은 경기 범위에서만 자동 음역이 어색한 이름을 자연스러운 한글 표기로 바꾼다
+// v3.3.58 — `프리뷰` 탭 전 종목 자동 렌더: agency_info.json 의 preview(V2 실제 분석 데이터)를 그대로 읽는다
+//   · 축구: 날씨 변수 · 감독 성향 매치업 · 총득점 확률 분포(골 누적 3줄) · 형식/감독 보강은 확인된 편집 메모만
+//   · 농구: 총점 확률 분포(.5 단위 3줄) · 배구: 예상 세트 수 분포(3·4·5세트) · 하키: 총득점 확률 분포(골 누적 3줄)
+//   · 배당·픽·기준점·언오버 같은 베팅 용어 0건 · 이모지 0건 · `최대 70% 보정` 문구 없음
+//   · 선수명 표시 정규화: 시드니 vs 브리즈번 경기 범위에서만 자동 음역이 어색한 이름을 자연스러운 한글 표기로 바꾼다
 // ─────────────────────────────────────────────────────────────────────────────
 const PREVIEW_DRAFT_MATCH_ID = 'espn-fbl-401892106';
 const PLAYER_KO_FIX = {
@@ -14766,89 +14772,123 @@ function applyMatchPlayerKoFix(matchId, d) {
     }
   }
 }
-const PREVIEW_DRAFT = {
-  summary: '시드니 9경기 4승 4무 1패(승점 16점, 4위) 홈 무패 · 브리즈번 8경기 4승 2무 2패(승점 14점, 6위) · 홈 이점·휴식일(시드니 5일 vs 브리즈번 3일)·득실 밸런스(+5 vs -1) 기준 시드니 쪽 흐름 뚜렷.',
-  facts: [
-    ['현재 순위', '시드니 4위 13득 8실 +5 · 브리즈번 6위 8득 9실 -1'],
-    ['최근 5경기', '시드니 무-승-승-무-무 · 브리즈번 패-패-승-승-무'],
-    ['맞대결 흐름', '최근 5경기 시드니 2승 2무 1패, 최근 2경기 연속 0:0 · 최근 20경기 8승 8무 4패, 평균 2.6골'],
-    ['예상 포메이션', '시드니 4-2-3-1 · 브리즈번 3-5-2, 확정 라인업 확인 전'],
-    ['휴식일', '시드니 5일 · 브리즈번 3일, 백투백 없음'],
-  ],
-  weather: {
-    forecast: '맑음 · 21.4~22.1°C · 습도 61~66% · 강수 확률 0% · 바람 4.8~5.5m/s (현지 19:40 저녁)',
-    body: '비나 폭염 변수가 없어 잔디·패스 템포는 쾌적합니다. 다만 초속 5m 안팎의 저녁 바람이 있어 롱볼·크로스·세트피스 낙하지점 흔들림은 변수입니다.',
+// v3.3.58 — 시드니 vs 브리즈번: 확인된 감독 성향 메모·종합 승부 포인트만 편집 보강으로 남긴다
+//   (승률·날씨·확률 분포·예상 점수 같은 수치는 전부 agency_info.json preview 실시간 값)
+const PREVIEW_EDITORIAL = {
+  'espn-fbl-401892106': {
+    coaches: {
+      '패트릭 키스노르보': '센터백 출신으로 수비 조직력과 실점 억제에 강점이 뚜렷한 지도자입니다(2026년 5월 3년 계약, 올 시즌 9경기 8실점). 4-2-3-1로 볼 점유와 압박을 유지하며 실점을 줄이고 1~2골을 지켜내는 색깔이 강합니다.',
+      '마이클 발카니스': '유스 육성과 조직적 수비를 강조하는 지도자로 3-5-2로 중원을 두텁게 세우는 끈적한 운영을 택합니다(올 시즌 8경기 8득 9실). 최근 2연패와 3일 휴식 원정이라 라인을 올리기보다 버티기·역습에 무게를 둘 가능성이 높습니다.',
+    },
+    points: [
+      '맑고 쾌적한 조건 덕분에 홈팀 시드니의 패스 전개와 키스노르보식 압박이 그대로 살아나기 유리한 환경입니다. 반면 브리즈번은 3일 휴식 원정에 최근 2연패로 수비 집중력부터 세워야 하고, 바람 탓에 롱볼 정확도가 떨어지면 역습이 더 무뎌질 수 있습니다.',
+      '두 감독 모두 수비 안정을 중시하고 최근 맞대결도 2경기 연속 0:0(최근 20경기 12/20 저득점)이었던 만큼, 난타전보다는 시드니가 점유로 압박하며 1~2골 차로 풀어가는 저득점 승부에 가깝습니다.',
+    ],
   },
-  coaches: [
-    ['시드니 FC · 패트릭 키스노르보', '센터백 출신으로 수비 조직력과 실점 억제에 강점이 뚜렷한 지도자입니다(2026년 5월 3년 계약, 올 시즌 9경기 8실점). 4-2-3-1로 볼 점유와 압박을 유지하며 실점을 줄이고 1~2골을 지켜내는 색깔이 강합니다.'],
-    ['브리즈번 로어 · 마이클 발카니스', '유스 육성과 조직적 수비를 강조하는 지도자로 3-5-2로 중원을 두텁게 세우는 끈적한 운영을 택합니다(올 시즌 8경기 8득 9실). 최근 2연패와 3일 휴식 원정이라 라인을 올리기보다 버티기·역습에 무게를 둘 가능성이 높습니다.'],
-  ],
-  points: [
-    '맑고 쾌적한 조건 덕분에 홈팀 시드니의 패스 전개와 키스노르보식 압박이 그대로 살아나기 유리한 환경입니다. 반면 브리즈번은 3일 휴식 원정에 최근 2연패로 수비 집중력부터 세워야 하고, 바람 탓에 롱볼 정확도가 떨어지면 역습이 더 무뎌질 수 있습니다.',
-    '두 감독 모두 수비 안정을 중시하고 최근 맞대결도 2경기 연속 0:0(최근 20경기 12/20 저득점)이었던 만큼, 난타전보다는 시드니가 점유로 압박하며 1~2골 차로 풀어가는 저득점 승부에 가깝습니다.',
-  ],
-  flow: '시드니 우세 (저득점 공방 · 바람 변수로 세트피스 집중력 중요)',
-  probs: [
-    ['home', 55.2],
-    ['draw', 25.3],
-    ['away', 19.5],
-  ],
-  probText: '시드니 승 55.2% · 무승부 25.3% · 브리즈번 승 19.5%',
-  absence: '공식 부상자 데이터 수집중',
-  note: '확정 라인업·부상자 명단은 경기 시작 전 공식 확인 시 자동 반영됩니다.',
 };
-function matchPreviewSydneyDraftHtml(m) {
+function agencyPreviewOf(m) {
+  const ag = agencyInfoOf(m);
+  const pv = ag && ag.preview && typeof ag.preview === 'object' ? ag.preview : null;
+  if (!pv) return null;
+  const bars = pv.dist && Array.isArray(pv.dist.bars) ? pv.dist.bars.filter((b) => b && String(b.label || '').trim() && Number.isFinite(Number(b.pct))) : [];
+  return bars.length === 3 ? pv : null;
+}
+function previewDistHtml(pv) {
+  const d = (pv && pv.dist) || {};
+  const bars = Array.isArray(d.bars) ? d.bars : [];
+  if (bars.length !== 3) return '';
+  const rows = bars.map((b, i) => {
+    const p = Math.max(0, Math.min(100, Math.round(Number(b.pct) || 0)));
+    return `<li class="pv-dist-row" data-testid="pv-dist-bar-${i + 1}">
+      <span class="pv-dist-lb">${esc(String(b.label || ''))}</span>
+      <b class="pv-dist-pct" data-testid="pv-dist-pct-${i + 1}">${p}%</b>
+      <span class="pv-dist-track" aria-hidden="true"><i class="pv-dist-fill is-${i + 1}" style="width:${p}%"></i></span>
+    </li>`;
+  }).join('');
+  return `<div class="pv-row pv-dist" data-testid="pv-dist">
+      <dt class="pv-rk pv-dist-head"><span>${esc(String(d.title || '총득점 확률 분포'))}</span><em class="pv-dist-exp" data-testid="pv-dist-expected">${esc(String(d.expected || ''))}</em></dt>
+      <dd class="pv-rv">
+        <ul class="pv-dist-list">${rows}</ul>
+      </dd>
+    </div>`;
+}
+function matchPreviewAgencyHtml(m, pv) {
   const h = TEAMS[m.homeId] || {};
   const a = TEAMS[m.awayId] || {};
-  const title = `${h.name || '시드니 FC'} vs ${a.name || '브리즈번 로어'}`;
-  const leagueName = String(m.leagueName || '호주 A-리그');
-  const league = /^\d{4}-\d{2}\s/.test(leagueName) ? leagueName : `2026-27 ${leagueName}`;
-  const when = m.kickoff ? `${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}` : '1.02 (토) 17:40';
-  const meta = `${league} · ${when} · ${m.venue || '알리안츠 스타디움'}`;
-  const facts = PREVIEW_DRAFT.facts.map(([k, v], i) => `<li class="pv-fact" data-testid="pv-fact-${i + 1}"><span class="pv-fk">${esc(k)}</span><span class="pv-fv">${esc(v)}</span></li>`).join('');
-  const bars = PREVIEW_DRAFT.probs.map(([cls, pct]) => `<span class="pv-seg is-${cls}" style="width:${pct}%"></span>`).join('');
+  const hn = h.short || h.name || '홈팀';
+  const an = a.short || a.name || '원정팀';
+  const title = `${h.name || hn} vs ${a.name || an}`;
+  const leagueName = String(m.leagueName || '');
+  const when = m.kickoff ? `${fmtDate(m.kickoff)} ${fmtTime(m.kickoff)}` : '';
+  const meta = [leagueName, when, m.venue || ''].filter((x) => x && String(x).trim()).join(' · ');
+  const ed = PREVIEW_EDITORIAL[m.id] || null;
+  const facts = (Array.isArray(pv.facts) ? pv.facts : []).map((f, i) => `<li class="pv-fact" data-testid="pv-fact-${i + 1}"><span class="pv-fk">${esc(String(f.k || ''))}</span><span class="pv-fv">${esc(String(f.v || ''))}</span></li>`).join('');
+  let points = Array.isArray(pv.points) ? pv.points.slice() : [];
+  if (ed && Array.isArray(ed.points)) points = points.concat(ed.points);
+  const pointsHtml = points.map((t, i) => `<p class="pv-point" data-testid="pv-point-text-${i + 1}">${esc(String(t))}</p>`).join('');
+  const wx = pv.weather && typeof pv.weather === 'object' ? pv.weather : null;
+  const weatherHtml = wx && (wx.forecast || wx.body)
+    ? `<section class="card pv-card" data-testid="pv-weather">
+    <div class="card-head"><h2>날씨 변수</h2></div>
+    <div class="pv-wx">
+      <span class="pv-wk">킥오프 예보</span>
+      <p class="pv-wv" data-testid="pv-weather-forecast">${esc(String(wx.forecast || ''))}</p>
+    </div>
+    ${wx.body ? `<p class="pv-point pv-wx-body" data-testid="pv-weather-body">${esc(String(wx.body))}</p>` : ''}
+  </section>` : '';
+  const coaches = Array.isArray(pv.coaches) ? pv.coaches : [];
+  const coachItems = coaches.map((c, i) => {
+    let body = String((c && c.body) || '');
+    if (ed && ed.coaches) for (const nm of Object.keys(ed.coaches)) if (String((c && c.name) || '').includes(nm)) body = ed.coaches[nm];
+    return `<li class="pv-coach" data-testid="pv-coach-${i + 1}"><strong class="pv-coach-name">${esc(String((c && c.name) || ''))}</strong>${body ? `<p class="pv-coach-body">${esc(body)}</p>` : ''}</li>`;
+  }).join('');
+  const coachesHtml = coachItems
+    ? `<section class="card pv-card" data-testid="pv-coaches">
+    <div class="card-head"><h2>감독 성향 매치업</h2></div>
+    <ul class="pv-coaches">${coachItems}</ul>
+  </section>` : '';
+  const win = pv.winProb && Number.isFinite(Number(pv.winProb.home)) && Number.isFinite(Number(pv.winProb.away)) ? pv.winProb : null;
+  const wh = win ? Math.max(0, Math.min(100, Number(win.home))) : 0;
+  const wa = win ? Math.max(0, Math.min(100, Number(win.away))) : 0;
+  const wd = win && win.draw !== null && win.draw !== undefined && Number.isFinite(Number(win.draw)) ? Number(win.draw) : null;
+  const segs = win ? `<span class="pv-seg is-home" style="width:${wh}%"></span>${wd != null ? `<span class="pv-seg is-draw" style="width:${Math.max(0, Math.min(100, wd))}%"></span>` : ''}<span class="pv-seg is-away" style="width:${wa}%"></span>` : '';
+  const probText = win
+    ? `${hn} 승 ${pct1(wh)}%${wd != null ? ` · 무승부 ${pct1(wd)}%` : ''} · ${an} 승 ${pct1(wa)}%`
+    : '';
+  const flow = String(pv.flow || '').trim();
   return `<section class="card pv-card pv-hero" data-testid="preview-draft">
     <div class="card-head"><h2><span class="mi-head-ico">${ico('doc', 15)}</span>프리뷰</h2><span class="sub">경기 전 보고서</span></div>
     <h3 class="pv-title" data-testid="pv-title">${esc(title)}</h3>
     <p class="pv-meta" data-testid="pv-meta">${esc(meta)}</p>
     <div class="pv-glance">
       <span class="pv-label">한눈에 보기</span>
-      <p class="pv-summary" data-testid="pv-summary">${esc(PREVIEW_DRAFT.summary)}</p>
+      <p class="pv-summary" data-testid="pv-summary">${esc(String(pv.summary || ''))}</p>
     </div>
   </section>
-  <section class="card pv-card" data-testid="pv-facts">
-    <div class="card-head"><h2>핵심 팩트</h2><span class="sub">5가지</span></div>
+  ${facts ? `<section class="card pv-card" data-testid="pv-facts">
+    <div class="card-head"><h2>핵심 팩트</h2><span class="sub">${Array.isArray(pv.facts) ? pv.facts.length : 0}가지</span></div>
     <ul class="pv-facts">${facts}</ul>
-  </section>
-  <section class="card pv-card" data-testid="pv-weather">
-    <div class="card-head"><h2>날씨 변수</h2></div>
-    <div class="pv-wx">
-      <span class="pv-wk">킥오프 예보</span>
-      <p class="pv-wv" data-testid="pv-weather-forecast">${esc(PREVIEW_DRAFT.weather.forecast)}</p>
-    </div>
-    <p class="pv-point pv-wx-body" data-testid="pv-weather-body">${esc(PREVIEW_DRAFT.weather.body)}</p>
-  </section>
-  <section class="card pv-card" data-testid="pv-coaches">
-    <div class="card-head"><h2>감독 성향 매치업</h2></div>
-    <ul class="pv-coaches">${PREVIEW_DRAFT.coaches.map(([name, body], i) => `<li class="pv-coach" data-testid="pv-coach-${i + 1}"><strong class="pv-coach-name">${esc(name)}</strong><p class="pv-coach-body">${esc(body)}</p></li>`).join('')}</ul>
-  </section>
-  <section class="card pv-card" data-testid="pv-point">
+  </section>` : ''}
+  ${weatherHtml}
+  ${coachesHtml}
+  ${pointsHtml ? `<section class="card pv-card" data-testid="pv-point">
     <div class="card-head"><h2>종합 승부 포인트</h2></div>
-    ${PREVIEW_DRAFT.points.map((t, i) => `<p class="pv-point" data-testid="pv-point-text-${i + 1}">${esc(t)}</p>`).join('')}
-  </section>
+    ${pointsHtml}
+  </section>` : ''}
   <section class="card pv-card" data-testid="pv-bottom">
     <div class="card-head"><h2>하단 요약</h2></div>
     <dl class="pv-rows">
-      <div class="pv-row" data-testid="pv-flow"><dt class="pv-rk">예상 흐름</dt><dd class="pv-rv">${esc(PREVIEW_DRAFT.flow)}</dd></div>
-      <div class="pv-row" data-testid="pv-model"><dt class="pv-rk">참고 승률 모델</dt><dd class="pv-rv">
+      ${flow ? `<div class="pv-row" data-testid="pv-flow"><dt class="pv-rk">예상 흐름</dt><dd class="pv-rv">${esc(flow)}</dd></div>` : ''}
+      ${win ? `<div class="pv-row" data-testid="pv-model"><dt class="pv-rk">참고 승률 모델</dt><dd class="pv-rv">
         <div class="pv-prob" data-testid="pv-prob-model">
-          <div class="pv-prob-bar" aria-hidden="true">${bars}</div>
-          <p class="pv-prob-txt" data-testid="pv-prob-text">${esc(PREVIEW_DRAFT.probText)}</p>
+          <div class="pv-prob-bar" aria-hidden="true">${segs}</div>
+          <p class="pv-prob-txt" data-testid="pv-prob-text">${esc(probText)}</p>
         </div>
-      </dd></div>
-      <div class="pv-row" data-testid="pv-absence"><dt class="pv-rk">결장·부상</dt><dd class="pv-rv">${esc(PREVIEW_DRAFT.absence)}</dd></div>
+      </dd></div>` : ''}
+      ${previewDistHtml(pv)}
+      <div class="pv-row" data-testid="pv-absence"><dt class="pv-rk">결장·부상</dt><dd class="pv-rv">${esc(String(pv.absence || '공식 부상자 데이터 수집중'))}</dd></div>
     </dl>
-    <p class="pv-note" data-testid="pv-note">${esc(PREVIEW_DRAFT.note)}</p>
+    <p class="pv-note" data-testid="pv-note">${esc(String(pv.note || '확정 라인업·부상자 명단은 경기 시작 전 공식 확인 시 자동 반영됩니다.'))}</p>
   </section>
   ${previewDisclaimerHtml()}`;
 }
@@ -14859,10 +14899,11 @@ function previewDisclaimerHtml() {
   return `<p class="pv-disclaimer" data-testid="pv-disclaimer" role="note">${esc(PREVIEW_DISCLAIMER_TEXT)}</p>`;
 }
 
-// v3.3.25 — `프리뷰` 탭(옛 `라인업` 탭 자리): 아직 내용 없음 — 허구 분석·픽·배당 금지 · 깔끔한 빈 카드에 안내 한 줄만
-// v3.3.55 — 테스트 1경기(espn-fbl-401892106)만 초안 본문으로 분기, 나머지 경기는 기존 그대로
+// v3.3.25 — `프리뷰` 탭(옛 `라인업` 탭 자리)
+// v3.3.58 — agency_info.json 에 preview(V2 실제 분석)가 있으면 전 종목 공통 프리뷰 카드로 렌더, 없으면 빈 카드 + 안내
 function matchPreviewPlaceholderHtml(m) {
-  if (m && String(m.id || '') === PREVIEW_DRAFT_MATCH_ID) return matchPreviewSydneyDraftHtml(m);
+  const pv = agencyPreviewOf(m);
+  if (pv) return matchPreviewAgencyHtml(m, pv);
   const h = TEAMS[m.homeId] || {};
   const a = TEAMS[m.awayId] || {};
   return `<section class="card preview-placeholder" data-testid="preview-placeholder">

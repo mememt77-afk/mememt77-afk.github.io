@@ -92,8 +92,12 @@ export function parseMatchDetail(data, matchId) {
   // v3.3.8 — 해외 5대 축구 한글 문자 중계 상세(scoringLog: [{t,k,x,s,hs,as}])는 team_stats/players 없이도 통과
   const isFootballLog = data.sport === 'football' && Array.isArray(data.scoringLog);
   if (!isFootballLog) {
-    if (!data.team_stats || typeof data.team_stats !== 'object' || !data.team_stats.home || !data.team_stats.away) return null;
-    if (!data.players || typeof data.players !== 'object' || !data.players.home || !data.players.away) return null;
+    const hasTeamStats = !!(data.team_stats && typeof data.team_stats === 'object' && data.team_stats.home && data.team_stats.away);
+    const hasPlayers = !!(data.players && typeof data.players === 'object' && data.players.home && data.players.away);
+    // v3.3.58 — 진행 중 WKBL 실시간 상세(wkbl-live)는 팀 기록(team_stats) 없이 선발·벤치·해설만 내려온다 → 선수 명단이 있으면 통과
+    const wkblLive = data.detail_source === 'wkbl-live' || /^wkbl-/.test(String(data.match_id || matchId || ''));
+    if (!hasTeamStats && !(wkblLive && hasPlayers)) return null;
+    if (!hasPlayers) return null;
   }
   // v3.3.26 — 옛 KV NBA 상세(espn-bkb-*)의 분 버그 보정: '0:33'(min_sec 33) → '33:00'(1980초).
   //   ESPN MIN 은 콜론 없는 '분' 숫자라 0:XX 로 저장된 옛 상세만 고친다 (KBL·WKBL·축구의 정상 '39:25' 는 건드리지 않음)

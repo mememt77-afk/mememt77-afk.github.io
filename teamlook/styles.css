@@ -4944,3 +4944,21 @@ html[data-theme="dark"] .pv-coach { background: #1A2537; border-color: #2C3A52; 
 .pv-disclaimer { display: block; margin: 2px 0 0; padding: 11px 12px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.6; text-align: left; word-break: keep-all; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
 .pv-disclaimer::before { content: "안내"; display: block; margin-bottom: 3px; font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: var(--navy); }
 html[data-theme="dark"] .pv-disclaimer { background: #1A2537; border-color: #2C3A52; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.58 — `프리뷰` 탭 전 종목: 총득점·총점·세트 수 확률 분포 3줄 막대 (다크/라이트 공용 · 390/360px 넘침 0)
+   · 막대 색: 하늘 #60A5FA / 파랑 #38BDF8 / 청록 #34D399 · 오른쪽 %는 tabular-nums 정렬
+   ───────────────────────────────────────────────────────────────────────────── */
+.pv-dist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.pv-dist-exp { flex: 0 0 auto; font-style: normal; font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; color: #0E7DB8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pv-dist-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pv-dist-row { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; row-gap: 4px; min-width: 0; }
+.pv-dist-lb { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 700; color: var(--ink); line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.pv-dist-pct { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.pv-dist-track { grid-column: 1 / -1; display: block; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.pv-dist-fill { display: block; height: 100%; border-radius: 999px; }
+.pv-dist-fill.is-1 { background: #60A5FA; }
+.pv-dist-fill.is-2 { background: #38BDF8; }
+.pv-dist-fill.is-3 { background: #34D399; }
+html[data-theme="dark"] .pv-dist-exp { color: #7DD3FC; }
+html[data-theme="dark"] .pv-dist-track { background: #263147; }
