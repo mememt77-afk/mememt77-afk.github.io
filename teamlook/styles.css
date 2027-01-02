@@ -5041,7 +5041,7 @@ html[data-theme="dark"] .pv-cmp-item.is-no .pv-cmp-res { background: #1B2636; co
   min-width: 0; overflow: hidden; text-overflow: clip;
   font-size: inherit; letter-spacing: normal; line-height: 1; color: var(--ink);
 }
-.brand-v3359 .brand-mark { flex: 0 0 auto; width: 30px; height: 30px; display: block; object-fit: contain; border-radius: 7px; box-shadow: 0 2px 7px rgba(30, 91, 240, 0.28); }
+.brand-v3359 .brand-mark { flex: 0 0 auto; width: 32px; height: 32px; display: block; object-fit: contain; border-radius: 7px; box-shadow: 0 2px 7px rgba(30, 91, 240, 0.28); }
 .brand-v3359 .brand-word-wrap { flex: 0 1 auto; min-width: 0; display: inline-flex; flex-direction: column; align-items: stretch; gap: 2px; }
 .brand-v3359 .brand-word {
   display: block; font-size: min(calc(17px * var(--fs, 1)), 17px); font-weight: 900;
@@ -5057,7 +5057,7 @@ html[data-theme="dark"] .brand-v3359 .brand-word { color: #EDF4FF; }
 html[data-theme="dark"] .brand-v3359 .brand-live { color: #67E8F9; background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.55); }
 @media (max-width: 389px) {
   .appbar .brand.brand-v3359 { gap: 5px; }
-  .brand-v3359 .brand-mark { width: 28px; height: 28px; border-radius: 7px; }
+  .brand-v3359 .brand-mark { width: 30px; height: 30px; border-radius: 7px; }
   .brand-v3359 .brand-word { font-size: min(calc(15px * var(--fs, 1)), 15px); letter-spacing: 0.008em; }
   .brand-v3359 .brand-live { font-size: min(calc(7.5px * var(--fs, 1)), 7.5px); padding: 2.5px 5.5px; letter-spacing: 0.04em; }
 }
@@ -5079,5 +5079,5 @@ html[data-theme="dark"] .appbar .brand-v3359 ~ .appbar-actions .icon-btn { color
 html[data-theme="dark"] .appbar .brand-center-word .brand-word { color: #EDF4FF; }
 @media (max-width: 389px) {
   .appbar .brand-center-word .brand-word { font-size: min(calc(16px * var(--fs, 1)), 16px); letter-spacing: 0.012em; }
-  .appbar .brand-v3359 .brand-mark { width: 28px; height: 28px; }
+  .appbar .brand-v3359 .brand-mark { width: 30px; height: 30px; }
 }
