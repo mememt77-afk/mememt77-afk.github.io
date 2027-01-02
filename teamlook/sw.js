@@ -46,7 +46,8 @@
 // v3.3.62 — 아이스하키(NHL) 프리뷰 .5 기준 총득점 3줄 막대 · 프리뷰 결과 확인 득점 흐름 .5골 라벨 기준선 인식 (캐시 버전 갱신)
 // v3.3.62 — 프리뷰 총득점 확률 실제 CDF(푸아송·정규·세트 분포) · 이하/이상 자동 전환 · 감독 매치업 (캐시 버전 갱신)
 // v3.3.63 — 홈 카드(상세 ON) 국내/해외 참고 배당 그리드 · 프리뷰 참고 배당(승무패·핸디캡·언오버) · 변동 화살표 (캐시 버전 갱신)
-const CACHE_VERSION = 'teamlook-app-v3.3.63';
+// v3.3.64 — 홈 카드 3컬럼 · 국내/해외 콤팩트 박스 배당표(캐시 버전 갱신)
+const CACHE_VERSION = 'teamlook-app-v3.3.64';
 const VERSION_PATH = 'version.json';
 const LIVE_NEWS_PATH = 'data/live_news.json';
 // v3.1.0 — API-Sports 실데이터 스냅샷 (network-first, 오프라인 시 마지막 스냅샷 캐시 폴백)
@@ -63,7 +64,7 @@ const PRECACHE = [
   './v3_data.js',
   './live_data.js',
   './team_ko.js',
-  './manifest.webmanifest?v=3.3.63',
+  './manifest.webmanifest?v=3.3.64',
   './version.json',
   './data/live_news.json',
   './data/live_matches.json',
@@ -78,15 +79,15 @@ const PRECACHE = [
   './assets/news-fallback-volleyball.jpg',
   './assets/news-fallback-baseball.jpg',
   './assets/news-fallback-world.jpg',
-  './icons/icon.svg?v=3.3.63',
-  './icons/favicon-32.png?v=3.3.63',
-  './icons/favicon-16.png?v=3.3.63',
-  './icons/header-brand-96.png?v=3.3.63',
-  './icons/badge-96.png?v=3.3.63',
-  './icons/icon-192.png?v=3.3.63',
-  './icons/icon-512.png?v=3.3.63',
-  './icons/icon-maskable-512.png?v=3.3.63',
-  './icons/apple-touch-icon.png?v=3.3.63',
+  './icons/icon.svg?v=3.3.64',
+  './icons/favicon-32.png?v=3.3.64',
+  './icons/favicon-16.png?v=3.3.64',
+  './icons/header-brand-96.png?v=3.3.64',
+  './icons/badge-96.png?v=3.3.64',
+  './icons/icon-192.png?v=3.3.64',
+  './icons/icon-512.png?v=3.3.64',
+  './icons/icon-maskable-512.png?v=3.3.64',
+  './icons/apple-touch-icon.png?v=3.3.64',
   './fonts/PretendardVariable.woff2',
   './sounds/goal-fanfare.mp3',
 ];
@@ -158,9 +159,9 @@ self.addEventListener('push', (event) => {
   const title = !rawTitle || rawTitle === '팀룩 스포츠' ? '팀룩 스포츠' : `[팀룩 스포츠] ${rawTitle}`;
   const body = String(data.body || '');
   const scope = self.registration.scope;
-  const icon = new URL('./icons/icon-192.png?v=3.3.63', scope).href;
+  const icon = new URL('./icons/icon-192.png?v=3.3.64', scope).href;
   // v3.2.9 — 안드로이드 상태바(시계 옆) 전용 단색 흰색+투명 96×96 배지 (컬러 아이콘을 badge 로 쓰면 흰 네모로 깨진다)
-  const badge = new URL('./icons/badge-96.png?v=3.3.63', scope).href;
+  const badge = new URL('./icons/badge-96.png?v=3.3.64', scope).href;
   const options = {
     body,
     icon,

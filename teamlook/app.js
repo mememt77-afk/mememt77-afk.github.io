@@ -4,14 +4,14 @@ import {
   STANDINGS_SPORTS, STANDINGS_TAB_ORDER, STANDINGS_TAB_META, STANDING_ZONES, STANDING_BASIC_COLS, STANDING_BASIC_EXTRA, ROSTERS,
   buildMatches, buildNews, buildHighlights, NOTICES, POLICY_TERMS, POLICY_PRIVACY,
   USE_REAL_LOGOS, TEAM_LOGOS, KOREAN_EXTRA,
-} from './data_source.js?v=3.3.63';
+} from './data_source.js?v=3.3.64';
 import {
   EVENT, normalizeApiEvent, EventDeduplicator, applyGoalToScore, filterChatMessage,
   sportCommentary, sportTimeline, sportNotice, sportTicker, eventLabel, isScoringEvent, basketballClock, minuteLabel,
 } from './relay_engine.js?v=3.3.3';
 import { createTracker, TRACKER_SPORT_LABEL } from './tracker.js?v=3.3.3';
 import { LiveSyncQueue, SYNC_RULES, SYNC_VERSION } from './sync_queue.js?v=3.3.3';
-import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.63';
+import { LIVE_MATCHES_URL, LIVE_MATCHES_FALLBACK_URL, liveDetailUrl, LIVE_DETAIL_INDEX_URL, LIVE_ARCHIVES_INDEX_URL, liveArchiveUrl, parseArchiveIndex, parseDetailIndex, parseMatchDetail, parseLiveMatchesPayload, buildAppMatch, realTeamStyle, koVenue, koCountryName, koStateName, LIVE_PUSH_PUBLIC_KEY_URL, LIVE_PUSH_SUBSCRIBE_URL, LIVE_PUSH_UNSUBSCRIBE_URL, LIVE_PUSH_TEST_URL, LIVE_PUSH_PUBLIC_KEY_FALLBACK, LIVE_CASTS_URL, normalizeLastCast, isHalftimeClockText, normalizeCards } from './live_data.js?v=3.3.64';
 import { teamKo } from './team_ko.js?v=3.3.38';
 import {
   V3_VERSION, v3Hash, spamCheck,
@@ -53,7 +53,8 @@ import {
 // v3.3.62 — 프리뷰 총득점 확률 분포를 실제 CDF로(축구·하키 푸아송 · 농구 정규분포 · 배구 세트 분포 기반) → 기준선의 실제 확률이 50% 이상인 쪽으로 `.5골/점 이하|이상` 자동 전환 · 프리뷰 결과 확인 `득점 흐름` 이 `이상` 라벨도 방향으로 읽음 · 감독 카드 '감독 매치업'(실측 포메이션·경기당 득실·최근 전적, 출처 문구 0)
 // v3.3.57 — 화면 진입 로딩 0초 체감: sessionStorage 상세 캐시로 즉시 표시(0ms) + 백그라운드 SWR(값 바뀐 경우에만 재렌더) · 홈 유휴 프리페치(라이브+예정 상위 최대 8개 · 동시 3개)
 // v3.3.63 — 홈 카드(상세 ON) 전 종목 `국내/해외` 참고 배당 고정 그리드(축구 4열 승·무·패 · 그 외 3열 홈·원정) · 프리뷰 탭 `참고 배당` 카드(승무패·핸디캡·언오버 국내/해외+기준선) · 직전 대비 변동 화살표(▲ 초록 / ▼ 빨강 · 실제 변동 있을 때만)
-const APP_VERSION = '3.3.63';
+// v3.3.64 — 홈 카드(상세 ON) 3컬럼(좌 팀 | 중앙 점수·배당표 | 우 팀) · 점수 바로 아래 국내/해외 2행 콤팩트 박스 배당표(1px 테두리·칸선 · 승·무·패 헤더 행 제거 · 화살표 칸 왼쪽 · 없음 '—') · 진행 중 점수는 [홈점수][LIVE 배지][원정점수] 한 줄 · 카드 높이 20~35% 축소
+const APP_VERSION = '3.3.64';
 // v3.0.2 — 알림 2종 분리: 경기 푸시(알림함 저장 0건) vs 팬 · 활동 알림(최근 20건 · 본인 설정)
 const FAN_NOTIF_KINDS = ['fanPred', 'myGrade', 'newFan'];
 const FAN_NOTIF_PREF_DEFAULT = { fanPred: true, myGrade: true, newFan: true };
@@ -2515,8 +2516,8 @@ function fireMatchPush(type, match, title, body = '') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`[팀룩 스포츠] ${title}`, {
         body: `${title}${body ? ` · ${body}` : ''}`,
-        icon: './icons/icon-192.png?v=3.3.63',
-        badge: './icons/badge-96.png?v=3.3.63',
+        icon: './icons/icon-192.png?v=3.3.64',
+        badge: './icons/badge-96.png?v=3.3.64',
         tag: `match-${type}-${match ? match.id : ''}`,
       });
       pushed = true;
@@ -3878,7 +3879,7 @@ function heroSlideHtml(m, idx) {
 function installBannerHtml() {
   if (state.installDismissed || isStandalone()) return '';
   return `<div class="install-banner" data-testid="install-banner">
-    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.63" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
+    <img class="ib-icon ib-icon-img" src="./icons/icon-192.png?v=3.3.64" width="36" height="36" alt="" draggable="false" data-testid="banner-icon">
     <div class="ib-text"><strong>TEAMLOOK SPORTS 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 열려요</span></div>
     <button class="ib-btn" type="button" data-act="pwa-install" data-testid="banner-install">설치</button>
     <button class="ib-close" type="button" data-act="dismiss-install" aria-label="설치 배너 닫기" data-testid="banner-dismiss">${ico('close', 15)}</button>
@@ -4457,7 +4458,9 @@ function oddsArrowHtml(dir) {
 function oddsCellHtml(v, dir, cls, testid) {
   const num = oddsNumText(v);
   const d = dir === 'up' || dir === 'down' ? dir : 'none';
-  return `<span class="${cls}${num ? '' : ' is-none'}" data-dir="${d}"${testid ? ` data-testid="${esc(testid)}"` : ''}>${oddsArrowHtml(dir)}<b class="od-num">${num || '—'}</b></span>`;
+  // v3.3.64 — 다섯 자리 배당(11.50 등)은 칸 안에서 화살표와 겹치지 않게 글자를 한 단계 줄인다(is-wide)
+  const wide = num.length >= 5 ? ' is-wide' : '';
+  return `<span class="${cls}${num ? '' : ' is-none'}${wide}" data-dir="${d}"${testid ? ` data-testid="${esc(testid)}"` : ''}>${oddsArrowHtml(dir)}<b class="od-num">${num || '—'}</b></span>`;
 }
 function oddsSideOf(o, market, side) {
   const mb = o && o[market] && typeof o[market] === 'object' ? o[market] : null;
@@ -4477,20 +4480,20 @@ function oddsHasValue(obj) {
   if (!obj || typeof obj !== 'object') return false;
   return ['home', 'draw', 'away', 'under', 'over'].some((k) => oddsNumText(obj[k]) !== '');
 }
+// v3.3.64 — 홈 카드 중앙 콤팩트 박스 배당표: 왼쪽 바깥 라벨(국내/해외 2줄) + 1px 테두리·칸선 박스(2행)
+//   · 축구 3칸(승·무·패) · 농구·배구·하키·야구 2칸(홈·원정) · 상단 승·무·패 헤더 행 없음 · 값 없음은 '—' · 가짜 값 0
 function feedOddsHtml(m) {
   const ag = agencyInfoOf(m);
   const o = ag && ag.oddsRef && typeof ag.oddsRef === 'object' ? ag.oddsRef : null;
   const is3 = m.sport === 'football';
   const cols = is3 ? 3 : 2;
   const keys = is3 ? ['home', 'draw', 'away'] : ['home', 'away'];
-  const labels = is3 ? ['승', '무', '패'] : ['홈', '원정'];
-  const head = `<div class="fo-row fo-head" aria-hidden="true"><span class="fo-lb"></span>${labels.map((t) => `<span class="fo-v fo-col">${esc(t)}</span>`).join('')}</div>`;
-  const sideRow = (side, label) => {
+  const sideRow = (side) => {
     const src = oddsSideOf(o, 'main', side) || {};
     const dl = oddsDeltaOf(o, 'main', side);
-    return `<div class="fo-row fo-${side}" data-testid="feed-odds-${side}-${esc(m.id)}"><span class="fo-lb">${label}</span>${keys.map((k) => oddsCellHtml(src[k], dl[k], 'fo-v', `feed-odds-${side}-${k}-${m.id}`)).join('')}</div>`;
+    return `<div class="fo-row fo-${side}" data-testid="feed-odds-${side}-${esc(m.id)}">${keys.map((k) => oddsCellHtml(src[k], dl[k], 'fo-v', `feed-odds-${side}-${k}-${m.id}`)).join('')}</div>`;
   };
-  return `<div class="feed-odds" data-testid="feed-odds-${esc(m.id)}" data-cols="${cols}" data-state="${o ? 'on' : 'empty'}">${head}${sideRow('domestic', '국내')}${sideRow('overseas', '해외')}</div>`;
+  return `<div class="feed-odds" data-testid="feed-odds-${esc(m.id)}" data-cols="${cols}" data-state="${o ? 'on' : 'empty'}"><span class="fo-lbs"><span class="fo-lb" data-testid="feed-odds-lb-domestic-${esc(m.id)}">국내</span><span class="fo-lb" data-testid="feed-odds-lb-overseas-${esc(m.id)}">해외</span></span><div class="fo-box" data-testid="feed-odds-box-${esc(m.id)}">${sideRow('domestic')}${sideRow('overseas')}</div></div>`;
 }
 function oddsLineText(line, kind, sport) {
   const n = Number(line);
@@ -4549,7 +4552,22 @@ function feedCardHtml(m) {
   let finHome = false;
   let finAway = false;
   const liveLineSport = st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball');
-  if (st === 'live') centerMain = liveLineSport ? liveBigScoreHtml(m, snap) : `${esc(snap.home)}<span class="feed-colon">:</span>${esc(snap.away)}`;
+  // v3.3.64 — 진행 중 카드(농구·배구 큰 점수 줄 제외): [홈점수] [LIVE 배지] [원정점수] 한 줄 — 참고 화면과 같은 중앙 점수 행
+  const liveInline = st === 'live' && !liveLineSport;
+  const pill = feedPillInfo(m, st, snap);
+  // v3.3.38 — 농구(가운데 배지=시계) · 배구(배지=현재 세트, 큰 숫자=현재 세트 점수) 아래 회색 알약 숨김 · v3.3.59 예정 카드의 '예정' 알약 중복 제거 · v3.3.64 진행 중 인라인 배지(점수 사이)는 아래 알약을 그리지 않는다
+  const hidePill = liveInline || (st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball')) || st === 'upcoming';
+  if (st === 'live') {
+    if (liveInline) {
+      const lh = Number(snap.home);
+      const la = Number(snap.away);
+      finHome = Number.isFinite(lh) && Number.isFinite(la) && lh > la;
+      finAway = Number.isFinite(lh) && Number.isFinite(la) && la > lh;
+      centerMain = `<span class="feed-res-num${finHome ? ' is-win' : ''}" data-testid="feed-score-home-${m.id}">${esc(snap.home)}</span><span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span><span class="feed-res-num${finAway ? ' is-win' : ''}" data-testid="feed-score-away-${m.id}">${esc(snap.away)}</span>`;
+    } else {
+      centerMain = liveBigScoreHtml(m, snap);
+    }
+  }
   else if (st === 'upcoming') centerMain = esc(fmtTime(m.kickoff));
   else {
     // v3.2.6 — 종료 카드: 승리 팀 점수 강조 + 가운데 상태 배지(홈승/무/홈패 · 농구·배구·야구는 홈승/원정승)
@@ -4560,8 +4578,6 @@ function feedCardHtml(m) {
     // v3.3.14 — 배지가 없는 종목(배구·농구 동점 등)은 빈 회색 박스를 만들지 않고 콜론만 둔다
     centerMain = `<span class="feed-res-num${finHome ? ' is-win' : finAway ? ' is-lose' : ''}" data-testid="feed-score-home-${m.id}">${esc(sc.home)}</span>${rb ? `<span class="feed-res-badge" data-testid="feed-res-badge-${m.id}">${esc(rb)}</span>` : `<span class="feed-res-sep feed-colon" data-testid="feed-res-badge-${m.id}"></span>`}<span class="feed-res-num${finAway ? ' is-win' : finHome ? ' is-lose' : ''}" data-testid="feed-score-away-${m.id}">${esc(sc.away)}</span>`;
   }
-  const pill = feedPillInfo(m, st, snap);
-  const hidePill = (st === 'live' && (m.sport === 'basketball' || m.sport === 'volleyball')) || st === 'upcoming'; // v3.3.38 — 농구(가운데 배지=시계) · 배구(배지=현재 세트, 큰 숫자=현재 세트 점수) 아래 회색 알약 숨김 · v3.3.59 예정 카드의 '예정' 알약 중복 제거
   const hr = feedRankText(m.homeId);
   const ar = feedRankText(m.awayId);
   const talk = feedTalkLine(m);
@@ -4586,11 +4602,10 @@ function feedCardHtml(m) {
     <div class="feed-top"><span class="feed-top-left">${bell}${interest && st !== 'finished' ? '<span class="feed-int-tag" data-testid="feed-int-' + m.id + '">관심</span>' : ''}</span><span class="feed-tag ${tag.cls}" data-testid="feed-tag-${m.id}">${esc(tag.text)}</span></div>
     ${castHtml || (talk ? `<div class="feed-subline" data-testid="feed-talk-${m.id}">${esc(talk)}</div>` : '')}
     <a class="feed-main" href="${matchHref(m.id, 'home')}" aria-label="${esc(h.name)} 대 ${esc(a.name)} 경기방 열기" data-testid="feed-link-${m.id}">
-      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 36)}</span><div class="feed-team-txt">${vbSetDotsHtml(m, 'home')}<strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</div></div>
-      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}</div>
-      <div class="feed-team away"><div class="feed-team-txt">${vbSetDotsHtml(m, 'away')}<strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</div><span class="feed-emblem">${emblem(m.awayId, 36)}</span></div>
+      <div class="feed-team home"><span class="feed-emblem">${emblem(m.homeId, 34)}</span><div class="feed-team-txt">${vbSetDotsHtml(m, 'home')}<strong class="${homeNameCls}" title="${esc(h.name)}" data-testid="feed-team-home-${m.id}">${esc(h.short)}</strong>${(hr || cardHome) ? `<span class="feed-team-meta">${hr ? `<span data-testid="feed-rank-home-${m.id}">${esc(hr)}</span>` : ''}${cardHome}</span>` : ''}</div></div>
+      <div class="feed-center"><div class="feed-score${st === 'upcoming' ? ' feed-score-time' : ''}${st === 'finished' ? ' feed-score-fin' : ''}${liveInline ? ' feed-score-inline' : ''}${liveLineSport ? ' feed-score-liveline' : ''}" data-testid="feed-score-${m.id}">${centerMain}</div>${st === 'finished' || hidePill ? '' : `<span class="feed-pill ${pill.cls}" data-testid="feed-pill-${m.id}">${esc(pill.text)}</span>`}${feedOddsHtml(m)}</div>
+      <div class="feed-team away"><span class="feed-emblem">${emblem(m.awayId, 34)}</span><div class="feed-team-txt">${vbSetDotsHtml(m, 'away')}<strong class="${awayNameCls}" title="${esc(a.name)}" data-testid="feed-team-away-${m.id}">${esc(a.short)}</strong>${(ar || cardAway) ? `<span class="feed-team-meta">${ar ? `<span data-testid="feed-rank-away-${m.id}">${esc(ar)}</span>` : ''}${cardAway}</span>` : ''}</div></div>
     </a>
-    ${feedOddsHtml(m)}
     <div class="feed-foot">${foot}</div>
   </article>`;
 }
@@ -6588,7 +6603,7 @@ function renderMy() {
     </section>
 
     <section class="card pwa-card" data-testid="my-pwa">
-      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.63" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
+      <div class="pwa-left"><img class="pwa-ico" src="./icons/icon-192.png?v=3.3.64" width="26" height="26" alt="" draggable="false" data-testid="my-pwa-icon"><div><strong>앱 설치 (PWA)</strong><span class="sub">${pwaStatusText()}</span></div></div>
       <div class="pwa-actions">
         <button class="btn sm navy" type="button" data-act="pwa-install" data-testid="my-pwa-install">설치</button>
         <button class="btn sm" type="button" data-act="install-guide" data-testid="my-install-guide">설치 방법</button>
@@ -12770,7 +12785,7 @@ function renderAppbar(route) {
   if (route.name === 'home') {
     // v3.3.59 — 승인 시안 B: TL 모노그램 아이콘 + TEAMLOOK 워드마크(사선 시안 라인) + LIVE SPORTS 배지 (순수 SVG/CSS)
     html = `<a class="brand brand-v3359 brand-logo-left" href="#/home" aria-label="TEAMLOOK SPORTS 홈" data-testid="brand-header">
-      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.63" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
+      <img class="brand-mark" src="./icons/header-brand-96.png?v=3.3.64" width="30" height="30" alt="" draggable="false" data-testid="brand-mark">
     </a>
     <a class="brand-v3359 brand-center-word" href="#/home" aria-label="TEAMLOOK 홈" data-testid="brand-wordmark">
       <span class="brand-word">TEAMLOOK</span>
