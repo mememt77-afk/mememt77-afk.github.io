@@ -4885,3 +4885,40 @@ body.lb-fx-live .lb-badge { display: none !important; }
 .lb-fx3d.is-static .fx3d-cam { transform: none; }
 .lb-fx3d.is-static .fx3d-banner { transform: translate(-50%, -50%); }
 .lb-fx3d.is-static .fx3d-ul { opacity: 1; transform: none; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   v3.3.55 — Google Play 안전 `프리뷰` 초안 (시드니 FC vs 브리즈번 로어 · espn-fbl-401892106 1경기 전용)
+   · 배당·픽·베팅 용어 0건 · 이모지 0건 · 라이트/다크 공용 · 390px 가로 넘침 0
+   ───────────────────────────────────────────────────────────────────────────── */
+.pv-card { padding: 14px; }
+.pv-card .card-head { align-items: center; margin-bottom: 8px; }
+.pv-card .mi-head-ico { width: 24px; height: 24px; }
+.pv-title { margin: 0; font-size: min(calc(18px * var(--fs, 1)), 19px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.32; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.pv-meta { margin: 5px 0 0; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.pv-glance { margin-top: 12px; padding: 11px 12px 12px; border-radius: 12px; background: var(--navy-tint); border: 1px solid var(--line); }
+.pv-label { display: inline-block; font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.02em; color: var(--navy); }
+.pv-summary { margin: 4px 0 0; font-size: min(calc(13px * var(--fs, 1)), 13.5px); font-weight: 600; line-height: 1.62; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.pv-facts { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pv-fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 9px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.pv-fk { font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--navy); letter-spacing: 0.01em; }
+.pv-fv { font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 600; color: var(--ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pv-point { margin: 0; font-size: min(calc(13px * var(--fs, 1)), 13.5px); font-weight: 600; color: var(--ink); line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+.pv-rows { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pv-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 9px 10px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.pv-rk { font-size: calc(11px * var(--fs, 1)); font-weight: 800; color: var(--navy); }
+.pv-rv { margin: 0; min-width: 0; font-size: min(calc(12.5px * var(--fs, 1)), 13px); font-weight: 600; color: var(--ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pv-prob { margin-top: 2px; min-width: 0; }
+.pv-prob-bar { display: flex; width: 100%; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.pv-seg { display: block; height: 100%; }
+.pv-seg.is-home { background: #2F62B3; }
+.pv-seg.is-draw { background: #9AA7B8; }
+.pv-seg.is-away { background: #DE8B2F; }
+.pv-prob-txt { margin: 6px 0 0; font-size: min(calc(12px * var(--fs, 1)), 12.5px); font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pv-note { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--line); font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--sub); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+html[data-theme="dark"] .pv-glance { background: #1A2537; border-color: #2C3A52; }
+html[data-theme="dark"] .pv-fact,
+html[data-theme="dark"] .pv-row { background: #1A2537; border-color: #2C3A52; }
+html[data-theme="dark"] .pv-seg.is-home { background: #7FA9F0; }
+html[data-theme="dark"] .pv-seg.is-draw { background: #5E6E86; }
+html[data-theme="dark"] .pv-seg.is-away { background: #E4A24E; }
