@@ -7598,7 +7598,9 @@ function upcomingEnvCardHtml(m, info) {
   const region = koStateName(String(e.state || '')) || koCountryName(String(e.country || ''));
   const venueSub = [e.homeShort || h.short || '', region].filter(Boolean).join(' · ');
   const sportTxt = SPORT_NAME[m.sport] || '';
-  const weatherTxt = e.indoor ? `실내 경기장${sportTxt ? ` (${sportTxt})` : ''}` : '데이터 수집중 (실외)';
+  // v3.3.56 — Worker v2.7.7 야외 경기 Open-Meteo 예보(e.weather)를 그대로 표시 · 비었을 때만 수집중 폴백
+  const wxTxt = typeof e.weather === 'string' ? e.weather.trim() : '';
+  const weatherTxt = e.indoor ? `실내 경기장${sportTxt ? ` (${sportTxt})` : ''}` : (wxTxt || '데이터 수집중 (실외)');
   const bcasts = Array.isArray(e.broadcasts) ? e.broadcasts.filter(Boolean) : [];
   const bcLine = bcasts.length ? `<b>중계</b> ${esc(bcasts.join('·'))}${e.broadcastRegion ? ` (${esc(String(e.broadcastRegion))})` : ''} · ` : '';
   const inj = e.injuries || { home: [], away: [] };
